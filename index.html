@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고래 지갑 레이더</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0d0f;--panel:#15171a;--line:#262a2f;--ink:#eceef0;--mute:#8b9299;--acc:#ff4a1c;--up:#2fd18b;--dn:#ff5a6a;--upbg:#0f3326;--dnbg:#3a141a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}h1 b{color:var(--acc)}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px;color:var(--mute);font-weight:500}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 14px;border-radius:8px;color:var(--mute);font-weight:500}
+nav a.on{color:var(--ink);background:var(--panel);box-shadow:inset 0 -2px 0 var(--acc)}
+#badge{margin-left:auto;font-size:13px;color:var(--mute)}
+main{max-width:1240px;margin:0 auto;padding:16px}
+section.view{display:none}section.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:#0f1113;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input.addr{flex:1 1 320px;font-family:"Space Grotesk",monospace}
+button{cursor:pointer;background:#1d2024}button:hover{border-color:#3a4047}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.sm{min-height:34px;padding:4px 10px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .l{font-size:13px;color:var(--mute)}.kpi .v{font-size:24px;font-weight:700;font-family:"Space Grotesk",sans-serif;line-height:1.2}
+.kpi.big{grid-column:span 2;background:linear-gradient(135deg,#1c1310,var(--panel))}.kpi.big .v{font-size:36px}
+.up{color:var(--up)}.dn{color:var(--dn)}.mute{color:var(--mute)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.kpi.big{grid-column:auto}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--mute);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px}
+td{padding:9px 6px;border-bottom:1px solid #1d2024;text-align:right;white-space:nowrap;font-family:"Space Grotesk","Noto Sans KR",sans-serif}
+th:first-child,td:first-child{text-align:left}
+tr:hover td{background:#1a1d21}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:5px;margin-left:6px;font-weight:600;vertical-align:1px}
+.tag.l{background:var(--upbg);color:var(--up)}.tag.s{background:var(--dnbg);color:var(--dn)}.tag.n{background:#262a2f;color:var(--mute)}
+.alloc{display:grid;gap:7px}
+.al{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:14px}
+.al .tr{height:12px;background:#1f2226;border-radius:3px;overflow:hidden}.al .tr i{display:block;height:100%;background:var(--acc)}
+.al .tr i.up{background:var(--up)}.al .tr i.dn{background:var(--dn)}.al .tr i.c1{background:#7aa7ff}.al .tr i.c2{background:#c99bff}
+.al span:last-child{text-align:right;font-family:"Space Grotesk",sans-serif}
+.ls{display:flex;height:30px;border-radius:6px;overflow:hidden;font-size:13px;font-weight:600;font-family:"Space Grotesk",sans-serif}
+.ls div{display:flex;align-items:center;padding:0 10px;white-space:nowrap}
+.ls .a{background:var(--upbg);color:var(--up)}.ls .b{background:var(--dnbg);color:var(--dn);justify-content:flex-end}
+.prog{height:6px;background:#1f2226;border-radius:3px;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+svg text{fill:var(--mute);font:12px "Space Grotesk",sans-serif}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:34px;padding:4px 12px;font-size:13px;background:transparent;color:var(--mute)}
+.seg button.on{background:#262a2f;color:var(--ink)}
+.feed{display:grid;gap:6px;max-height:520px;overflow:auto}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:9px 10px;border-radius:8px;background:#111316;border-left:3px solid var(--line);font-size:14px}
+.ev.new{border-color:var(--acc)}.ev.up{border-color:var(--up)}.ev.dn{border-color:var(--dn)}
+.ev time{color:var(--mute);font-size:12px}
+.empty{color:var(--mute);padding:20px 0;text-align:center}
+.err{color:var(--dn);font-size:14px;margin-top:8px}
+.mono{font-family:"Space Grotesk",monospace}
+.coinboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.cb{background:#111316;border:1px solid var(--line);border-radius:10px;padding:12px}
+.cb h4{margin:0 0 6px;font:700 17px "Space Grotesk",sans-serif;display:flex;justify-content:space-between}
+.cb ul{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.cb li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid #1d2024}
+details summary{cursor:pointer;color:var(--mute);font-size:14px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+label.f input,label.f select{min-width:0;width:100%}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#toast{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:9}
+#toast div{background:#202328;border:1px solid var(--acc);padding:10px 14px;border-radius:8px;max-width:340px;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="bar">
+<h1>고래 지갑 <b>레이더</b></h1>
+<nav>
+<a href="#lookup" data-v="lookup">지갑 조회</a>
+<a href="#coins" data-v="coins">코인별 핵심 지갑</a>
+<a href="#watch" data-v="watch">워치리스트 · 알림</a>
+</nav>
+<span id="badge"></span>
+</div></header>
+<main>
+
+<section class="view" id="v-lookup">
+<form class="card row" id="lkForm">
+<input class="addr" id="lkAddr" placeholder="지갑 주소 0x… (EVM / Hyperliquid)" autocomplete="off" spellcheck="false">
+<button class="pri" id="lkBtn">조회</button>
+<button type="button" id="lkWatch">워치리스트에 추가</button>
+</form>
+<div id="lkOut"><div class="card empty">주소를 넣으면 Hyperliquid 선물 포지션·현물, 그리고 Ethereum·Base·Arbitrum·Optimism·Polygon 토큰 잔고를 한 번에 보여줍니다.</div></div>
+</section>
+
+<section class="view" id="v-coins">
+<div class="card">
+<h2>코인을 고르면, 실력 있는 지갑들이 그 코인을 어떻게 들고 있는지 스캔합니다</h2>
+<p class="mute small" style="margin:0 0 12px">Hyperliquid 리더보드에서 누적 수익 상위 지갑(계정가치 기준 이상)을 골라 해당 코인 포지션을 하나씩 조회합니다. 워치리스트 지갑도 항상 포함됩니다.</p>
+<div class="fgrid">
+<label class="f">코인<input id="cnCoin" list="coinList" placeholder="BTC, ETH, HYPE, xyz:ANT…" autocomplete="off"></label>
+<label class="f">스캔할 지갑 수<select id="cnN"><option>100</option><option selected>200</option><option>300</option><option>500</option></select></label>
+<label class="f">최소 계정가치<select id="cnMin"><option value="100000">$100K</option><option value="1000000" selected>$1M</option><option value="5000000">$5M</option></select></label>
+<label class="f">정렬 기준<select id="cnSort"><option value="allTime" selected>누적 수익</option><option value="month">30일 수익</option><option value="week">7일 수익</option></select></label>
+</div>
+<div class="row" style="margin-top:12px"><button class="pri" id="cnBtn">스캔 시작</button><button id="cnStop" disabled>중지</button><span id="cnStat" class="mute small"></span></div>
+<div class="prog"><i id="cnProg"></i></div>
+<datalist id="coinList"></datalist>
+</div>
+<div id="cnOut"></div>
+</section>
+
+<section class="view" id="v-watch">
+<div class="grid2">
+<div>
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">코인별 핵심 지갑 현황</h2>
+<div class="row"><button id="wChk" class="pri">지금 확인</button>
+<select id="wInt" title="자동 감시 주기"><option value="0">자동 감시 끔</option><option value="1">1분마다</option><option value="3">3분마다</option><option value="5">5분마다</option><option value="10">10분마다</option></select></div></div>
+<p class="mute small" id="wLast" style="margin:6px 0 12px"></p>
+<div id="wBoard"></div>
+</div>
+<div class="card">
+<h2>지갑 목록</h2>
+<form class="fgrid" id="wForm" style="margin-bottom:12px">
+<label class="f">주소<input id="wAddr" placeholder="0x…" autocomplete="off" spellcheck="false"></label>
+<label class="f">이름<input id="wLabel" placeholder="예: BTC 숏 고래"></label>
+<label class="f">관심 코인 (쉼표)<input id="wCoins" placeholder="BTC, xyz:ANT"></label>
+<label class="f">&nbsp;<button class="pri">추가</button></label>
+</form>
+<div id="wList"></div>
+<details style="margin-top:12px"><summary>목록 내보내기 / 가져오기</summary>
+<div class="row" style="margin-top:8px"><button id="wExp" class="sm">JSON 복사</button><button id="wImp" class="sm">붙여넣은 JSON 가져오기</button></div>
+<textarea id="wJson" rows="4" style="width:100%;margin-top:8px;background:#0f1113;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:13px monospace"></textarea>
+</details>
+</div>
+</div>
+<div>
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">이상 신호</h2><button id="evClr" class="sm">비우기</button></div>
+<div class="row" style="margin:10px 0"><select id="evCoin"><option value="">모든 코인</option></select><button id="nfBtn" class="sm">브라우저 알림 켜기</button></div>
+<div class="feed" id="feed"></div>
+</div>
+<div class="card">
+<h2>감지 기준</h2>
+<div class="fgrid">
+<label class="f">증액·감액 (%)<input id="sChg" type="number" min="1" value="20"></label>
+<label class="f">청산가 근접 (%)<input id="sLiq" type="number" min="0.5" step="0.5" value="5"></label>
+<label class="f">신규 진입 최소 ($)<input id="sNew" type="number" min="0" step="10000" value="100000"></label>
+<label class="f">손익 급변 ($)<input id="sPnl" type="number" min="0" step="10000" value="250000"></label>
+</div>
+<p class="mute small" style="margin:10px 0 0">처음 확인할 때는 기준점만 저장하고, 그 다음 확인부터 달라진 점을 신호로 띄웁니다. 이 창을 열어 둔 동안에만 자동 감시가 돕니다.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+{
+const HL='https://api.hyperliquid.xyz/info';
+const LB='https://stats-data.hyperliquid.xyz/Mainnet/leaderboard';
+const CHAINS=[{id:'eth',name:'Ethereum',nat:'ETH'},{id:'base',name:'Base',nat:'ETH'},{id:'arbitrum',name:'Arbitrum',nat:'ETH'},{id:'optimism',name:'Optimism',nat:'ETH'},{id:'polygon',name:'Polygon',nat:'POL'}];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isAddr=a=>/^0x[0-9a-fA-F]{40}$/.test(a);
+const short=a=>a.slice(0,6)+'…'+a.slice(-4);
+const store={get(k,d){try{const v=localStorage.getItem('wr.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('wr.'+k,JSON.stringify(v))}catch(e){}}};
+function usd(v,sign){if(v==null||isNaN(v))return '–';const a=Math.abs(v);let s;if(a>=1e9)s=(a/1e9).toFixed(2)+'B';else if(a>=1e6)s=(a/1e6).toFixed(2)+'M';else if(a>=1e4)s=(a/1e3).toFixed(1)+'K';else s=a.toLocaleString('en-US',{maximumFractionDigits:2});return (v<0?'-':sign&&v>0?'+':'')+'$'+s}
+function px(v){if(v==null||isNaN(v)||v===0)return '–';const a=Math.abs(v);const d=a>=1000?1:a>=1?3:a>=0.01?5:8;return '$'+(+v).toLocaleString('en-US',{maximumFractionDigits:d})}
+function qty(v){const a=Math.abs(v);if(a>=1e6)return (v/1e6).toFixed(2)+'M';if(a>=1e4)return (v/1e3).toFixed(2)+'K';return (+v).toLocaleString('en-US',{maximumFractionDigits:a>=1?2:6})}
+const cls=v=>v>0?'up':v<0?'dn':'';
+const pct=v=>(v>0?'+':'')+(v*100).toFixed(2)+'%';
+function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),6000)}
+
+/* ---------- rate-limited Hyperliquid client ---------- */
+let active=0,lastAt=0;
+async function slot(){while(active>=3||Date.now()-lastAt<140){await new Promise(r=>setTimeout(r,60))}active++;lastAt=Date.now()}
+async function info(body){
+  for(let i=0;i<5;i++){
+    await slot();let r;
+    try{r=await fetch(HL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}finally{active--}
+    if(r.status===429){await new Promise(z=>setTimeout(z,1500*(i+1)));continue}
+    if(!r.ok)throw new Error('Hyperliquid '+r.status);return await r.json()}
+  throw new Error('Hyperliquid 요청 한도 초과, 잠시 후 다시 시도하세요')
+}
+let dexList=null;
+async function dexes(){if(!dexList){const d=await info({type:'perpDexs'});dexList=[''].concat(d.filter(Boolean).map(x=>x.name))}return dexList}
+const dexOf=c=>c.includes(':')?c.split(':')[0]:'';
+let spotPx=null;
+async function spotPrices(){
+  if(spotPx)return spotPx;
+  const [meta,ctx]=await info({type:'spotMetaAndAssetCtxs'});const m={0:1};
+  meta.universe.forEach((u,i)=>{if(u.tokens[1]===0&&m[u.tokens[0]]==null){const c=ctx[i];const p=+(c.midPx||c.markPx);if(p)m[u.tokens[0]]=p}});
+  return spotPx=m;
+}
+function parsePos(ch){return (ch.assetPositions||[]).map(p=>{const q=p.position,s=+q.szi,v=+q.positionValue;return {coin:q.coin,szi:s,ntl:v,entry:+q.entryPx,mark:s?v/Math.abs(s):0,liq:q.liquidationPx?+q.liquidationPx:null,upnl:+q.unrealizedPnl,roe:+q.returnOnEquity,lev:q.leverage?.value,ltype:q.leverage?.type,fund:-(+q.cumFunding?.sinceOpen||0),margin:+q.marginUsed}})}
+async function hlState(addr,dexNames){
+  const res=await Promise.all(dexNames.map(d=>info(d?{type:'clearinghouseState',user:addr,dex:d}:{type:'clearinghouseState',user:addr}).then(ch=>({d,ch})).catch(()=>null)));
+  let av=0,ntl=0,pos=[];for(const r of res){if(!r)continue;av+=+r.ch.marginSummary.accountValue;ntl+=+r.ch.marginSummary.totalNtlPos;pos=pos.concat(parsePos(r.ch))}
+  return {av,ntl,pos};
+}
+
+/* ---------- leaderboard ---------- */
+let lbCache=null;
+async function leaderboard(){
+  if(lbCache)return lbCache;
+  const r=await fetch(LB);if(!r.ok)throw new Error('리더보드 '+r.status);const j=await r.json();
+  lbCache=j.leaderboardRows.map(x=>{const w=Object.fromEntries(x.windowPerformances);return {addr:x.ethAddress.toLowerCase(),av:+x.accountValue,name:x.displayName,allTime:+w.allTime.pnl,month:+w.month.pnl,week:+w.week.pnl,day:+w.day.pnl}});
+  return lbCache;
+}
+const lbFind=a=>lbCache?lbCache.find(x=>x.addr===a.toLowerCase()):null;
+
+/* ---------- EVM via Blockscout ---------- */
+async function evm(addr){
+  const out=[];
+  await Promise.all(CHAINS.map(async c=>{
+    try{
+      const base=`https://${c.id}.blockscout.com/api/v2/addresses/${addr}`;
+      const a=await fetch(base).then(r=>r.ok?r.json():null);
+      if(a&&a.coin_balance){const amt=+a.coin_balance/1e18,rate=+a.exchange_rate||0;if(amt*rate>=1)out.push({chain:c.name,sym:c.nat,amt,usd:amt*rate,price:rate})}
+      let url=base+'/tokens?type=ERC-20',pages=0;
+      while(url&&pages<3){const j=await fetch(url).then(r=>r.ok?r.json():null);if(!j)break;pages++;
+        for(const it of j.items||[]){const t=it.token,rate=+t.exchange_rate;if(!rate)continue;const amt=+it.value/10**(+t.decimals||18),v=amt*rate;
+          if(v<1)continue;if(t.circulating_market_cap&&v>+t.circulating_market_cap)continue;if(+t.holders_count<100)continue;if(t.reputation&&t.reputation!=='ok')continue;
+          out.push({chain:c.name,sym:t.symbol||'?',name:t.name,amt,usd:v,price:rate})}
+        url=j.next_page_params?base+'/tokens?type=ERC-20&'+new URLSearchParams(j.next_page_params):null}
+    }catch(e){out.push({chain:c.name,err:true})}
+  }));
+  return out;
+}
+
+/* ---------- routing ---------- */
+function route(){const v=(location.hash||'#lookup').slice(1);const ok=['lookup','coins','watch'].includes(v)?v:'lookup';
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));if(ok==='watch'){unseen=0;badge();renderWatch()}}
+addEventListener('hashchange',route);
+
+/* ---------- lookup view ---------- */
+let pnlData=null,pnlRange='perpAllTime';
+async function lookup(addr){
+  addr=addr.trim();if(!isAddr(addr)){$('#lkOut').innerHTML='<div class="card err">올바른 0x 주소(42자)가 아닙니다.</div>';return}
+  store.set('last',addr);$('#lkAddr').value=addr;
+  $('#lkOut').innerHTML='<div class="card empty">불러오는 중… Hyperliquid 전체 마켓(HIP-3 포함)과 5개 체인을 조회합니다.</div>';
+  try{
+    const [hl,spot,sp,pf,ev]=await Promise.all([dexes().then(d=>hlState(addr,d)),info({type:'spotClearinghouseState',user:addr}),spotPrices(),info({type:'portfolio',user:addr}).catch(()=>null),evm(addr)]);
+    leaderboard().catch(()=>{});
+    const spotRows=(spot.balances||[]).map(b=>{const p=sp[b.token];const amt=+b.total;return {sym:b.coin,amt,usd:p?amt*p:null,price:p,entry:+b.entryNtl}}).filter(b=>b.amt>0).sort((a,b)=>(b.usd||0)-(a.usd||0));
+    const spotUsd=spotRows.reduce((s,b)=>s+(b.usd||0),0);
+    const evRows=ev.filter(x=>!x.err).sort((a,b)=>b.usd-a.usd);const evErr=ev.filter(x=>x.err).map(x=>x.chain);
+    const evUsd=evRows.reduce((s,b)=>s+b.usd,0);
+    const total=hl.av+spotUsd+evUsd;const upnl=hl.pos.reduce((s,p)=>s+p.upnl,0);
+    const longN=hl.pos.filter(p=>p.szi>0).reduce((s,p)=>s+p.ntl,0),shortN=hl.pos.filter(p=>p.szi<0).reduce((s,p)=>s+p.ntl,0);
+    pnlData=pf?Object.fromEntries(pf):null;
+    const lb=lbFind(addr);const w=store.get('watch',[]).find(x=>x.addr===addr.toLowerCase());
+    const alloc=[];if(hl.av>0)alloc.push({k:'HL 선물 계정',v:hl.av,c:''});
+    spotRows.slice(0,6).forEach(b=>b.usd>0&&alloc.push({k:'HL 현물 · '+b.sym,v:b.usd,c:'c2'}));
+    evRows.slice(0,10).forEach(b=>alloc.push({k:b.sym+' · '+b.chain,v:b.usd,c:'c1'}));
+    const restAll=total-alloc.reduce((s,a)=>s+a.v,0);if(restAll>1)alloc.push({k:'기타',v:restAll,c:'n'});
+    alloc.sort((a,b)=>b.v-a.v);const maxA=Math.max(...alloc.map(a=>a.v),1);
+    const byChain={};evRows.forEach(r=>byChain[r.chain]=(byChain[r.chain]||0)+r.usd);if(hl.av+spotUsd>0)byChain['Hyperliquid']=hl.av+spotUsd;
+    const chainRows=Object.entries(byChain).sort((a,b)=>b[1]-a[1]);
+    const pos=hl.pos.sort((a,b)=>b.ntl-a.ntl);
+    $('#lkOut').innerHTML=`
+<div class="row" style="margin:0 0 10px;justify-content:space-between"><div><span class="mono" style="font-size:17px">${esc(addr)}</span>${w?`<span class="tag n">${esc(w.label||'워치')}</span>`:''}${lb&&lb.name?`<span class="tag n">${esc(lb.name)}</span>`:''}</div>
+<div class="row small"><a href="https://hypurrscan.io/address/${esc(addr)}" target="_blank" rel="noopener">Hypurrscan</a><a href="https://debank.com/profile/${esc(addr)}" target="_blank" rel="noopener">DeBank</a><a href="https://eth.blockscout.com/address/${esc(addr)}" target="_blank" rel="noopener">Blockscout</a></div></div>
+<div class="kpis" style="margin-bottom:14px">
+<div class="kpi big"><div class="l">총 자산 (확인된 것)</div><div class="v">${usd(total)}</div><div class="small mute">HL 선물 ${usd(hl.av)} · HL 현물 ${usd(spotUsd)} · 온체인 ${usd(evUsd)}</div></div>
+<div class="kpi"><div class="l">미실현 손익</div><div class="v ${cls(upnl)}">${usd(upnl,1)}</div></div>
+<div class="kpi"><div class="l">포지션 규모 / 레버리지</div><div class="v">${usd(hl.ntl)}</div><div class="small mute">${hl.av>0?(hl.ntl/hl.av).toFixed(2)+'x 실효 레버리지':'–'}</div></div>
+<div class="kpi"><div class="l">누적 손익 (HL 선물)</div><div class="v ${cls(lastPnl('perpAllTime'))}">${usd(lastPnl('perpAllTime'),1)}</div><div class="small mute">30일 ${usd(lastPnl('perpMonth'),1)}</div></div>
+</div>
+${pos.length?`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">선물 포지션 ${pos.length}</h2><span class="small mute">롱 ${usd(longN)} · 숏 ${usd(shortN)}</span></div>
+<div class="ls" style="margin:10px 0 12px">${longN?`<div class="a" style="flex:${longN}">롱 ${Math.round(longN/(longN+shortN)*100)}%</div>`:''}${shortN?`<div class="b" style="flex:${shortN}">숏 ${Math.round(shortN/(longN+shortN)*100)}%</div>`:''}</div>
+<div class="scroll"><table class="stack"><thead><tr><th>자산</th><th>수량</th><th>가치</th><th>진입</th><th>현재가</th><th>청산가</th><th>미실현 PnL</th><th>펀딩</th></tr></thead><tbody>
+${pos.map(p=>{const d=p.liq&&p.mark?Math.abs(p.mark-p.liq)/p.mark:null;return `<tr><td><b>${esc(p.coin)}</b><span class="tag ${p.szi>0?'l':'s'}">${p.szi>0?'롱':'숏'} ${esc(p.lev)}x</span></td><td class="${cls(p.szi)}">${qty(p.szi)}</td><td>${usd(p.ntl)}</td><td>${px(p.entry)}</td><td>${px(p.mark)}</td><td>${p.liq?px(p.liq)+`<span class="small ${d<0.1?'dn':'mute'}"> ${(d*100).toFixed(1)}%</span>`:'–'}</td><td class="${cls(p.upnl)}">${usd(p.upnl,1)} <span class="small">(${pct(p.roe)})</span></td><td class="${cls(p.fund)}">${usd(p.fund,1)}</td></tr>`}).join('')}
+</tbody></table></div></div>`:''}
+<div class="grid2">
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">손익 추이</h2><div class="seg" id="pnlSeg">${[['perpDay','24H'],['perpWeek','7D'],['perpMonth','30D'],['perpAllTime','전체'],['allTime','계정가치']].map(([k,l])=>`<button type="button" data-k="${k}" class="${k===pnlRange?'on':''}">${l}</button>`).join('')}</div></div>
+<svg id="pnlSvg" width="100%" height="240" style="margin-top:10px;display:block"></svg></div>
+<div class="card"><h2>자산 구성</h2><div class="alloc">${alloc.length?alloc.map(a=>`<div class="al"><span>${esc(a.k)}</span><span class="tr"><i class="${a.c}" style="width:${(a.v/maxA*100).toFixed(1)}%"></i></span><span>${usd(a.v)}</span></div>`).join(''):'<div class="empty">보유 자산이 없습니다</div>'}</div>
+${chainRows.length>1?`<h3 style="margin-top:16px">체인별</h3><div class="alloc">${chainRows.map(([k,v])=>`<div class="al"><span>${esc(k)}</span><span class="tr"><i class="c1" style="width:${(v/chainRows[0][1]*100).toFixed(1)}%"></i></span><span>${usd(v)}</span></div>`).join('')}</div>`:''}</div>
+</div>
+${spotRows.length?`<div class="card"><h2>Hyperliquid 현물 ${spotRows.length}</h2><div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>수량</th><th>가격</th><th>가치</th><th>매수원가</th></tr></thead><tbody>${spotRows.slice(0,40).map(b=>`<tr><td><b>${esc(b.sym)}</b></td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td><td class="mute">${b.entry?usd(b.entry):'–'}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+<div class="card"><h2>온체인 토큰 (EVM) ${evRows.length}</h2>${evErr.length?`<p class="err">조회 실패: ${esc(evErr.join(', '))}</p>`:''}
+${evRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>체인</th><th>수량</th><th>가격</th><th>가치</th></tr></thead><tbody>${evRows.slice(0,60).map(b=>`<tr><td><b>${esc(b.sym)}</b> <span class="small mute">${esc(b.name||'')}</span></td><td>${esc(b.chain)}</td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">$1 이상 토큰이 없습니다</div>'}
+<p class="small mute" style="margin:8px 0 0">시세가 없는 토큰과 스팸 의심 토큰은 제외했습니다. 디파이 예치·LP 포지션은 포함되지 않습니다.</p></div>`;
+    $('#pnlSeg').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;pnlRange=k;document.querySelectorAll('#pnlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));drawPnl()});
+    drawPnl();
+  }catch(e){$('#lkOut').innerHTML=`<div class="card err">불러오지 못했습니다: ${esc(e.message)}</div>`}
+}
+function lastPnl(k){const h=pnlData?.[k]?.pnlHistory;return h&&h.length?+h[h.length-1][1]:null}
+function drawPnl(){
+  const svg=$('#pnlSvg');if(!svg)return;if(!svg._ro){svg._ro=1;pnlRO.observe(svg)}const W=svg.clientWidth||600,H=240,P={l:8,r:64,t:12,b:24};
+  const acct=pnlRange==='allTime';const h=pnlData?.[pnlRange]?.[acct?'accountValueHistory':'pnlHistory']||[];
+  if(h.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">기록이 없습니다</text>`;return}
+  const pts=h.map(([t,v])=>[+t,+v]);const t0=pts[0][0],t1=pts[pts.length-1][0];let lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1]));if(!acct){lo=Math.min(lo,0);hi=Math.max(hi,0)}if(hi===lo)hi=lo+1;
+  const X=t=>P.l+(t-t0)/(t1-t0||1)*(W-P.l-P.r),Y=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
+  const line=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+  const last=pts[pts.length-1][1];const col=acct?'#7aa7ff':last>=0?'var(--up)':'var(--dn)';
+  const z=acct?Y(lo):Y(0);const fmtD=t=>{const d=new Date(t);return (t1-t0)<2*864e5?d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'):(d.getMonth()+1)+'/'+d.getDate()+((t1-t0)>200*864e5?' \''+String(d.getFullYear()).slice(2):'')};
+  const ticks=[hi,(hi+lo)/2,lo];
+  svg.innerHTML=`<defs><linearGradient id="gF" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+${ticks.map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262a2f"/><text x="${W-P.r+6}" y="${Y(v)+4}">${usd(v)}</text>`).join('')}
+${!acct?`<line x1="${P.l}" x2="${W-P.r}" y1="${z}" y2="${z}" stroke="#4a5058" stroke-dasharray="3 3"/>`:''}
+<path d="${line}L${X(t1)},${z}L${X(t0)},${z}Z" fill="url(#gF)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2"/>
+<text x="${P.l}" y="${H-6}">${fmtD(t0)}</text><text x="${W-P.r}" y="${H-6}" text-anchor="end">${fmtD(t1)}</text>
+<line id="hx" y1="${P.t}" y2="${H-P.b}" stroke="#8b9299" visibility="hidden"/><text id="ht" y="${P.t+12}" style="fill:var(--ink)" visibility="hidden"></text>`;
+  svg.onmousemove=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left;let b=pts[0];for(const p of pts)if(Math.abs(X(p[0])-x)<Math.abs(X(b[0])-x))b=p;const hx=svg.querySelector('#hx'),ht=svg.querySelector('#ht');hx.setAttribute('x1',X(b[0]));hx.setAttribute('x2',X(b[0]));hx.setAttribute('visibility','visible');ht.textContent=new Date(b[0]).toLocaleDateString('ko-KR')+'  '+usd(b[1],!acct);ht.setAttribute('x',Math.min(X(b[0])+6,W-P.r-150));ht.setAttribute('visibility','visible')};
+  svg.onmouseleave=()=>{svg.querySelector('#hx')?.setAttribute('visibility','hidden');svg.querySelector('#ht')?.setAttribute('visibility','hidden')};
+}
+const pnlRO=new ResizeObserver(()=>{if(document.querySelector('#pnlSvg'))drawPnl()});
+$('#lkForm').addEventListener('submit',e=>{e.preventDefault();lookup($('#lkAddr').value)});
+$('#lkWatch').addEventListener('click',()=>{const a=$('#lkAddr').value.trim();if(!isAddr(a))return toast('주소를 먼저 넣어 주세요');addWatch(a,'',[]);toast('워치리스트에 추가했습니다')});
+
+/* ---------- coin scan ---------- */
+let coinPx={},stopScan=false;
+async function loadCoins(){
+  try{const ds=await dexes();const mids=await Promise.all(ds.map(d=>info(d?{type:'allMids',dex:d}:{type:'allMids'}).catch(()=>({}))));
+    mids.forEach(m=>Object.entries(m).forEach(([k,v])=>{if(!k.startsWith('@')&&!k.includes('/'))coinPx[k]=+v}));
+    $('#coinList').innerHTML=Object.keys(coinPx).sort().map(k=>`<option value="${esc(k)}">`).join('')}catch(e){}
+}
+function normCoin(c){c=c.trim();if(!c)return c;if(c.includes(':')){const [d,s]=c.split(':');return d.toLowerCase()+':'+s.toUpperCase()}const u=c.toUpperCase();if(coinPx[u]!=null)return u;const hit=Object.keys(coinPx).find(k=>k.toUpperCase().endsWith(':'+u));return hit||u}
+$('#cnStop').addEventListener('click',()=>{stopScan=true});
+$('#cnBtn').addEventListener('click',async()=>{
+  const coin=normCoin($('#cnCoin').value);if(!coin)return toast('코인을 입력해 주세요');$('#cnCoin').value=coin;
+  const N=+$('#cnN').value,min=+$('#cnMin').value,sortK=$('#cnSort').value;
+  $('#cnBtn').disabled=true;$('#cnStop').disabled=false;stopScan=false;$('#cnStat').textContent='리더보드 불러오는 중… (약 5초)';$('#cnProg').style.width='0';
+  try{
+    const lb=await leaderboard();
+    const pool=lb.filter(x=>x.av>=min).sort((a,b)=>b[sortK]-a[sortK]).slice(0,N);
+    const watch=store.get('watch',[]);for(const w of watch)if(!pool.find(p=>p.addr===w.addr))pool.push(lbFind(w.addr)||{addr:w.addr,av:0,allTime:null,month:null});
+    const dex=dexOf(coin),hits=[];let done=0;
+    await Promise.all(pool.map(async p=>{
+      if(stopScan)return;
+      try{const ch=await info(dex?{type:'clearinghouseState',user:p.addr,dex}:{type:'clearinghouseState',user:p.addr});
+        const q=parsePos(ch).find(x=>x.coin===coin);if(q)hits.push({...q,w:p,av:+ch.marginSummary.accountValue})}catch(e){}
+      done++;$('#cnProg').style.width=(done/pool.length*100)+'%';$('#cnStat').textContent=`${done}/${pool.length} 지갑 확인 · ${hits.length}개 보유 중`;
+      if(done%25===0)renderScan(coin,hits,pool.length,false);
+    }));
+    renderScan(coin,hits,pool.length,true);
+  }catch(e){$('#cnOut').innerHTML=`<div class="card err">${esc(e.message)}</div>`}
+  $('#cnBtn').disabled=false;$('#cnStop').disabled=true;
+});
+let lastScan=null;
+function renderScan(coin,hits,n,final){
+  hits.sort((a,b)=>b.ntl-a.ntl);lastScan={coin,hits};
+  const L=hits.filter(h=>h.szi>0),S=hits.filter(h=>h.szi<0);const ln=L.reduce((s,h)=>s+h.ntl,0),sn=S.reduce((s,h)=>s+h.ntl,0);
+  const avgE=a=>{const q=a.reduce((s,h)=>s+Math.abs(h.szi),0);return q?a.reduce((s,h)=>s+h.entry*Math.abs(h.szi),0)/q:null};
+  const mark=hits[0]?.mark||coinPx[coin];
+  const lp=L.reduce((s,h)=>s+h.upnl,0),sp=S.reduce((s,h)=>s+h.upnl,0);
+  const wl=new Set(store.get('watch',[]).map(w=>w.addr));
+  $('#cnOut').innerHTML=`
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(coin)} · 상위 ${n}개 지갑 중 ${hits.length}개가 보유${final?'':' (스캔 중)'}</h2><span class="mono">${px(mark)}</span></div>
+${hits.length?`<div class="ls" style="margin:12px 0">${ln?`<div class="a" style="flex:${ln}">롱 ${L.length}명 · ${usd(ln)}</div>`:''}${sn?`<div class="b" style="flex:${sn}">숏 ${S.length}명 · ${usd(sn)}</div>`:''}</div>
+<div class="kpis"><div class="kpi"><div class="l">롱 평균 진입가</div><div class="v">${px(avgE(L))}</div><div class="small ${cls(lp)}">미실현 ${usd(lp,1)}</div></div>
+<div class="kpi"><div class="l">숏 평균 진입가</div><div class="v">${px(avgE(S))}</div><div class="small ${cls(sp)}">미실현 ${usd(sp,1)}</div></div>
+<div class="kpi"><div class="l">순 포지션</div><div class="v ${cls(ln-sn)}">${usd(ln-sn,1)}</div><div class="small mute">${ln>=sn?'고수익 지갑들이 롱 쪽':'고수익 지갑들이 숏 쪽'}</div></div></div>`:'<div class="empty">이 코인을 들고 있는 지갑이 아직 없습니다</div>'}
+${final&&hits.length?`<div class="row" style="margin-top:12px"><button id="cnSave" class="pri">상위 10개를 ${esc(coin)} 핵심 지갑으로 저장</button><span class="small mute">워치리스트에 ${esc(coin)} 태그로 들어가고 이후 변화가 이상 신호로 잡힙니다</span></div>`:''}
+</div>
+${hits.length?`<div class="card scroll"><table class="stack"><thead><tr><th>지갑</th><th>방향</th><th>가치</th><th>진입</th><th>청산가</th><th>미실현 PnL</th><th>지갑 누적 PnL</th><th>30일 PnL</th><th></th></tr></thead><tbody>
+${hits.slice(0,100).map((h,i)=>`<tr><td><a href="#lookup" data-look="${esc(h.w.addr)}" class="mono">${esc(short(h.w.addr))}</a>${h.w.name?`<span class="tag n">${esc(h.w.name)}</span>`:''}</td><td><span class="tag ${h.szi>0?'l':'s'}">${h.szi>0?'롱':'숏'} ${esc(h.lev)}x</span></td><td>${usd(h.ntl)}</td><td>${px(h.entry)}</td><td>${h.liq?px(h.liq):'–'}</td><td class="${cls(h.upnl)}">${usd(h.upnl,1)}</td><td class="${cls(h.w.allTime)}">${usd(h.w.allTime,1)}</td><td class="${cls(h.w.month)}">${usd(h.w.month,1)}</td><td>${wl.has(h.w.addr)?'<span class="small mute">감시 중</span>':`<button class="sm" data-add="${i}">+ 감시</button>`}</td></tr>`).join('')}
+</tbody></table></div>`:''}`;
+}
+$('#cnOut').addEventListener('click',e=>{
+  const look=e.target.closest('[data-look]');if(look){e.preventDefault();location.hash='#lookup';lookup(look.dataset.look);return}
+  const add=e.target.closest('[data-add]');if(add&&lastScan){const h=lastScan.hits[+add.dataset.add];addWatch(h.w.addr,h.w.name||'',[lastScan.coin]);add.outerHTML='<span class="small mute">감시 중</span>';return}
+  if(e.target.id==='cnSave'&&lastScan){lastScan.hits.slice(0,10).forEach(h=>addWatch(h.w.addr,h.w.name||'',[lastScan.coin]));toast(lastScan.coin+' 핵심 지갑 '+Math.min(10,lastScan.hits.length)+'개를 저장했습니다');renderScan(lastScan.coin,lastScan.hits,0,true)}
+});
+
+/* ---------- watchlist & monitoring ---------- */
+function addWatch(addr,label,coins){addr=addr.toLowerCase();const w=store.get('watch',[]);let x=w.find(v=>v.addr===addr);
+  if(!x){x={addr,label:label||'',coins:[]};w.push(x)}else if(label&&!x.label)x.label=label;
+  for(const c of coins)if(c&&!x.coins.includes(c))x.coins.push(c);store.set('watch',w);renderWatch()}
+$('#wForm').addEventListener('submit',e=>{e.preventDefault();const a=$('#wAddr').value.trim();if(!isAddr(a))return toast('올바른 주소가 아닙니다');
+  addWatch(a,$('#wLabel').value.trim(),$('#wCoins').value.split(',').map(normCoin).filter(Boolean));$('#wAddr').value=$('#wLabel').value=$('#wCoins').value=''});
+function settings(){return {chg:+$('#sChg').value/100,liq:+$('#sLiq').value/100,nw:+$('#sNew').value,pnl:+$('#sPnl').value}}
+['sChg','sLiq','sNew','sPnl'].forEach(id=>{const s=store.get('set',{});if(s[id]!=null)$('#'+id).value=s[id];$('#'+id).addEventListener('change',()=>{const s=store.get('set',{});s[id]=$('#'+id).value;store.set('set',s)})});
+let checking=false;
+async function checkAll(){
+  if(checking)return;const w=store.get('watch',[]);if(!w.length)return toast('워치리스트가 비어 있습니다');
+  checking=true;$('#wChk').disabled=true;$('#wChk').textContent='확인 중…';
+  const snap=store.get('snap',{}),S=settings(),evs=[];const now=Date.now();
+  try{await Promise.all(w.map(async x=>{
+    const ds=[...new Set(['','xyz',...x.coins.map(dexOf)])];
+    let st;try{st=await hlState(x.addr,ds)}catch(e){return}
+    const cur={};st.pos.forEach(p=>cur[p.coin]={szi:p.szi,ntl:p.ntl,entry:p.entry,liq:p.liq,mark:p.mark,lev:p.lev,upnl:p.upnl});
+    const prev=snap[x.addr];const name=x.label||short(x.addr);
+    if(prev){
+      const pp=prev.pos||{};const flags=prev.flags||{};const nf={};
+      for(const [c,p] of Object.entries(cur)){const o=pp[c];const side=p.szi>0?'롱':'숏';
+        if(!o){if(p.ntl>=S.nw)evs.push({t:now,a:x.addr,n:name,c,k:'new',m:`신규 ${side} 진입 ${usd(p.ntl)} @ ${px(p.entry)} (${p.lev}x)`})}
+        else if(Math.sign(o.szi)!==Math.sign(p.szi))evs.push({t:now,a:x.addr,n:name,c,k:p.szi>0?'up':'dn',m:`방향 전환 → ${side} ${usd(p.ntl)}`});
+        else{const r=Math.abs(p.szi)/Math.abs(o.szi)-1;if(r>=S.chg)evs.push({t:now,a:x.addr,n:name,c,k:p.szi>0?'up':'dn',m:`${side} 증액 +${(r*100).toFixed(0)}% → ${usd(p.ntl)}`});else if(r<=-S.chg)evs.push({t:now,a:x.addr,n:name,c,k:'',m:`${side} 감액 ${(r*100).toFixed(0)}% → ${usd(p.ntl)}`});
+          if(Math.abs(p.upnl-(o.upnl||0))>=S.pnl)evs.push({t:now,a:x.addr,n:name,c,k:p.upnl>o.upnl?'up':'dn',m:`미실현 손익 ${usd(p.upnl-o.upnl,1)} 변동 → ${usd(p.upnl,1)}`})}
+        if(p.liq&&p.mark){const d=Math.abs(p.mark-p.liq)/p.mark;if(d<=S.liq){nf[c]=1;if(!flags[c])evs.push({t:now,a:x.addr,n:name,c,k:'dn',m:`청산가 근접: ${px(p.liq)}까지 ${(d*100).toFixed(1)}% (${side} ${usd(p.ntl)})`})}}}
+      for(const [c,o] of Object.entries(pp))if(!cur[c]&&o.ntl>=S.nw/2)evs.push({t:now,a:x.addr,n:name,c,k:'',m:`${o.szi>0?'롱':'숏'} 포지션 종료 (이전 ${usd(o.ntl)})`});
+      snap[x.addr]={t:now,pos:cur,av:st.av,flags:nf};
+    }else snap[x.addr]={t:now,pos:cur,av:st.av,flags:{}};
+  }))}finally{checking=false;$('#wChk').disabled=false;$('#wChk').textContent='지금 확인'}
+  store.set('snap',snap);store.set('lastCheck',now);
+  if(evs.length){const all=evs.concat(store.get('events',[])).slice(0,400);store.set('events',all);
+    evs.slice(0,5).forEach(e=>{toast(`${e.n} · ${e.c}: ${e.m}`);try{if(window.Notification&&Notification.permission==='granted')new Notification(`${e.c} · ${e.n}`,{body:e.m})}catch(_){}});
+    if(!$('#v-watch').classList.contains('on')){unseen+=evs.length;badge()}}
+  renderWatch();
+}
+let unseen=0;function badge(){$('#badge').textContent=unseen?`새 신호 ${unseen}건`:'';document.title=(unseen?`(${unseen}) `:'')+'고래 지갑 레이더'}
+let timer=null;
+function setTimer(){clearInterval(timer);const m=+$('#wInt').value;store.set('int',m);if(m)timer=setInterval(checkAll,m*60000)}
+$('#wInt').value=String(store.get('int',0));$('#wInt').addEventListener('change',()=>{setTimer();if(+$('#wInt').value)checkAll()});
+$('#wChk').addEventListener('click',checkAll);
+$('#evClr').addEventListener('click',()=>{store.set('events',[]);renderWatch()});
+$('#evCoin').addEventListener('change',renderFeed);
+$('#nfBtn').addEventListener('click',async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'알림이 켜졌습니다':'알림이 허용되지 않았습니다')}catch(e){toast('이 환경에서는 브라우저 알림을 쓸 수 없습니다')}});
+$('#wExp').addEventListener('click',async()=>{const t=JSON.stringify(store.get('watch',[]),null,1);$('#wJson').value=t;try{await navigator.clipboard.writeText(t);toast('복사했습니다')}catch(e){toast('아래 칸의 내용을 직접 복사하세요')}});
+$('#wImp').addEventListener('click',()=>{try{const a=JSON.parse($('#wJson').value);a.forEach(x=>isAddr(x.addr)&&addWatch(x.addr,x.label||'',Array.isArray(x.coins)?x.coins:[]));toast('가져왔습니다')}catch(e){toast('JSON 형식이 올바르지 않습니다')}});
+function renderFeed(){
+  const f=$('#evCoin').value;const ev=store.get('events',[]).filter(e=>!f||e.c===f);
+  $('#feed').innerHTML=ev.length?ev.slice(0,150).map(e=>`<div class="ev ${e.k}"><b>${esc(e.c)}</b><time>${new Date(e.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</time><span style="grid-column:1/-1">${esc(e.m)}</span><a href="#lookup" data-look="${esc(e.a)}" class="small mute" style="grid-column:1/-1">${esc(e.n)}</a></div>`).join(''):'<div class="empty">아직 신호가 없습니다. 지금 확인을 두 번 이상 돌리거나 자동 감시를 켜 두세요.</div>';
+}
+function renderWatch(){
+  const w=store.get('watch',[]),snap=store.get('snap',{});const lc=store.get('lastCheck',0);
+  $('#wLast').textContent=lc?`마지막 확인 ${new Date(lc).toLocaleTimeString('ko-KR')} · 지갑 ${w.length}개`:`지갑 ${w.length}개 · 아직 확인 전`;
+  $('#wList').innerHTML=w.length?`<div class="scroll"><table class="stack"><thead><tr><th>지갑</th><th>관심 코인</th><th>계정가치</th><th>포지션</th><th></th></tr></thead><tbody>${w.map((x,i)=>{const s=snap[x.addr];const np=s?Object.keys(s.pos).length:null;return `<tr><td><input value="${esc(x.label)}" data-lbl="${i}" placeholder="${esc(short(x.addr))}" style="min-height:34px;padding:4px 8px;font-size:14px;width:11em"> <a href="#lookup" data-look="${esc(x.addr)}" class="small mute mono">${esc(short(x.addr))}</a></td><td>${x.coins.map(c=>`<span class="tag n">${esc(c)}</span>`).join('')||'<span class="mute">–</span>'}</td><td>${s?usd(s.av):'–'}</td><td>${np??'–'}</td><td><button class="sm" data-del="${i}" aria-label="삭제">삭제</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">코인별 핵심 지갑 탭에서 스캔한 뒤 저장하거나, 위에 직접 추가하세요.</div>';
+  // coin board
+  const coins={};for(const x of w){const s=snap[x.addr];for(const c of x.coins)coins[c]=coins[c]||[];if(s)for(const [c,p] of Object.entries(s.pos)){if(x.coins.length&&!x.coins.includes(c)&&p.ntl<1e6)continue;(coins[c]=coins[c]||[]).push({x,p})}}
+  const ents=Object.entries(coins).map(([c,a])=>[c,a,a.reduce((s,v)=>s+v.p.ntl,0)]).sort((a,b)=>b[2]-a[2]);
+  $('#wBoard').innerHTML=ents.length?`<div class="coinboard">${ents.slice(0,24).map(([c,a])=>{const L=a.filter(v=>v.p.szi>0),S=a.filter(v=>v.p.szi<0);const ln=L.reduce((s,v)=>s+v.p.ntl,0),sn=S.reduce((s,v)=>s+v.p.ntl,0);
+    return `<div class="cb"><h4><span>${esc(c)}</span><span class="small ${cls(ln-sn)}">순 ${usd(ln-sn,1)}</span></h4>${a.length?`<div class="ls" style="height:22px">${ln?`<div class="a" style="flex:${ln}">롱 ${L.length}</div>`:''}${sn?`<div class="b" style="flex:${sn}">숏 ${S.length}</div>`:''}</div><ul>${a.sort((p,q)=>q.p.ntl-p.p.ntl).slice(0,5).map(v=>`<li><span>${esc(v.x.label||short(v.x.addr))}</span><span class="${v.p.szi>0?'up':'dn'}">${v.p.szi>0?'롱':'숏'} ${usd(v.p.ntl)}</span></li>`).join('')}</ul>`:'<p class="small mute" style="margin:0">핵심 지갑 중 보유자 없음</p>'}</div>`}).join('')}</div>`:'<div class="empty">지갑을 추가하고 지금 확인을 누르면 코인별로 누가 어느 쪽에 있는지 보입니다.</div>';
+  const ev=store.get('events',[]);const cs=[...new Set(ev.map(e=>e.c))].sort();const cur=$('#evCoin').value;
+  $('#evCoin').innerHTML='<option value="">모든 코인</option>'+cs.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+  renderFeed();
+}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){const w=store.get('watch',[]);w.splice(+d.dataset.del,1);store.set('watch',w);renderWatch();return}
+  const l=e.target.closest('#wList [data-look],#feed [data-look]');if(l){e.preventDefault();location.hash='#lookup';lookup(l.dataset.look)}});
+document.addEventListener('change',e=>{const l=e.target.closest('[data-lbl]');if(l){const w=store.get('watch',[]);w[+l.dataset.lbl].label=l.value.trim();store.set('watch',w);renderWatch()}});
+
+/* ---------- start ---------- */
+route();setTimer();loadCoins();
+const last=store.get('last','');if(last){$('#lkAddr').value=last}
+if((location.hash||'#lookup')==='#lookup'&&last)lookup(last);
+}
+</script>
+</body>
+</html>
