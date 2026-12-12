@@ -170,7 +170,7 @@ label.f input,label.f select{min-width:0;width:100%}
 {
 const HL='https://api.hyperliquid.xyz/info';
 const LB='https://stats-data.hyperliquid.xyz/Mainnet/leaderboard';
-const CHAINS=[{id:'eth',name:'Ethereum',nat:'ETH'},{id:'base',name:'Base',nat:'ETH'},{id:'arbitrum',name:'Arbitrum',nat:'ETH'},{id:'optimism',name:'Optimism',nat:'ETH'},{id:'polygon',name:'Polygon',nat:'POL'}];
+const CHAINS=[{h:'eth.blockscout.com',name:'Ethereum',nat:'ETH'},{h:'base.blockscout.com',name:'Base',nat:'ETH'},{h:'arbitrum.blockscout.com',name:'Arbitrum',nat:'ETH'},{h:'explorer.optimism.io',name:'Optimism',nat:'ETH'},{h:'polygon.blockscout.com',name:'Polygon',nat:'POL'}];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isAddr=a=>/^0x[0-9a-fA-F]{40}$/.test(a);
@@ -182,16 +182,31 @@ function qty(v){const a=Math.abs(v);if(a>=1e6)return (v/1e6).toFixed(2)+'M';if(a
 const cls=v=>v>0?'up':v<0?'dn':'';
 const pct=v=>(v>0?'+':'')+(v*100).toFixed(2)+'%';
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),6000)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function fetchT(u,o={},ms=15000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal})}finally{clearTimeout(t)}}
 
 /* ---------- rate-limited Hyperliquid client ---------- */
-let active=0,lastAt=0;
-async function slot(){while(active>=3||Date.now()-lastAt<140){await new Promise(r=>setTimeout(r,60))}active++;lastAt=Date.now()}
+/* Hyperliquid allows 1200 weight per minute per IP; most calls here weigh 2 or 20 */
+const LIGHT=['clearinghouseState','spotClearinghouseState','allMids','l2Book'];
+const used=[],waiting=[];let inflight=0,pumpT=null;
+function spent(){const now=Date.now();while(used.length&&now-used[0][0]>60000)used.shift();return used.reduce((a,u)=>a+u[1],0)}
+function pump(){
+  while(waiting.length&&inflight<4){const w=waiting[0];
+    if(spent()+w.w>1000){if(!pumpT)pumpT=setTimeout(()=>{pumpT=null;pump()},Math.max(200,60050-(Date.now()-used[0][0])));return}
+    waiting.shift();inflight++;used.push([Date.now(),w.w]);w.go()}
+}
+const acquire=w=>new Promise(go=>{waiting.push({w,go});pump()});
+function release(){inflight--;pump()}
 async function info(body){
+  const w=LIGHT.includes(body.type)?2:20;
   for(let i=0;i<5;i++){
-    await slot();let r;
-    try{r=await fetch(HL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}finally{active--}
-    if(r.status===429){await new Promise(z=>setTimeout(z,1500*(i+1)));continue}
-    if(!r.ok)throw new Error('Hyperliquid '+r.status);return await r.json()}
+    await acquire(w);let r;
+    try{r=await fetchT(HL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},15000)}
+    catch(e){release();if(i<4){await sleep(1000);continue}throw e}
+    release();
+    if(r.status===429){await sleep(2000*(i+1));continue}
+    if(!r.ok)throw new Error('Hyperliquid '+r.status);
+    return await r.json()}
   throw new Error('Hyperliquid 요청 한도 초과, 잠시 후 다시 시도하세요')
 }
 let dexList=null;
@@ -215,7 +230,7 @@ async function hlState(addr,dexNames){
 let lbCache=null;
 async function leaderboard(){
   if(lbCache)return lbCache;
-  const r=await fetch(LB);if(!r.ok)throw new Error('리더보드 '+r.status);const j=await r.json();
+  const r=await fetchT(LB,{},30000);if(!r.ok)throw new Error('리더보드 '+r.status);const j=await r.json();
   lbCache=j.leaderboardRows.map(x=>{const w=Object.fromEntries(x.windowPerformances);return {addr:x.ethAddress.toLowerCase(),av:+x.accountValue,name:x.displayName,allTime:+w.allTime.pnl,month:+w.month.pnl,week:+w.week.pnl,day:+w.day.pnl}});
   return lbCache;
 }
@@ -226,11 +241,11 @@ async function evm(addr){
   const out=[];
   await Promise.all(CHAINS.map(async c=>{
     try{
-      const base=`https://${c.id}.blockscout.com/api/v2/addresses/${addr}`;
-      const a=await fetch(base).then(r=>r.ok?r.json():null);
+      const base=`https://${c.h}/api/v2/addresses/${addr}`;
+      const a=await fetchT(base,{},12000).then(r=>r.ok?r.json():null);
       if(a&&a.coin_balance){const amt=+a.coin_balance/1e18,rate=+a.exchange_rate||0;if(amt*rate>=1)out.push({chain:c.name,sym:c.nat,amt,usd:amt*rate,price:rate})}
       let url=base+'/tokens?type=ERC-20',pages=0;
-      while(url&&pages<3){const j=await fetch(url).then(r=>r.ok?r.json():null);if(!j)break;pages++;
+      while(url&&pages<2){const j=await fetchT(url,{},12000).then(r=>r.ok?r.json():null);if(!j)break;pages++;
         for(const it of j.items||[]){const t=it.token,rate=+t.exchange_rate;if(!rate)continue;const amt=+it.value/10**(+t.decimals||18),v=amt*rate;
           if(v<1)continue;if(t.circulating_market_cap&&v>+t.circulating_market_cap)continue;if(+t.holders_count<100)continue;if(t.reputation&&t.reputation!=='ok')continue;
           out.push({chain:c.name,sym:t.symbol||'?',name:t.name,amt,usd:v,price:rate})}
@@ -247,21 +262,31 @@ function route(){const v=(location.hash||'#lookup').slice(1);const ok=['lookup',
 addEventListener('hashchange',route);
 
 /* ---------- lookup view ---------- */
-let pnlData=null,pnlRange='perpAllTime';
+let pnlData=null,pnlRange='perpAllTime',lkSeq=0;
 async function lookup(addr){
   addr=addr.trim();if(!isAddr(addr)){$('#lkOut').innerHTML='<div class="card err">올바른 0x 주소(42자)가 아닙니다.</div>';return}
+  const seq=++lkSeq;
   store.set('last',addr);$('#lkAddr').value=addr;
-  $('#lkOut').innerHTML='<div class="card empty">불러오는 중… Hyperliquid 전체 마켓(HIP-3 포함)과 5개 체인을 조회합니다.</div>';
+  $('#lkOut').innerHTML='<div class="card empty">불러오는 중… Hyperliquid 전체 마켓(HIP-3 포함)을 조회합니다.</div>';
+  const evP=evm(addr);
   try{
-    const [hl,spot,sp,pf,ev]=await Promise.all([dexes().then(d=>hlState(addr,d)),info({type:'spotClearinghouseState',user:addr}),spotPrices(),info({type:'portfolio',user:addr}).catch(()=>null),evm(addr)]);
+    const [hl,spot,sp,pf]=await Promise.all([dexes().then(d=>hlState(addr,d)),info({type:'spotClearinghouseState',user:addr}),spotPrices(),info({type:'portfolio',user:addr}).catch(()=>null)]);
+    if(seq!==lkSeq)return;
     leaderboard().catch(()=>{});
     const spotRows=(spot.balances||[]).map(b=>{const p=sp[b.token];const amt=+b.total;return {sym:b.coin,amt,usd:p?amt*p:null,price:p,entry:+b.entryNtl}}).filter(b=>b.amt>0).sort((a,b)=>(b.usd||0)-(a.usd||0));
+    pnlData=pf?Object.fromEntries(pf):null;
+    const d={addr,hl,spotRows,ev:null};
+    renderLookup(d);
+    d.ev=await evP;if(seq!==lkSeq)return;
+    renderLookup(d);
+  }catch(e){if(seq===lkSeq)$('#lkOut').innerHTML=`<div class="card err">불러오지 못했습니다: ${esc(e.message)}</div>`}
+}
+function renderLookup({addr,hl,spotRows,ev}){
     const spotUsd=spotRows.reduce((s,b)=>s+(b.usd||0),0);
-    const evRows=ev.filter(x=>!x.err).sort((a,b)=>b.usd-a.usd);const evErr=ev.filter(x=>x.err).map(x=>x.chain);
+    const evRows=ev?ev.filter(x=>!x.err).sort((a,b)=>b.usd-a.usd):[];const evErr=ev?ev.filter(x=>x.err).map(x=>x.chain):[];
     const evUsd=evRows.reduce((s,b)=>s+b.usd,0);
     const total=hl.av+spotUsd+evUsd;const upnl=hl.pos.reduce((s,p)=>s+p.upnl,0);
     const longN=hl.pos.filter(p=>p.szi>0).reduce((s,p)=>s+p.ntl,0),shortN=hl.pos.filter(p=>p.szi<0).reduce((s,p)=>s+p.ntl,0);
-    pnlData=pf?Object.fromEntries(pf):null;
     const lb=lbFind(addr);const w=store.get('watch',[]).find(x=>x.addr===addr.toLowerCase());
     const alloc=[];if(hl.av>0)alloc.push({k:'HL 선물 계정',v:hl.av,c:''});
     spotRows.slice(0,6).forEach(b=>b.usd>0&&alloc.push({k:'HL 현물 · '+b.sym,v:b.usd,c:'c2'}));
@@ -275,7 +300,7 @@ async function lookup(addr){
 <div class="row" style="margin:0 0 10px;justify-content:space-between"><div><span class="mono" style="font-size:17px">${esc(addr)}</span>${w?`<span class="tag n">${esc(w.label||'워치')}</span>`:''}${lb&&lb.name?`<span class="tag n">${esc(lb.name)}</span>`:''}</div>
 <div class="row small"><a href="https://hypurrscan.io/address/${esc(addr)}" target="_blank" rel="noopener">Hypurrscan</a><a href="https://debank.com/profile/${esc(addr)}" target="_blank" rel="noopener">DeBank</a><a href="https://eth.blockscout.com/address/${esc(addr)}" target="_blank" rel="noopener">Blockscout</a></div></div>
 <div class="kpis" style="margin-bottom:14px">
-<div class="kpi big"><div class="l">총 자산 (확인된 것)</div><div class="v">${usd(total)}</div><div class="small mute">HL 선물 ${usd(hl.av)} · HL 현물 ${usd(spotUsd)} · 온체인 ${usd(evUsd)}</div></div>
+<div class="kpi big"><div class="l">총 자산 (확인된 것)</div><div class="v">${usd(total)}</div><div class="small mute">HL 선물 ${usd(hl.av)} · HL 현물 ${usd(spotUsd)} · 온체인 ${ev?usd(evUsd):'불러오는 중…'}</div></div>
 <div class="kpi"><div class="l">미실현 손익</div><div class="v ${cls(upnl)}">${usd(upnl,1)}</div></div>
 <div class="kpi"><div class="l">포지션 규모 / 레버리지</div><div class="v">${usd(hl.ntl)}</div><div class="small mute">${hl.av>0?(hl.ntl/hl.av).toFixed(2)+'x 실효 레버리지':'–'}</div></div>
 <div class="kpi"><div class="l">누적 손익 (HL 선물)</div><div class="v ${cls(lastPnl('perpAllTime'))}">${usd(lastPnl('perpAllTime'),1)}</div><div class="small mute">30일 ${usd(lastPnl('perpMonth'),1)}</div></div>
@@ -292,12 +317,11 @@ ${pos.map(p=>{const d=p.liq&&p.mark?Math.abs(p.mark-p.liq)/p.mark:null;return `<
 ${chainRows.length>1?`<h3 style="margin-top:16px">체인별</h3><div class="alloc">${chainRows.map(([k,v])=>`<div class="al"><span>${esc(k)}</span><span class="tr"><i class="c1" style="width:${(v/chainRows[0][1]*100).toFixed(1)}%"></i></span><span>${usd(v)}</span></div>`).join('')}</div>`:''}</div>
 </div>
 ${spotRows.length?`<div class="card"><h2>Hyperliquid 현물 ${spotRows.length}</h2><div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>수량</th><th>가격</th><th>가치</th><th>매수원가</th></tr></thead><tbody>${spotRows.slice(0,40).map(b=>`<tr><td><b>${esc(b.sym)}</b></td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td><td class="mute">${b.entry?usd(b.entry):'–'}</td></tr>`).join('')}</tbody></table></div></div>`:''}
-<div class="card"><h2>온체인 토큰 (EVM) ${evRows.length}</h2>${evErr.length?`<p class="err">조회 실패: ${esc(evErr.join(', '))}</p>`:''}
-${evRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>체인</th><th>수량</th><th>가격</th><th>가치</th></tr></thead><tbody>${evRows.slice(0,60).map(b=>`<tr><td><b>${esc(b.sym)}</b> <span class="small mute">${esc(b.name||'')}</span></td><td>${esc(b.chain)}</td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">$1 이상 토큰이 없습니다</div>'}
+<div class="card"><h2>온체인 토큰 (EVM) ${ev?evRows.length:''}</h2>${evErr.length?`<p class="err">응답이 없거나 일부만 불러온 체인: ${esc(evErr.join(', '))}</p>`:''}
+${!ev?'<div class="empty">5개 체인 잔고를 불러오는 중이에요. 체인에 따라 30초 정도 걸릴 수 있어요.</div>':evRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>체인</th><th>수량</th><th>가격</th><th>가치</th></tr></thead><tbody>${evRows.slice(0,60).map(b=>`<tr><td><b>${esc(b.sym)}</b> <span class="small mute">${esc(b.name||'')}</span></td><td>${esc(b.chain)}</td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">$1 이상 토큰이 없습니다</div>'}
 <p class="small mute" style="margin:8px 0 0">시세가 없는 토큰과 스팸 의심 토큰은 제외했습니다. 디파이 예치·LP 포지션은 포함되지 않습니다.</p></div>`;
     $('#pnlSeg').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;pnlRange=k;document.querySelectorAll('#pnlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));drawPnl()});
     drawPnl();
-  }catch(e){$('#lkOut').innerHTML=`<div class="card err">불러오지 못했습니다: ${esc(e.message)}</div>`}
 }
 function lastPnl(k){const h=pnlData?.[k]?.pnlHistory;return h&&h.length?+h[h.length-1][1]:null}
 function drawPnl(){
@@ -354,7 +378,7 @@ $('#cnBtn').addEventListener('click',async()=>{
 });
 let lastScan=null;
 function renderScan(coin,hits,n,final){
-  hits.sort((a,b)=>b.ntl-a.ntl);lastScan={coin,hits};
+  hits.sort((a,b)=>b.ntl-a.ntl);lastScan={coin,hits,n};
   const L=hits.filter(h=>h.szi>0),S=hits.filter(h=>h.szi<0);const ln=L.reduce((s,h)=>s+h.ntl,0),sn=S.reduce((s,h)=>s+h.ntl,0);
   const avgE=a=>{const q=a.reduce((s,h)=>s+Math.abs(h.szi),0);return q?a.reduce((s,h)=>s+h.entry*Math.abs(h.szi),0)/q:null};
   const mark=hits[0]?.mark||coinPx[coin];
@@ -375,7 +399,7 @@ ${hits.slice(0,100).map((h,i)=>`<tr><td><a href="#lookup" data-look="${esc(h.w.a
 $('#cnOut').addEventListener('click',e=>{
   const look=e.target.closest('[data-look]');if(look){e.preventDefault();location.hash='#lookup';lookup(look.dataset.look);return}
   const add=e.target.closest('[data-add]');if(add&&lastScan){const h=lastScan.hits[+add.dataset.add];addWatch(h.w.addr,h.w.name||'',[lastScan.coin]);add.outerHTML='<span class="small mute">감시 중</span>';return}
-  if(e.target.id==='cnSave'&&lastScan){lastScan.hits.slice(0,10).forEach(h=>addWatch(h.w.addr,h.w.name||'',[lastScan.coin]));toast(lastScan.coin+' 핵심 지갑 '+Math.min(10,lastScan.hits.length)+'개를 저장했습니다');renderScan(lastScan.coin,lastScan.hits,0,true)}
+  if(e.target.id==='cnSave'&&lastScan){lastScan.hits.slice(0,10).forEach(h=>addWatch(h.w.addr,h.w.name||'',[lastScan.coin]));toast(lastScan.coin+' 핵심 지갑 '+Math.min(10,lastScan.hits.length)+'개를 저장했습니다');renderScan(lastScan.coin,lastScan.hits,lastScan.n,true)}
 });
 
 /* ---------- watchlist & monitoring ---------- */
