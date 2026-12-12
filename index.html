@@ -239,18 +239,18 @@ const lbFind=a=>lbCache?lbCache.find(x=>x.addr===a.toLowerCase()):null;
 /* ---------- EVM via Blockscout ---------- */
 async function evm(addr){
   const out=[];
+  const add=(c,it)=>{const t=it.token,rate=+t.exchange_rate;if(!rate)return;const amt=+it.value/10**(+t.decimals||18),v=amt*rate;
+    if(v<1)return;if(t.circulating_market_cap&&v>+t.circulating_market_cap)return;if(+t.holders_count<100)return;if(t.reputation&&t.reputation!=='ok')return;
+    out.push({chain:c.name,sym:t.symbol||'?',name:t.name,amt,usd:v,price:rate})};
   await Promise.all(CHAINS.map(async c=>{
-    try{
-      const base=`https://${c.h}/api/v2/addresses/${addr}`;
-      const a=await fetchT(base,{},12000).then(r=>r.ok?r.json():null);
-      if(a&&a.coin_balance){const amt=+a.coin_balance/1e18,rate=+a.exchange_rate||0;if(amt*rate>=1)out.push({chain:c.name,sym:c.nat,amt,usd:amt*rate,price:rate})}
-      let url=base+'/tokens?type=ERC-20',pages=0;
-      while(url&&pages<2){const j=await fetchT(url,{},12000).then(r=>r.ok?r.json():null);if(!j)break;pages++;
-        for(const it of j.items||[]){const t=it.token,rate=+t.exchange_rate;if(!rate)continue;const amt=+it.value/10**(+t.decimals||18),v=amt*rate;
-          if(v<1)continue;if(t.circulating_market_cap&&v>+t.circulating_market_cap)continue;if(+t.holders_count<100)continue;if(t.reputation&&t.reputation!=='ok')continue;
-          out.push({chain:c.name,sym:t.symbol||'?',name:t.name,amt,usd:v,price:rate})}
-        url=j.next_page_params?base+'/tokens?type=ERC-20&'+new URLSearchParams(j.next_page_params):null}
-    }catch(e){out.push({chain:c.name,err:true})}
+    const base=`https://${c.h}/api/v2/addresses/${addr}`;let ok=true;
+    const nat=fetchT(base,{},25000).then(r=>r.ok?r.json():null).then(a=>{
+      if(a&&a.coin_balance){const amt=+a.coin_balance/1e18,rate=+a.exchange_rate||0;if(amt*rate>=1)out.push({chain:c.name,sym:c.nat,amt,usd:amt*rate,price:rate})}}).catch(()=>{ok=false});
+    const tok=(async()=>{let url=base+'/tokens?type=ERC-20',pages=0;
+      while(url&&pages<2){const j=await fetchT(url,{},25000).then(r=>r.ok?r.json():null);if(!j)break;pages++;
+        for(const it of j.items||[])add(c,it);
+        url=j.next_page_params?base+'/tokens?type=ERC-20&'+new URLSearchParams(j.next_page_params):null}})().catch(()=>{ok=false});
+    await Promise.all([nat,tok]);if(!ok)out.push({chain:c.name,err:true});
   }));
   return out;
 }
@@ -318,7 +318,7 @@ ${chainRows.length>1?`<h3 style="margin-top:16px">체인별</h3><div class="allo
 </div>
 ${spotRows.length?`<div class="card"><h2>Hyperliquid 현물 ${spotRows.length}</h2><div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>수량</th><th>가격</th><th>가치</th><th>매수원가</th></tr></thead><tbody>${spotRows.slice(0,40).map(b=>`<tr><td><b>${esc(b.sym)}</b></td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td><td class="mute">${b.entry?usd(b.entry):'–'}</td></tr>`).join('')}</tbody></table></div></div>`:''}
 <div class="card"><h2>온체인 토큰 (EVM) ${ev?evRows.length:''}</h2>${evErr.length?`<p class="err">응답이 없거나 일부만 불러온 체인: ${esc(evErr.join(', '))}</p>`:''}
-${!ev?'<div class="empty">5개 체인 잔고를 불러오는 중이에요. 체인에 따라 30초 정도 걸릴 수 있어요.</div>':evRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>체인</th><th>수량</th><th>가격</th><th>가치</th></tr></thead><tbody>${evRows.slice(0,60).map(b=>`<tr><td><b>${esc(b.sym)}</b> <span class="small mute">${esc(b.name||'')}</span></td><td>${esc(b.chain)}</td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">$1 이상 토큰이 없습니다</div>'}
+${!ev?'<div class="empty">5개 체인 잔고를 불러오는 중이에요. 체인에 따라 30초 넘게 걸릴 수 있어요.</div>':evRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>체인</th><th>수량</th><th>가격</th><th>가치</th></tr></thead><tbody>${evRows.slice(0,60).map(b=>`<tr><td><b>${esc(b.sym)}</b> <span class="small mute">${esc(b.name||'')}</span></td><td>${esc(b.chain)}</td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">$1 이상 토큰이 없습니다</div>'}
 <p class="small mute" style="margin:8px 0 0">시세가 없는 토큰과 스팸 의심 토큰은 제외했습니다. 디파이 예치·LP 포지션은 포함되지 않습니다.</p></div>`;
     $('#pnlSeg').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;pnlRange=k;document.querySelectorAll('#pnlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));drawPnl()});
     drawPnl();
