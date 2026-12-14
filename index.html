@@ -754,18 +754,39 @@ const ZERO='0x0000000000000000000000000000000000000000';
 const FLEX={shell:'$SHELL\nCA: 0xf2c88757f8d03634671208935974b60a2a28bdb3\n0x18a150f1d95b486e55dcb9541a52f6b5e6bff1dd',
   ygg:'$YGG\n0xe964d9b2de41eb24a148b6998f7afbb88aa809c1\n0x24623ed05a895af115cb8ecfb89d1fd2f8c390a2'};
 
-let epT=0;
+let epT=0,epDown=0;
 async function ep(path){
-  for(let i=0;;i++){
-    const w=Math.max(0,epT+650-Date.now());epT=Date.now()+w;if(w)await sleep(w);
-    let r=null,j=null;
-    try{r=await fetchT('https://api.ethplorer.io'+path+(path.includes('?')?'&':'?')+'apiKey=freekey',{},20000);j=await r.json()}catch(e){}
+  if(Date.now()<epDown)throw new Error('Ethplorer 무료 조회 한도에 걸린 것 같아요. 1~2분 뒤 다시 해 주세요.');
+  for(let i=0;i<3;i++){
+    const w=Math.max(0,epT+700-Date.now());epT=Date.now()+w;if(w)await sleep(w);
+    let j=null;
+    try{const r=await fetchT('https://api.ethplorer.io'+path+(path.includes('?')?'&':'?')+'apiKey=freekey',{},20000);j=await r.json()}catch(e){}
     if(j&&!j.error)return j;
-    const lim=!!r&&(r.status===429||/limit|too many/i.test(j?.error?.message||''));
-    if((lim||!j)&&i<3){await sleep(lim?3000*(i+1):1200);continue}
-    throw new Error(lim?'Ethplorer 무료 조회 한도에 걸렸어요. 1~2분 뒤 다시 해 주세요.':'Ethplorer: '+(j?.error?.message||'응답이 없어요'));
+    if(j&&j.error&&!/limit|too many/i.test(j.error.message||''))throw new Error('Ethplorer: '+j.error.message);
+    if(i<2)await sleep(2000*(i+1));
   }
+  epDown=Date.now()+6e4;
+  throw new Error('Ethplorer 무료 조회 한도에 걸린 것 같아요. 1~2분 뒤 다시 해 주세요.');
 }
+/* public JSON-RPC for balances, nonce, contract code: one batched call per lookup */
+const RPC={eth:'https://ethereum-rpc.publicnode.com',base:'https://base-rpc.publicnode.com',arb:'https://arbitrum-one-rpc.publicnode.com',op:'https://optimism-rpc.publicnode.com',pol:'https://polygon-bor-rpc.publicnode.com'};
+const STB={eth:['0xdac17f958d2ee523a2206206994597c13d831ec7','0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'],base:['0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'],arb:['0xaf88d065e77c8cc2239327c5edb3a432268e5831','0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9'],op:['0x0b2c639c533813f4aa9d7837caf62653d097ff85','0x94b008aa00579c1307b0ef2c499ad98a8ce58e58'],pol:['0x3c499c542cef5e3811e1192ce70d8cc03d5c3359','0xc2132d05d31c914a87c6611c10748aeb04b58e8f']};
+async function rpcBatch(ck,calls){
+  const out=new Array(calls.length).fill(null);
+  for(let i=0;i<calls.length;i+=20){
+    const chunk=calls.slice(i,i+20).map((c,k)=>({jsonrpc:'2.0',id:i+k,method:c.method,params:c.params}));
+    for(let tr=0;tr<3;tr++){
+      try{const r=await fetchT(RPC[ck],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(chunk)},15000);const j=await r.json();
+        if(Array.isArray(j)){for(const x of j)if(x&&x.result!=null)out[x.id]=x.result;break}}catch(e){}
+      await sleep(800*(tr+1));
+    }
+  }
+  return out;
+}
+const hexNum=h=>{try{return h&&h!=='0x'?Number(BigInt(h)):0}catch(e){return 0}};
+const balData=a=>'0x70a08231'+a.slice(2).padStart(64,'0');
+const flCache=new Map();
+function cached(k,fn){const c=flCache.get(k);if(c&&Date.now()-c.t<6e5)return c.p;const p=fn();flCache.set(k,{t:Date.now(),p});p.catch(()=>flCache.delete(k));return p}
 async function bsq(host,path){
   for(let i=0;i<3;i++){
     try{const r=await fetchT(`https://${host}/api/v2${path}`,{},20000);if(r.ok)return await r.json();if(r.status===404)return null}catch(e){}
@@ -790,10 +811,14 @@ function flParse(txt){
   return {addrs,sym,ca,chains};
 }
 
-async function flIsToken(ck,a){
-  if(ck==='eth'){const j=await ep('/getTokenInfo/'+a).catch(()=>null);return !!(j&&j.decimals!=null&&j.symbol)}
-  const j=await bsq(FLC[ck].bs,'/tokens/'+a).catch(()=>null);return !!(j&&j.decimals!=null);
+async function flTokMeta(ck,T){
+  const r=await rpcBatch(ck,[{method:'eth_call',params:[{to:T,data:'0x313ce567'},'latest']},{method:'eth_call',params:[{to:T,data:'0x95d89b41'},'latest']}]);
+  const dec=r[0]&&r[0]!=='0x'?hexNum(r[0]):null;let sym=null;
+  try{const h=(r[1]||'').slice(2),bytes=x=>new TextDecoder().decode(Uint8Array.from((x.match(/../g)||[]).map(c=>parseInt(c,16)).filter(Boolean)));
+    if(h.length>=192)sym=bytes(h.slice(128,128+parseInt(h.slice(64,128),16)*2));else if(h.length===64)sym=bytes(h)}catch(e){}
+  return {dec:dec!=null&&dec<=36?dec:null,sym:sym||null};
 }
+async function flIsToken(ck,a){const m=await flTokMeta(ck,a).catch(()=>({}));return m.dec!=null}
 async function flToken(ck,P,stat){
   const C=FLC[ck];let T=P.ca,coin=null;
   if(!T&&P.sym){
@@ -807,50 +832,40 @@ async function flToken(ck,P,stat){
   if(!coin)coin=await cg(`/coins/${C.cg}/contract/${T}`);
   const md=coin?.market_data||{};
   const t={addr:T,dec:null,sym:(coin?.symbol||P.sym||'?').toUpperCase(),name:coin?.name||'',holders:null,price:md.current_price?.usd??null,chg:md.price_change_percentage_24h??null,mcap:md.market_cap?.usd||null,vol:md.total_volume?.usd||null,cgId:coin?.id||null};
-  const dp=coin?.detail_platforms?.[C.cg]?.decimal_place;if(dp!=null)t.dec=+dp;
-  if(ck==='eth'){const j=await ep('/getTokenInfo/'+T).catch(()=>null);
-    if(j){if(t.dec==null)t.dec=+j.decimals;t.sym=(j.symbol||t.sym).toUpperCase();t.name=t.name||j.name||'';t.holders=j.holdersCount??null;const p=j.price||{};if(t.price==null&&p.rate)t.price=+p.rate;if(!t.mcap&&p.marketCapUsd)t.mcap=+p.marketCapUsd;if(!t.vol&&p.volume24h)t.vol=+p.volume24h;if(t.chg==null&&p.diff!=null)t.chg=+p.diff}}
-  else{const j=await bsq(C.bs,'/tokens/'+T).catch(()=>null);
-    if(j){if(t.dec==null)t.dec=+j.decimals;t.sym=(j.symbol||t.sym).toUpperCase();t.name=t.name||j.name||'';t.holders=+(j.holders_count??j.holders)||null;if(t.price==null&&j.exchange_rate)t.price=+j.exchange_rate;if(!t.mcap&&j.circulating_market_cap)t.mcap=+j.circulating_market_cap;if(!t.vol&&j.volume_24h)t.vol=+j.volume_24h}}
-  if(t.dec==null||isNaN(t.dec))throw new Error('토큰 정보를 읽지 못했어요. 잠시 뒤 다시 해 주세요.');
+  const dp=coin?.detail_platforms?.[C.cg]?.decimal_place;if(dp!=null&&dp!=='')t.dec=+dp;
+  if(t.dec==null||!coin){const m=await flTokMeta(ck,T);if(t.dec==null)t.dec=m.dec;if(!coin&&m.sym)t.sym=m.sym.toUpperCase()}
+  if(ck!=='eth'&&t.price==null){const j=await bsq(C.bs,'/tokens/'+T).catch(()=>null);
+    if(j){t.holders=+(j.holders_count??j.holders)||null;if(j.exchange_rate)t.price=+j.exchange_rate;if(!t.mcap&&j.circulating_market_cap)t.mcap=+j.circulating_market_cap;if(!t.vol&&j.volume_24h)t.vol=+j.volume_24h;t.name=t.name||j.name||''}}
+  if(t.dec==null||isNaN(t.dec))throw new Error('토큰 정보를 읽지 못했어요. 컨트랙트 주소와 체인이 맞는지 확인해 주세요.');
   return t;
 }
 
-async function flFetch(ck,tok,a){
-  let ops=[],trunc=false;const tags={};
-  if(ck==='eth'){
-    const h=await ep(`/getAddressHistory/${a}?token=${tok.addr}&type=transfer&limit=100`);
-    const raw=h.operations||[];trunc=raw.length>=100;
-    ops=raw.map(o=>({t:o.timestamp*1e3,h:o.transactionHash,from:(o.from||'').toLowerCase(),to:(o.to||'').toLowerCase(),amt:Number(o.value)/10**tok.dec}));
-  }else{
-    const C=FLC[ck];let q=`/addresses/${a}/token-transfers?type=ERC-20&token=${tok.addr}`,pages=0;
-    while(q&&pages<3){const j=await bsq(C.bs,q);if(!j)break;pages++;
-      for(const i of j.items||[]){const f=i.from?.hash?.toLowerCase(),t=i.to?.hash?.toLowerCase();if(!f||!t)continue;
-        for(const x of [i.from,i.to]){const nm=(x.metadata?.tags||[]).map(g=>g.name)[0]||x.name;if(nm)tags[x.hash.toLowerCase()]=nm}
-        ops.push({t:Date.parse(i.timestamp),h:i.transaction_hash||i.tx_hash,from:f,to:t,amt:Number(i.total?.value||0)/10**tok.dec})}
-      q=j.next_page_params?`/addresses/${a}/token-transfers?type=ERC-20&token=${tok.addr}&`+new URLSearchParams(j.next_page_params):null}
-    trunc=!!q;
-  }
+function flFetch(ck,tok,a){
+  return cached(ck+a+tok.addr,async()=>{
+    if(ck!=='eth')return flFetchBs(ck,tok,a);
+    try{const h=await ep(`/getAddressHistory/${a}?token=${tok.addr}&type=transfer&limit=100`);const raw=h.operations||[];
+      return {ops:raw.map(o=>({t:o.timestamp*1e3,h:o.transactionHash,from:(o.from||'').toLowerCase(),to:(o.to||'').toLowerCase(),amt:Number(o.value)/10**tok.dec})).sort((x,y)=>y.t-x.t),trunc:raw.length>=100,tags:{},src:'Ethplorer'}}
+    catch(e){try{return await flFetchBs(ck,tok,a)}catch(e2){throw e}}
+  });
+}
+async function flFetchBs(ck,tok,a){
+  const C=FLC[ck],ops=[],tags={};let q=`/addresses/${a}/token-transfers?type=ERC-20&token=${tok.addr}`,pages=0;
+  while(q&&pages<3){const j=await bsq(C.bs,q);if(!j)break;pages++;
+    for(const i of j.items||[]){const f=i.from?.hash?.toLowerCase(),t=i.to?.hash?.toLowerCase();if(!f||!t)continue;
+      for(const x of [i.from,i.to]){const nm=(x.metadata?.tags||[]).map(g=>g.name)[0]||x.name;if(nm)tags[x.hash.toLowerCase()]=nm}
+      ops.push({t:Date.parse(i.timestamp),h:i.transaction_hash||i.tx_hash,from:f,to:t,amt:Number(i.total?.value||0)/10**tok.dec})}
+    q=j.next_page_params?`/addresses/${a}/token-transfers?type=ERC-20&token=${tok.addr}&`+new URLSearchParams(j.next_page_params):null}
   ops.sort((x,y)=>y.t-x.t);
-  return {ops,trunc,tags};
+  return {ops,trunc:!!q,tags,src:'Blockscout'};
 }
-async function flAcct(ck,tok,a){
-  if(ck==='eth'){
-    const j=await ep('/getAddressInfo/'+a);const toks=j.tokens||[];let stab=0,bal=null;
-    for(const t of toks){const ti=t.tokenInfo||{};const q=Number(t.rawBalance??t.balance??0)/10**(+ti.decimals||0);
-      if((ti.address||'').toLowerCase()===tok.addr)bal=q;const r=ti.price&&+ti.price.rate;if(r&&STABLE.test(ti.symbol||''))stab+=q*r}
-    if(bal==null&&toks.length<100)bal=0;
-    return {a,eth:+(j.ETH?.balance||0),contract:!!j.contractInfo,nTok:toks.length,bal,stab,tag:null};
-  }
-  const C=FLC[ck];
-  const [x,tk]=await Promise.all([bsq(C.bs,'/addresses/'+a).catch(()=>null),bsq(C.bs,`/addresses/${a}/tokens?type=ERC-20`).catch(()=>null)]);
-  let stab=0,bal=null;const items=tk?.items||[];
-  for(const it of items){const t=it.token||{};const q=Number(it.value||0)/10**(+t.decimals||0);
-    if((t.address_hash||t.address||'').toLowerCase()===tok.addr)bal=q;const r=+t.exchange_rate||0;if(r&&STABLE.test(t.symbol||''))stab+=q*r}
-  if(bal==null&&tk&&!tk.next_page_params)bal=0;
-  return {a,eth:x?.coin_balance?Number(x.coin_balance)/1e18:0,contract:!!x?.is_contract,nTok:items.length+(tk?.next_page_params?50:0),bal,stab,tag:(x?.metadata?.tags||[]).map(g=>g.name)[0]||x?.name||null};
+async function flAccts(ck,tok,addrs){
+  const S=STB[ck]||[],per=4+S.length,calls=[];
+  for(const a of addrs){calls.push({method:'eth_getBalance',params:[a,'latest']},{method:'eth_getTransactionCount',params:[a,'latest']},{method:'eth_getCode',params:[a,'latest']},{method:'eth_call',params:[{to:tok.addr,data:balData(a)},'latest']});for(const x of S)calls.push({method:'eth_call',params:[{to:x,data:balData(a)},'latest']})}
+  const r=await rpcBatch(ck,calls),m=new Map();
+  addrs.forEach((a,i)=>{const o=i*per;if(r[o]==null&&r[o+1]==null)return;const code=r[o+2]||'0x';
+    m.set(a,{a,eth:hexNum(r[o])/1e18,nonce:hexNum(r[o+1]),contract:code!=='0x'&&!/^0xef0100/i.test(code),bal:r[o+3]!=null?hexNum(r[o+3])/10**tok.dec:null,stab:S.reduce((t,_,k)=>t+hexNum(r[o+4+k])/1e6,0)})});
+  return m;
 }
-
 /* drop zero-value transfers and address-poisoning dust; flag small test transfers that precede a big one */
 function flClean(ops,self){
   const real=ops.filter(o=>o.amt>0),zero=ops.length-real.length,max=Math.max(0,...real.map(o=>o.amt));
@@ -878,12 +893,12 @@ function flPeriodic(list){
 function flKind(a,ACC,TAGS){
   if(a===ZERO)return {k:'zero'};
   if(CEX[a])return {k:'cex',name:CEX[a]};
-  const acc=ACC.get(a),tag=acc?.tag||TAGS[a]||null;
+  const acc=ACC.get(a),tag=TAGS[a]||null;
   if(tag&&CEXRE.test(tag))return {k:'cex',name:tag};
   if(!acc)return {k:'?'};
-  if(!acc.contract&&acc.nTok>=60&&(acc.eth>=50||acc.stab>=1e6))return {k:'cex',name:null};
   if(acc.contract)return {k:'contract',name:tag};
-  if(acc.eth<.002&&acc.nTok<=3)return {k:'fresh'};
+  if(acc.nonce>=100000||(acc.nonce>=2000&&(acc.eth>=500||acc.stab>=5e6)))return {k:'cex',name:null};
+  if(acc.nonce===0&&acc.eth<.002)return {k:'fresh'};
   return {k:'wallet',name:tag};
 }
 const kindTxt=k=>k.k==='cex'?(k.name?`거래소 ${k.name}`:'거래소·기관형 지갑(추정)'):k.k==='contract'?'컨트랙트':k.k==='fresh'?'새 지갑':k.k==='zero'?'발행·소각':'';
@@ -909,7 +924,7 @@ function flHop(a,ops,K,acc){
   return {fan:new Set(outs.map(o=>o.to)).size,toCex:outs.filter(o=>K(o.to).k==='cex').reduce((s,o)=>s+o.amt,0),hold:!!lastIn&&!outs.some(o=>o.t>lastIn.t),gas0:acc?acc.eth<.002:false};
 }
 const fmtDay=t=>{const d=new Date(t),y=d.getFullYear();return (y!==new Date().getFullYear()?y+'년 ':'')+(d.getMonth()+1)+'월 '+d.getDate()+'일'};
-const fmtDT=t=>{const d=new Date(t),y=d.getFullYear();return (y!==new Date().getFullYear()?(y%100)+'.':'')+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const fmtDT=t=>{const d=new Date(t),y=d.getFullYear(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return (y!==new Date().getFullYear()?`${y%100}.${d.getMonth()+1}.${d.getDate()}`:`${d.getMonth()+1}/${d.getDate()}`)+' '+hm};
 const hrs=h=>h<1?'1시간':h<24?Math.ceil(h)+'시간':Math.round(h/24)+'일';
 const medOf=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
 const pAt=(P,t)=>{let b=null;for(const p of P){if(p[0]<=t)b=p;else break}return b?b[1]:null};
@@ -922,6 +937,7 @@ function flSize(amt,tok){
 
 function flVerdict(w,A,X){
   const S=esc(X.tok.sym),me=X.K(w.a),acc=w.acct,who=X.who,V={dir:'neu',role:'',title:'',why:[],next:[],amt:0};
+  if(w.err){V.role='err';V.title='전송 기록을 불러오지 못했어요';V.why.push(esc(w.err));return V}
   if(!A.asc.length){V.role='none';V.title='이 체인에는 이 토큰 기록이 없어요';V.why.push(`${FLC[X.ck].name}에서는 이 지갑의 ${S} 전송이 보이지 않아요. 다른 체인 지갑이면 체인을 바꿔 보세요.`);return V}
   if(me.k==='cex'){V.role='cex';V.title='거래소 지갑';V.why.push(`거래소나 기관 지갑으로 보여요(${esc(kindTxt(me))}). 개인의 매집이나 매도로 해석하지 않아요.`);return V}
   const hopTxt=a=>{const h=X.hops[a];if(!h)return null;
@@ -959,7 +975,7 @@ function flVerdict(w,A,X){
     const g=new Map();for(const o of A.cexIn)if(!o.test){const x=g.get(o.from)||{v:0,t:o.t};x.v+=o.amt;x.t=Math.max(x.t,o.t);g.set(o.from,x)}
     for(const [a,x] of g)V.why.push(`${fmtDT(x.t)}에 ${who(a)}에서 ${qty(x.v)} ${S} 물량을 출금해 갔어요.`);
     if(A.cexIn.some(o=>o.test))V.why.push('본 전송 전에 소액 테스트 전송을 먼저 했어요. 사람이 직접 옮긴 모양새예요.');
-    if(acc&&acc.eth<.002)V.why.push(`이 지갑은 ${FLC[X.ck].nat} 잔고가 0이라 가스비를 받기 전엔 토큰을 못 움직여요.`+(acc.nTok<=2?` ${S} 말고는 든 게 거의 없는 새 지갑이라 장기 보관용으로 빼 간 모양새예요.`:''));
+    if(acc&&acc.eth<.002)V.why.push(`이 지갑은 ${FLC[X.ck].nat} 잔고가 0이라 가스비를 받기 전엔 토큰을 못 움직여요.`+(acc.nonce===0?' 한 번도 거래를 보낸 적 없는 새 지갑이라 장기 보관용으로 빼 간 모양새예요.':''));
     const c=since(A.cexIn.at(-1).t);if(c!=null)V.why.push(`출금 뒤 가격 변화는 ${pct(c)}예요.`);
     V.why.push('그날 산 물량인지, 원래 거래소에 두던 물량을 옮긴 건지는 온체인으로 구분되지 않아요.');
     if(!A.holding)V.why.push(`출금 뒤 다시 옮겼어요. 보낸 곳(누적): ${dstLine()}.`);
@@ -1015,32 +1031,30 @@ async function flRun(){
     if(!ws.length)throw new Error('지갑 주소를 하나 이상 넣어 주세요.');
     if(all.length>4)notes.push('지갑은 앞의 4개까지만 봤어요.');
     const pricesP=cg(tok.cgId?`/coins/${tok.cgId}/market_chart?vs_currency=usd&days=365&interval=daily`:`/coins/${C.cg}/contract/${tok.addr}/market_chart?vs_currency=usd&days=365&interval=daily`).catch(()=>null);
-    const W=[],ACC=new Map(),TAGS={};
+    const W=[],TAGS={},errs=[];
     for(let i=0;i<ws.length;i++){
-      stat(`지갑 ${i+1}/${ws.length} 전송 기록 확인 중…`,.08+.4*i/ws.length);
-      const f=await flFetch(ck,tok,ws[i]);Object.assign(TAGS,f.tags);
-      const acct=await flAcct(ck,tok,ws[i]).catch(()=>null);if(acct)ACC.set(ws[i],acct);
-      const cl=flClean(f.ops,ws[i]);W.push({a:ws[i],ops:cl.ops,zero:cl.zero,spam:cl.spam,trunc:f.trunc,acct});
+      stat(`지갑 ${i+1}/${ws.length} 전송 기록 확인 중…`,.08+.45*i/ws.length);
+      try{const f=await flFetch(ck,tok,ws[i]);Object.assign(TAGS,f.tags);const cl=flClean(f.ops,ws[i]);W.push({a:ws[i],ops:cl.ops,zero:cl.zero,spam:cl.spam,trunc:f.trunc,src:f.src})}
+      catch(e){errs.push(e);W.push({a:ws[i],ops:[],zero:0,spam:0,trunc:false,err:e.message||String(e)})}
       if(seq!==flSeq)return;
     }
+    if(errs.length===ws.length)throw errs[0];
     const cpAmt=new Map();
-    for(const w of W)for(const o of w.ops){if(o.test)continue;const c=o.from===w.a?o.to:o.from;if(ACC.has(c)||CEX[c]||c===ZERO)continue;cpAmt.set(c,(cpAmt.get(c)||0)+o.amt)}
-    const cps=[...cpAmt].sort((x,y)=>y[1]-x[1]).slice(0,6).map(x=>x[0]);
-    for(let i=0;i<cps.length;i++){stat(`상대 지갑 ${i+1}/${cps.length} 확인 중…`,.5+.25*i/cps.length);const a=await flAcct(ck,tok,cps[i]).catch(()=>null);if(a)ACC.set(cps[i],a);if(seq!==flSeq)return}
+    for(const w of W)for(const o of w.ops){if(o.test)continue;const c=o.from===w.a?o.to:o.from;if(ws.includes(c)||CEX[c]||c===ZERO)continue;cpAmt.set(c,(cpAmt.get(c)||0)+o.amt)}
+    const cps=[...cpAmt].sort((x,y)=>y[1]-x[1]).slice(0,10).map(x=>x[0]);
+    stat('상대 지갑 성격 확인 중…',.6);
+    const ACC=await flAccts(ck,tok,ws.concat(cps));if(seq!==flSeq)return;
+    for(const w of W)w.acct=ACC.get(w.a)||null;
     const K=a=>flKind(a,ACC,TAGS);
     const AN=W.map(w=>({w,A:flAna(w,K)}));
     const hopT=[];
     for(const {A} of AN){if(!A.pass&&!(A.rOutAmt>0))continue;for(const d of A.dst.slice(0,2))if(K(d.a).k!=='cex'&&d.a!==ZERO&&!ws.includes(d.a)&&!hopT.includes(d.a))hopT.push(d.a)}
-    const hops={};
-    for(const a of hopT.slice(0,2)){
-      stat('넘어간 지갑 따라가는 중…',.8);
-      try{const f=await flFetch(ck,tok,a);Object.assign(TAGS,f.tags);const cl=flClean(f.ops,a);if(!ACC.has(a)){const x=await flAcct(ck,tok,a).catch(()=>null);if(x)ACC.set(a,x)}
-        const outs={};for(const o of cl.ops)if(o.from===a&&!CEX[o.to])outs[o.to]=(outs[o.to]||0)+o.amt;
-        const top=Object.entries(outs).sort((x,y)=>y[1]-x[1]);
-        if(top.length&&top.length<5)for(const [b] of top.slice(0,2))if(!ACC.has(b)){const x=await flAcct(ck,tok,b).catch(()=>null);if(x)ACC.set(b,x)}
-        hops[a]=flHop(a,cl.ops,K,ACC.get(a))}catch(e){}
-      if(seq!==flSeq)return;
-    }
+    const hops={},hopOps={};
+    for(const a of hopT.slice(0,2)){stat('넘어간 지갑 따라가는 중…',.75);try{const f=await flFetch(ck,tok,a);Object.assign(TAGS,f.tags);hopOps[a]=flClean(f.ops,a).ops}catch(e){}if(seq!==flSeq)return}
+    const need=[];
+    for(const [a,ops] of Object.entries(hopOps)){if(!ACC.has(a))need.push(a);const outs={};for(const o of ops)if(o.from===a)outs[o.to]=(outs[o.to]||0)+o.amt;const top=Object.entries(outs).sort((x,y)=>y[1]-x[1]);if(top.length<5)for(const [b] of top.slice(0,3))if(!ACC.has(b)&&!CEX[b])need.push(b)}
+    if(need.length){const m=await flAccts(ck,tok,[...new Set(need)]).catch(()=>new Map());for(const [k,v] of m)ACC.set(k,v)}
+    for(const [a,ops] of Object.entries(hopOps))hops[a]=flHop(a,ops,K,ACC.get(a));
     stat('가격 기록 확인 중…',.92);
     const pc=await pricesP;if(seq!==flSeq)return;
     const prices=(pc?.prices||[]).map(p=>[p[0],+p[1]]).filter(p=>p[1]>0);
@@ -1089,7 +1103,7 @@ function flRender(){
   const wCard=({w,A,V},i)=>{
     const me=X.K(w.a),acc=w.acct,chips=[];
     if(me.k==='cex')chips.push(esc(kindTxt(me)));if(me.k==='contract')chips.push('컨트랙트');
-    if(acc&&!acc.contract&&acc.eth<.002)chips.push('가스비 없음');if(acc&&acc.nTok<=2&&A.asc.length<=6&&me.k!=='cex')chips.push('새 지갑');
+    if(acc&&!acc.contract&&acc.eth<.002)chips.push('가스비 없음');if(acc&&!acc.contract&&acc.nonce===0&&me.k!=='cex')chips.push('새 지갑');
     if(A.perIn)chips.push('정기 수령');if(A.perOut)chips.push('정기 지급');if(A.pass)chips.push('경유');
     const rows=[...A.asc].reverse().slice(0,40);
     const tr=o=>{const inn=o.to===w.a,c=inn?o.from:o.to,p=pAt(X.prices,o.t)??T.price,memo=[];
@@ -1103,7 +1117,7 @@ function flRender(){
 <h3 style="margin:12px 0 2px;color:var(--ink);font-weight:700">${esc(V.title)} ${V.dir!=='neu'?flDir(V.dir):''}</h3>
 <ul class="why">${V.why.map(s=>`<li>${s}</li>`).join('')}</ul>
 ${V.next.length?`<p class="small" style="margin:8px 0 0"><b>다음에 볼 것</b> ${V.next.join(' ')}</p>`:''}
-${A.asc.length?`<details${i?'':' open'} style="margin-top:12px"><summary>전송 기록 ${A.asc.length}건${removed?` · 사칭 스팸·0개 전송 ${removed}건 뺌`:''}${w.trunc?' · 최근 기록까지만 봤어요':''}</summary>
+${A.asc.length?`<details${i?'':' open'} style="margin-top:12px"><summary>전송 기록 ${A.asc.length}건${removed?` · 사칭 스팸·0개 전송 ${removed}건 뺌`:''}${w.trunc?' · 최근 기록까지만 봤어요':''}${w.src?' · 출처 '+w.src:''}</summary>
 <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>시간</th><th>방향</th><th>상대</th><th>수량</th><th>당시 가치</th><th>메모</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>
 ${A.asc.length>rows.length?`<p class="small mute">최근 ${rows.length}건만 보여요.</p>`:''}</details>`:''}
 </div>`};
