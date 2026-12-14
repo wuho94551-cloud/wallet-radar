@@ -2,11 +2,15 @@
 // Runs on GitHub Actions with plain Node (18+), no dependencies.
 // Usage: node collector/collect.mjs <dataDir>
 // Writes into <dataDir>:
-//   index.json          one row per tracked coin: market, cohort positions now, 24h / 7d ago
+//   index.json          one row per tracked coin: market, cohort positions now, 6h / 24h / 7d ago, same-wallet flows
 //   h/<coin>.json       hourly history per coin (30 days)
 //   latest/<coin>.json  every cohort position in the coin right now (for holder table, liquidation map)
-//   m/<coin>.json       wallets that changed the most over 24h and 7d
+//   m/<coin>.json       wallets that changed the most over 24h and 7d, and same-wallet flows
 //   snap/...            position snapshots used to compute changes (rolling)
+//
+// Flows compare each wallet with itself: wallets that joined or left a cohort since the older snapshot are
+// left out, so leaderboard churn never reads as buying or selling. A short that the same wallet covers with
+// spot (or staked HYPE) counts as a hedge, not as a bet on the price falling.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -17,8 +21,12 @@ const DEXES = ['', 'xyz'];
 const SMART_N = 300, LOSER_N = 300;   // cohort sizes
 const MM_MAX_POS = 40;                // more open positions than this looks like market making, not a view
 const KEEP_MS = 30 * 864e5;
+const MOVE_USD = 1e4;                 // a wallet counts as adding or cutting when its change is worth at least this
 const NOW = Date.now();
 const HOUR = Math.floor(NOW / 36e5) * 36e5;
+// spot tokens that stand for a perp. Unit-wrapped assets (UBTC -> BTC, UETH -> ETH ...) are matched by name;
+// these are added by hand: [perp coin, perp units per spot token]
+const SPOT_EXTRA = { HYPE: ['HYPE', 1], PURR: ['PURR', 1], UFART: ['FARTCOIN', 1], UBONK: ['kBONK', 1e-3], UUUSPX: ['SPX', 1], UVIRT: ['VIRTUAL', 1], UDZ: ['2Z', 1] };
 
 /* ---------- io helpers ---------- */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -92,12 +100,18 @@ for (const d of DEXES) {
   });
 }
 const [smeta, sctx] = await info({ type: 'spotMetaAndAssetCtxs' }, 20);
-const spotPx = { 0: 1 };
 // the context list is longer than the universe and not in the same order, so match by pair name
 const sByName = Object.fromEntries(sctx.filter(c => c && c.coin).map(c => [c.coin, c]));
+const spotPx = { 0: 1 };
 smeta.universe.forEach(u => { if (u.tokens[1] === 0 && spotPx[u.tokens[0]] == null) { const c = sByName[u.name]; const p = c ? +(c.midPx || c.markPx) : 0; if (p) spotPx[u.tokens[0]] = p; } });
+const spotMap = {};   // spot token index -> [perp coin, perp units per token]
+for (const t of smeta.tokens) {
+  const ex = SPOT_EXTRA[t.name];
+  const c = ex ? ex[0] : (/^Unit /.test(t.fullName || '') && /^U[A-Z0-9]+$/.test(t.name) ? t.name.slice(1) : null);
+  if (c && mkt[c]) spotMap[t.index] = [c, ex ? ex[1] : 1];
+}
 
-/* ---------- 3. positions (and spot for the smart cohort) ---------- */
+/* ---------- 3. positions, spot that mirrors a perp, staked HYPE ---------- */
 const posAll = await pool(wallets, 4, async w => {
   const out = [];
   for (const d of DEXES) {
@@ -109,9 +123,18 @@ const posAll = await pool(wallets, 4, async w => {
   }
   return out;
 });
-const spotAll = await pool(smart, 4, async w => {
+const spotAll = await pool(wallets, 4, async w => {
   const s = await info({ type: 'spotClearinghouseState', user: w.a });
-  return (s.balances || []).filter(b => +b.total > 0 && b.token !== 0).map(b => [b.coin, n6(+b.total), Math.round(+b.total * (spotPx[b.token] || 0))]);
+  const out = {};
+  for (const b of s.balances || []) { const m = spotMap[b.token]; if (m && +b.total > 0) out[m[0]] = (out[m[0]] || 0) + +b.total * m[1]; }
+  return out;
+});
+// staked HYPE still backs a hedge, so count it for wallets that are short HYPE
+const hypeShort = wallets.map((w, i) => (posAll[i] || []).some(p => p[0] === 'HYPE' && p[1] < 0) && spotAll[i] ? i : -1).filter(i => i >= 0);
+await pool(hypeShort, 4, async i => {
+  const d = await info({ type: 'delegatorSummary', user: wallets[i].a }, 20);
+  const q = (+d.delegated || 0) + (+d.undelegated || 0) + (+d.totalPendingWithdrawal || 0);
+  if (q > 0) spotAll[i].HYPE = (spotAll[i].HYPE || 0) + q;
 });
 
 /* ---------- 4. snapshot (carry forward wallets whose request failed) ---------- */
@@ -119,48 +142,43 @@ const prev = rd('snap/now.json', { t: 0, w: {} });
 let failed = 0, mmCount = 0;
 const W = {};
 wallets.forEach((w, i) => {
-  let p = posAll[i];
+  let p = posAll[i], s = spotAll[i];
   if (!p) { failed++; p = prev.w[w.a]?.p || []; }
+  s = s ? Object.fromEntries(Object.entries(s).map(([c, q]) => [c, n6(q)])) : (prev.w[w.a]?.s ?? null);   // null = unknown
   const mm = w.g === 'S' && p.length > MM_MAX_POS ? 1 : 0;
   if (mm) mmCount++;
-  W[w.a] = { g: w.g, n: w.n, pnl: Math.round(w.pnl), mm, p };
+  W[w.a] = { g: w.g, n: w.n, pnl: Math.round(w.pnl), mm, p, s };
 });
 const snap = { t: NOW, w: W };
-console.log(`positions fetched, failed ${failed}, market-maker-like excluded ${mmCount}`);
+console.log(`positions fetched, failed ${failed}, market-maker-like excluded ${mmCount}, HYPE shorts checked for staking ${hypeShort.length}`);
 
-// rolling snapshots: same UTC hour yesterday, and one per day for 8 days
-const hh = String(new Date(NOW).getUTCHours()).padStart(2, '0');
-let snap24 = rd(`snap/h/${hh}.json`, null);
-if (snap24 && snap24.t > NOW - 20 * 36e5) snap24 = null;   // only a snapshot from about a day ago counts
+// rolling snapshots: 6 hours ago, same UTC hour yesterday, and one per day for 8 days
+const utcH = new Date(NOW).getUTCHours(), hh = String(utcH).padStart(2, '0'), hh6 = String((utcH + 18) % 24).padStart(2, '0');
+const aged = (s, minH, maxH) => s && s.t <= NOW - minH * 36e5 && s.t >= NOW - maxH * 36e5 ? s : null;
+const snap6 = aged(rd(`snap/h/${hh6}.json`, null), 4.5, 7.5);
+const snap24 = aged(rd(`snap/h/${hh}.json`, null), 20, 30);
 const days = fs.existsSync(path.join(OUT, 'snap/d')) ? fs.readdirSync(path.join(OUT, 'snap/d')).sort() : [];
 const target7 = ymd(NOW - 7 * 864e5);
 const d7file = days.filter(f => f.slice(0, 8) <= target7).pop() || null;
-let snap7 = d7file ? rd('snap/d/' + d7file, null) : null;
-if (snap7 && snap7.t > NOW - 6 * 864e5) snap7 = null;
+const snap7 = aged(d7file ? rd('snap/d/' + d7file, null) : null, 6 * 24, 9 * 24);
 wr('snap/now.json', snap);
 wr(`snap/h/${hh}.json`, snap);
 if (!days.includes(ymd(NOW) + '.json')) wr(`snap/d/${ymd(NOW)}.json`, snap);
 for (const f of days) if (f.slice(0, 8) < ymd(NOW - 9 * 864e5)) fs.rmSync(path.join(OUT, 'snap/d', f));
 
 /* ---------- 5. aggregate per coin ---------- */
-const z = () => ({ lc: 0, sc: 0, ln: 0, sn: 0, lq: 0, sq: 0, le: 0, se: 0 });
+const z = () => ({ lc: 0, sc: 0, ln: 0, sn: 0, lq: 0, sq: 0, le: 0, se: 0, hq: 0, spq: 0, sph: 0 });
 const agg = {};
 for (const w of Object.values(W)) {
   if (w.mm) continue;
   for (const [c, s, e, v] of w.p) {
     const A = (agg[c] ??= { S: z(), L: z() })[w.g];
     if (s > 0) { A.lc++; A.ln += v; A.lq += s; A.le += e * s; }
-    else if (s < 0) { A.sc++; A.sn += v; A.sq -= s; A.se -= e * s; }
+    else if (s < 0) { A.sc++; A.sn += v; A.sq -= s; A.se -= e * s; A.hq += Math.min(w.s?.[c] || 0, -s); }
   }
+  for (const [c, q] of Object.entries(w.s || {})) { if (!q) continue; const A = (agg[c] ??= { S: z(), L: z() })[w.g]; A.spq += q; A.sph++; }
 }
-const spotAgg = {};
-spotAll.forEach((list, i) => {
-  if (!list || W[smart[i].a].mm) return;
-  for (const [c, q, v] of list) { const A = spotAgg[c] ??= { h: 0, q: 0, v: 0 }; A.h++; A.q += q; A.v += v; }
-});
 const grp = A => A ? [A.lc, A.sc, Math.round(A.ln), Math.round(A.sn), n6(A.lq - A.sq), A.lq ? n6(A.le / A.lq) : null, A.sq ? n6(A.se / A.sq) : null] : [0, 0, 0, 0, 0, null, null];
-// spot token that mirrors a perp: HYPE -> HYPE, BTC -> UBTC, ETH -> UETH ...
-const spotFor = c => spotAgg[c] || spotAgg['U' + c] || null;
 
 /* ---------- 6. which coins to track ---------- */
 const hDir = path.join(OUT, 'h');
@@ -169,8 +187,32 @@ const byOi = Object.entries(mkt).map(([c, m]) => [c, m.oi * m.px]).sort((a, b) =
 for (const c of byOi) tracked.add(c);
 for (const [c, A] of Object.entries(agg)) if (A.S.ln + A.S.sn + A.L.ln + A.L.sn >= 1e5) tracked.add(c);
 
-/* ---------- 7. history, latest holders, movers, index ---------- */
-const COLS = ['t', 'px', 'oi', 'f', 'S_lc', 'S_sc', 'S_ln', 'S_sn', 'S_net', 'S_le', 'S_se', 'L_lc', 'L_sc', 'L_ln', 'L_sn', 'L_net', 'L_le', 'L_se', 'spotQ'];
+/* ---------- 7. same-wallet flows ---------- */
+// directional size: a short counts only for the part the same wallet does not cover with spot
+const dirQ = (p, s, c) => { const q = p.find(x => x[0] === c)?.[1] || 0; return q >= 0 ? q : q + Math.min(s?.[c] || 0, -q); };
+// change since an older snapshot, wallets present in both only:
+// [t0, S_dq, S_up, S_dn, S_top, S_topWallet, L_dq, L_up, L_dn, L_top, L_topWallet]
+// dq = net change in coins, up/dn = wallets that added/cut at least MOVE_USD, top = biggest wallet's share of all movement
+function flows(c, old) {
+  if (!old || !old.t) return null;
+  const P = mkt[c]?.px || 0, G = { S: [0, 0, 0, 0, 0, null], L: [0, 0, 0, 0, 0, null] };
+  for (const [a, w] of Object.entries(W)) {
+    const ow = old.w[a];
+    if (!ow || w.mm || ow.mm || ow.g !== w.g) continue;
+    const d = dirQ(w.p, w.s ?? ow.s, c) - dirQ(ow.p, ow.s ?? w.s, c);
+    if (!d) continue;
+    const g = G[w.g], ad = Math.abs(d);
+    g[0] += d; g[3] += ad;
+    if (ad * P >= MOVE_USD) { if (d > 0) g[1]++; else g[2]++; }
+    if (ad > g[4]) { g[4] = ad; g[5] = a; }
+  }
+  const f = g => [n6(g[0]) || 0, g[1], g[2], g[3] ? +(g[4] / g[3]).toFixed(2) : 0, g[5]];
+  return [old.t, ...f(G.S), ...f(G.L)];
+}
+
+/* ---------- 8. history, latest holders, movers, index ---------- */
+// S_hq / L_hq: shorts covered by the same wallet's spot; S_d1 / L_d1: same-wallet change since the previous run
+const COLS = ['t', 'px', 'oi', 'f', 'S_lc', 'S_sc', 'S_ln', 'S_sn', 'S_net', 'S_le', 'S_se', 'L_lc', 'L_sc', 'L_ln', 'L_sn', 'L_net', 'L_le', 'L_se', 'spotQ', 'S_hq', 'L_hq', 'L_spotQ', 'S_d1', 'L_d1'];
 const at = (rows, t) => { let best = null; for (const r of rows) if (r[0] < HOUR && Math.abs(r[0] - t) <= Math.max(36e5, (HOUR - t) / 8) && (!best || Math.abs(r[0] - t) < Math.abs(best[0] - t))) best = r; return best; };
 const pick = r => r ? { t: r[0], px: r[1], oi: r[2], S_net: r[8], L_net: r[15], spotQ: r[18] } : null;
 
@@ -190,11 +232,13 @@ function movers(c, old) {
 const index = [];
 for (const c of tracked) {
   const m = mkt[c]; if (!m) continue;
-  const A = agg[c] || { S: null, L: null };
-  const sp = spotFor(c);
-  const row = [HOUR, n6(m.px), n6(m.oi), n6(m.f), ...grp(A.S), ...grp(A.L), sp ? n6(sp.q) : null];
+  const A = agg[c] || { S: z(), L: z() };
+  const f1 = flows(c, prev);
+  const row = [HOUR, n6(m.px), n6(m.oi), n6(m.f), ...grp(A.S), ...grp(A.L), n6(A.S.spq), n6(A.S.hq), n6(A.L.hq), n6(A.L.spq), f1 ? f1[1] : null, f1 ? f1[6] : null];
   const k = key(c);
   const h = rd(`h/${k}.json`, { c, cols: COLS, rows: [] });
+  const same = h.rows.find(r => r[0] === HOUR);   // a second run in the same hour: keep the earlier run's change too
+  if (same && f1 && same[22] != null) { row[22] = n6(row[22] + same[22]); row[23] = n6(row[23] + (same[23] || 0)); }
   h.rows = h.rows.filter(r => r[0] !== HOUR && r[0] >= NOW - KEEP_MS);
   h.rows.push(row);
   h.cols = COLS;
@@ -204,17 +248,21 @@ for (const c of tracked) {
   for (const [a, w] of Object.entries(W)) {
     if (w.mm) continue;
     const p = w.p.find(q => q[0] === c);
-    if (p && p[1]) holders.push([a, w.g, w.n, w.pnl, p[1], p[2], p[3], p[4]]);
+    if (p && p[1]) holders.push([a, w.g, w.n, w.pnl, p[1], p[2], p[3], p[4], n6(w.s?.[c] || 0)]);
   }
   holders.sort((x, y) => y[6] - x[6]);
   wr(`latest/${k}.json`, { t: NOW, c, px: m.px, rows: holders });
-  wr(`m/${k}.json`, { t: NOW, t1: snap24?.t || null, t7: snap7?.t || null, d1: movers(c, snap24), d7: movers(c, snap7) });
+  const fw = { h6: flows(c, snap6), h24: flows(c, snap24), d7: flows(c, snap7) };
+  wr(`m/${k}.json`, { t: NOW, t1: snap24?.t || null, t7: snap7?.t || null, d1: movers(c, snap24), d7: movers(c, snap7), fw });
 
   index.push({ c, k, px: n6(m.px), p24: n6(m.p24), oi: n6(m.oi), f: n6(m.f), vol: Math.round(m.vol), S: grp(A.S), L: grp(A.L),
-    spot: sp ? { h: sp.h, q: n6(sp.q), v: Math.round(sp.v) } : null,
+    hq: [n6(A.S.hq), n6(A.L.hq)],
+    spot: A.S.sph ? { h: A.S.sph, q: n6(A.S.spq), v: Math.round(A.S.spq * m.px) } : null,
+    lspot: A.L.sph ? { h: A.L.sph, q: n6(A.L.spq) } : null,
+    fw,
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
 const meta = rd('index.json', null);
-wr('index.json', { t: NOW, first: meta?.first || NOW, runs: (meta?.runs || 0) + 1, nS: smart.length, nL: losers.length, mm: mmCount, failed, cols: COLS, coins: index });
+wr('index.json', { ver: 2, t: NOW, first: meta?.first || NOW, runs: (meta?.runs || 0) + 1, nS: smart.length, nL: losers.length, mm: mmCount, failed, cols: COLS, coins: index });
 console.log(`wrote ${index.length} coins`);
