@@ -415,7 +415,7 @@ async function loadCoins(){
     mids.forEach(m=>Object.entries(m).forEach(([k,v])=>{if(!k.startsWith('@')&&!k.includes('/'))coinPx[k]=+v}));
     $('#coinList').innerHTML=Object.keys(coinPx).sort().map(k=>`<option value="${esc(k)}">`).join('')}catch(e){}
 }
-function normCoin(c){c=c.trim();if(!c)return c;if(c.includes(':')){const [d,s]=c.split(':');return d.toLowerCase()+':'+s.toUpperCase()}const u=c.toUpperCase();if(coinPx[u]!=null)return u;const hit=Object.keys(coinPx).find(k=>k.toUpperCase().endsWith(':'+u));return hit||u}
+function normCoin(c){c=c.trim();if(!c)return c;if(c.includes(':')){const [d,s]=c.split(':');return d.toLowerCase()+':'+s.toUpperCase()}const u=c.toUpperCase();if(coinPx[u]!=null)return u;const ks=Object.keys(coinPx);return ks.find(k=>k.toUpperCase()===u)||(coinPx['k'+u]!=null?'k'+u:null)||ks.find(k=>k.toUpperCase().endsWith(':'+u))||u}
 $('#cnStop').addEventListener('click',()=>{stopScan=true});
 $('#cnBtn').addEventListener('click',async()=>{
   const coin=normCoin($('#cnCoin').value);if(!coin)return toast('코인을 입력해 주세요');$('#cnCoin').value=coin;
@@ -544,7 +544,7 @@ const Z7=[0,0,0,0,0,null,null];
 // x: coin now {c,px,oi,f,S,L,hq}; base: {px,oi} at the start of the window
 // o.fw: same-wallet flow [t0,S_dq,S_up,S_dn,S_top,S_topWallet,L_dq,...] from the collector; o.bn: Binance context
 function sigs(x,base,fpct,o={}){
-  const acc=[],top=[],P=x.px,S=x.S||Z7,L=x.L||Z7,hq=x.hq||[0,0],trad=isTrad(x.c);
+  const acc=[],top=[],P=x.px,S=x.S||Z7,L=x.L||Z7,hk=!!x.hq,hq=x.hq||[0,0],trad=isTrad(x.c);
   // a short covered by the same wallet's spot is a hedge, not a bet on the price falling
   const gross=S[2]+S[3],sNet=(S[4]+(hq[0]||0))*P,lL=L[2],lS=Math.max(0,L[3]-(hq[1]||0)*P);
   const big=gross>=1e6,both=big&&lL+lS>=1e6,liquid=x.oi*P>=5e6;
@@ -563,7 +563,7 @@ function sigs(x,base,fpct,o={}){
     if(dp>=.03&&doi<=-.03)top.push([1,`${src}미결제약정 ${pct(doi)} 줄며 상승 (숏 청산 주도)`]);
     if(dp<=-.03&&doi<=-.03)acc.push([1,`${src}미결제약정 ${pct(doi)} 줄며 하락 (롱 레버리지 해소)`]);
   }
-  if(both&&sNet<0&&lL>0&&lL>=2*lS)top.push([1,`손실 그룹은 롱 ${usd(lL)}, 스마트 그룹은 헤지를 빼고도 순숏 ${usd(sNet)} (역지표 경고)`]);
+  if(both&&sNet<0&&lL>0&&lL>=2*lS)top.push([1,`손실 그룹은 롱 ${usd(lL)}, 스마트 그룹은 ${hk?'헤지를 빼고도 ':''}순숏 ${usd(sNet)} (역지표 경고)`]);
   if(both&&sNet>0&&lS>0&&lS>=2*lL)acc.push([1,`손실 그룹은 숏 ${usd(lS)}, 스마트 그룹은 순롱 ${usd(sNet,1)}`]);
   const fy=x.f*8760;
   if(trad||!liquid){}   // stock and FX markets: funding jumps on oracle gaps around market hours, not on crowding
@@ -667,7 +667,7 @@ function walletCell(a,g,n){return `<a href="#lookup" data-look="${esc(a)}" class
 function renderSgDetail(){
   const D=sgCur;if(!D)return;const {c,ctx}=D;
   const hist=(D.h?.rows||[]).map(rowObj),lastH=hist.length&&!D.live?hist[hist.length-1]:null;
-  const S=lastH?lastH.S:groupAgg(D.rows,'S'),L=lastH?lastH.L:groupAgg(D.rows,'L'),hq=lastH?[lastH.S_hq||0,lastH.L_hq||0]:[0,0];
+  const S=lastH?lastH.S:groupAgg(D.rows,'S'),L=lastH?lastH.L:groupAgg(D.rows,'L'),hq=lastH&&lastH.S_hq!=null?[lastH.S_hq,lastH.L_hq||0]:null;
   const now=Date.now(),wl={6:'6시간',24:'24시간',168:'7일'}[sgFlowWin];
   // price change from hourly candles, Hyperliquid OI from the collector's history
   const c0=(D.cand||[]).filter(k=>k.t<=now-sgFlowWin*36e5).pop(),hb=hist.length>1?nearestRow(hist.filter(r=>r.t<now-30*6e4),now-sgFlowWin*36e5,sgFlowWin):null;
@@ -682,7 +682,7 @@ function renderSgDetail(){
   const mvRows=D.mv?.[sgMvK];
   // how much of each group's book sits in one wallet
   const topShare=g=>{const r=D.rows.filter(x=>x[1]===g),t=r.reduce((a,x)=>a+x[6],0);return t&&r.length>1?{w:r[0][0],v:r[0][6]/t}:null};
-  const ts=topShare('S'),sAdj=(S[4]+hq[0])*ctx.px,hU=hq[0]*ctx.px;
+  const ts=topShare('S'),hU=(hq?hq[0]:0)*ctx.px,sAdj=S[4]*ctx.px+hU;
   const pc=v=>v==null?'–':Math.round(v*100)+'%';
   $('#sgDetail').innerHTML=`
 <div class="card">
