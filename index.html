@@ -274,7 +274,8 @@ let spotPx=null;
 async function spotPrices(){
   if(spotPx)return spotPx;
   const [meta,ctx]=await info({type:'spotMetaAndAssetCtxs'});const m={0:1};
-  meta.universe.forEach((u,i)=>{if(u.tokens[1]===0&&m[u.tokens[0]]==null){const c=ctx[i];const p=+(c.midPx||c.markPx);if(p)m[u.tokens[0]]=p}});
+  const byName={};for(const c of ctx)if(c&&c.coin)byName[c.coin]=c;   // ctx is not in universe order: match by pair name
+  meta.universe.forEach(u=>{if(u.tokens[1]===0&&m[u.tokens[0]]==null){const c=byName[u.name];const p=c?+(c.midPx||c.markPx):0;if(p)m[u.tokens[0]]=p}});
   return spotPx=m;
 }
 function parsePos(ch){return (ch.assetPositions||[]).map(p=>{const q=p.position,s=+q.szi,v=+q.positionValue;return {coin:q.coin,szi:s,ntl:v,entry:+q.entryPx,mark:s?v/Math.abs(s):0,liq:q.liquidationPx?+q.liquidationPx:null,upnl:+q.unrealizedPnl,roe:+q.returnOnEquity,lev:q.leverage?.value,ltype:q.leverage?.type,fund:-(+q.cumFunding?.sinceOpen||0),margin:+q.marginUsed}})}

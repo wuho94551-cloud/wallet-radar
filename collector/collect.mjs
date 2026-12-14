@@ -93,7 +93,9 @@ for (const d of DEXES) {
 }
 const [smeta, sctx] = await info({ type: 'spotMetaAndAssetCtxs' }, 20);
 const spotPx = { 0: 1 };
-smeta.universe.forEach((u, i) => { if (u.tokens[1] === 0 && spotPx[u.tokens[0]] == null) { const p = +(sctx[i]?.midPx || sctx[i]?.markPx); if (p) spotPx[u.tokens[0]] = p; } });
+// the context list is longer than the universe and not in the same order, so match by pair name
+const sByName = Object.fromEntries(sctx.filter(c => c && c.coin).map(c => [c.coin, c]));
+smeta.universe.forEach(u => { if (u.tokens[1] === 0 && spotPx[u.tokens[0]] == null) { const c = sByName[u.name]; const p = c ? +(c.midPx || c.markPx) : 0; if (p) spotPx[u.tokens[0]] = p; } });
 
 /* ---------- 3. positions (and spot for the smart cohort) ---------- */
 const posAll = await pool(wallets, 4, async w => {
