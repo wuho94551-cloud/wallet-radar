@@ -152,11 +152,14 @@ wallets.forEach((w, i) => {
 const snap = { t: NOW, w: W };
 console.log(`positions fetched, failed ${failed}, market-maker-like excluded ${mmCount}, HYPE shorts checked for staking ${hypeShort.length}`);
 
-// rolling snapshots: 6 hours ago, same UTC hour yesterday, and one per day for 8 days
-const utcH = new Date(NOW).getUTCHours(), hh = String(utcH).padStart(2, '0'), hh6 = String((utcH + 18) % 24).padStart(2, '0');
+// rolling snapshots: the last run of each UTC hour (24 files), and one per day for 8 days.
+// GitHub skips scheduled runs often, so pick whichever stored snapshot is closest to 6 h / 24 h ago.
+const hh = String(new Date(NOW).getUTCHours()).padStart(2, '0');
 const aged = (s, minH, maxH) => s && s.t <= NOW - minH * 36e5 && s.t >= NOW - maxH * 36e5 ? s : null;
-const snap6 = aged(rd(`snap/h/${hh6}.json`, null), 4.5, 7.5);
-const snap24 = aged(rd(`snap/h/${hh}.json`, null), 20, 30);
+const hourly = fs.existsSync(path.join(OUT, 'snap/h')) ? fs.readdirSync(path.join(OUT, 'snap/h')).map(f => rd('snap/h/' + f, null)).filter(s => s && s.t) : [];
+const closest = (h, minH, maxH) => hourly.filter(s => aged(s, minH, maxH)).sort((a, b) => Math.abs(NOW - a.t - h * 36e5) - Math.abs(NOW - b.t - h * 36e5))[0] || null;
+const snap6 = closest(6, 4.5, 7.5);
+const snap24 = closest(24, 20, 30);
 const days = fs.existsSync(path.join(OUT, 'snap/d')) ? fs.readdirSync(path.join(OUT, 'snap/d')).sort() : [];
 const target7 = ymd(NOW - 7 * 864e5);
 const d7file = days.filter(f => f.slice(0, 8) <= target7).pop() || null;

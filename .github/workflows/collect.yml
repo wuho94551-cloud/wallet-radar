@@ -1,9 +1,10 @@
 # Every hour: snapshot what the top-profit and top-loss Hyperliquid wallets hold,
 # and publish it to the `data` branch for the 매집·고점 tab.
+# Two slots an hour because GitHub drops many scheduled runs; the data keeps one row per hour either way.
 name: collect
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
