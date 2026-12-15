@@ -553,9 +553,11 @@ function sigs(x,base,fpct,o={}){
   const fw=o.fw;
   if(fw&&big&&dp!=null){
     flow=fw[1]*P;const fp=flow/gross,up=fw[2],dn=fw[3],one=fw[4]>=.6&&Math.abs(up-dn)<2;br={up,dn,top:fw[4],topA:fw[5]};
-    const why=`늘린 지갑 ${up}·줄인 지갑 ${dn}${one?`, 지갑 하나가 움직임의 ${Math.round(fw[4]*100)}%`:''}`;
-    if(fp>=.05&&dp<=.02)acc.push([one?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매수 ${usd(flow,1)} (${why})`]);
-    if(fp<=-.05&&dp>=-.02)top.push([one?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매도 ${usd(flow,1)} (${why})`]);
+    // the money and the head count should point the same way; if most wallets went the other way, a few big ones drove it
+    const against=flow>0?dn>up:flow<0?up>dn:false,weak=one||against;
+    const why=`늘린 지갑 ${up}·줄인 지갑 ${dn}${one?`, 지갑 하나가 움직임의 ${Math.round(fw[4]*100)}%`:against?', 소수 지갑 주도':''}`;
+    if(fp>=.05&&dp<=.02)acc.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매수 ${usd(flow,1)} (${why})`]);
+    if(fp<=-.05&&dp>=-.02)top.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매도 ${usd(flow,1)} (${why})`]);
   }
   const bo=o.bn&&o.bn.doi!=null,doi=bo?o.bn.doi:base&&base.oi?x.oi/base.oi-1:null,src=bo?'바이낸스 ':'';
   if(dp!=null&&doi!=null){
