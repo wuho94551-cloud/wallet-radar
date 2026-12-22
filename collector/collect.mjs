@@ -313,9 +313,12 @@ function scorecard() {
   if (!code) throw new Error('no <signal-rules> block in index.html');
   const { sigs, keysOf, listed, isTrad, FWK } = new Function('usd', 'pct', code + ';return { sigs, keysOf, listed, isTrad, FWK };')(String, String);
 
-  // the first run starts from last week's signals, rebuilt from stored snapshots (marked bf)
-  const seed = () => { const s = JSON.parse(fs.readFileSync(new URL('score-seed.json', import.meta.url), 'utf8')); wr('snap/on.json', s.on); return { live: NOW, ev: s.ev }; };
-  const S = rd('score.json', null) || seed(), on = rd('snap/on.json', {});
+  // the first run starts from last week's crypto signals, rebuilt from stored snapshots (marked bf)
+  const old = rd('score.json', null), seed = old ? null : JSON.parse(fs.readFileSync(new URL('score-seed.json', import.meta.url), 'utf8'));
+  const S = old || { live: NOW, ev: seed.ev }, on = old ? rd('snap/on.json', {}) : seed.on;
+  // when nobody was watching (the stock list before the first run, or a day without runs), a signal that is on began
+  // at an unknown time, so it is noted but not logged
+  const watched = c => old ? NOW - old.t <= QUIET : !isTrad(c);
 
   // a signal that stays on, or flickers, counts once: it is new only after a day without it
   let added = 0;
@@ -325,7 +328,7 @@ function scorecard() {
       const s = sigs(x, x[a], null, { fw: x.fw[FWK[a]], r90: x.r90 });
       for (const k of keysOf(s)) {
         const id = `${x.c}|${w}|${k}`;
-        if (!(on[id] >= NOW - QUIET)) { S.ev.push({ t: NOW, c: x.c, w, k, ...(named(k) && { s: 'AC'.includes(k) ? s.a : s.b }), px: x.px }); added++; }
+        if (!(on[id] >= NOW - QUIET) && watched(x.c)) { S.ev.push({ t: NOW, c: x.c, w, k, ...(named(k) && { s: 'AC'.includes(k) ? s.a : s.b }), px: x.px }); added++; }
         on[id] = NOW;
       }
     }
