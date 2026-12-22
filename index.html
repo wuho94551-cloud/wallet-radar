@@ -91,6 +91,10 @@ label.f input,label.f select{min-width:0;width:100%}
 .locrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.lbar.big{flex:1 1 160px;max-width:360px;width:auto;height:8px;margin:0}.lbar.big i{top:-4px;height:16px}
 .sgsum{margin:0 0 10px;font-size:15px}.sgsum>span{display:block;margin-top:2px}
 #v-signals{overflow-anchor:none}
+[hidden]{display:none!important}
+.lgseg button{font-size:15px;font-weight:600;min-height:38px;padding:4px 14px}
+.sct .nt{display:block}.sct td.nm{white-space:normal}.sct .wl{font-weight:500}.sct .tag{margin-left:2px}
+.sct.fix{table-layout:fixed}.sct th.st{text-align:center}.strip{display:block;width:min(100%,210px);margin:auto}
 .tag.g1{background:#13263d;color:#7db8f5}.tag.g2{background:#3a2112;color:#f29a63}
 .lg{font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin:0 5px 0 10px}
 tr.click{cursor:pointer}
@@ -108,6 +112,12 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 .sgt tr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:12px}.sgt td{padding:0}.sgt td::before{content:none}
 .sgt td:nth-child(1){order:1;font-size:16px}.sgt td:nth-child(2){order:2;text-align:end}.sgt td:nth-child(8){order:3}.sgt td:nth-child(3){order:4;text-align:end}.sgt td:nth-child(5){order:5;grid-column:1/-1;white-space:normal}
 .sgt td:nth-child(4),.sgt td:nth-child(6),.sgt td:nth-child(7),.sgt .nosig{display:none}}
+/* phones: scorecard rows become a name and verdict line, the dots, and three result cells side by side */
+@media(max-width:700px){.sct,.sct tbody{display:block}.sct thead,.sct colgroup{display:none}.sct tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding-block:12px;border-bottom:1px solid var(--line)}
+.sct td{border:0;padding:0;text-align:start;white-space:normal}.sct td.nm{grid-column:1/3;min-width:0}.sct td.vd{grid-column:3;grid-row:1;text-align:end}.sct td.ct{display:none}.sct td.st{grid-column:1/-1}.sct td.st:empty,.sct td.pr{display:none}.sct td.st{text-align:center}.sct td:not(.nm) .nt{font-size:12px}
+.sct td[data-h]::before{content:attr(data-h);display:block;font-size:12px;color:var(--mute)}.sct .tag{margin-left:0}}
+@media(min-width:701px) and (max-width:1000px){.sct .st{display:none}.sct.fix{table-layout:auto}.sct.ev3 .chip{display:block;width:max-content;margin-top:2px}}
+@media(min-width:701px) and (max-width:860px){.sct .pr{display:none}.sct td{padding-inline:4px}}
 /* tablets and half-width windows: wrap the two long columns, then drop the secondary ones, so the signal at the end is never cut off */
 @media(min-width:601px) and (max-width:1140px){.sgt td:nth-child(4),.sgt td:nth-child(5){white-space:normal}.sgt td:nth-child(4) span,.sgt td:nth-child(5) span{white-space:nowrap}}
 @media(min-width:601px) and (max-width:920px){.sgt th:nth-child(6),.sgt td:nth-child(6),.sgt th:nth-child(7),.sgt td:nth-child(7){display:none}}
@@ -150,12 +160,13 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 </div>
 <div id="sgDetail"></div>
 <div class="card">
-<div class="row" style="justify-content:space-between"><h2 style="margin:0">전체 코인 스캔</h2>
+<div class="row" style="justify-content:space-between"><div class="seg lgseg" id="sgMode"><button type="button" data-m="now" class="on">지금 신호</button><button type="button" data-m="score">신호 성적표</button></div>
 <div class="row"><div class="seg" id="sgWinAll"><button type="button" data-w="a6">6시간</button><button type="button" data-w="a1" class="on">24시간</button><button type="button" data-w="a7">7일</button></div>
 <div class="seg" id="sgSort"><button type="button" data-s="a" class="on">매집 신호 순</button><button type="button" data-s="b">고점 신호 순</button><button type="button" data-s="g">규모 순</button></div>
 <div class="seg" id="sgKind"><button type="button" data-k="c" class="on">코인</button><button type="button" data-k="x">주식·원자재</button></div>
 <div class="seg" id="sgWeak"><button type="button" data-wk="0" class="on">보통 이상</button><button type="button" data-wk="1">약한 신호까지</button></div></div></div>
 <div id="sgList" style="margin-top:12px"></div>
+<div id="sgScore" style="margin-top:12px" hidden></div>
 </div>
 </section>
 
@@ -339,7 +350,7 @@ async function evm(addr){
 }
 
 /* ---------- routing ---------- */
-function route(){const v=(location.hash||'#lookup').slice(1);const ok=['lookup','signals','flow','coins','watch'].includes(v)?v:'lookup';
+function route(){let v=(location.hash||'#lookup').slice(1);if(v==='score'||v==='signals'){sgSetMode(v==='score'?'score':'now');v='signals'}const ok=['lookup','signals','flow','coins','watch'].includes(v)?v:'lookup';
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));if(ok==='watch'){unseen=0;badge();renderWatch()}if(ok==='signals'&&!sgLoaded)sgLoad();if(ok==='flow')flOpen()}
 addEventListener('hashchange',route);
@@ -567,6 +578,8 @@ const DATA='https://raw.githubusercontent.com/wuho94551-cloud/wallet-radar/data/
 const dkey=c=>c.replace(/[^A-Za-z0-9]/g,'_');
 async function dget(f){const r=await fetchT(DATA+f+'?v='+Math.floor(Date.now()/6e4),{},20000);if(!r.ok)throw new Error('data '+r.status);return r.json()}
 const rowObj=r=>({t:r[0],px:r[1],oi:r[2],f:r[3],S:r.slice(4,11),L:r.slice(11,18),S_net:r[8],L_net:r[15],spotQ:r[18],S_hq:r[19],L_hq:r[20],S_d1:r[22],L_d1:r[23]});
+/* <signal-rules> collector/collect.mjs runs this block as it is, to log every signal for the scorecard.
+   Keep it free of the DOM and of anything outside the block except usd and pct. */
 const FWK={a6:'h6',a1:'h24',a7:'d7',6:'h6',24:'h24',168:'d7'};
 const isTrad=c=>String(c||'').includes(':');
 const rk=p=>p>=.995?'가장 높은 수준':p<=.005?'가장 낮은 수준':Math.round(p*100)+'번째 백분위';   // HIP-3 markets: stocks, indices, FX, commodities
@@ -601,21 +614,21 @@ function sigs(x,base,fpct,o={}){
     const against=flow>0?dn>up:flow<0?up>dn:false,small=Math.abs(flow)<Math.max(25e4,x.oi*P*.005),weak=one||against||small||cover;
     const what=!parts?'':flow>0?`, 새 롱 ${usd(parts[0])}·숏 청산 ${usd(parts[1])}`:`, 롱 정리 ${usd(parts[2])}·새 숏 ${usd(parts[3])}`;
     const why=`늘린 지갑 ${up}·줄인 지갑 ${dn}${one?`, 지갑 하나가 움직임의 ${Math.round(fw[4]*100)}%`:against?', 소수 지갑 주도':''}${what}${small?', 규모 작음':''}`;
-    if(fp>=.05&&dp<=.02){acc.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매수 ${usd(flow,1)} (${why})`]);bought=!weak}
-    if(fp<=-.05&&dp>=-.02){top.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매도 ${usd(flow,1)} (${why})`]);sold=!weak}
+    if(fp>=.05&&dp<=.02){acc.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매수 ${usd(flow,1)} (${why})`,weak&&'buyw']);bought=!weak}
+    if(fp<=-.05&&dp>=-.02){top.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매도 ${usd(flow,1)} (${why})`,weak&&'sellw']);sold=!weak}
   }
   const bo=o.bn&&o.bn.doi!=null,doi=bo?o.bn.doi:base&&base.oi?x.oi/base.oi-1:null,src=bo?'바이낸스 ':'';
   if(dp!=null&&doi!=null){
-    if(high&&dp>=.03&&doi>=.03)top.push([1,`가격 ${pct(dp)}, ${src}미결제약정 ${pct(doi)} 동반 상승 (레버리지 쌓임)`]);
-    if(high&&dp>=.03&&doi<=-.03)top.push([1,`${src}미결제약정 ${pct(doi)} 줄며 상승 (숏 청산 주도)`]);
-    if(dp<=-.03&&doi<=-.03)acc.push([1,`${src}미결제약정 ${pct(doi)} 줄며 하락 (롱 레버리지 해소)`]);
+    if(high&&dp>=.03&&doi>=.03)top.push([1,`가격 ${pct(dp)}, ${src}미결제약정 ${pct(doi)} 동반 상승 (레버리지 쌓임)`,'lev']);
+    if(high&&dp>=.03&&doi<=-.03)top.push([1,`${src}미결제약정 ${pct(doi)} 줄며 상승 (숏 청산 주도)`,'sq']);
+    if(dp<=-.03&&doi<=-.03)acc.push([1,`${src}미결제약정 ${pct(doi)} 줄며 하락 (롱 레버리지 해소)`,'flush']);
   }
-  if(both&&sNet<0&&lL>0&&lL>=2*lS)top.push([1,`손실 그룹은 롱 ${usd(lL)}, 스마트 그룹은 ${hk?'헤지를 빼고도 ':''}순숏 ${usd(sNet)} (역지표 경고)`]);
-  if(both&&sNet>0&&lS>0&&lS>=2*lL)acc.push([1,`손실 그룹은 숏 ${usd(lS)}, 스마트 그룹은 순롱 ${usd(sNet,1)}`]);
+  if(both&&sNet<0&&lL>0&&lL>=2*lS)top.push([1,`손실 그룹은 롱 ${usd(lL)}, 스마트 그룹은 ${hk?'헤지를 빼고도 ':''}순숏 ${usd(sNet)} (역지표 경고)`,'ct']);
+  if(both&&sNet>0&&lS>0&&lS>=2*lL)acc.push([1,`손실 그룹은 숏 ${usd(lS)}, 스마트 그룹은 순롱 ${usd(sNet,1)}`,'ca']);
   const fy=x.f*8760;
   if(trad||!liquid){}   // stock and FX markets: funding jumps on oracle gaps around market hours, not on crowding
-  else if(fpct!=null){if(high&&fpct>=.9&&x.f>BASE_F*1.5)top.push([1,`펀딩 연 ${pct(fy)}, 최근 30일 중 상위 ${Math.max(1,Math.round((1-fpct)*100))}% (롱 과열)`]);if(fpct<=.1&&x.f<0)acc.push([1,`펀딩 연 ${pct(fy)}, 최근 30일 중 하위 ${Math.max(1,Math.round(fpct*100))}% (숏 쏠림)`])}
-  else{if(high&&fy>=.5)top.push([1,`펀딩 연 ${pct(fy)} (롱 과열)`]);if(fy<=-.3)acc.push([1,`펀딩 연 ${pct(fy)} (숏 쏠림)`])}
+  else if(fpct!=null){if(high&&fpct>=.9&&x.f>BASE_F*1.5)top.push([1,`펀딩 연 ${pct(fy)}, 최근 30일 중 상위 ${Math.max(1,Math.round((1-fpct)*100))}% (롱 과열)`,'fhi']);if(fpct<=.1&&x.f<0)acc.push([1,`펀딩 연 ${pct(fy)}, 최근 30일 중 하위 ${Math.max(1,Math.round(fpct*100))}% (숏 쏠림)`,'flo'])}
+  else{if(high&&fy>=.5)top.push([1,`펀딩 연 ${pct(fy)} (롱 과열)`,'fhi']);if(fy<=-.3)acc.push([1,`펀딩 연 ${pct(fy)} (숏 쏠림)`,'flo'])}
   const b=o.bn;
   if(b&&b.glP!=null){
     const g=`바이낸스 개인 계정 롱 비율 ${Math.round(b.gl*100)}%`,t=b.tpP!=null?`상위 트레이더 롱 비중 ${Math.round(b.tp*100)}%`:'';
@@ -631,17 +644,22 @@ function sigs(x,base,fpct,o={}){
 }
 // the same score means different things at the top and at the bottom of the range, so the name follows the price
 const accName=s=>s.high?'추격 매수':'매집',topName=s=>s.high?'고점':'매도 우위';
+// a coin is listed (and graded) when either group holds at least $1M in it
+const listed=c=>c.S[2]+c.S[3]>=1e6||c.L[2]+c.L[3]>=1e6;
+// what the scorecard logs: the named signals from 보통 up (A 매집, C 추격 매수, T 고점, S 매도 우위), and the 1-point evidence next to them
+const keysOf=s=>[s.a>=2&&(s.high?'C':'A'),s.b>=2&&(s.high?'T':'S'),...s.acc.map(r=>r[2]),...s.top.map(r=>r[2])].filter(Boolean);
+/* </signal-rules> */
 function chips(s){const A=lvl(s.a),B=lvl(s.b);return ((s.a?`<span class="chip ${s.high?'':'acc'} ${A[1]}">${accName(s)} ${A[0]}</span>`:'')+(s.b?`<span class="chip ${s.high?'top':''} ${B[1]}">${topName(s)} ${B[0]}</span>`:''))||'<span class="small mute nosig">–</span>'}
 
 /* overview */
 let sgIdx=null,sgSortK='a',sgWin='a1',sgLoaded=false,sgKind='c',sgWeak=false;
-async function sgLoad(){sgLoaded=true;$('#sgList').innerHTML='<div class="empty">불러오는 중…</div>';try{sgIdx=await dget('index.json')}catch(e){sgIdx=null}renderSgList()}
+async function sgLoad(){sgLoaded=true;$('#sgList').innerHTML='<div class="empty">불러오는 중…</div>';renderScore();const sc=dget('score.json').catch(()=>null);try{sgIdx=await dget('index.json')}catch(e){sgIdx=null}renderSgList();sgSc=await sc;scLoaded=true;renderSgList();renderScore()}
 function renderSgList(){
   if(!sgIdx){$('#sgMeta').textContent='';$('#sgList').innerHTML='<div class="empty">아직 자동 수집 데이터가 없어요. 위에서 코인을 고르면 지금 시점 신호는 바로 볼 수 있어요.</div>';return}
   const hrs=Math.max(1,Math.round((sgIdx.t-sgIdx.first)/36e5));
   $('#sgMeta').textContent=`수익 상위 ${sgIdx.nS}개 · 손실 상위 ${sgIdx.nL}개 지갑 기준 · ${new Date(sgIdx.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 갱신 · 수집 ${hrs<48?hrs+'시간':Math.round(hrs/24)+'일'}째`;
   const cut=v=>sgWeak||v>=2?v:0;   // 1-point (약함) signals are noise on their own; hidden unless asked for
-  const rows=sgIdx.coins.filter(c=>(isTrad(c.c)?'x':'c')===sgKind).filter(c=>c.S[2]+c.S[3]>=1e6||c.L[2]+c.L[3]>=1e6).map(c=>{const s=sigs(c,c[sgWin],null,{fw:c.fw?.[FWK[sgWin]],r90:c.r90});s.a=cut(s.a);s.b=cut(s.b);return {c,s}});
+  const rows=sgIdx.coins.filter(c=>(isTrad(c.c)?'x':'c')===sgKind).filter(listed).map(c=>{const s=sigs(c,c[sgWin],null,{fw:c.fw?.[FWK[sgWin]],r90:c.r90});s.a=cut(s.a);s.b=cut(s.b);return {c,s}});
   const g=r=>r.c.S[2]+r.c.S[3];const k={a:r=>(r.s.a&&!r.s.high?100:0)*1e15+r.s.a*1e15+g(r),b:r=>(r.s.b&&r.s.high?100:0)*1e15+r.s.b*1e15+g(r),g}[sgSortK];   // the named signal first, its look-alike after
   rows.sort((x,y)=>k(y)-k(x));
   const anyFlow=rows.some(r=>r.c.fw?.[FWK[sgWin]]);
@@ -652,17 +670,82 @@ function renderSgList(){
   const locCell=l=>l?`<span class="lbar" title="${esc(locTxt(l))}"><i style="left:${(l.p*100).toFixed(0)}%"></i></span><span class="small mute">${pct(l.dd).replace(/\.\d+%/,'%')}</span>`:'<span class="mute">–</span>';
   const kind=b=>!b||!b.parts?'':b.cover?' · 숏 청산 위주':b.short?' · 새 숏 위주':'';
   $('#sgList').innerHTML=`${anyFlow?'':`<p class="small mute" style="margin:0 0 8px">${winLabel(sgWin)} 전 기록이 아직 없어서 순매수 칸은 비어 있어요. 지금은 쏠림과 펀딩만으로 판정하는데${sgWeak?'요.':', 이건 1점짜리라 숨겨 뒀어요. 보려면 \'약한 신호까지\'를 누르세요.'}</p>`}${sgKind==='x'?'<p class="small mute" style="margin:0 0 8px">주식·지수·원자재 마켓은 장 시간 밖이나 개장 직후 가격 괴리로 펀딩이 튀어서 펀딩 신호는 빼고 봐요.</p>':''}
-<p class="sgsum">${sum}${sub?`<span class="small mute">${sub}</span>`:''}</p>
+<p class="sgsum">${sum}${sub?`<span class="small mute">${sub}</span>`:''}${sgSc?`<span class="small mute">${scLine(1)} <a href="#score">성적표 보기</a></span>`:''}</p>
 <div class="scroll"><table class="stack sgt"><thead><tr><th>코인</th><th>가격 (24h)</th><th>90일 고점 대비</th><th>스마트 그룹</th><th>${winLabel(sgWin)} 순매수</th><th>손실 그룹</th><th>펀딩 (연)</th><th>신호</th></tr></thead><tbody>
 ${rows.slice(0,80).map(({c,s})=>{const lN=c.L[4]*c.px,h=(c.hq?.[0]||0)*c.px;return `<tr class="click" data-coin="${esc(c.c)}"><td><b>${esc(c.c)}</b></td><td>${px(c.px)} <span class="small ${cls(c.px-c.p24)}">${c.p24?pct(c.px/c.p24-1):''}</span></td><td>${locCell(s.loc)}</td><td><span class="small mute">롱 ${c.S[0]}·숏 ${c.S[1]}</span> <span class="${cls(sN(c))}"${h>=1e5?` title="현물로 헤지한 숏 ${usd(h)}는 뺐어요"`:''}>${usd(sN(c),1)}</span></td><td><span class="${cls(s.flow)}">${s.flow==null?'–':usd(s.flow,1)}</span>${s.br&&(s.br.up||s.br.dn)?` <span class="small mute">늘림 ${s.br.up}·줄임 ${s.br.dn}${kind(s.br)}</span>`:''}</td><td class="${cls(lN)}">${usd(lN,1)}</td><td class="${atBase(c.f)?'mute':cls(c.f)}">${atBase(c.f)?'기본':pct(c.f*8760)}</td><td>${chips(s)}</td></tr>`}).join('')}
 </tbody></table></div><p class="small mute" style="margin:8px 0 0">두 그룹 중 한쪽이라도 $1M 이상 들고 있는 ${sgKind==='x'?'마켓':'코인'} ${rows.length}개예요. 순매수는 두 시점에 모두 있던 지갑끼리만 비교하고, 현물로 헤지한 숏은 빼요. 고점은 가격이 90일 범위의 위쪽 3분의 1에 있을 때만 붙이고, 그 아래에서 파는 건 매도 우위로 적어요. 펀딩의 '기본'은 Hyperliquid가 늘 붙이는 연 10.95%예요.${sgWeak?'':' 1점짜리 약한 신호는 숨겼어요.'} 행을 누르면 자세히 볼 수 있어요.</p>`;
 }
-$('#sgWinAll').addEventListener('click',e=>{const w=e.target.dataset.w;if(!w)return;sgWin=w;document.querySelectorAll('#sgWinAll button').forEach(b=>b.classList.toggle('on',b.dataset.w===w));renderSgList()});
-$('#sgKind').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;sgKind=k;document.querySelectorAll('#sgKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));renderSgList()});
+$('#sgWinAll').addEventListener('click',e=>{const w=e.target.dataset.w;if(!w)return;sgWin=w;document.querySelectorAll('#sgWinAll button').forEach(b=>b.classList.toggle('on',b.dataset.w===w));renderSgList();renderScore()});
+$('#sgKind').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;sgKind=k;document.querySelectorAll('#sgKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));renderSgList();renderScore()});
 $('#sgWeak').addEventListener('click',e=>{const w=e.target.dataset.wk;if(w==null)return;sgWeak=w==='1';document.querySelectorAll('#sgWeak button').forEach(b=>b.classList.toggle('on',b.dataset.wk===w));renderSgList()});
 $('#sgSort').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s)return;sgSortK=s;document.querySelectorAll('#sgSort button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));renderSgList()});
-$('#sgList').addEventListener('click',e=>{const r=e.target.closest('[data-coin]');if(r){sgOpen(r.dataset.coin);scrollTo({top:Math.max(0,$('#sgDetail').getBoundingClientRect().top+scrollY-$('header').offsetHeight-12),behavior:'smooth'})}});
 $('#sgForm').addEventListener('submit',e=>{e.preventDefault();sgOpen($('#sgCoin').value)});
+
+/* scorecard: how the signals did after they first showed (score.json, written by the collector with the rules above) */
+let sgSc=null,scLoaded=false,scAll=false,sgMode='now';
+const SC={A:['매집','acc',1],T:['고점','top',-1],S:['매도 우위','',-1],C:['추격 매수','',1],
+  buyw:['약한 순매수',,1,'숏 청산 위주이거나, 소수 지갑이거나, 규모가 작음'],flush:['가격과 미결제약정이 같이 하락',,1,'롱 레버리지가 풀림'],ca:['손실 그룹은 숏, 스마트 그룹은 롱',,1],flo:['펀딩이 숏 쪽으로 쏠림',,1],
+  sellw:['약한 순매도',,-1,'소수 지갑이거나, 규모가 작음'],ct:['손실 그룹은 롱, 스마트 그룹은 숏',,-1],lev:['고점권에서 가격과 미결제약정이 같이 상승',,-1],sq:['고점권에서 숏 청산으로 상승',,-1],fhi:['고점권에서 펀딩 과열',,-1]};
+const SC_H={24:'24시간 뒤',72:'3일 뒤',168:'7일 뒤'},SC_MAIN={a6:24,a1:72,a7:168},SC_MIN=30,SC_BLK=7;
+const neun=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28>0?'은':'는');   // topic particle: 은 after a final consonant, 는 after a vowel
+const pp=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%p';
+// results of one signal at one horizon, turned so that plus means the coin went the way the signal said.
+// Compared with the middle coin of the list, so a random pick is right half of the time and scores 0
+function scStat(ev,k,h){
+  const pts=ev.filter(e=>e.k===k&&e['r'+h]).map(e=>({e,v:(e['r'+h][0]-e['r'+h][1])*SC[k][2]})).sort((a,b)=>a.v-b.v),n=pts.length;
+  const blk={};for(const p of pts){const b=Math.floor(p.e.t/(h*36e5));blk[b]=(blk[b]||0)+(p.v>0?.5:-.5)}
+  return {pts,n,hit:pts.filter(p=>p.v>0).length,med:n?(pts[(n-1)>>1].v+pts[n>>1].v)/2:null,blk:Object.values(blk)};
+}
+// A verdict needs SC_MIN results from SC_BLK separate stretches, each as long as the horizon, and a hit rate that luck rarely gives (2 standard errors).
+// Signals of the same days tend to be right or wrong together, so the error comes from whole stretches, not from single signals. In a simulation
+// without that, a useless signal that fires on many coins at once got a verdict up to half of the time; with it, less than 5%.
+function scJudge(st){
+  if(st.n<SC_MIN||st.blk.length<SC_BLK)return null;
+  const z=(st.hit-st.n/2)/Math.sqrt(Math.max(st.n/4,st.blk.reduce((a,b)=>a+b*b,0)));
+  return z>=2?['맞는 편','up','맞는 편이에요']:z<=-2?['틀리는 편','dn','틀리는 편이에요']:['우연 범위','mute','우연과 구분이 안 돼요'];
+}
+const scEv=()=>sgSc.ev.filter(e=>e.w===FWK[sgWin]&&(isTrad(e.c)?'x':'c')===sgKind);
+function scLine(brief){
+  const ev=scEv(),h=SC_MAIN[sgWin],all=['A','T','S'].map(k=>({k,st:scStat(ev,k,h)})),ok=all.filter(r=>scJudge(r.st)),cnt=all.map(r=>`${SC[r.k][0]} ${r.st.n}번`).join(', ');
+  if(!ok.length)return brief?`이 신호들이 맞는지는 아직 몰라요. 지금까지 ${cnt} 채점했어요.`:`이 신호들이 맞는지는 아직 몰라요. ${SC_H[h]} 결과가 신호마다 ${SC_MIN}번, ${SC_BLK*h/168}주에 걸쳐 쌓여야 하는데, 지금은 ${cnt}이에요.`;
+  const rest=all.filter(r=>!scJudge(r.st)).map(r=>SC[r.k][0]).join(', ');
+  return ok.map(r=>`${neun(SC[r.k][0])} ${scJudge(r.st)[2]} (${r.st.n}번 중 ${r.st.hit}번).`).join(' ')+(rest?` ${neun(rest)} 아직 더 쌓여야 해요.`:'');
+}
+// one dot per signal; right of the middle line = it went the way the signal said
+function scStrip(st,k,M){
+  if(!st.n)return '';const W=200,R=st.n>60?2.6:4,put=[];let H=24;
+  for(const p of st.pts){const x=W/2+Math.max(-1,Math.min(1,p.v/M))*(W/2-R-1);let lane=0;while(lane<4&&put.some(q=>q.lane===lane&&Math.abs(q.x-x)<R*2+1))lane++;put.push({x,lane,p});H=Math.max(H,(lane+1)*(R*2+1)+8)}
+  const day=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric'});
+  return `<svg class="strip" viewBox="0 0 ${W} ${H}" role="img" aria-label="${st.n}번 중 ${st.hit}번 맞음"><line x1="${W/2}" x2="${W/2}" y1="0" y2="${H}" stroke="#4a5057"/>${put.map(({x,lane,p})=>`<circle cx="${x.toFixed(1)}" cy="${(H/2+(lane%2?-1:1)*Math.ceil(lane/2)*(R*2+1)).toFixed(1)}" r="${R}" fill="var(--${p.v>0?'up':'dn'})" stroke="var(--panel)"><title>${esc(p.e.c)} · ${esc(day(p.e.t))} · ${pp(p.v)}</title></circle>`).join('')}</svg>`;
+}
+function renderScore(){
+  const el=$('#sgScore');if(!scLoaded){el.innerHTML='<div class="empty">불러오는 중…</div>';return}
+  if(!sgSc){el.innerHTML='<div class="empty">아직 성적 기록이 없어요. 다음 자동 수집이 끝나면 나와요.</div>';return}
+  const ev=scEv(),h=SC_MAIN[sgWin],trad=sgKind==='x',one=trad?'마켓':'코인';
+  const stats=ks=>ks.map(k=>({k,cnt:ev.filter(e=>e.k===k).length,m:scStat(ev,k,h),all:[24,72,168].map(x=>[x,scStat(ev,k,x)])}));
+  const table=(rows,head)=>{
+    const M=Math.min(.2,Math.max(.03,...rows.flatMap(r=>r.m.pts.map(p=>Math.abs(p.v)))));
+    return `<div class="scroll"><table class="sct fix"><colgroup><col style="width:29%"><col style="width:7%"><col class="st" style="width:19%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:9%"></colgroup><thead><tr><th>${head}</th><th>뜬 횟수</th><th class="st">틀림 ← ${SC_H[h]} → 맞음</th>${[24,72,168].map(x=>`<th>${SC_H[x]}</th>`).join('')}<th>판단</th></tr></thead><tbody>${rows.map(r=>{const c=SC[r.k],j=scJudge(r.m);
+      return `<tr><td class="nm">${c[1]!=null?`<span class="chip ${c[1]}">${c[0]}</span>`:`<span class="wl">${c[0]}</span>`}<span class="small mute nt">${c[3]?c[3]+' · ':''}${c[2]>0?'오르면':'내리면'} 맞음</span></td><td class="ct">${r.cnt}번</td><td class="st" data-h="틀림 ← ${SC_H[h]} → 맞음">${scStrip(r.m,r.k,M)}</td>${r.all.map(([x,q])=>`<td data-h="${SC_H[x]}">${q.n?`<span class="${cls(q.med)}">${pp(q.med)}</span><span class="small mute nt">${q.n}번 중 ${q.hit}번</span>`:'<span class="mute">–</span>'}</td>`).join('')}<td class="vd">${j?`<span class="${j[1]}">${j[0]}</span>`:`<span class="mute">아직 일러요</span><span class="small mute nt">${r.m.n<SC_MIN?`${r.m.n}/${SC_MIN}번`:`${r.m.blk.length*h/24}/${SC_BLK*h/24}일`}</span>`}</td></tr>`}).join('')}</tbody></table></div>`};
+  const named=stats(['A','T','S','C']).filter(r=>r.cnt||r.k!=='C'),why=stats(['buyw','flush','ca','flo','sellw','ct','lev','sq','fhi']).filter(r=>r.cnt);
+  const when=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric'});
+  const list=ev.filter(e=>e.k.length===1).sort((a,b)=>b.t-a.t);
+  // say what happened next to the other coins; "맞음" alone reads wrong when a 매도 우위 coin rose, only less than the rest
+  const move=(r,m)=>r>=0?(m<0?'혼자 오름':r>m?'더 오름':'덜 오름'):m>=0?'혼자 내림':r<m?'더 내림':'덜 내림';
+  const others=m=>`<span class="small mute nt">다른 ${one} ${pct(m)}</span>`;
+  const cell=(e,x,first)=>{const r=e['r'+x];if(r){const ok=(r[0]-r[1])*SC[e.k][2]>0;return `${pct(r[0])} <span class="tag ${ok?'l':'s'}">${ok?'○':'×'} ${move(r[0],r[1])}</span>${others(r[1])}`}
+    if(r===null)return '<span class="small mute">가격 기록 없음</span>';return first&&e.now?`<span class="mute">지금 ${pct(e.now[0])}</span>${others(e.now[1])}`:'<span class="mute">–</span>'};
+  const late=sgIdx&&sgIdx.t-sgSc.t>3*36e5,bf=ev.some(e=>e.bf);
+  el.innerHTML=`<p class="sgsum">${scLine()}${late?`<span class="small err">성적 기록이 ${esc(when(sgSc.t))}에 멈춰 있어요.</span>`:''}<span class="small mute">신호가 새로 뜬 때부터 재서, 같은 시간 다른 ${one}들의 중간 성적보다 신호가 말한 쪽으로 더 움직였으면 맞은 걸로 세요. 점 하나가 신호 한 번이에요.</span></p>
+${table(named,'신호')}
+${why.length?`<h3 style="margin:20px 0 2px">보조 근거</h3><p class="small mute" style="margin:0 0 4px">혼자서는 1점이라 '약한 신호까지'를 눌러야 보이는 것들이에요. 더 자주 떠서 성적이 먼저 쌓여요.</p>${table(why,'근거')}`:''}
+<h3 style="margin:20px 0 4px">최근에 뜬 신호</h3>${list.length?`<div class="scroll"><table class="sct ev3"><thead><tr><th>${one}</th><th>뜬 때</th><th class="pr">그때 가격</th>${[24,72,168].map(x=>`<th>${SC_H[x]}</th>`).join('')}</tr></thead><tbody>${list.slice(0,scAll?200:15).map(e=>{const p=[24,72,168].find(x=>e['r'+x]===undefined);return `<tr class="click" data-coin="${esc(e.c)}"><td class="nm"><b>${esc(e.c)}</b> <span class="chip ${SC[e.k][1]}">${SC[e.k][0]} ${lvl(e.s)[0]}</span></td><td class="vd">${esc(when(e.t))}${e.bf?' <span class="small mute">소급</span>':''}</td><td class="pr">${px(e.px)}</td>${[24,72,168].map(x=>`<td data-h="${SC_H[x]}">${cell(e,x,x===p)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>${!scAll&&list.length>15?`<button type="button" class="sm" id="scMore" style="margin-top:10px">${list.length-15}개 더 보기</button>`:''}`:'<div class="empty">아직 뜬 신호가 없어요.</div>'}
+<p class="small mute" style="margin:10px 0 0">같은 신호가 이어지는 동안은 한 번으로 세요. 비슷한 때 뜬 신호는 같이 맞고 같이 틀리기 쉬워서, 판단할 때는 묶어서 봐요.${[...named,...why].some(r=>scJudge(r.m)?.[1]==='mute')?" '우연 범위'는 동전 던지기로도 나올 만한 성적이라는 뜻이에요.":''} 수수료와 슬리피지는 빼지 않았어요.${bf&&sgSc.live?` '소급'은 ${esc(when(sgSc.live))} 전의 신호를 저장해 둔 기록으로 나중에 계산한 거예요. 기록이 하루 한 번 치라 빠진 신호가 있을 수 있어요.`:''}</p>`;
+}
+function sgSetMode(m){sgMode=m;document.querySelectorAll('#sgMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#sgList').hidden=$('#sgSort').hidden=$('#sgWeak').hidden=m==='score';$('#sgScore').hidden=m!=='score'}
+$('#sgMode').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;history.replaceState(null,'',m==='score'?'#score':'#signals');sgSetMode(m)});
+const sgPick=e=>{const r=e.target.closest('[data-coin]');if(r){sgOpen(r.dataset.coin);scrollTo({top:Math.max(0,$('#sgDetail').getBoundingClientRect().top+scrollY-$('header').offsetHeight-12),behavior:'smooth'})}};
+$('#sgList').addEventListener('click',sgPick);$('#sgScore').addEventListener('click',e=>{if(e.target.id==='scMore'){scAll=true;renderScore()}else sgPick(e)});
 
 /* live fallback when the collector has no data for a coin yet */
 async function liveCohorts(c,prog){

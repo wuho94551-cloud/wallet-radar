@@ -7,6 +7,7 @@
 //   latest/<coin>.json  every cohort position in the coin right now (for holder table, liquidation map)
 //   m/<coin>.json       wallets that changed the most over 24h and 7d, and same-wallet flows
 //   rng.json            90-day high and low per coin, so the page can tell a top from a bounce in a downtrend
+//   score.json          every signal from the moment it first showed, and how the coin did afterwards
 //   snap/...            position snapshots used to compute changes (rolling)
 //
 // Flows compare each wallet with itself: wallets that joined or left a cohort since the older snapshot are
@@ -260,7 +261,7 @@ function movers(c, old) {
   return out.sort((x, y) => Math.abs(y[5]) - Math.abs(x[5])).slice(0, 15);
 }
 
-const index = [];
+const index = [], hist = {};
 for (const c of tracked) {
   const m = mkt[c]; if (!m) continue;
   const A = agg[c] || { S: z(), L: z() };
@@ -273,6 +274,7 @@ for (const c of tracked) {
   h.rows = h.rows.filter(r => r[0] !== HOUR && r[0] >= NOW - KEEP_MS);
   h.rows.push(row);
   h.cols = COLS;
+  hist[c] = h.rows;
   wr(`h/${k}.json`, h);
 
   const holders = [];
@@ -297,3 +299,64 @@ index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
 const meta = rd('index.json', null);
 wr('index.json', { ver: 2, t: NOW, first: meta?.first || NOW, runs: (meta?.runs || 0) + 1, nS: smart.length, nL: losers.length, mm: mmCount, failed, cols: COLS, coins: index });
 console.log(`wrote ${index.length} coins`);
+
+/* ---------- 9. scorecard ---------- */
+// Logs a signal when it first shows on a coin, then how the coin did 24 h, 3 days and 7 days later next to the middle
+// (median) coin of the same list. The median, because a few coins that shoot up pull the average above most of the list.
+// The rules come from index.html itself, so what gets graded is always what the page showed.
+// score.json: { t, live, ev: [{ t, c, w: window, k: key from keysOf(), s: score, px, r24, r72, r168: [coin, middle], now: [coin, middle] }] }
+const AFTER = [24, 72, 168], QUIET = 24 * 36e5;
+const named = k => k.length === 1, scoreKeep = k => (named(k) ? 365 : 60) * 864e5;   // the 1-point evidence shows up far more often, so it needs less history
+function scorecard() {
+  const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const code = page.match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)?.[0];
+  if (!code) throw new Error('no <signal-rules> block in index.html');
+  const { sigs, keysOf, listed, isTrad, FWK } = new Function('usd', 'pct', code + ';return { sigs, keysOf, listed, isTrad, FWK };')(String, String);
+
+  // the first run starts from last week's signals, rebuilt from stored snapshots (marked bf)
+  const seed = () => { const s = JSON.parse(fs.readFileSync(new URL('score-seed.json', import.meta.url), 'utf8')); wr('snap/on.json', s.on); return { live: NOW, ev: s.ev }; };
+  const S = rd('score.json', null) || seed(), on = rd('snap/on.json', {});
+
+  // a signal that stays on, or flickers, counts once: it is new only after a day without it
+  let added = 0;
+  for (const x of index) {
+    if (!listed(x)) continue;
+    for (const [a, w] of [['a6', 'h6'], ['a1', 'h24'], ['a7', 'd7']]) {
+      const s = sigs(x, x[a], null, { fw: x.fw[FWK[a]], r90: x.r90 });
+      for (const k of keysOf(s)) {
+        const id = `${x.c}|${w}|${k}`;
+        if (!(on[id] >= NOW - QUIET)) { S.ev.push({ t: NOW, c: x.c, w, k, ...(named(k) && { s: 'AC'.includes(k) ? s.a : s.b }), px: x.px }); added++; }
+        on[id] = NOW;
+      }
+    }
+  }
+  for (const id in on) if (on[id] < NOW - QUIET) delete on[id];
+
+  // results
+  const row = (c, t) => { let b = null, d = 3 * 36e5 + 1; for (const r of hist[c] || []) { const e = Math.abs(r[0] - t); if (e < d) { d = e; b = r; } } return b; };   // closest run, at most 3 h away
+  const big = r => r[6] + r[7] >= 1e6 || r[13] + r[14] >= 1e6, memo = {};
+  const middle = (t0, t1, trad) => memo[`${t0}|${t1}|${trad}`] ??= (() => {
+    const v = [];
+    for (const c in hist) { if (isTrad(c) !== trad) continue; const a = row(c, t0), b = row(c, t1); if (a && b && big(a) && a[1] > 0) v.push(b[1] / a[1] - 1); }
+    v.sort((p, q) => p - q);
+    return v.length < 5 ? null : (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2;
+  })();
+  const perf = (e, t1) => { const b = row(e.c, t1), m = middle(Math.floor(e.t / 36e5) * 36e5, t1, isTrad(e.c)); return b && m != null && e.px > 0 ? [+(b[1] / e.px - 1).toFixed(4), +m.toFixed(4)] : null; };
+  for (const e of S.ev) {
+    const t0 = Math.floor(e.t / 36e5) * 36e5;
+    for (const h of AFTER) {
+      const t1 = t0 + h * 36e5;
+      if (e['r' + h] !== undefined || HOUR < t1) continue;
+      const r = perf(e, t1);
+      if (r || HOUR > t1 + 6 * 36e5) e['r' + h] = r;   // no price for that time (delisted): null, and stop trying
+    }
+    if (e.r168 === undefined && HOUR > t0) e.now = perf(e, HOUR); else delete e.now;
+  }
+  S.ev = S.ev.filter(e => e.t >= NOW - scoreKeep(e.k));
+  S.t = NOW;
+  wr('snap/on.json', on);
+  wr('score.json', S);
+  console.log(`scorecard: ${added} new, ${S.ev.length} logged, ${S.ev.filter(e => e.r168 !== undefined).length} finished`);
+}
+// the scan above is already saved; a broken scorecard must not take it down, but it should show up in the run
+try { scorecard(); } catch (e) { console.log('::warning::scorecard skipped: ' + e.message); }
