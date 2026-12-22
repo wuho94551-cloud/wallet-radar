@@ -682,7 +682,7 @@ $('#sgSort').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s)retur
 $('#sgForm').addEventListener('submit',e=>{e.preventDefault();sgOpen($('#sgCoin').value)});
 
 /* scorecard: how the signals did after they first showed (score.json, written by the collector with the rules above) */
-let sgSc=null,scLoaded=false,scAll=false,sgMode='now';
+let sgSc=null,scLoaded=false,scAll=false;
 const SC={A:['매집','acc',1],T:['고점','top',-1],S:['매도 우위','',-1],C:['추격 매수','',1],
   buyw:['약한 순매수',,1,'숏 청산 위주이거나, 소수 지갑이거나, 규모가 작음'],flush:['가격과 미결제약정이 같이 하락',,1,'롱 레버리지가 풀림'],ca:['손실 그룹은 숏, 스마트 그룹은 롱',,1],flo:['펀딩이 숏 쪽으로 쏠림',,1],
   sellw:['약한 순매도',,-1,'소수 지갑이거나, 규모가 작음'],ct:['손실 그룹은 롱, 스마트 그룹은 숏',,-1],lev:['고점권에서 가격과 미결제약정이 같이 상승',,-1],sq:['고점권에서 숏 청산으로 상승',,-1],fhi:['고점권에서 펀딩 과열',,-1]};
@@ -704,7 +704,7 @@ function scJudge(st){
   const z=(st.hit-st.n/2)/Math.sqrt(Math.max(st.n/4,st.blk.reduce((a,b)=>a+b*b,0)));
   return z>=2?['맞는 편','up','맞는 편이에요']:z<=-2?['틀리는 편','dn','틀리는 편이에요']:['우연 범위','mute','우연과 구분이 안 돼요'];
 }
-const scEv=()=>sgSc.ev.filter(e=>e.w===FWK[sgWin]&&(isTrad(e.c)?'x':'c')===sgKind);
+const scEv=()=>sgSc.ev.filter(e=>SC[e.k]&&e.w===FWK[sgWin]&&(isTrad(e.c)?'x':'c')===sgKind);
 function scLine(brief){
   const ev=scEv(),h=SC_MAIN[sgWin],all=['A','T','S'].map(k=>({k,st:scStat(ev,k,h)})),ok=all.filter(r=>scJudge(r.st)),cnt=all.map(r=>`${SC[r.k][0]} ${r.st.n}번`).join(', ');
   if(!ok.length)return brief?`이 신호들이 맞는지는 아직 몰라요. 지금까지 ${cnt} 채점했어요.`:`이 신호들이 맞는지는 아직 몰라요. ${SC_H[h]} 결과가 신호마다 ${SC_MIN}번, ${SC_BLK*h/168}주에 걸쳐 쌓여야 하는데, 지금은 ${cnt}이에요.`;
@@ -742,7 +742,7 @@ ${why.length?`<h3 style="margin:20px 0 2px">보조 근거</h3><p class="small mu
 <h3 style="margin:20px 0 4px">최근에 뜬 신호</h3>${list.length?`<div class="scroll"><table class="sct ev3"><thead><tr><th>${one}</th><th>뜬 때</th><th class="pr">그때 가격</th>${[24,72,168].map(x=>`<th>${SC_H[x]}</th>`).join('')}</tr></thead><tbody>${list.slice(0,scAll?200:15).map(e=>{const p=[24,72,168].find(x=>e['r'+x]===undefined);return `<tr class="click" data-coin="${esc(e.c)}"><td class="nm"><b>${esc(e.c)}</b> <span class="chip ${SC[e.k][1]}">${SC[e.k][0]} ${lvl(e.s)[0]}</span></td><td class="vd">${esc(when(e.t))}${e.bf?' <span class="small mute">소급</span>':''}</td><td class="pr">${px(e.px)}</td>${[24,72,168].map(x=>`<td data-h="${SC_H[x]}">${cell(e,x,x===p)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>${!scAll&&list.length>15?`<button type="button" class="sm" id="scMore" style="margin-top:10px">${list.length-15}개 더 보기</button>`:''}`:'<div class="empty">아직 뜬 신호가 없어요.</div>'}
 <p class="small mute" style="margin:10px 0 0">같은 신호가 이어지는 동안은 한 번으로 세요. 비슷한 때 뜬 신호는 같이 맞고 같이 틀리기 쉬워서, 판단할 때는 묶어서 봐요.${[...named,...why].some(r=>scJudge(r.m)?.[1]==='mute')?" '우연 범위'는 동전 던지기로도 나올 만한 성적이라는 뜻이에요.":''} 수수료와 슬리피지는 빼지 않았어요.${bf&&sgSc.live?` '소급'은 ${esc(when(sgSc.live))} 전의 신호를 저장해 둔 기록으로 나중에 계산한 거예요. 기록이 하루 한 번 치라 빠진 신호가 있을 수 있어요.`:''}</p>`;
 }
-function sgSetMode(m){sgMode=m;document.querySelectorAll('#sgMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#sgList').hidden=$('#sgSort').hidden=$('#sgWeak').hidden=m==='score';$('#sgScore').hidden=m!=='score'}
+function sgSetMode(m){document.querySelectorAll('#sgMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#sgList').hidden=$('#sgSort').hidden=$('#sgWeak').hidden=m==='score';$('#sgScore').hidden=m!=='score'}
 $('#sgMode').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;history.replaceState(null,'',m==='score'?'#score':'#signals');sgSetMode(m)});
 const sgPick=e=>{const r=e.target.closest('[data-coin]');if(r){sgOpen(r.dataset.coin);scrollTo({top:Math.max(0,$('#sgDetail').getBoundingClientRect().top+scrollY-$('header').offsetHeight-12),behavior:'smooth'})}};
 $('#sgList').addEventListener('click',sgPick);$('#sgScore').addEventListener('click',e=>{if(e.target.id==='scMore'){scAll=true;renderScore()}else sgPick(e)});
