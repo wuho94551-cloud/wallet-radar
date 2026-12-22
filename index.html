@@ -108,6 +108,11 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 .sgt tr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:12px}.sgt td{padding:0}.sgt td::before{content:none}
 .sgt td:nth-child(1){order:1;font-size:16px}.sgt td:nth-child(2){order:2;text-align:end}.sgt td:nth-child(8){order:3}.sgt td:nth-child(3){order:4;text-align:end}.sgt td:nth-child(5){order:5;grid-column:1/-1;white-space:normal}
 .sgt td:nth-child(4),.sgt td:nth-child(6),.sgt td:nth-child(7),.sgt .nosig{display:none}}
+/* tablets and half-width windows: wrap the two long columns, then drop the secondary ones, so the signal at the end is never cut off */
+@media(min-width:601px) and (max-width:1140px){.sgt td:nth-child(4),.sgt td:nth-child(5){white-space:normal}.sgt td:nth-child(4) span,.sgt td:nth-child(5) span{white-space:nowrap}}
+@media(min-width:601px) and (max-width:920px){.sgt th:nth-child(6),.sgt td:nth-child(6),.sgt th:nth-child(7),.sgt td:nth-child(7){display:none}}
+@media(min-width:601px) and (max-width:760px){.sgt th:nth-child(4),.sgt td:nth-child(4){display:none}}
+@media(min-width:601px) and (max-width:690px){.sgt .lbar{display:none}.sgt th{white-space:normal;word-break:keep-all}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
