@@ -6,6 +6,7 @@
 //   h/<coin>.json       hourly history per coin (30 days)
 //   latest/<coin>.json  every cohort position in the coin right now (for holder table, liquidation map)
 //   m/<coin>.json       wallets that changed the most over 24h and 7d, and same-wallet flows
+//   rng.json            90-day high and low per coin, so the page can tell a top from a bounce in a downtrend
 //   snap/...            position snapshots used to compute changes (rolling)
 //
 // Flows compare each wallet with itself: wallets that joined or left a cohort since the older snapshot are
@@ -22,6 +23,7 @@ const SMART_N = 300, LOSER_N = 300;   // cohort sizes
 const MM_MAX_POS = 40;                // more open positions than this looks like market making, not a view
 const KEEP_MS = 30 * 864e5;
 const MOVE_USD = 1e4;                 // a wallet counts as adding or cutting when its change is worth at least this
+const RNG_DAYS = 90, RNG_PER_RUN = 40; // price range window, and how many coins get theirs refreshed in one run (all of them the first time)
 const NOW = Date.now();
 const HOUR = Math.floor(NOW / 36e5) * 36e5;
 // spot tokens that stand for a perp. Unit-wrapped assets (UBTC -> BTC, UETH -> ETH ...) are matched by name;
@@ -194,24 +196,50 @@ for (const [c, A] of Object.entries(agg)) if (A.S.ln + A.S.sn + A.L.ln + A.L.sn 
 // directional size: a short counts only for the part the same wallet does not cover with spot
 const dirQ = (p, s, c) => { const q = p.find(x => x[0] === c)?.[1] || 0; return q >= 0 ? q : q + Math.min(s?.[c] || 0, -q); };
 // change since an older snapshot, wallets present in both only:
-// [t0, S_dq, S_up, S_dn, S_top, S_topWallet, L_dq, L_up, L_dn, L_top, L_topWallet]
+// [t0, S_dq, S_up, S_dn, S_top, S_topWallet, L_dq, L_up, L_dn, L_top, L_topWallet, S_la, S_sc, S_lc, S_sa]
 // dq = net change in coins, up/dn = wallets that added/cut at least MOVE_USD, top = biggest wallet's share of all movement
+// la/sc/lc/sa = where the smart group's change came from: longs added, shorts closed, longs cut, shorts added (coins).
+// Closing a short lifts dq just like buying does, but it is not accumulation, so the page needs to tell them apart.
 function flows(c, old) {
   if (!old || !old.t) return null;
-  const P = mkt[c]?.px || 0, G = { S: [0, 0, 0, 0, 0, null], L: [0, 0, 0, 0, 0, null] };
+  const P = mkt[c]?.px || 0, G = { S: [0, 0, 0, 0, 0, null], L: [0, 0, 0, 0, 0, null] }, by = [0, 0, 0, 0];
   for (const [a, w] of Object.entries(W)) {
     const ow = old.w[a];
     if (!ow || w.mm || ow.mm || ow.g !== w.g) continue;
-    const d = dirQ(w.p, w.s ?? ow.s, c) - dirQ(ow.p, ow.s ?? w.s, c);
+    const q1 = dirQ(w.p, w.s ?? ow.s, c), q0 = dirQ(ow.p, ow.s ?? w.s, c), d = q1 - q0;
     if (!d) continue;
+    if (w.g === 'S') {
+      const dl = Math.max(q1, 0) - Math.max(q0, 0), ds = Math.min(q1, 0) - Math.min(q0, 0);
+      by[dl > 0 ? 0 : 2] += Math.abs(dl);
+      by[ds > 0 ? 1 : 3] += Math.abs(ds);
+    }
     const g = G[w.g], ad = Math.abs(d);
     g[0] += d; g[3] += ad;
     if (ad * P >= MOVE_USD) { if (d > 0) g[1]++; else g[2]++; }
     if (ad > g[4]) { g[4] = ad; g[5] = a; }
   }
   const f = g => [n6(g[0]) || 0, g[1], g[2], g[3] ? +(g[4] / g[3]).toFixed(2) : 0, g[5]];
-  return [old.t, ...f(G.S), ...f(G.L)];
+  return [old.t, ...f(G.S), ...f(G.L), ...by.map(v => n6(v) || 0)];
 }
+
+/* ---------- 7b. 90-day price range ---------- */
+// one daily-candle request per coin per day; the oldest entries go first, so a run never adds more than about a minute
+const rng = rd('rng.json', {});
+const dayN = Math.floor(NOW / 864e5);
+const size = c => { const A = agg[c]; return A ? A.S.ln + A.S.sn + A.L.ln + A.L.sn : 0; };
+const stale = [...tracked].filter(c => mkt[c] && (rng[c]?.d ?? 0) < dayN).sort((a, b) => (rng[a]?.d ?? 0) - (rng[b]?.d ?? 0) || size(b) - size(a)).slice(0, Object.keys(rng).length ? RNG_PER_RUN : tracked.size);
+await pool(stale, 3, async c => {
+  const k = await info({ type: 'candleSnapshot', req: { coin: c, interval: '1d', startTime: NOW - RNG_DAYS * 864e5, endTime: NOW } }, 22);
+  if (!Array.isArray(k)) return;
+  // no candles: remember that for today with n = 0 (the page treats it as unknown) instead of asking again every run
+  rng[c] = k.length ? { d: dayN, hi: n6(Math.max(...k.map(x => +x.h))), lo: n6(Math.min(...k.map(x => +x.l))), n: k.length } : { d: dayN, hi: n6(mkt[c].px), lo: n6(mkt[c].px), n: 0 };
+});
+for (const c of Object.keys(rng)) {
+  if (!tracked.has(c) || !mkt[c]) { delete rng[c]; continue; }
+  if (!(mkt[c].px > 0)) continue;
+  rng[c].hi = Math.max(rng[c].hi, n6(mkt[c].px)); rng[c].lo = Math.min(rng[c].lo, n6(mkt[c].px));   // new extremes since the last refresh
+}
+wr('rng.json', rng);
 
 /* ---------- 8. history, latest holders, movers, index ---------- */
 // S_hq / L_hq: shorts covered by the same wallet's spot; S_d1 / L_d1: same-wallet change since the previous run
@@ -262,7 +290,7 @@ for (const c of tracked) {
     hq: [n6(A.S.hq), n6(A.L.hq)],
     spot: A.S.sph ? { h: A.S.sph, q: n6(A.S.spq), v: Math.round(A.S.spq * m.px) } : null,
     lspot: A.L.sph ? { h: A.L.sph, q: n6(A.L.spq) } : null,
-    fw,
+    fw, r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null,
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
