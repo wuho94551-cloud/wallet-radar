@@ -1,12 +1,12 @@
 // Grades the signal rules of index.html on past data, the same way the live scorecard does.
-// node research/backtest.mjs <hist.bin> [parts]      parts: rules, factors, grid, ideas, odd (default: all)
+// node research/backtest.mjs <hist.bin> [parts]      parts: rules, factors, states, grid, ideas, more, odd (default: all)
 //
 // Only the evidence that needs no wallets can be graded: price against open interest, funding, and Binance's long/short ratios.
 // A signal counts when it is new (not on for 24 h), and is right when the coin then does better or worse than the median coin
 // of that month's list, whichever the signal says. Factors are looked at on the first two years only; later years are kept to confirm.
 import fs from 'node:fs';
 
-const [,, FILE, PARTS = 'rules,factors,grid,ideas,odd'] = process.argv, raw = fs.readFileSync(FILE), hl = raw.readUInt32LE(0), head = JSON.parse(raw.subarray(4, 4 + hl));
+const [,, FILE, PARTS = 'rules,factors,states,grid,ideas,more,odd'] = process.argv, raw = fs.readFileSync(FILE), hl = raw.readUInt32LE(0), head = JSON.parse(raw.subarray(4, 4 + hl));
 const { T0, N, mStart, syms, F, uni } = head, H = 36e5, HZ = [24, 72, 168], WIN = [['h6', 6], ['h24', 24], ['d7', 168]], SPLIT = process.env.SPLIT || '2025-01-01';
 const D = {}; { let p = 4 + hl; for (const f of F) D[f] = []; for (let s = 0; s < syms.length; s++) for (const f of F) { D[f].push(new Float32Array(raw.buffer.slice(raw.byteOffset + p, raw.byteOffset + p + N * 4))); p += N * 4; } }
 const I0 = Math.round((mStart[3] - T0) / H), split = Math.round((Date.parse(SPLIT + 'T00:00Z') - T0) / H), year = i => new Date(T0 + i * H).getUTCFullYear();   // three months of history first
@@ -37,6 +37,14 @@ const vol = fill.map((p, s) => { const o = new Float32Array(N).fill(NaN); let a 
 const order = new Array(N), byVol = i => order[i] ??= list[i].filter(s => vol[s][i] >= 0).sort((a, b) => vol[a][i] - vol[b][i]), PEERS = 20;
 function peers(s, i) { const o = byVol(i), k = o.indexOf(s), n = o.length; if (k < 0 || n < PEERS + 1) return null; const a = Math.max(0, Math.min(k - PEERS / 2, n - 1 - PEERS)); return o.slice(a, a + PEERS + 1).filter(x => x !== s); }
 
+const ranks = v => { const o = v.map((x, j) => [x, j]).sort((a, b) => a[0] - b[0]), r = new Float64Array(v.length); for (let a = 0; a < o.length;) { let b = a; while (b + 1 < o.length && o[b + 1][0] === o[a][0]) b++; for (let k = a; k <= b; k++) r[o[k][1]] = (a + b) / 2; a = b + 1; } return r; };
+/* Twins: the 12 listed coins closest in volatility, 24 h return and 7 day return together. Tells whether a signal adds anything to "it moved a lot" */
+const near = new Array(N), TWINS = 12;
+function twins(s, i) {
+  const e = near[i] ??= (() => { const m = [x => vol[x][i], x => ratio(fill[x], i, 24), x => ratio(fill[x], i, 168)], L = list[i].filter(x => m.every(f => Number.isFinite(f(x)))); return { L, R: m.map(f => ranks(L.map(f))) }; })(), k = e.L.indexOf(s);
+  if (k < 0 || e.L.length < 30) return null; return e.L.map((x, j) => [x, e.R.reduce((a, r) => a + (r[j] - r[k]) ** 2, 0)]).filter(x => x[0] !== s).sort((a, b) => a[1] - b[1]).slice(0, TWINS).map(x => x[0]);
+}
+
 const median = v => { if (!v.length) return NaN; const a = Float64Array.from(v).sort(), n = a.length; return (a[(n - 1) >> 1] + a[n >> 1]) / 2; }, mean = v => v.reduce((a, b) => a + b, 0) / v.length;
 const P = (v, d = 1) => v !== v ? '-' : (v > 0 ? '+' : '') + (v * 100).toFixed(d);
 // ev: [coin, hour] pairs. dir: 1 when the signal says up. hit: how often the coin did better (or worse) than the median, mean: against the average.
@@ -47,19 +55,22 @@ function test(x, e, at, h) {
   const v = Object.values(B); return { n, hit: hit / n, med: median(x), mean: mu, z: (hit - n / 2) / Math.sqrt(Math.max(n / 4, v.reduce((a, b) => a + b[0] ** 2, 0))), t: mu / (Math.sqrt(v.reduce((a, b) => a + b[1] ** 2, 0)) / n) };
 }
 function grade(ev, dir, h) {
-  const L = [[], [], []], Q = [[], [], []], own = [], y = {};
+  const L = [[], [], []], Q = [[], [], []], K = [[], [], []], own = [], y = {};
   for (const [s, i] of ev) {
     if (i + h >= N || cnt[i] < 6) continue; const r = ret(s, i, h); L[0].push((r - mid(s, i, h)) * dir); L[1].push((r - avgOf(s, i, h)) * dir); L[2].push(i); own.push(r);
+    const w = twins(s, i); if (w) { const v = w.map(q => ret(q, i, h)); K[0].push((r - median(v)) * dir); K[1].push((r - mean(v)) * dir); K[2].push(i); }
     const p = peers(s, i); if (!p) continue; const v = p.map(q => ret(q, i, h)), a = (r - median(v)) * dir, b = (r - mean(v)) * dir; Q[0].push(a); Q[1].push(b); Q[2].push(i); const Y = y[year(i)] ??= [0, 0, 0]; Y[0]++; Y[1] += a > 0; Y[2] += b;
   }
-  return L[0].length ? { n: L[0].length, all: test(...L, h), peer: test(...Q, h), own: mean(own), up: own.filter(v => v > 0).length / own.length, y } : null;
+  return L[0].length ? { n: L[0].length, all: test(...L, h), peer: test(...Q, h), twin: test(...K, h), own: mean(own), up: own.filter(v => v > 0).length / own.length, y } : null;
 }
 const cell = g => g ? `hit ${(g.hit * 100).toFixed(1)}% z ${g.z.toFixed(1).padStart(5)} mean ${P(g.mean, 2).padStart(6)} t ${g.t.toFixed(1).padStart(5)}` : 'none';
-const row = (name, h, g) => g ? `${name.padEnd(24)} ${String(h).padStart(3)}h n=${String(g.n).padStart(6)} | list ${cell(g.all)} | peers ${cell(g.peer)} med ${P(g.peer?.med, 2).padStart(6)} | coin ${P(g.own, 2)} up ${(g.up * 100).toFixed(0)}% | ${Object.entries(g.y).map(([y, v]) => `${y.slice(2)}: ${(v[1] / v[0] * 100).toFixed(0)}% ${P(v[2] / v[0], 1)} (${v[0]})`).join('  ')}` : `${name.padEnd(24)} ${h}h none`;
+const row = (name, h, g) => g ? `${name.padEnd(24)} ${String(h).padStart(3)}h n=${String(g.n).padStart(6)} | list ${cell(g.all)} | peers ${cell(g.peer)} med ${P(g.peer?.med, 2).padStart(6)} | twins ${cell(g.twin)} | coin ${P(g.own, 2)} up ${(g.up * 100).toFixed(0)}% | ${Object.entries(g.y).map(([y, v]) => `${y.slice(2)}: ${(v[1] / v[0] * 100).toFixed(0)}% ${P(v[2] / v[0], 1)} (${v[0]})`).join('  ')}` : `${name.padEnd(24)} ${h}h none`;
 // new when it was not on during the last 24 hours, like the collector
 function collect(cond, a = I0, b = N) { const last = new Int32Array(syms.length).fill(-1e6), ev = []; for (let i = a; i < b; i++) for (const s of list[i]) if (cond(s, i)) { if (i - last[s] > 24) ev.push([s, i]); last[s] = i; } return ev; }
 
 /* measurements of one coin at one hour */
+const roll = (a, n) => { const o = new Float64Array(N).fill(NaN); let t = 0, k = 0; for (let i = 0; i < N; i++) { if (a[i] === a[i]) { t += a[i]; k++; } if (i >= n && a[i - n] === a[i - n]) { t -= a[i - n]; k--; } if (k >= n * .9) o[i] = t; } return o; };
+const share = n => D.tb.map((a, s) => { const x = roll(a, n), y = roll(D.qv[s], n); return x.map((v, i) => v / y[i]); }), tb24 = share(24), tb168 = share(168), hi30 = D.hi.map(a => slide(a, 720, true)), lo30 = D.lo.map(a => slide(a, 720, false));
 const sum = (a, i, n) => { let t = 0, k = 0; for (let j = i - n + 1; j <= i; j++) if (a[j] === a[j]) { t += a[j]; k++; } return k >= n * .9 ? t : NaN; }, avg = (a, i, n) => sum(a, i, n) / n;
 const FX = {
   r6: (s, i) => ratio(fill[s], i, 6), r24: (s, i) => ratio(fill[s], i, 24), r72: (s, i) => ratio(fill[s], i, 72), r168: (s, i) => ratio(fill[s], i, 168), r720: (s, i) => ratio(fill[s], i, 720),
@@ -71,7 +82,8 @@ const FX = {
   ta: (s, i) => D.ta[s][i], dta24: (s, i) => D.ta[s][i] - D.ta[s][i - 24], tpgl: (s, i) => D.tp[s][i] - D.gl[s][i],
   tb24: (s, i) => sum(D.tb[s], i, 24) / sum(D.qv[s], i, 24), tb168: (s, i) => sum(D.tb[s], i, 168) / sum(D.qv[s], i, 168),
   vsurge: (s, i) => sum(D.qv[s], i, 24) / (sum(D.qv[s], i - 24, 720) / 30), oiv: (s, i) => D.oi[s][i] * D.px[s][i] / (sum(D.qv[s], i, 168) / 7), size: (s, i) => sum(D.qv[s], i, 720),
-  vol7: (s, i) => vol[s][i] };
+  vol7: (s, i) => vol[s][i],
+  tbP: (s, i) => rank(tb24[s], i, 720, 240), tbP7: (s, i) => rank(tb168[s], i, 720, 240), volP: (s, i) => rank(vol[s], i, 2160, 720), oiP: (s, i) => rank(D.oi[s], i, 720, 240), rng30: (s, i) => hi30[s][i - 1] / lo30[s][i - 1] - 1, up30: (s, i) => D.px[s][i] / hi30[s][i - 1] - 1 };
 
 if (PARTS.includes('rules')) {
   const code = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)[0];
@@ -96,7 +108,6 @@ if (PARTS.includes('rules')) {
 }
 
 if (PARTS.includes('factors')) {
-  const ranks = v => { const o = v.map((x, j) => [x, j]).sort((a, b) => a[0] - b[0]), r = new Float64Array(v.length); for (let a = 0; a < o.length;) { let b = a; while (b + 1 < o.length && o[b + 1][0] === o[a][0]) b++; for (let k = a; k <= b; k++) r[o[k][1]] = (a + b) / 2; a = b + 1; } return r; };
   const corr = (a, b) => { const n = a.length, A = mean([...a]), B = mean([...b]); let x = 0, y = 0, z = 0; for (let j = 0; j < n; j++) { const p = a[j] - A, q = b[j] - B; x += p * q; y += p * p; z += q * q; } return x / Math.sqrt(y * z); };
   const nw = (v, L) => { const n = v.length, m = mean(v); let g = 0; for (let l = 0; l <= L; l++) { let c = 0; for (let j = l; j < n; j++) c += (v[j] - m) * (v[j - l] - m); g += (l ? 2 * (1 - l / (L + 1)) : 1) * c / n; } return m / Math.sqrt(g / n); };
   // among: which coins to compare. all, or only those in the upper third of their 90-day range (where a top is called)
@@ -109,6 +120,14 @@ if (PARTS.includes('factors')) {
         for (const h of HZ) { if (i + h >= split) continue; const y = S.map(s => ret(s, i, h)), c = corr(R, ranks(y)); if (c === c) { ic[h].push(c); const yv = corr(ranks(y), V), k = (c - rv * yv) / Math.sqrt((1 - rv * rv) * (1 - yv * yv)); if (Number.isFinite(k)) pc[h].push(k); } if (h === 72) S.forEach((_, j) => { const g = R[j] >= n * .8 ? 0 : R[j] < n * .2 ? 1 : -1; if (g < 0) return; const p = peers(S[j], i); if (p) q[g].push(y[j] - mean(p.map(x => ret(x, i, h)))); }); } }
       console.log(f.padEnd(8), HZ.map(h => `${(mean(ic[h]) * 100).toFixed(1).padStart(5)} (${nw(ic[h], h / 24).toFixed(1).padStart(4)})`).join('  '), ' | without volatility', HZ.map(h => `${(mean(pc[h]) * 100).toFixed(1).padStart(5)} (${nw(pc[h], h / 24).toFixed(1).padStart(4)})`).join('  '), ` | top ${P(mean(q[0]), 2)} / bottom ${P(mean(q[1]), 2)}`);
     }
+  }
+}
+
+if (PARTS.includes('states')) {
+  console.log(`\n== states, before ${SPLIT}: the top and bottom fifth of the list by one measurement, looked at once a day ==`);
+  for (const f of ['vol7', 'r24', 'r72', 'r168', 'r720', 'oiv', 'vsurge', 'fund7d', 'size', 'loc90']) for (const top of [1, 0]) {
+    const ev = []; for (let i = Math.ceil(I0 / 24) * 24; i < split; i += 24) { const L = list[i].map(s => [FX[f](s, i), s]).filter(x => Number.isFinite(x[0])).sort((a, b) => a[0] - b[0]), k = Math.floor(L.length / 5); for (const x of top ? L.slice(-k) : L.slice(0, k)) ev.push([x[1], i]); }
+    for (const h of HZ) console.log(row(`${f} ${top ? 'top' : 'bottom'} fifth, up`, h, grade(ev.filter(e => e[1] + h < split), 1, h)));
   }
 }
 
@@ -126,7 +145,7 @@ if (PARTS.includes('odd')) {
   const v = []; for (let i = I0; i + 72 < N; i += 24) for (const s of list[i]) v.push([ret(s, i, 72), s, i]); v.sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]));
   console.log('\n== largest 3-day moves (daily samples), to spot broken prices =='); const seen = {}; for (const [r, s, i] of v) { if ((seen[s] = (seen[s] || 0) + 1) > 1) continue; if (Object.keys(seen).length > 40) break; let j = i, b = 0; for (let k = i + 1; k <= i + 72; k++) { const q = Math.abs(Math.log(fill[s][k] / fill[s][k - 1])); if (q > b) { b = q; j = k; } } console.log(syms[s], new Date(T0 + i * H).toISOString().slice(0, 10), P(r, 0) + '%', `biggest hour ${P(fill[s][j] / fill[s][j - 1] - 1, 0)}%, high/low that hour ${D.hi[s][j]}/${D.lo[s][j]}, volume $${(D.qv[s][j] / 1e6).toFixed(1)}M`); }
 }
-if (PARTS.includes('ideas')) {
+if (PARTS.includes('ideas') || PARTS.includes('more')) {
   const f = FX, high = (s, i) => f.loc90(s, i) >= 2 / 3 && (i - born[s]) >= 720, IDEAS = {
     'quiet build 24h': [1, (s, i) => Math.abs(f.r24(s, i)) <= .02 && f.doi24(s, i) >= .1 && !high(s, i)],
     'quiet build 7d': [1, (s, i) => Math.abs(f.r168(s, i)) <= .05 && f.doi168(s, i) >= .2 && !high(s, i)],
@@ -145,6 +164,33 @@ if (PARTS.includes('ideas')) {
     'high, volume x5 +10%': [-1, (s, i) => high(s, i) && f.r24(s, i) >= .1 && f.vsurge(s, i) >= 5],
     'high, +30% in 7d': [-1, (s, i) => high(s, i) && f.r168(s, i) >= .3],
     'any, +15% in 24h': [-1, (s, i) => f.r24(s, i) >= .15] };
+  if (!PARTS.includes('ideas')) for (const k in IDEAS) delete IDEAS[k];
+  if (PARTS.includes('more')) { const low = (s, i) => f.loc90(s, i) <= 1 / 3; Object.assign(IDEAS, {   // second round, also written before seeing how they did
+    'low, sold into but holds': [1, (s, i) => low(s, i) && f.r24(s, i) >= 0 && f.tbP(s, i) <= .1],
+    'not high, sold into, holds': [1, (s, i) => !high(s, i) && f.r24(s, i) >= 0 && f.tbP(s, i) <= .1],
+    'low, dried up': [1, (s, i) => low(s, i) && f.vsurge(s, i) <= .5 && f.volP(s, i) <= .1],
+    'low, flat, taker buys 7d': [1, (s, i) => low(s, i) && Math.abs(f.r168(s, i)) <= .05 && f.tbP7(s, i) >= .9],
+    'low, volume x3, no move': [1, (s, i) => low(s, i) && Math.abs(f.r24(s, i)) <= .02 && f.vsurge(s, i) >= 3],
+    'low, OI at 30d low, flat': [1, (s, i) => low(s, i) && Math.abs(f.r168(s, i)) <= .05 && f.oiP(s, i) <= .05],
+    'low, turning up, OI up': [1, (s, i) => low(s, i) && f.r720(s, i) <= -.2 && f.r168(s, i) >= 0 && f.r72(s, i) >= 0 && f.doi168(s, i) >= .1],
+    'low, fell 15%, holds 24h': [1, (s, i) => low(s, i) && f.r168(s, i) <= -.15 && f.r24(s, i) >= 0],
+    'low, top traders in 7d': [1, (s, i) => low(s, i) && f.dtp168(s, i) >= .05 && f.r168(s, i) <= .05],
+    'low, crowd gives up 7d': [1, (s, i) => low(s, i) && f.dgl168(s, i) <= -.1],
+    'low, both 7d': [1, (s, i) => low(s, i) && f.dgl168(s, i) <= -.05 && f.dtp168(s, i) >= .03],
+    'shorts build, holds': [1, (s, i) => f.fund3d(s, i) <= -.1 && f.doi72(s, i) >= .15 && Math.abs(f.r72(s, i)) <= .03],
+    'tight range breaks up': [1, (s, i) => f.rng30(s, i) <= .3 && f.up30(s, i) > 0 && f.vsurge(s, i) >= 2],
+    'new 30d high, volume x2': [1, (s, i) => f.up30(s, i) > 0 && f.vsurge(s, i) >= 2],
+    'any, crowd in, top out': [-1, (s, i) => f.dgl24(s, i) >= .05 && f.dtp24(s, i) <= -.03],
+    'any, crowd in, tops out acct': [-1, (s, i) => f.dgl24(s, i) >= .05 && f.dta24(s, i) <= -.03],
+    'any, top traders out': [-1, (s, i) => f.dtp24(s, i) <= -.03],
+    'any, crowd piles in': [-1, (s, i) => f.dgl24(s, i) >= .05],
+    'high, ran 30%, turns down': [-1, (s, i) => high(s, i) && f.r168(s, i) >= .3 && f.r24(s, i) <= -.05],
+    'high, blow-off': [-1, (s, i) => high(s, i) && f.r24(s, i) >= .15 && f.vsurge(s, i) >= 5 && f.fund(s, i) >= .3],
+    'high, OI leaves 3d': [-1, (s, i) => high(s, i) && f.r72(s, i) >= 0 && f.doi72(s, i) <= -.15],
+    'high, top traders out 7d': [-1, (s, i) => high(s, i) && f.r168(s, i) >= 0 && f.dtp168(s, i) <= -.05],
+    'high, crowd in 7d': [-1, (s, i) => high(s, i) && f.r168(s, i) >= 0 && f.dgl168(s, i) >= .1],
+    'any, +25% in 24h': [-1, (s, i) => f.r24(s, i) >= .25],
+    'any, +15%, volume x5': [-1, (s, i) => f.r24(s, i) >= .15 && f.vsurge(s, i) >= 5] }); }
   for (const [name, a, b] of [['before', I0, split], ...(process.env.CONFIRM ? [['after', split, N]] : [])]) {
     console.log(`\n== ideas, ${name} ${SPLIT} ==`);
     for (const k in IDEAS) { const [dir, c] = IDEAS[k], ev = collect(c, a, b); for (const h of HZ) console.log(row(k, h, grade(ev.filter(e => e[1] + h < b), dir, h))); }

@@ -21,4 +21,10 @@ jobs:
         if: steps.hist.outputs.cache-hit != 'true'
         run: node research/fetch.mjs hist.bin
       - name: Grade
-        run: node --max-old-space-size=8000 research/backtest.mjs hist.bin
+        run: node --max-old-space-size=8000 research/backtest.mjs hist.bin states,ideas,more
+      - name: What a runner can read today
+        if: always()
+        run: |
+          curl -s -m 20 -o /dev/null -w 'live ratios %{http_code}\n' 'https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=1h&limit=2' || true
+          curl -s -m 20 'https://s3-ap-northeast-1.amazonaws.com/data.binance.vision?prefix=data/futures/um/daily/metrics/BTCUSDT/BTCUSDT-metrics-2026-12-' | grep -o '<Key>[^<]*zip</Key><LastModified>[^<]*' | tail -6 || true
+          date -u
