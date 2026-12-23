@@ -99,7 +99,9 @@ if (PARTS.includes('rules')) {
   const K = ['any', 'two', 'T', 'S', ...['up', 'cx', 'sp', 'two'].flatMap(k => [k, k + ' high', k + ' below'])].filter((k, i, a) => a.indexOf(k) === i);
   for (const [t, f] of [['all years', () => 1], ['before ' + SPLIT, e => e[1] < split], ['after ' + SPLIT, e => e[1] >= split]]) { console.log(`\n== rules, ${t} ==`); for (const k of K) for (const h of HZ) console.log(row(k, h, ev[k] ? grade(ev[k].filter(f), -1, h) : null)); }
   // for the page: how often it was right after 24 h, 3 days and 7 days, and how many times it came up
-  console.log('PAST ' + JSON.stringify(Object.fromEntries(K.filter(k => ev[k]).map(k => [k, [...HZ.map(h => +(grade(ev[k], -1, h).all.hit * 100).toFixed(1)), ev[k].length]]))));
+  const G = Object.fromEntries(K.filter(k => ev[k]).map(k => [k, HZ.map(h => grade(ev[k], -1, h))])), put = (name, f) => console.log(name + ' ' + JSON.stringify(Object.fromEntries(Object.entries(G).map(([k, g]) => [k, [...g.map(x => +(f(x) * 100).toFixed(1)), ev[k].length]]))));
+  put('PAST', x => x.all.hit); put('DOWN', x => 1 - x.up);   // DOWN: how often the price itself was no higher than at the signal
+  console.log('any coin, any hour, no higher later: ' + HZ.map(h => { let n = 0, d = 0; for (let i = I0; i + h < N; i++) for (const s of list[i]) { n++; if (!(ret(s, i, h) > 0)) d++; } return (d / n * 100).toFixed(1) + '%'; }).join(' '));
 }
 
 if (PARTS.includes('factors')) {
