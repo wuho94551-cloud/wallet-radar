@@ -1,5 +1,5 @@
 // Grades the signal rules of index.html on past data, the same way the live scorecard does.
-// node research/backtest.mjs <hist.bin> [parts]      parts: rules, factors, states, grid, ideas, more, odd (default: all), confirm, live (only when named)
+// node research/backtest.mjs <hist.bin> [parts]      parts: rules, factors, states, grid, ideas, more, odd (default: all), confirm, live, wide (only when named)
 //
 // Only the evidence that needs no wallets can be graded: price against open interest, funding, and Binance's long/short ratios.
 // A signal counts when it is new (not on for 24 h), and is right when the coin then does better or worse than the median coin
@@ -87,7 +87,7 @@ const FX = {
 
 // The rules of index.html, run the way the site runs them. Binance's daily file with the long/short ratios comes out around 07:30 UTC the next day,
 // so from 08:00 on the site knows yesterday, and before that the day before. All of these say the coin will fall behind the others.
-if (PARTS.includes('rules')) {
+function events() {
   const code = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)[0];
   const { sigs, keysOf, crowdShift } = new Function('usd', 'pct', code + ';return { sigs, keysOf, crowdShift };')(String, String);
   const d0 = (24 - (T0 / H) % 24) % 24, shift = syms.map((_, s) => { const at = t => { const i = Math.round((t - T0) / H), g = D.gl[s][i], p = D.tp[s][i]; return g > 0 && p > 0 ? { g, p } : null; }, out = []; for (let a = d0; a + 24 <= N; a += 24) out.push(crowdShift(at, Array.from({ length: 24 }, (_, k) => T0 + (a + k) * H))); return out; });
@@ -96,12 +96,38 @@ if (PARTS.includes('rules')) {
     const oi = D.oi[s][i], fa = D.fund[s][i], f3 = FX.fund3d(s, i), q = sigs({ c: syms[s], px: D.px[s][i], p24: D.px[s][i - 24], oi: oi > 0 ? oi : 0, f: fa === fa ? fa / 8760 : 1.25e-5 }, null, { r90: r90(s, i), d3: f3 === f3 ? { px: D.px[s][i - 72], f: f3 } : null, cx: shift[s][day] }), w = q.high ? 'high' : 'below';
     for (const k of keysOf(q)) { see(k, s, i); if (k.length > 1) see(k + ' ' + w, s, i); } if (q.b >= 2) see('any', s, i); if (q.b >= 4) { see('two', s, i); see('two ' + w, s, i); }
   } }
+  return ev;
+}
+if (PARTS.includes('rules')) {
+  const ev = events();
   const K = ['any', 'two', 'T', 'S', ...['up', 'cx', 'sp', 'two'].flatMap(k => [k, k + ' high', k + ' below'])].filter((k, i, a) => a.indexOf(k) === i);
   for (const [t, f] of [['all years', () => 1], ['before ' + SPLIT, e => e[1] < split], ['after ' + SPLIT, e => e[1] >= split]]) { console.log(`\n== rules, ${t} ==`); for (const k of K) for (const h of HZ) console.log(row(k, h, ev[k] ? grade(ev[k].filter(f), -1, h) : null)); }
   // for the page: how often it was right after 24 h, 3 days and 7 days, and how many times it came up
   const G = Object.fromEntries(K.filter(k => ev[k]).map(k => [k, HZ.map(h => grade(ev[k], -1, h))])), put = (name, f) => console.log(name + ' ' + JSON.stringify(Object.fromEntries(Object.entries(G).map(([k, g]) => [k, [...g.map(x => +(f(x) * 100).toFixed(1)), ev[k].length]]))));
   put('PAST', x => x.all.hit); put('DOWN', x => 1 - x.up);   // DOWN: how often the price itself was no higher than at the signal
   console.log('any coin, any hour, no higher later: ' + HZ.map(h => { let n = 0, d = 0; for (let i = I0; i + h < N; i++) for (const s of list[i]) { n++; if (!(ret(s, i, h) > 0)) d++; } return (d / n * 100).toFixed(1) + '%'; }).join(' '));
+}
+
+/* The rules on coins they were never picked or tried on: places 81 to 200 by the volume of the month before (hist.bin made with TOP=200). Written before
+   seeing any of it. A condition holds up in such a group when after 3 days it is right more often than the middle of its own group and than its peers,
+   with z >= 2 against the group, and stays above 50% both before and after SPLIT. The site may then use it down to the smallest daily volume at which it does. */
+if (PARTS.includes('wide')) {
+  const ev = events(), mon = new Uint8Array(N); for (let m = 0; m < uni.length; m++) for (let i = Math.round((mStart[m] - T0) / H); i < Math.min(N, Math.round((mStart[m + 1] - T0) / H)); i++) mon[i] = m; mon[N - 1] = uni.length - 1;
+  const place = uni.map(u => new Map(u.map((s, j) => [s, j + 1])));
+  const daily = uni.map((u, m) => { if (!m) return new Map(); const a = Math.round((mStart[m - 1] - T0) / H) + 1, b = Math.round((mStart[m] - T0) / H); return new Map(u.map(s => { let q = 0; for (let i = a; i <= b; i++) if (D.qv[s][i] >= 0) q += D.qv[s][i]; return [s, q / (b - a + 1) * 24 / 1e6]; })); });   // $M a day, the month before
+  const [c1, c2, c3, c4] = (process.env.CUTS || '80,120,160,200').split(',').map(Number), G = Object.fromEntries([[`1-${c1}`, r => r <= c1], [`${c1 + 1}-${c4}`, r => r > c1], [`${c1 + 1}-${c2}`, r => r > c1 && r <= c2], [`${c2 + 1}-${c3}`, r => r > c2 && r <= c3], [`${c3 + 1}-${c4}`, r => r > c3],
+    ['$50M+', (r, v) => v >= 50], ['$20-50M', (r, v) => v >= 20 && v < 50], ['$10-20M', (r, v) => v >= 10 && v < 20], ['$5-10M', (r, v) => v >= 5 && v < 10], ['under $5M', (r, v) => v < 5]].map(([k, f]) => [k, uni.map((u, m) => u.filter(s => f(place[m].get(s), daily[m].get(s) ?? 0)))]));
+  const big = uni.map(u => u.slice(0, c1)), midOf = (L, s, i, h) => { const v = []; for (const x of L[mon[i]]) if (x !== s && D.px[x][i] > 0) v.push(ret(x, i, h)); return v.length >= 5 ? median(v) : NaN; };
+  const inG = (g, s, i) => G[g][mon[i]].includes(s), pc = (a, n) => (a / n * 100).toFixed(1) + '%';
+  console.log('\ncoins a month, first / middle / last month, and the daily volume of the last one in each cut'); for (const g in G) console.log(g.padEnd(10), [3, uni.length >> 1, uni.length - 1].map(m => G[g][m].length).join(' / ')); for (const m of [3, 15, 27, 39, uni.length - 1].filter(m => uni[m])) console.log(new Date(mStart[m]).toISOString().slice(0, 7), [c1, c2, c3, c4].map(r => uni[m][r - 1] == null ? '-' : '$' + daily[m].get(uni[m][r - 1]).toFixed(1) + 'M').join(' '));
+  console.log('\n== any coin of the group at any time (once a day): how often it does worse than the middle of the whole list / of the first group, and is no higher itself ==');
+  for (const g in G) console.log(g.padEnd(10), HZ.map(h => { let n = 0, a = 0, b = 0, d = 0; for (let i = Math.ceil(I0 / 24) * 24; i + h < N; i += 24) for (const s of G[g][mon[i]]) { if (!(D.px[s][i] > 0)) continue; const r = ret(s, i, h), q = midOf(big, s, i, h); n++; a += r < mid(s, i, h); b += r < q; d += !(r > 0); } return `${h}h n=${n} ${pc(a, n)} / ${pc(b, n)}, lower ${pc(d, n)}`; }).join('   '));
+  for (const k of ['up', 'cx', 'sp', 'two', 'any', 'up high', 'up below']) { console.log(`\n== ${k} ==`); for (const g in G) { const E = (ev[k] || []).filter(e => inG(g, ...e)); for (const h of HZ) {
+    const O = [[], [], []], B = [[], [], []], Y = {}; let dn = 0;
+    for (const [s, i] of E) { if (i + h >= N) continue; const r = ret(s, i, h), a = midOf(G[g], s, i, h), b = midOf(big, s, i, h); if (a !== a || b !== b) continue; O[0].push(a - r); O[1].push(a - r); O[2].push(i); B[0].push(b - r); B[1].push(b - r); B[2].push(i); dn += !(r > 0); const y = Y[i < split ? 'before' : 'after'] ??= [0, 0]; y[0]++; y[1] += a > r; }
+    const o = test(...O, h), b = test(...B, h), w = grade(E, -1, h); if (!o) { console.log(`${k} ${g} ${h}h none`); continue; }
+    console.log(`${(k + ' ' + g).padEnd(18)} ${String(h).padStart(3)}h n=${String(o.n).padStart(5)} | own group ${pc(o.hit, 1)} z ${o.z.toFixed(1).padStart(4)} median ${P(o.med, 2).padStart(6)} mean ${P(o.mean, 2).padStart(6)} | first group ${pc(b.hit, 1)} z ${b.z.toFixed(1).padStart(4)} | peers ${w?.peer ? pc(w.peer.hit, 1) + ' z ' + w.peer.z.toFixed(1).padStart(4) : '-'} | twins ${w?.twin ? pc(w.twin.hit, 1) + ' z ' + w.twin.z.toFixed(1).padStart(4) : '-'} | lower ${pc(dn, o.n)} | ${Object.entries(Y).map(([y, v]) => `${y} ${pc(v[1], v[0])} (${v[0]})`).join('  ')}`);
+  } } }
 }
 
 if (PARTS.includes('factors')) {
