@@ -658,15 +658,15 @@ const held=c=>c.S[2]+c.S[3]>=1e6||c.L[2]+c.L[3]>=1e6,listed=c=>held(c)||pastOf(c
 // Real buying (buy) is left out, because it is exactly what makes A and C
 const keysOf=s=>[s.a>=2&&(s.high?'C':'A'),s.b>=2&&(s.high?'T':'S'),...s.acc.concat(s.top).map(r=>r[2]).filter(k=>k!=='buy')].filter(Boolean);
 /* </signal-rules> */
-/* How the conditions did on four years of Binance data (coins, 2023-01 to 2026-11), from research/backtest.mjs on the branch "backtest", part "rules".
+/* How the conditions did on four years of Binance data (2023-01 to 2026-11, coins from TESTED up, at most 200 a month), from research/backtest.mjs on the branch "backtest", part "rules".
    After 24 h, 3 days and 7 days: how many times out of 100 the coin had done worse than the middle one of the other coins (a random pick: 50).
    hi: only when the price was in the upper third of its 90-day range, lo: only below it. dn: how often the price itself was no higher than before (any coin at any time: PAST_ANY) */
 const PAST={
-  up:{n:5002,hit:[57.6,58.5,58.4],hi:[55.1,56.2,55.1],lo:[59.6,60.4,61],dn:[59.4,60.3,61.9]},
-  cx:{n:1846,hit:[54.5,55.8,56.9],hi:[53.6,55,55.5],lo:[54.9,56.2,57.5],dn:[53.8,55.9,61.1]},
-  sp:{n:3368,hit:[54.9,55.2,55.2],hi:[56.4,54.8,53.3],lo:[54.5,55,55.5],dn:[55.7,58.1,57.8]},
-  two:{n:711,hit:[58.9,61.8,63.7],hi:[58.9,61.5,62],lo:[58,62,63.8],dn:[58.8,63.2,66.8]}},PAST_ANY=[52.7,54.2,56.1];
-// evidence the page used until 2026-12-23, graded the same way (all: how often the coin went the way it said, against the others)
+  up:{n:11537,hit:[58.2,59,58.3],hi:[56,57.2,57.3],lo:[59.5,60.2,59.7],dn:[59.9,60.7,60.9]},
+  cx:{n:3108,hit:[55,55.4,55.7],hi:[54.7,55.7,55.1],lo:[54.8,55.4,55.9],dn:[53.3,55.4,60.6]},
+  sp:{n:6247,hit:[54.7,55.2,54.8],hi:[57.8,56.5,54.9],lo:[54.3,54.9,54.9],dn:[55.8,57.5,57.7]},
+  two:{n:1299,hit:[60.6,61.1,62.4],hi:[59.1,61.2,61.5],lo:[60.3,60.9,62],dn:[58.8,62.9,66.3]}},PAST_ANY=[52.5,53.7,55.6];
+// evidence the page used until 2026-12-23, graded the same way on the 80 coins that traded most (all: how often the coin went the way it said, against the others)
 const PAST_OUT=[['펀딩이 숏 쪽으로 쏠림',1,5000,[45.5,46.1,45.9]],['가격과 미결제약정이 같이 하락',1,21463,[49.5,49.3,48.5]],['고점권에서 가격과 미결제약정이 같이 상승',-1,5293,[51.7,51.1,49.6]],
   ['고점권에서 숏 청산으로 상승',-1,3729,[53.2,52.4,50.4]],['고점권에서 펀딩 과열',-1,1257,[52.3,50.7,51.5]]];
 const p0=v=>Math.ceil(v-.5);   // halves go down: nothing should look better than it was
@@ -682,7 +682,7 @@ function renderSgList(){
   $('#sgMeta').textContent=`수익 상위 ${sgIdx.nS}개 · 손실 상위 ${sgIdx.nL}개 지갑 기준 · ${new Date(sgIdx.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 갱신 · 수집 ${hrs<48?hrs+'시간':Math.round(hrs/24)+'일'}째`;
   const cut=v=>sgWeak||v>=2?v:0;   // 1-point (약함) signals are noise on their own; hidden unless asked for
   const rows=sgIdx.coins.filter(c=>(isTrad(c.c)?'x':'c')===sgKind).filter(listed).map(c=>{const s=sigs(c,c[sgWin],optsOf(c,sgWin));s.a=cut(s.a);s.b=cut(s.b);return {c,s}});
-  const g=r=>r.c.S[2]+r.c.S[3];const k={a:r=>(r.s.a&&!r.s.high?100:0)*1e15+r.s.a*1e15+g(r),b:r=>(r.s.b&&r.s.high?100:0)*1e15+r.s.b*1e15+g(r),g}[sgSortK];   // the named signal first, its look-alike after
+  const g=r=>r.c.S[2]+r.c.S[3];const k={a:r=>(r.s.a&&!r.s.high?100:0)*1e15+r.s.a*1e15+r.s.b*1e13+g(r),b:r=>(r.s.b&&r.s.high?100:0)*1e15+r.s.b*1e15+r.s.a*1e13+g(r),g}[sgSortK];   // the named signal first, then its look-alike, then the other side's signals, then by size
   rows.sort((x,y)=>k(y)-k(x));
   const anyFlow=rows.some(r=>r.c.fw?.[FWK[sgWin]]);
   const sN=c=>(c.S[4]+(c.hq?.[0]||0))*c.px;
