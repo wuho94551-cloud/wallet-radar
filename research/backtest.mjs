@@ -85,20 +85,21 @@ const FX = {
   vol7: (s, i) => vol[s][i],
   tbP: (s, i) => rank(tb24[s], i, 720, 240), tbP7: (s, i) => rank(tb168[s], i, 720, 240), volP: (s, i) => rank(vol[s], i, 2160, 720), oiP: (s, i) => rank(D.oi[s], i, 720, 240), rng30: (s, i) => hi30[s][i - 1] / lo30[s][i - 1] - 1, up30: (s, i) => D.px[s][i] / hi30[s][i - 1] - 1 };
 
-// The rules of index.html, run the way the site runs them. Binance's daily file (ratios, open interest) comes out around 07:30 UTC the next day,
+// The rules of index.html, run the way the site runs them. Binance's daily file with the long/short ratios comes out around 07:30 UTC the next day,
 // so from 08:00 on the site knows yesterday, and before that the day before. All of these say the coin will fall behind the others.
 if (PARTS.includes('rules')) {
   const code = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)[0];
-  const { sigs, keysOf, bnDay } = new Function('usd', 'pct', code + ';return { sigs, keysOf, bnDay };')(String, String);
-  const d0 = (24 - (T0 / H) % 24) % 24, file = syms.map((_, s) => { const at = t => { const i = Math.round((t - T0) / H); return i >= 0 && i < N && D.px[s][i] > 0 && D.oi[s][i] > 0 ? { oi: D.oi[s][i], px: D.px[s][i], g: D.gl[s][i], p: D.tp[s][i] } : null; }, out = []; for (let a = d0; a + 24 <= N; a += 24) out.push(bnDay(at, Array.from({ length: 24 }, (_, k) => T0 + (a + k) * H))); return out; });
+  const { sigs, keysOf, crowdShift } = new Function('usd', 'pct', code + ';return { sigs, keysOf, crowdShift };')(String, String);
+  const d0 = (24 - (T0 / H) % 24) % 24, shift = syms.map((_, s) => { const at = t => { const i = Math.round((t - T0) / H), g = D.gl[s][i], p = D.tp[s][i]; return g > 0 && p > 0 ? { g, p } : null; }, out = []; for (let a = d0; a + 24 <= N; a += 24) out.push(crowdShift(at, Array.from({ length: 24 }, (_, k) => T0 + (a + k) * H))); return out; });
   const last = {}, ev = {}, see = (k, s, i) => { const L = last[k] ??= new Int32Array(syms.length).fill(-1e6); if (i - L[s] > 24) (ev[k] ??= []).push([s, i]); L[s] = i; };
   for (let i = I0; i < N; i++) { const day = Math.floor((i - d0 - 8) / 24) - 1; for (const s of list[i]) {
-    const px = D.px[s][i], oi = D.oi[s][i], fa = D.fund[s][i], f3 = FX.fund3d(s, i), q = sigs({ c: syms[s], px, p24: D.px[s][i - 24], oi: oi > 0 ? oi : 0, f: fa === fa ? fa / 8760 : 1.25e-5 }, null, { r90: r90(s, i), d3: f3 === f3 ? { px: D.px[s][i - 72], f: f3 } : null, bn: file[s][day] });
-    for (const k of keysOf(q)) see(k, s, i); if (q.b >= 2) see('any', s, i); if (q.b >= 4) { see('any, two or more', s, i); see((q.high ? 'T' : 'S') + ', two or more', s, i); }
+    const oi = D.oi[s][i], fa = D.fund[s][i], f3 = FX.fund3d(s, i), q = sigs({ c: syms[s], px: D.px[s][i], p24: D.px[s][i - 24], oi: oi > 0 ? oi : 0, f: fa === fa ? fa / 8760 : 1.25e-5 }, null, { r90: r90(s, i), d3: f3 === f3 ? { px: D.px[s][i - 72], f: f3 } : null, cx: shift[s][day] }), w = q.high ? 'high' : 'below';
+    for (const k of keysOf(q)) { see(k, s, i); if (k.length > 1) see(k + ' ' + w, s, i); } if (q.b >= 2) see('any', s, i); if (q.b >= 4) { see('two', s, i); see('two ' + w, s, i); }
   } }
-  console.log('\n== rules, all years =='); for (const k of ['any', 'any, two or more', 'T', 'S', 'T, two or more', 'S, two or more', 'up', 'cx', 'sp', 'qo']) for (const h of HZ) console.log(row(k, h, ev[k] ? grade(ev[k], -1, h) : null));
-  console.log('\n== rules, after ' + SPLIT + ' =='); for (const k of ['any', 'any, two or more', 'T', 'S', 'up', 'cx', 'sp', 'qo']) for (const h of HZ) console.log(row(k, h, ev[k] ? grade(ev[k].filter(e => e[1] >= split), -1, h) : null));
-  console.log('PAST ' + JSON.stringify(Object.fromEntries(Object.entries({ T: 'T', S: 'S', two: 'any, two or more', up: 'up', cx: 'cx', sp: 'sp', qo: 'qo' }).filter(([, k]) => ev[k]).map(([o, k]) => [o, [ev[k].length, ...HZ.map(h => +(grade(ev[k], -1, h).all.hit * 100).toFixed(1))]]))));
+  const K = ['any', 'two', 'T', 'S', ...['up', 'cx', 'sp', 'two'].flatMap(k => [k, k + ' high', k + ' below'])].filter((k, i, a) => a.indexOf(k) === i);
+  for (const [t, f] of [['all years', () => 1], ['before ' + SPLIT, e => e[1] < split], ['after ' + SPLIT, e => e[1] >= split]]) { console.log(`\n== rules, ${t} ==`); for (const k of K) for (const h of HZ) console.log(row(k, h, ev[k] ? grade(ev[k].filter(f), -1, h) : null)); }
+  // for the page: how often it was right after 24 h, 3 days and 7 days, and how many times it came up
+  console.log('PAST ' + JSON.stringify(Object.fromEntries(K.filter(k => ev[k]).map(k => [k, [...HZ.map(h => +(grade(ev[k], -1, h).all.hit * 100).toFixed(1)), ev[k].length]]))));
 }
 
 if (PARTS.includes('factors')) {

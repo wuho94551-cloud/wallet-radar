@@ -592,24 +592,18 @@ const locTxt=l=>`90일 고점보다 ${pct(l.dd)}, 90일 범위의 ${l.p>=.5?`위
 const lvl=s=>s>=4?['강함','hi']:s>=2?['보통','mid']:s>=1?['약함','lo']:['없음','no'];
 const winLabel=w=>({a6:'6시간',a1:'24시간',a7:'7일'}[w]);
 const Z7=[0,0,0,0,0,null,null];
-// What Binance's whole-exchange numbers showed within one day. at(t): {oi,px,g: retail accounts' long share,p: top traders' long share} at hour t, or null; ts: the hours of the day.
-// cx: within 24 h the crowd went long (5 points) while the top traders cut their longs (3 points): [crowd, top traders]
-// q1, q7: the price stood still while open interest grew, over a day and over a week: [price, open interest]
-function bnDay(at,ts){
-  const out={};
-  for(const t of ts){
-    const n=at(t),d=at(t-864e5),w=at(t-7*864e5);if(!n)continue;
-    if(d&&n.g-d.g>=.05&&n.p-d.p<=-.03)out.cx=[n.g-d.g,n.p-d.p];
-    if(d&&Math.abs(n.px/d.px-1)<=.02&&n.oi/d.oi-1>=.1)out.q1=[n.px/d.px-1,n.oi/d.oi-1];
-    if(w&&Math.abs(n.px/w.px-1)<=.05&&n.oi/w.oi-1>=.2)out.q7=[n.px/w.px-1,n.oi/w.oi-1];
-  }
-  return out.cx||out.q1||out.q7?out:null;
+// Did the crowd go long while the top traders cut their longs? at(t): {g: retail accounts' long share, p: top traders' long share} at hour t on Binance, or null;
+// ts: the hours to look at. Returns [change of g, change of p] for the last hour at which, within 24 h, g had risen 5 points and p had fallen 3
+function crowdShift(at,ts){
+  let out=null;
+  for(const t of ts){const n=at(t),d=at(t-864e5);if(n&&d&&n.g-d.g>=.05&&n.p-d.p<=-.03)out=[n.g-d.g,n.p-d.p]}
+  return out;
 }
 // what the rules look at in a row of index.json besides the row itself
-const optsOf=(c,win)=>({fw:c.fw?.[FWK[win]],r90:c.r90,d3:c.d3,bn:c.bn});
+const optsOf=(c,win)=>({fw:c.fw?.[FWK[win]],r90:c.r90,d3:c.d3,cx:c.cx});
 // x: coin now {c,px,p24,oi,f,S,L,hq}; base: {px} at the start of the window
 // o.fw: same-wallet flow [t0,S_dq,S_up,S_dn,S_top,S_topWallet,L_dq,...(5),S_la,S_sc,S_lc,S_sa] from the collector; o.r90: [high,low,days];
-// o.d3: {px,f}: price three days ago and the average funding since (per year); o.bn: what bnDay() found
+// o.d3: {px,f}: price three days ago and the average funding since (per year); o.cx: what crowdShift() found
 // Returns two scores. a: smart wallets are really buying (새 롱). b: the coin is likely to fall behind the others, because smart wallets are
 // really selling or because it meets a condition that did so in the past. Called a top (고점) in the upper third of the 90-day range, 하락 주의 below it.
 function sigs(x,base,o={}){
@@ -635,16 +629,15 @@ function sigs(x,base,o={}){
   }
   if(both&&sNet<0&&lL>0&&lL>=2*lS)top.push([1,`손실 그룹은 롱 ${usd(lL)}, 스마트 그룹은 ${hk?'헤지를 빼고도 ':''}순숏 ${usd(sNet)} (역지표 경고)`,'ct']);
   if(both&&sNet>0&&lS>0&&lS>=2*lL)acc.push([1,`손실 그룹은 숏 ${usd(lS)}, 스마트 그룹은 순롱 ${usd(sNet,1)}`,'ca']);
-  // Conditions that held up on four years of Binance data (2023-01 to 2026-11, research/backtest.mjs): the coin then fell behind the others 55 to 58 times
-  // out of 100, and 60 times when two of them met. The conditions were picked on 2023-2024 and confirmed once on 2025-2026. Coins only; stocks and FX were not tested.
-  // Rising or falling open interest, funding and the ratios by themselves told nothing, and none of 22 ideas for finding accumulation held up, so 매집 rests on the wallets alone.
+  // Conditions that held up on four years of Binance data (2023-01 to 2026-11, research/backtest.mjs): afterwards the coin fell behind the others 55 to 60 times
+  // out of 100. They were picked on 2023-2024 and confirmed once on 2025-2026. Coins only: stocks and FX were not tested.
+  // Price against open interest, funding and the ratios by themselves told nothing, and none of 22 ideas for finding accumulation held up, so 매집 rests on the wallets alone.
   const past=[];
   if(!trad){
-    const r1=x.p24?P/x.p24-1:null,d3=o.d3,r3=d3&&d3.px?P/d3.px-1:null,B=o.bn||{},q=B.q7||B.q1,pt=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%p';
+    const r1=x.p24?P/x.p24-1:null,d3=o.d3,r3=d3&&d3.px?P/d3.px-1:null,pt=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%p';
     if(r1!=null&&r1>=.15)past.push([2,`하루 만에 ${pct(r1)} 급등`,'up']);
-    if(B.cx)past.push([2,`바이낸스에서 하루 사이 개인 계정은 롱으로 몰리고(롱 비율 ${pt(B.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(B.cx[1])})`,'cx']);
+    if(o.cx)past.push([2,`바이낸스에서 하루 사이 개인은 롱으로 몰리고(롱 비율 ${pt(o.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(o.cx[1])})`,'cx']);
     if(liquid&&r3!=null&&d3.f<=-.1&&Math.abs(r3)<=.05)past.push([2,`숏이 사흘째 돈을 내는데(평균 펀딩 연 ${pct(d3.f)}) 가격은 3일 동안 ${pct(r3)}로 제자리`,'sp']);
-    if(q)past.push([2,`가격은 ${B.q7?'7일':'24시간'} 동안 ${pct(q[0])}로 제자리인데 바이낸스 미결제약정만 ${pct(q[1])}`,'qo']);
   }
   top.unshift(...past);
   const sum=a=>a.reduce((s,r)=>s+r[0],0);
