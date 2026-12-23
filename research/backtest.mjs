@@ -1,5 +1,5 @@
 // Grades the signal rules of index.html on past data, the same way the live scorecard does.
-// node research/backtest.mjs <hist.bin> [parts]      parts: rules, factors, states, grid, ideas, more, odd (default: all), confirm (only when named)
+// node research/backtest.mjs <hist.bin> [parts]      parts: rules, factors, states, grid, ideas, more, odd (default: all), confirm, live (only when named)
 //
 // Only the evidence that needs no wallets can be graded: price against open interest, funding, and Binance's long/short ratios.
 // A signal counts when it is new (not on for 24 h), and is right when the coin then does better or worse than the median coin
@@ -222,4 +222,26 @@ if (PARTS.includes('confirm')) {
       for (const h of HZ) console.log(row(`${x} ${top ? 'top' : 'bottom'} fifth, ${dir > 0 ? 'up' : 'down'}`, h, grade(ev.filter(e => e[1] + h < b), dir, h)));
     }
   }
+}
+
+/* How the conditions that held up behave the way the site can use them. Nothing is chosen here, so all years are shown at once */
+if (PARTS.includes('live')) {
+  const f = FX, far = (s, i) => !(f.loc90(s, i) >= 2 / 3 && i - born[s] >= 720), hi3 = (s, i) => !far(s, i), C = {
+    cx: (s, i) => f.dgl24(s, i) >= .05 && f.dtp24(s, i) <= -.03, up: (s, i) => f.r24(s, i) >= .15, sp: (s, i) => f.fund3d(s, i) <= -.1 && Math.abs(f.r72(s, i)) <= .05,
+    q1: (s, i) => Math.abs(f.r24(s, i)) <= .02 && f.doi24(s, i) >= .1 && far(s, i), q7: (s, i) => Math.abs(f.r168(s, i)) <= .05 && f.doi168(s, i) >= .2 && far(s, i) };
+  const on = {}; for (const k in C) { on[k] = syms.map(() => new Uint8Array(N)); for (let i = I0; i < N; i++) for (const s of list[i]) if (C[k](s, i)) on[k][s][i] = 1; }
+  const show = (name, ev) => { for (const h of HZ) console.log(row(name, h, grade(ev, -1, h))); };
+  console.log('\n== every hour of every coin: how often a coin is simply up later =='); for (const h of HZ) { let n = 0, u = 0; const yr = {}; for (let i = I0; i + h < N; i += 24) for (const s of list[i]) { const r = ret(s, i, h) > 0; n++; u += r; const y = yr[year(i)] ??= [0, 0]; y[0]++; y[1] += r; } console.log(h + 'h', (u / n * 100).toFixed(1) + '%', Object.entries(yr).map(([y, v]) => y + ': ' + (v[1] / v[0] * 100).toFixed(1) + '%').join('  ')); }
+  console.log('\n== all years =='); for (const k in C) show(k, collect((s, i) => on[k][s][i]));
+  // by size: place in the list by the last 30 days' volume
+  const byQv = new Map(), rankOf = (s, i) => { const d = Math.floor(i / 24); let o = byQv.get(d); if (!o) { const v = list[i].map(x => [x, f.size(x, i) || 0]).sort((a, b) => b[1] - a[1]); byQv.set(d, o = new Map(v.map((x, j) => [x[0], j]))); } return o.get(s) ?? 99; };
+  console.log('\n== by size: the 40 most traded coins, and the rest =='); for (const k in C) { const ev = collect((s, i) => on[k][s][i]); show(k + ' top 40', ev.filter(e => rankOf(...e) < 40)); show(k + ' 41-80', ev.filter(e => rankOf(...e) >= 40)); }
+  // several at once. q1 and q7 say the same thing, so they count once
+  const num = (s, i) => on.cx[s][i] + on.up[s][i] + on.sp[s][i] + (on.q1[s][i] | on.q7[s][i]);
+  console.log('\n== how many are on at the same time =='); for (const n of [1, 2, 3]) show(n + ' or more', collect((s, i) => num(s, i) >= n)); show('exactly 1', collect((s, i) => num(s, i) === 1));
+  console.log('\n== by place in the 90-day range =='); for (const k of ['cx', 'up', 'sp']) { show(k + ' upper third', collect((s, i) => on[k][s][i] && hi3(s, i))); show(k + ' below', collect((s, i) => on[k][s][i] && far(s, i))); }
+  // the official daily files come out around 07:30 UTC the next day: what is left of the ratio signal at 08:00
+  const D8 = Math.round(8 - (T0 / H) % 24 + 24) % 24, any = (s, i) => { for (let j = i - 31; j <= i - 8; j++) if (on.cx[s][j]) return 1; return 0; }, late = (g) => { const ev = []; for (let i = Math.ceil((I0 - D8) / 24) * 24 + D8; i < N; i += 24) for (const s of list[i]) if (g(s, i) && !(i - 24 >= I0 && g(s, i - 24))) ev.push([s, i]); return ev; };
+  console.log('\n== crowd in, top traders out, read a day late from the daily files =='); show('any hour of yesterday', late(any)); show('end of yesterday', late((s, i) => on.cx[s][i - 8]));
+  show('q1 near the high too', collect((s, i) => Math.abs(f.r24(s, i)) <= .02 && f.doi24(s, i) >= .1)); show('q7 near the high too', collect((s, i) => Math.abs(f.r168(s, i)) <= .05 && f.doi168(s, i) >= .2));
 }

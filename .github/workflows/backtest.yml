@@ -21,4 +21,6 @@ jobs:
         if: steps.hist.outputs.cache-hit != 'true'
         run: node research/fetch.mjs hist.bin
       - name: Grade
-        run: node --max-old-space-size=8000 research/backtest.mjs hist.bin confirm
+        run: node --max-old-space-size=8000 research/backtest.mjs hist.bin live
+      - name: Count again another way
+        run: pip install -q --user --break-system-packages numpy pandas && python3 research/recount.py hist.bin 2025-01-01
