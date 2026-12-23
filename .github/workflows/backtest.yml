@@ -1,0 +1,24 @@
+# One-off research job: grades the signal rules on Binance's public price and open interest history.
+# Runs only when the `backtest` branch is pushed. It has no schedule and writes nothing to the repository.
+name: backtest
+on:
+  push:
+    branches: [backtest]
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: hist
+        with:
+          path: hist.bin
+          key: hist-${{ hashFiles('research/fetch.mjs') }}
+      - name: Download history
+        if: steps.hist.outputs.cache-hit != 'true'
+        run: node research/fetch.mjs hist.bin
+      - name: Grade
+        run: node --max-old-space-size=8000 research/backtest.mjs hist.bin
