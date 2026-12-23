@@ -93,7 +93,7 @@ label.f input,label.f select{min-width:0;width:100%}
 #v-signals{overflow-anchor:none}
 [hidden]{display:none!important}
 .lgseg button{font-size:15px;font-weight:600;min-height:38px;padding:4px 14px}
-.sct .nt{display:block}.sct td.nm{white-space:normal}.sct .wl{font-weight:500}.sct .tag{margin-left:2px}
+.sct .nt,.meter .nt,.sgt .why{display:block}.sgt .why,.sgt td:nth-child(8){white-space:normal}details.out{margin-top:10px}details.out summary{cursor:pointer;font-size:14px;color:var(--mute);padding:6px 0}.sct td.nm{white-space:normal}.sct .wl{font-weight:500}.sct .tag{margin-left:2px}
 .sct.fix{table-layout:fixed}.sct th.st{text-align:center}.strip{display:block;width:min(100%,210px);margin:auto}
 .tag.g1{background:#13263d;color:#7db8f5}.tag.g2{background:#3a2112;color:#f29a63}
 .lg{font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin:0 5px 0 10px}
@@ -156,7 +156,7 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 <div><h2 style="margin:0">매집·고점 신호</h2><p class="mute small" id="sgMeta" style="margin:4px 0 0"></p></div>
 <form class="row" id="sgForm"><input id="sgCoin" list="coinList" placeholder="코인 (BTC, HYPE, xyz:ANT…)" autocomplete="off" style="width:15em"><button class="pri">분석</button></form>
 </div>
-<p class="small mute" style="margin:10px 0 0">수익 상위 지갑(스마트 그룹)과 손실 상위 지갑(손실 그룹)의 포지션 변화, 펀딩, 미결제약정을 규칙으로 묶어 보여줘요. 매매 추천이 아니라 판단 재료예요.</p>
+<p class="small mute" style="margin:10px 0 0">매집은 수익 상위 지갑(스마트 그룹)이 실제로 사고 있는지로 봐요. 고점과 하락 주의는 그 지갑들이 팔고 있거나, 지난 4년 기록에서 맞았던 가격·펀딩 조건에 걸렸을 때 떠요. 매매 추천이 아니라 판단 재료예요.</p>
 </div>
 <div id="sgDetail"></div>
 <div class="card">
@@ -593,10 +593,10 @@ const lvl=s=>s>=4?['강함','hi']:s>=2?['보통','mid']:s>=1?['약함','lo']:['�
 const winLabel=w=>({a6:'6시간',a1:'24시간',a7:'7일'}[w]);
 const Z7=[0,0,0,0,0,null,null];
 // Did the crowd go long while the top traders cut their longs? at(t): {g: retail accounts' long share, p: top traders' long share} at hour t on Binance, or null;
-// ts: the hours to look at. Returns [change of g, change of p] for the last hour at which, within 24 h, g had risen 5 points and p had fallen 3
+// ts: the hours to look at. Returns [change of g, change of p, t] for the last hour at which, within 24 h, g had risen 5 points and p had fallen 3
 function crowdShift(at,ts){
   let out=null;
-  for(const t of ts){const n=at(t),d=at(t-864e5);if(n&&d&&n.g-d.g>=.05&&n.p-d.p<=-.03)out=[n.g-d.g,n.p-d.p]}
+  for(const t of ts){const n=at(t),d=at(t-864e5);if(n&&d&&n.g-d.g>=.05&&n.p-d.p<=-.03)out=[n.g-d.g,n.p-d.p,t]}
   return out;
 }
 // what the rules look at in a row of index.json besides the row itself
@@ -624,8 +624,8 @@ function sigs(x,base,o={}){
     const against=flow>0?dn>up:flow<0?up>dn:false,small=Math.abs(flow)<Math.max(25e4,x.oi*P*.005),weak=one||against||small||cover;
     const what=!parts?'':flow>0?`, 새 롱 ${usd(parts[0])}·숏 청산 ${usd(parts[1])}`:`, 롱 정리 ${usd(parts[2])}·새 숏 ${usd(parts[3])}`;
     const why=`늘린 지갑 ${up}·줄인 지갑 ${dn}${one?`, 지갑 하나가 움직임의 ${Math.round(fw[4]*100)}%`:against?', 소수 지갑 주도':''}${what}${small?', 규모 작음':''}`;
-    if(fp>=.05&&dp<=.02){acc.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매수 ${usd(flow,1)} (${why})`,weak&&'buyw']);bought=!weak}
-    if(fp<=-.05&&dp>=-.02){top.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매도 ${usd(flow,1)} (${why})`,weak&&'sellw']);sold=!weak}
+    if(fp>=.05&&dp<=.02){acc.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매수 ${usd(flow,1)} (${why})`,weak?'buyw':'buy']);bought=!weak}
+    if(fp<=-.05&&dp>=-.02){top.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매도 ${usd(flow,1)} (${why})`,weak?'sellw':'sell']);sold=!weak}
   }
   if(both&&sNet<0&&lL>0&&lL>=2*lS)top.push([1,`손실 그룹은 롱 ${usd(lL)}, 스마트 그룹은 ${hk?'헤지를 빼고도 ':''}순숏 ${usd(sNet)} (역지표 경고)`,'ct']);
   if(both&&sNet>0&&lS>0&&lS>=2*lL)acc.push([1,`손실 그룹은 숏 ${usd(lS)}, 스마트 그룹은 순롱 ${usd(sNet,1)}`,'ca']);
@@ -636,21 +636,36 @@ function sigs(x,base,o={}){
   if(!trad){
     const r1=x.p24?P/x.p24-1:null,d3=o.d3,r3=d3&&d3.px?P/d3.px-1:null,pt=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%p';
     if(r1!=null&&r1>=.15)past.push([2,`하루 만에 ${pct(r1)} 급등`,'up']);
-    if(o.cx)past.push([2,`바이낸스에서 하루 사이 개인은 롱으로 몰리고(롱 비율 ${pt(o.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(o.cx[1])})`,'cx']);
+    if(o.cx){const k=new Date(o.cx[2]+324e5).toISOString();past.push([2,`바이낸스에서 하루 사이 개인은 롱으로 몰리고(롱 비율 ${pt(o.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(o.cx[1])}), ${+k.slice(5,7)}월 ${+k.slice(8,10)}일 ${+k.slice(11,13)}시`,'cx'])}
     if(liquid&&r3!=null&&d3.f<=-.1&&Math.abs(r3)<=.05)past.push([2,`숏이 사흘째 돈을 내는데(평균 펀딩 연 ${pct(d3.f)}) 가격은 3일 동안 ${pct(r3)}로 제자리`,'sp']);
   }
   top.unshift(...past);
-  const sum=a=>a.reduce((s,r)=>s+r[0],0);
-  // the rest only supports a call: without real buying 매집 stays 약함, and so does the other side without real selling or one of the conditions above
-  return {acc,top,a:bought?sum(acc):Math.min(1,sum(acc)),b:sold||past.length?sum(top):Math.min(1,sum(top)),flow,dp,br,loc,high,bought,sold,past:past.map(r=>r[2])};
+  // the 1-point rest only supports a call: without real buying 매집 stays 약함, so does the other side without real selling or one of the conditions
+  // above, and 강함 (4) takes two of those
+  const cap=(a,n)=>Math.min(n>1?9:n?3:1,a.reduce((s,r)=>s+r[0],0));
+  return {acc,top,a:cap(acc,+bought),b:cap(top,past.length+sold),flow,dp,br,loc,high,bought,sold,past:past.map(r=>r[2])};
 }
 // the same score means different things at the top and at the bottom of the range, so the name follows the price
 const accName=s=>s.high?'추격 매수':'매집',topName=s=>s.high?'고점':'하락 주의';
 // a coin is listed (and graded) when either group holds at least $1M in it
 const listed=c=>c.S[2]+c.S[3]>=1e6||c.L[2]+c.L[3]>=1e6;
-// what the scorecard logs: the named signals from 보통 up (A 매집, C 추격 매수, T 고점, S 하락 주의), and each piece of evidence behind them
-const keysOf=s=>[s.a>=2&&(s.high?'C':'A'),s.b>=2&&(s.high?'T':'S'),...s.acc.map(r=>r[2]),...s.top.map(r=>r[2])].filter(Boolean);
+// what the scorecard logs: the named signals from 보통 up (A 매집, C 추격 매수, T 고점, S 하락 주의), and each piece of evidence behind them.
+// Real buying (buy) is left out, because it is exactly what makes A and C
+const keysOf=s=>[s.a>=2&&(s.high?'C':'A'),s.b>=2&&(s.high?'T':'S'),...s.acc.concat(s.top).map(r=>r[2]).filter(k=>k!=='buy')].filter(Boolean);
 /* </signal-rules> */
+/* How the conditions did on four years of Binance data (coins, 2023-01 to 2026-11), from research/backtest.mjs on the branch "backtest", part "rules".
+   After 24 h, 3 days and 7 days: how many times out of 100 the coin had done worse than the middle one of the other coins (a random pick: 50).
+   hi: only when the price was in the upper third of its 90-day range, lo: only below it. dn: how often the price itself was no higher than before (any coin at any time: PAST_ANY) */
+const PAST={
+  up:{n:5002,hit:[57.6,58.5,58.4],hi:[55.1,56.2,55.1],lo:[59.6,60.4,61],dn:[59.4,60.3,61.9]},
+  cx:{n:1846,hit:[54.5,55.8,56.9],hi:[53.6,55,55.5],lo:[54.9,56.2,57.5],dn:[53.8,55.9,61.1]},
+  sp:{n:3368,hit:[54.9,55.2,55.2],hi:[56.4,54.8,53.3],lo:[54.5,55,55.5],dn:[55.7,58.1,57.8]},
+  two:{n:711,hit:[58.9,61.8,63.7],hi:[58.9,61.5,62],lo:[58,62,63.8],dn:[58.8,63.2,66.8]}},PAST_ANY=[52.7,54.2,56.1];
+// evidence the page used until 2026-12-23, graded the same way (all: how often the coin went the way it said, against the others)
+const PAST_OUT=[['펀딩이 숏 쪽으로 쏠림',1,5000,[45.5,46.1,45.9]],['가격과 미결제약정이 같이 하락',1,21463,[49.5,49.3,48.5]],['고점권에서 가격과 미결제약정이 같이 상승',-1,5293,[51.7,51.1,49.6]],
+  ['고점권에서 숏 청산으로 상승',-1,3729,[53.2,52.4,50.4]],['고점권에서 펀딩 과열',-1,1257,[52.3,50.7,51.5]]];
+const p0=v=>Math.ceil(v-.5);   // halves go down: nothing should look better than it was
+const WHY={up:'급등',cx:'개인 몰림',sp:'숏 쏠림',sell:'스마트 매도'},whys=a=>a.map(k=>WHY[k]).join(' · ');
 function chips(s){const A=lvl(s.a),B=lvl(s.b);return ((s.a?`<span class="chip ${s.high?'':'acc'} ${A[1]}">${accName(s)} ${A[0]}</span>`:'')+(s.b?`<span class="chip ${s.high?'top':''} ${B[1]}">${topName(s)} ${B[0]}</span>`:''))||'<span class="small mute nosig">–</span>'}
 
 /* overview */
@@ -661,21 +676,21 @@ function renderSgList(){
   const hrs=Math.max(1,Math.round((sgIdx.t-sgIdx.first)/36e5));
   $('#sgMeta').textContent=`수익 상위 ${sgIdx.nS}개 · 손실 상위 ${sgIdx.nL}개 지갑 기준 · ${new Date(sgIdx.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 갱신 · 수집 ${hrs<48?hrs+'시간':Math.round(hrs/24)+'일'}째`;
   const cut=v=>sgWeak||v>=2?v:0;   // 1-point (약함) signals are noise on their own; hidden unless asked for
-  const rows=sgIdx.coins.filter(c=>(isTrad(c.c)?'x':'c')===sgKind).filter(listed).map(c=>{const s=sigs(c,c[sgWin],null,{fw:c.fw?.[FWK[sgWin]],r90:c.r90});s.a=cut(s.a);s.b=cut(s.b);return {c,s}});
+  const rows=sgIdx.coins.filter(c=>(isTrad(c.c)?'x':'c')===sgKind).filter(listed).map(c=>{const s=sigs(c,c[sgWin],optsOf(c,sgWin));s.a=cut(s.a);s.b=cut(s.b);return {c,s}});
   const g=r=>r.c.S[2]+r.c.S[3];const k={a:r=>(r.s.a&&!r.s.high?100:0)*1e15+r.s.a*1e15+g(r),b:r=>(r.s.b&&r.s.high?100:0)*1e15+r.s.b*1e15+g(r),g}[sgSortK];   // the named signal first, its look-alike after
   rows.sort((x,y)=>k(y)-k(x));
   const anyFlow=rows.some(r=>r.c.fw?.[FWK[sgWin]]);
   const sN=c=>(c.S[4]+(c.hq?.[0]||0))*c.px;
   const names=f=>rows.filter(r=>f(r.s)).map(r=>r.c.c),nA=names(s=>s.a&&!s.high),nT=names(s=>s.b&&s.high),nS=names(s=>s.b&&!s.high),nC=names(s=>s.a&&s.high);
   const lst=(t,a)=>a.length?`<b>${t}</b> ${a.slice(0,6).map(esc).join(', ')}${a.length>6?` 외 ${a.length-6}개`:''}`:'';
-  const sum=[lst('매집',nA),lst('고점',nT)].filter(Boolean).join(' · ')||`${winLabel(sgWin)} 기준으로 매집이나 고점 조건에 맞는 코인은 지금 없어요.`,sub=[lst('매도 우위',nS),lst('추격 매수',nC)].filter(Boolean).join(' · ');
+  const sum=[lst('매집',nA),lst('고점',nT)].filter(Boolean).join(' · ')||`${winLabel(sgWin)} 기준으로 매집이나 고점 조건에 맞는 코인은 지금 없어요.`,sub=[lst('하락 주의',nS),lst('추격 매수',nC)].filter(Boolean).join(' · ');
   const locCell=l=>l?`<span class="lbar" title="${esc(locTxt(l))}"><i style="left:${(l.p*100).toFixed(0)}%"></i></span><span class="small mute">${pct(l.dd).replace(/\.\d+%/,'%')}</span>`:'<span class="mute">–</span>';
   const kind=b=>!b||!b.parts?'':b.cover?' · 숏 청산 위주':b.short?' · 새 숏 위주':'';
-  $('#sgList').innerHTML=`${anyFlow?'':`<p class="small mute" style="margin:0 0 8px">${winLabel(sgWin)} 전 기록이 아직 없어서 순매수 칸은 비어 있어요. 지금은 쏠림과 펀딩만으로 판정하는데${sgWeak?'요.':', 이건 1점짜리라 숨겨 뒀어요. 보려면 \'약한 신호까지\'를 누르세요.'}</p>`}${sgKind==='x'?'<p class="small mute" style="margin:0 0 8px">주식·지수·원자재 마켓은 장 시간 밖이나 개장 직후 가격 괴리로 펀딩이 튀어서 펀딩 신호는 빼고 봐요.</p>':''}
+  $('#sgList').innerHTML=`${anyFlow?'':`<p class="small mute" style="margin:0 0 8px">${winLabel(sgWin)} 전 기록이 아직 없어서 순매수 칸은 비어 있어요. 매집은 이 기록이 있어야 판정할 수 있어요.</p>`}${sgKind==='x'?'<p class="small mute" style="margin:0 0 8px">주식·지수·원자재는 스마트 그룹이 실제로 사고파는지만 봐요. 급등이나 펀딩 같은 조건은 코인으로만 시험했어요.</p>':''}
 <p class="sgsum">${sum}${sub?`<span class="small mute">${sub}</span>`:''}${sgSc?`<span class="small mute">${scLine(1)} <a href="#score">성적표 보기</a></span>`:''}</p>
 <div class="scroll"><table class="stack sgt"><thead><tr><th>코인</th><th>가격 (24h)</th><th>90일 고점 대비</th><th>스마트 그룹</th><th>${winLabel(sgWin)} 순매수</th><th>손실 그룹</th><th>펀딩 (연)</th><th>신호</th></tr></thead><tbody>
-${rows.slice(0,80).map(({c,s})=>{const lN=c.L[4]*c.px,h=(c.hq?.[0]||0)*c.px;return `<tr class="click" data-coin="${esc(c.c)}"><td><b>${esc(c.c)}</b></td><td>${px(c.px)} <span class="small ${cls(c.px-c.p24)}">${c.p24?pct(c.px/c.p24-1):''}</span></td><td>${locCell(s.loc)}</td><td><span class="small mute">롱 ${c.S[0]}·숏 ${c.S[1]}</span> <span class="${cls(sN(c))}"${h>=1e5?` title="현물로 헤지한 숏 ${usd(h)}는 뺐어요"`:''}>${usd(sN(c),1)}</span></td><td><span class="${cls(s.flow)}">${s.flow==null?'–':usd(s.flow,1)}</span>${s.br&&(s.br.up||s.br.dn)?` <span class="small mute">늘림 ${s.br.up}·줄임 ${s.br.dn}${kind(s.br)}</span>`:''}</td><td class="${cls(lN)}">${usd(lN,1)}</td><td class="${atBase(c.f)?'mute':cls(c.f)}">${atBase(c.f)?'기본':pct(c.f*8760)}</td><td>${chips(s)}</td></tr>`}).join('')}
-</tbody></table></div><p class="small mute" style="margin:8px 0 0">두 그룹 중 한쪽이라도 $1M 이상 들고 있는 ${sgKind==='x'?'마켓':'코인'} ${rows.length}개예요. 순매수는 두 시점에 모두 있던 지갑끼리만 비교하고, 현물로 헤지한 숏은 빼요. 고점은 가격이 90일 범위의 위쪽 3분의 1에 있을 때만 붙이고, 그 아래에서 파는 건 매도 우위로 적어요. 펀딩의 '기본'은 Hyperliquid가 늘 붙이는 연 10.95%예요.${sgWeak?'':' 1점짜리 약한 신호는 숨겼어요.'} 행을 누르면 자세히 볼 수 있어요.</p>`;
+${rows.slice(0,80).map(({c,s})=>{const lN=c.L[4]*c.px,h=(c.hq?.[0]||0)*c.px;return `<tr class="click" data-coin="${esc(c.c)}"><td><b>${esc(c.c)}</b></td><td>${px(c.px)} <span class="small ${cls(c.px-c.p24)}">${c.p24?pct(c.px/c.p24-1):''}</span></td><td>${locCell(s.loc)}</td><td><span class="small mute">롱 ${c.S[0]}·숏 ${c.S[1]}</span> <span class="${cls(sN(c))}"${h>=1e5?` title="현물로 헤지한 숏 ${usd(h)}는 뺐어요"`:''}>${usd(sN(c),1)}</span></td><td><span class="${cls(s.flow)}">${s.flow==null?'–':usd(s.flow,1)}</span>${s.br&&(s.br.up||s.br.dn)?` <span class="small mute">늘림 ${s.br.up}·줄임 ${s.br.dn}${kind(s.br)}</span>`:''}</td><td class="${cls(lN)}">${usd(lN,1)}</td><td class="${atBase(c.f)?'mute':cls(c.f)}">${atBase(c.f)?'기본':pct(c.f*8760)}</td><td>${chips(s)}${s.b>=2?`<span class="small mute why">${whys([...s.past,...(s.sold?['sell']:[])])}</span>`:''}</td></tr>`}).join('')}
+</tbody></table></div><p class="small mute" style="margin:8px 0 0">두 그룹 중 한쪽이라도 $1M 이상 들고 있는 ${sgKind==='x'?'마켓':'코인'} ${rows.length}개예요. 순매수는 두 시점에 모두 있던 지갑끼리만 비교하고, 현물로 헤지한 숏은 빼요. 고점은 가격이 90일 범위의 위쪽 3분의 1에 있을 때만 붙이고, 그 아래에서는 하락 주의로 적어요.${sgKind==='c'?' 급등은 하루 15% 이상 오른 것, 개인 몰림은 바이낸스에서 개인이 롱으로 몰리는 사이 상위 트레이더는 롱을 줄인 것, 숏 쏠림은 숏이 사흘째 돈을 내는데 가격은 제자리인 거예요. 이런 근거가 둘 이상 겹치면 강함이에요.':''} 펀딩의 '기본'은 Hyperliquid가 늘 붙이는 연 10.95%예요.${sgWeak?'':' 1점짜리 약한 신호는 숨겼어요.'} 행을 누르면 자세히 볼 수 있어요.</p>`;
 }
 $('#sgWinAll').addEventListener('click',e=>{const w=e.target.dataset.w;if(!w)return;sgWin=w;document.querySelectorAll('#sgWinAll button').forEach(b=>b.classList.toggle('on',b.dataset.w===w));renderSgList();renderScore()});
 $('#sgKind').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;sgKind=k;document.querySelectorAll('#sgKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));renderSgList();renderScore()});
@@ -685,12 +700,12 @@ $('#sgForm').addEventListener('submit',e=>{e.preventDefault();sgOpen($('#sgCoin'
 
 /* scorecard: how the signals did after they first showed (score.json, written by the collector with the rules above) */
 let sgSc=null,scLoaded=false,scAll=false;
-const SC={A:['매집','acc',1],T:['고점','top',-1],S:['매도 우위','',-1],C:['추격 매수','',1],
-  buyw:['약한 순매수',,1,'숏 청산 위주이거나, 소수 지갑이거나, 규모가 작음'],flush:['가격과 미결제약정이 같이 하락',,1,'롱 레버리지가 풀림'],ca:['손실 그룹은 숏, 스마트 그룹은 롱',,1],flo:['펀딩이 숏 쪽으로 쏠림',,1],
-  sellw:['약한 순매도',,-1,'소수 지갑이거나, 규모가 작음'],ct:['손실 그룹은 롱, 스마트 그룹은 숏',,-1],lev:['고점권에서 가격과 미결제약정이 같이 상승',,-1],sq:['고점권에서 숏 청산으로 상승',,-1],fhi:['고점권에서 펀딩 과열',,-1]};
+const SC={A:['매집','acc',1],T:['고점','top',-1],S:['하락 주의','',-1],C:['추격 매수','',1],
+  sell:['스마트 매도',,-1,'스마트 그룹이 실제로 팖'],up:['급등',,-1,'하루 만에 15% 이상 오름'],cx:['개인 몰림',,-1,'개인은 롱으로 몰리고 상위 트레이더는 줄임'],sp:['숏 쏠림',,-1,'숏이 사흘째 돈을 내는데 가격은 제자리'],
+  buyw:['약한 순매수',,1,'숏 청산 위주이거나, 소수 지갑이거나, 규모가 작음'],ca:['손실 그룹은 숏, 스마트 그룹은 롱',,1],sellw:['약한 순매도',,-1,'소수 지갑이거나, 규모가 작음'],ct:['손실 그룹은 롱, 스마트 그룹은 숏',,-1]};
 const SC_H={24:'24시간 뒤',72:'3일 뒤',168:'7일 뒤'},SC_MAIN={a6:24,a1:72,a7:168},SC_MIN=30,SC_BLK=7;
 const neun=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28>0?'은':'는');   // topic particle: 은 after a final consonant, 는 after a vowel
-const pp=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%p';
+const pp=v=>{const s=(v*100).toFixed(1).replace('-0.0','0.0');return (+s>0?'+':'')+s+'%p'};
 // results of one signal at one horizon, turned so that plus means the coin went the way the signal said.
 // Compared with the middle coin of the list, so a random pick is right half of the time and scores 0
 function scStat(ev,k,h){
@@ -708,10 +723,11 @@ function scJudge(st){
 }
 const scEv=()=>sgSc.ev.filter(e=>SC[e.k]&&e.w===FWK[sgWin]&&(isTrad(e.c)?'x':'c')===sgKind);
 function scLine(brief){
-  const ev=scEv(),h=SC_MAIN[sgWin],all=['A','T','S'].map(k=>({k,st:scStat(ev,k,h)})),ok=all.filter(r=>scJudge(r.st)),cnt=all.map(r=>`${SC[r.k][0]} ${r.st.n}번`).join(', ');
-  if(!ok.length)return brief?`이 신호들이 맞는지는 아직 몰라요. 지금까지 ${cnt} 채점했어요.`:`이 신호들이 맞는지는 아직 몰라요. ${SC_H[h]} 결과가 신호마다 ${SC_MIN}번, ${SC_BLK*h/168}주에 걸쳐 쌓여야 하는데, 지금은 ${cnt}이에요.`;
+  const ev=scEv(),h=SC_MAIN[sgWin],all=['A','sell'].map(k=>({k,st:scStat(ev,k,h)})),ok=all.filter(r=>scJudge(r.st)),cnt=all.map(r=>`${SC[r.k][0]} ${r.st.n}번`).join(', ');
+  const v=['up','cx','sp'].map(k=>p0(PAST[k].hit[1])),past=sgKind==='c'?`가격·펀딩 조건(급등, 개인 몰림, 숏 쏠림)은 지난 4년 기록에서 100번 중 ${Math.min(...v)}~${Math.max(...v)}번 맞았고, 둘 이상 겹치면 ${p0(PAST.two.hit[1])}번이었어요. `:'';
+  if(!ok.length)return past+(brief?`지갑으로 보는 신호가 맞는지는 아직 몰라요. 지금까지 ${cnt} 채점했어요.`:`지갑으로 보는 신호가 맞는지는 아직 몰라요. ${SC_H[h]} 결과가 신호마다 ${SC_MIN}번, ${SC_BLK*h/168}주에 걸쳐 쌓여야 하는데, 지금은 ${cnt}이에요.`);
   const rest=all.filter(r=>!scJudge(r.st)).map(r=>SC[r.k][0]).join(', ');
-  return ok.map(r=>`${neun(SC[r.k][0])} ${scJudge(r.st)[2]} (${r.st.n}번 중 ${r.st.hit}번).`).join(' ')+(rest?` ${neun(rest)} 아직 더 쌓여야 해요.`:'');
+  return past+ok.map(r=>`${neun(SC[r.k][0])} ${scJudge(r.st)[2]} (${r.st.n}번 중 ${r.st.hit}번).`).join(' ')+(rest?` ${neun(rest)} 아직 더 쌓여야 해요.`:'');
 }
 // one dot per signal; right of the middle line = it went the way the signal said
 function scStrip(st,k,M){
@@ -719,6 +735,20 @@ function scStrip(st,k,M){
   for(const p of st.pts){const x=W/2+Math.max(-1,Math.min(1,p.v/M))*(W/2-R-1);let lane=0;while(lane<4&&put.some(q=>q.lane===lane&&Math.abs(q.x-x)<R*2+1))lane++;put.push({x,lane,p});H=Math.max(H,(lane+1)*(R*2+1)+8)}
   const day=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric'});
   return `<svg class="strip" viewBox="0 0 ${W} ${H}" role="img" aria-label="${st.n}번 중 ${st.hit}번 맞음"><line x1="${W/2}" x2="${W/2}" y1="0" y2="${H}" stroke="#4a5057"/>${put.map(({x,lane,p})=>`<circle cx="${x.toFixed(1)}" cy="${(H/2+(lane%2?-1:1)*Math.ceil(lane/2)*(R*2+1)).toFixed(1)}" r="${R}" fill="var(--${p.v>0?'up':'dn'})" stroke="var(--panel)"><title>${esc(p.e.c)} · ${esc(day(p.e.t))} · ${pp(p.v)}</title></circle>`).join('')}</svg>`;
+}
+// the record on past data: how far each condition was from a coin flip, and what it was like near the 90-day high
+function pastTable(){
+  // the whole width is 100 times; the line in the middle is what a coin flip gets. Gray: too close to it to mean anything
+  const off=v=>Math.abs(v-50)>=3;
+  const bar=v=>`<svg class="strip" viewBox="0 0 200 24" role="img" aria-label="100번 중 ${p0(v)}번 맞음"><rect y="7" width="200" height="10" rx="4" fill="#262a2f"/><path d="M0,7h${(v*2-4).toFixed(1)}a4,4 0 0 1 4,4v2a4,4 0 0 1 -4,4h-${(v*2-4).toFixed(1)}z" fill="${off(v)?`var(--${v>50?'up':'dn'})`:'#8b9299'}"/><line x1="100" x2="100" y1="1" y2="23" stroke="var(--ink)" stroke-width="2"/></svg>`;
+  const H=[24,72,168],tb=(rows,last)=>`<div class="scroll"><table class="sct fix"><colgroup><col style="width:29%"><col style="width:7%"><col class="st" style="width:19%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:9%"></colgroup><thead><tr><th>조건</th><th>뜬 횟수</th><th class="st">${SC_H[72]} 맞은 비율 (선은 50%)</th>${H.map(x=>`<th>${SC_H[x]}</th>`).join('')}<th>${last}</th></tr></thead><tbody>${rows.map(r=>
+    `<tr><td class="nm"><span class="wl">${r.nm}</span><span class="small mute nt">${r.nt}</span></td><td class="ct">${r.n.toLocaleString()}번</td><td class="st" data-h="${SC_H[72]} 맞은 비율 (선은 50%)">${bar(r.hit[1])}</td>${H.map((x,i)=>`<td data-h="${SC_H[x]}">${p0(r.hit[i])}%${r.dn?`<span class="small mute nt">실제 내림 ${p0(r.dn[i])}%</span>`:''}</td>`).join('')}<td class="vd"${r.hi?' data-h="고점권"':''}>${r.hi?p0(r.hi[1])+'%':off(r.hit[1])?'<span class="dn">반대로 감</span>':'<span class="mute">우연 범위</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  const row=(k,nm,nt)=>({nm,nt,...PAST[k]});
+  return `<h3 style="margin:16px 0 2px">지난 4년 기록으로 채점한 조건</h3><p class="small mute" style="margin:0 0 4px">2023년 1월부터 2026년 11월까지 바이낸스에서 거래가 많은 코인 80개씩을 매시간 같은 규칙으로 돌려 봤어요. %는 신호가 뜬 뒤 다른 코인들의 중간보다 뒤처진 비율이라, 아무 코인이나 골라도 50%는 나와요.</p>
+${tb([...['up','cx','sp'].map(k=>row(k,SC[k][0],SC[k][3])),row('two','둘 이상 겹침','강함으로 표시')],'고점권')}
+<p class="small mute" style="margin:8px 0 0">'실제 내림'은 다른 코인과 상관없이 값이 내린 비율이에요. 평소에도 3일 뒤에는 ${p0(PAST_ANY[1])}%가 내려 있어요. '고점권'은 90일 범위의 위쪽 3분의 1에서 떴을 때의 3일 뒤 성적이에요. 급등한 코인은 가끔 훨씬 더 오르기도 해서, 하락에 거는 신호로 쓰기에는 위험해요.</p>
+<details class="out"><summary>시험해 보고 뺀 것</summary>${tb(PAST_OUT.map(([nm,d,n,hit])=>({nm,nt:(d>0?'오르면':'내리면')+' 맞음',n,hit})),'결과')}
+<p class="small mute" style="margin:8px 0 0">12월 23일까지 쓰던 보조 근거예요. 동전 던지기와 다르지 않거나 반대로 가서 뺐어요. 매집을 찾는 조건도 22개 시험했는데 통과한 게 없었어요. 가격은 제자리인데 미결제약정만 느는 코인은 그 뒤 다른 코인보다 앞선 게 44~48%뿐이었어요. 그래서 매집은 지갑이 실제로 사는지로만 봐요.</p></details>`;
 }
 function renderScore(){
   const el=$('#sgScore');if(!scLoaded){el.innerHTML='<div class="empty">불러오는 중…</div>';return}
@@ -729,19 +759,21 @@ function renderScore(){
     const M=Math.min(.2,Math.max(.03,...rows.flatMap(r=>r.m.pts.map(p=>Math.abs(p.v)))));
     return `<div class="scroll"><table class="sct fix"><colgroup><col style="width:29%"><col style="width:7%"><col class="st" style="width:19%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:9%"></colgroup><thead><tr><th>${head}</th><th>뜬 횟수</th><th class="st">틀림 ← ${SC_H[h]} → 맞음</th>${[24,72,168].map(x=>`<th>${SC_H[x]}</th>`).join('')}<th>판단</th></tr></thead><tbody>${rows.map(r=>{const c=SC[r.k],j=scJudge(r.m);
       return `<tr><td class="nm">${c[1]!=null?`<span class="chip ${c[1]}">${c[0]}</span>`:`<span class="wl">${c[0]}</span>`}<span class="small mute nt">${c[3]?c[3]+' · ':''}${c[2]>0?'오르면':'내리면'} 맞음</span></td><td class="ct">${r.cnt}번</td><td class="st" data-h="틀림 ← ${SC_H[h]} → 맞음">${scStrip(r.m,r.k,M)}</td>${r.all.map(([x,q])=>`<td data-h="${SC_H[x]}">${q.n?`<span class="${cls(q.med)}">${pp(q.med)}</span><span class="small mute nt">${q.n}번 중 ${q.hit}번</span>`:'<span class="mute">–</span>'}</td>`).join('')}<td class="vd">${j?`<span class="${j[1]}">${j[0]}</span>`:`<span class="mute">아직 일러요</span><span class="small mute nt">${r.m.n<SC_MIN?`${r.m.n}/${SC_MIN}번`:`${r.m.blk.length*h/24}/${SC_BLK*h/24}일`}</span>`}</td></tr>`}).join('')}</tbody></table></div>`};
-  const named=stats(['A','T','S','C']).filter(r=>r.cnt||r.k!=='C'),why=stats(['buyw','flush','ca','flo','sellw','ct','lev','sq','fhi']).filter(r=>r.cnt);
+  const named=stats(['A','T','S','C']).filter(r=>r.cnt||r.k!=='C'),why=stats(['sell','up','cx','sp','sellw','ct','buyw','ca']).filter(r=>r.cnt);
   const when=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric'});
   const list=ev.filter(e=>e.k.length===1).sort((a,b)=>b.t-a.t);
-  // say what happened next to the other coins; "맞음" alone reads wrong when a 매도 우위 coin rose, only less than the rest
+  // say what happened next to the other coins; "맞음" alone reads wrong when a 하락 주의 coin rose, only less than the rest
   const move=(r,m)=>r>=0?(m<0?'혼자 오름':r>m?'더 오름':'덜 오름'):m>=0?'혼자 내림':r<m?'더 내림':'덜 내림';
   const others=m=>`<span class="small mute nt">다른 ${one} ${pct(m)}</span>`;
   const cell=(e,x,first)=>{const r=e['r'+x];if(r){const ok=(r[0]-r[1])*SC[e.k][2]>0;return `${pct(r[0])} <span class="tag ${ok?'l':'s'}">${ok?'○':'×'} ${move(r[0],r[1])}</span>${others(r[1])}`}
     if(r===null)return '<span class="small mute">가격 기록 없음</span>';return first&&e.now?`<span class="mute">지금 ${pct(e.now[0])}</span>${others(e.now[1])}`:'<span class="mute">–</span>'};
   const late=sgIdx&&sgIdx.t-sgSc.t>3*36e5,bf=ev.some(e=>e.bf);
-  el.innerHTML=`<p class="sgsum">${scLine()}${late?`<span class="small err">성적 기록이 ${esc(when(sgSc.t))}에 멈춰 있어요.</span>`:''}<span class="small mute">신호가 새로 뜬 때부터 재서, 같은 시간 다른 ${one}들의 중간 성적보다 신호가 말한 쪽으로 더 움직였으면 맞은 걸로 세요. 점 하나가 신호 한 번이에요.</span></p>
+  el.innerHTML=`<p class="sgsum">${scLine()}${late?`<span class="small err">성적 기록이 ${esc(when(sgSc.t))}에 멈춰 있어요.</span>`:''}</p>
+${trad?'':pastTable()}
+<h3 style="margin:24px 0 2px">실제로 뜬 신호의 성적</h3><p class="small mute" style="margin:0 0 4px">신호가 새로 뜬 때부터 재서, 같은 시간 다른 ${one}들의 중간 성적보다 신호가 말한 쪽으로 더 움직였으면 맞은 걸로 세요. 점 하나가 신호 한 번이에요.</p>
 ${table(named,'신호')}
-${why.length?`<h3 style="margin:20px 0 2px">보조 근거</h3><p class="small mute" style="margin:0 0 4px">혼자서는 1점이라 '약한 신호까지'를 눌러야 보이는 것들이에요. 더 자주 떠서 성적이 먼저 쌓여요.</p>${table(why,'근거')}`:''}
-<h3 style="margin:20px 0 4px">최근에 뜬 신호</h3>${list.length?`<div class="scroll"><table class="sct ev3"><thead><tr><th>${one}</th><th>뜬 때</th><th class="pr">그때 가격</th>${[24,72,168].map(x=>`<th>${SC_H[x]}</th>`).join('')}</tr></thead><tbody>${list.slice(0,scAll?200:15).map(e=>{const p=[24,72,168].find(x=>e['r'+x]===undefined);return `<tr class="click" data-coin="${esc(e.c)}"><td class="nm"><b>${esc(e.c)}</b> <span class="chip ${SC[e.k][1]}">${SC[e.k][0]} ${lvl(e.s)[0]}</span></td><td class="vd">${esc(when(e.t))}${e.bf?' <span class="small mute">소급</span>':''}</td><td class="pr">${px(e.px)}</td>${[24,72,168].map(x=>`<td data-h="${SC_H[x]}">${cell(e,x,x===p)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>${!scAll&&list.length>15?`<button type="button" class="sm" id="scMore" style="margin-top:10px">${list.length-15}개 더 보기</button>`:''}`:'<div class="empty">아직 새로 뜬 신호가 없어요. 기록을 시작할 때 이미 켜져 있던 신호는 세지 않아요.</div>'}
+${why.length?`<h3 style="margin:20px 0 2px">근거별 성적</h3><p class="small mute" style="margin:0 0 4px">신호를 만든 근거를 하나씩 따로 채점한 거예요. 약한 근거는 혼자서는 1점이라 '약한 신호까지'를 눌러야 목록에 보여요.</p>${table(why,'근거')}`:''}
+<h3 style="margin:20px 0 4px">최근에 뜬 신호</h3>${list.length?`<div class="scroll"><table class="sct ev3"><thead><tr><th>${one}</th><th>뜬 때</th><th class="pr">그때 가격</th>${[24,72,168].map(x=>`<th>${SC_H[x]}</th>`).join('')}</tr></thead><tbody>${list.slice(0,scAll?200:15).map(e=>{const p=[24,72,168].find(x=>e['r'+x]===undefined);return `<tr class="click" data-coin="${esc(e.c)}"><td class="nm"><b>${esc(e.c)}</b> <span class="chip ${SC[e.k][1]}">${SC[e.k][0]} ${lvl(e.s)[0]}</span>${e.y?.length?`<span class="small mute nt">${whys(e.y)}</span>`:''}</td><td class="vd">${esc(when(e.t))}${e.bf?' <span class="small mute">소급</span>':''}</td><td class="pr">${px(e.px)}</td>${[24,72,168].map(x=>`<td data-h="${SC_H[x]}">${cell(e,x,x===p)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>${!scAll&&list.length>15?`<button type="button" class="sm" id="scMore" style="margin-top:10px">${list.length-15}개 더 보기</button>`:''}`:'<div class="empty">아직 새로 뜬 신호가 없어요. 기록을 시작할 때 이미 켜져 있던 신호는 세지 않아요.</div>'}
 <p class="small mute" style="margin:10px 0 0">같은 신호가 이어지는 동안은 한 번으로 세요. 비슷한 때 뜬 신호는 같이 맞고 같이 틀리기 쉬워서, 판단할 때는 묶어서 봐요.${[...named,...why].some(r=>scJudge(r.m)?.[1]==='mute')?" '우연 범위'는 동전 던지기로도 나올 만한 성적이라는 뜻이에요.":''} 수수료와 슬리피지는 빼지 않았어요.${bf&&sgSc.live?` '소급'은 ${esc(when(sgSc.live))} 전의 신호를 저장해 둔 기록으로 나중에 계산한 거예요. 기록이 하루 한 번 치라 빠진 신호가 있을 수 있어요.`:''}</p>`;
 }
 function sgSetMode(m){document.querySelectorAll('#sgMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#sgList').hidden=$('#sgSort').hidden=$('#sgWeak').hidden=m==='score';$('#sgScore').hidden=m!=='score'}
@@ -777,13 +809,14 @@ async function bnFetch(c){
   const ser=(a,f)=>Array.isArray(a)?a.map(r=>[+r.timestamp,f(r)]).sort((x,y)=>x[0]-y[0]):[];
   return {sym,oi:ser(oi,r=>+r.sumOpenInterest),oiv:ser(oi,r=>+r.sumOpenInterestValue),gl:ser(gl,r=>+r.longAccount),tp:ser(tp,r=>+r.longAccount)};
 }
-function bnCtx(B,winH){
+function bnCtx(B){
   if(!B)return null;
   const last=a=>a.length?a[a.length-1]:null,before=(a,t)=>{let b=null;for(const p of a)if(p[0]<=t)b=p;else break;return b};
   const o=last(B.oi),chg=h=>{const p=before(B.oi,o[0]-h*36e5);return p&&p[1]?o[1]/p[1]-1:null};
   const rank=a=>{const l=last(a);return a.length>=48&&l?a.filter(p=>p[1]<=l[1]).length/a.length:null};
   const gl=last(B.gl),tp=last(B.tp);
-  return {doi:chg(winH),oi24:chg(24),oi7:chg(168),oiv:last(B.oiv)?.[1],gl:gl?.[1],glP:rank(B.gl),tp:tp?.[1],tpP:rank(B.tp),days:Math.max(1,Math.round((B.gl.length||B.oi.length)/24))};
+  const dif=a=>{const l=last(a),p=l&&before(a,l[0]-864e5);return p?l[1]-p[1]:null},G=new Map(B.gl),T=new Map(B.tp);
+  return {cx:crowdShift(t=>G.has(t)&&T.has(t)?{g:G.get(t),p:T.get(t)}:null,B.gl.slice(-24).map(p=>p[0])),dgl:dif(B.gl),dtp:dif(B.tp),oi24:chg(24),oi7:chg(168),oiv:last(B.oiv)?.[1],gl:gl?.[1],glP:rank(B.gl),tp:tp?.[1],tpP:rank(B.tp),days:Math.max(1,Math.round((B.gl.length||B.oi.length)/24))};
 }
 async function sgOpen(c){
   c=normCoin(c||'');if(!c)return toast('코인을 입력해 주세요');$('#sgCoin').value=c;
@@ -819,23 +852,28 @@ function renderSgDetail(){
   const fw=D.live?null:D.mv?.fw?.[FWK[sgFlowWin]]||null;
   const baseNote=D.live?'자동 수집 대상이 아니라 순매수 변화는 빠져요.':!D.h?'자동 수집 기록이 없어 순매수 변화는 빠져요.':fw?`${wl} 전과 지금 모두 있던 지갑끼리 비교했어요.`:`${wl} 전 기록이 쌓이면 순매수가 계산돼요.`;
   const rates=D.fund.map(r=>+r.fundingRate),fpct=rates.length>=48?(rates.filter(v=>v<ctx.f).length+rates.filter(v=>v===ctx.f).length/2)/rates.length:null;   // ties count half: funding sits at the base rate for days
-  const bn=bnCtx(D.bn,sgFlowWin);
-  const s=sigs({c,px:ctx.px,oi:ctx.oi,f:ctx.f,S,L,hq},base,fpct,{fw,bn,r90:D.r90});
+  const bn=bnCtx(D.bn),t3=now-72*36e5,c3=(D.cand||[]).filter(k=>k.t<=t3).pop(),f3=D.fund.filter(r=>r.time>t3).map(r=>+r.fundingRate);
+  // the list knows Binance only up to yesterday; here it is live, and what the list showed stays on
+  const s=sigs({c,px:ctx.px,p24:ctx.p24,oi:ctx.oi,f:ctx.f,S,L,hq},base,{fw,r90:D.r90,d3:c3&&f3.length>=24?{px:+c3.c,f:f3.reduce((a,v)=>a+v,0)/f3.length*8760}:null,cx:bn?.cx||sgIdx?.coins.find(x=>x.c===c)?.cx});
   const A=lvl(s.a),B=lvl(s.b),sym=c.split(':').pop();
-  const meter=(cl,label,L2,score,list,note)=>`<div class="meter ${cl}"><div class="ml">${label}</div><div class="mv"${score?'':' style="color:var(--mute)"'}>${L2[0]}</div><div class="mbar"><i style="width:${Math.min(100,score/5*100)}%"></i></div><ul>${list.length?list.map(r=>`<li>${esc(r[1])}</li>`).join(''):'<li class="mute">해당하는 신호가 없어요</li>'}${note?`<li class="mute">${note}</li>`:''}</ul></div>`;
+  // how good that evidence was: the conditions over four years, for the place in the 90-day range where the coin is now; the wallets since the scorecard began
+  const live=k=>{if(!sgSc)return '';const h=SC_MAIN[Object.keys(SC_MAIN).find(w=>FWK[w]===FWK[sgFlowWin])],st=scStat(sgSc.ev.filter(e=>e.w===FWK[sgFlowWin]&&isTrad(e.c)===isTrad(c)),k,h),j=scJudge(st);
+    return `<span class="small mute nt">${j?`실제 성적은 ${j[0]}`:'맞는지는 아직 채점 중'}${st.n?`: ${SC_H[h]} ${st.n}번 중 ${st.hit}번 맞음`:''}</span>`};
+  const rec=k=>PAST[k]?`<span class="small mute nt">지난 4년${s.loc?` ${s.high?'고점권에서':'고점권 아래에서'}`:''}: 3일 뒤 100번 중 ${p0((s.loc?s.high?PAST[k].hi:PAST[k].lo:PAST[k].hit)[1])}번은 다른 코인들보다 뒤처짐</span>`:k==='sell'?live(k):k==='buy'?live(s.high?'C':'A'):'';
+  const meter=(cl,label,L2,score,list,note)=>`<div class="meter ${cl}"><div class="ml">${label}</div><div class="mv"${score?'':' style="color:var(--mute)"'}>${L2[0]}</div><div class="mbar"><i style="width:${Math.min(100,score/5*100)}%"></i></div><ul>${list.length?list.map(r=>`<li>${esc(r[1])}${rec(r[2])}</li>`).join(''):'<li class="mute">해당하는 신호가 없어요</li>'}${note?`<li class="mute">${note}</li>`:''}</ul></div>`;
   const mvRows=D.mv?.[sgMvK];
   // how much of each group's book sits in one wallet
   const topShare=g=>{const r=D.rows.filter(x=>x[1]===g),t=r.reduce((a,x)=>a+x[6],0);return t&&r.length>1?{w:r[0][0],v:r[0][6]/t}:null};
   const ts=topShare('S'),hU=(hq?hq[0]:0)*ctx.px,sAdj=S[4]*ctx.px+hU;
-  const pc=v=>v==null?'–':Math.round(v*100)+'%';
+  const pc=v=>v==null?'–':Math.round(v*100)+'%',pc1=v=>v==null?'–':`<span class="${cls(v)}">${pp(v)}</span>`;
   $('#sgDetail').innerHTML=`
 <div class="card">
 <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:24px">${esc(c)} <span class="mono" style="font-size:20px">${px(ctx.px)}</span> <span class="small ${cls(ctx.px-ctx.p24)}">${ctx.p24?pct(ctx.px/ctx.p24-1):''}</span></h2>
 <span class="small mute">펀딩 연 ${pct(ctx.f*8760)}${atBase(ctx.f)?' (기본값)':fpct!=null?` (30일 중 ${rk(fpct)})`:''} · 미결제약정 ${usd(ctx.oi*ctx.px)} · 24시간 거래 ${usd(ctx.vol)}</span></div>
 <div class="row" style="margin-top:10px"><span class="small mute">비교 기간</span><div class="seg" id="sgFW">${[[6,'6시간'],[24,'24시간'],[168,'7일']].map(([h,l])=>`<button type="button" data-fw="${h}" class="${h===sgFlowWin?'on':''}">${l}</button>`).join('')}</div><span class="small mute">${esc(baseNote)}</span></div>
-${isTrad(c)?'<p class="small mute" style="margin:10px 0 0">주식·지수·원자재 마켓은 장이 닫혀 있거나 막 열릴 때 오라클과 가격이 벌어져 펀딩이 크게 튀어요. 그래서 펀딩 신호는 빼고 판정해요.</p>':''}
+${isTrad(c)?'<p class="small mute" style="margin:10px 0 0">주식·지수·원자재는 지갑 움직임만 보고 판정해요. 장이 닫혀 있거나 막 열릴 때는 오라클과 가격이 벌어져 펀딩이 크게 튈 수 있어요.</p>':''}
 ${s.loc?`<div class="locrow"><span class="small mute">90일 저점</span><span class="lbar big"><i style="left:${(s.loc.p*100).toFixed(1)}%"></i></span><span class="small mute">90일 고점</span><span class="small">${esc(locTxt(s.loc))}</span></div>`:''}
-<div class="meters">${meter('acc',s.high?'추격 매수 (이미 90일 범위의 위쪽)':'매집 신호',A,s.a,s.acc,s.acc.length&&!s.bought?'새로 사는 물량이 뚜렷하지 않아서 약함으로만 봐요':'')}${meter(s.high?'top':'sell',s.high?'고점 신호':'매도 우위',B,s.b,s.top,s.loc&&!s.high?'가격이 90일 범위의 위쪽 3분의 1에 있지 않아서 고점으로 보지 않아요'+(s.top.length&&!s.sold?'. 파는 물량도 뚜렷하지 않아서 약함으로만 봐요':''):'')}</div>
+<div class="meters">${meter('acc',s.high?'추격 매수 (이미 90일 범위의 위쪽)':'매집 신호',A,s.a,s.acc,s.acc.length&&!s.bought?'새로 사는 물량이 뚜렷하지 않아서 약함으로만 봐요':'')}${meter(s.high?'top':'sell',s.high?'고점 신호':'하락 주의',B,s.b,s.top,[s.past.length>1?`이런 조건이 둘 이상 겹친 때는 3일 뒤 100번 중 ${p0(PAST.two.hit[1])}번 뒤처졌어요`:'',s.top.length&&s.b<2?'파는 물량이 뚜렷하지 않고 과거에 맞았던 조건도 없어서 약함으로만 봐요':'',s.loc&&!s.high?'가격이 90일 범위의 위쪽 3분의 1에 있지 않아서 고점으로 보지는 않아요':''].filter(Boolean).join('. '))}</div>
 <div class="kpis" style="margin-top:12px">
 <div class="kpi"><div class="l">스마트 그룹 (${S[0]+S[1]}명)${hU>=1e4?' · 헤지 제외':''}</div><div class="v ${cls(sAdj)}">${usd(sAdj,1)}</div><div class="small mute">롱 ${S[0]}명 ${usd(S[2])} · 숏 ${S[1]}명 ${usd(S[3])}${hU>=1e4?` (현물 헤지 ${usd(hU)})`:''}</div>${ts&&ts.v>=.5?`<div class="small" style="color:#f2c94c;margin-top:4px">지갑 하나(${esc(short(ts.w))})가 이 그룹 포지션의 ${Math.round(ts.v*100)}%예요</div>`:''}</div>
 <div class="kpi"><div class="l">손실 그룹 (${L[0]+L[1]}명)</div><div class="v ${cls(L[4])}">${usd(L[4]*ctx.px,1)}</div><div class="small mute">롱 ${L[0]}명 ${usd(L[2])} · 숏 ${L[1]}명 ${usd(L[3])}</div></div>
@@ -847,11 +885,11 @@ ${D.live?'<p class="small mute" style="margin:10px 0 0">지금 바로 조회한 
 ${isTrad(c)?'':`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">바이낸스 선물 (거래소 전체)</h2>${bn?`<span class="small mute">${esc(D.bn.sym)} · 최근 ${bn.days}일 기준</span>`:''}</div>
 ${bn?`<div class="kpis" style="margin-top:10px">
 <div class="kpi"><div class="l">미결제약정</div><div class="v">${usd(bn.oiv)}</div><div class="small mute">24시간 <span class="${cls(bn.oi24)}">${bn.oi24==null?'–':pct(bn.oi24)}</span> · 7일 <span class="${cls(bn.oi7)}">${bn.oi7==null?'–':pct(bn.oi7)}</span> (수량 기준)</div></div>
-<div class="kpi"><div class="l">개인 계정 롱 비율</div><div class="v">${pc(bn.gl)}</div><div class="small mute">${bn.glP==null?'기록 부족':`최근 ${bn.days}일 중 ${rk(bn.glP)}`}</div></div>
-<div class="kpi"><div class="l">상위 트레이더 롱 비중</div><div class="v">${pc(bn.tp)}</div><div class="small mute">${bn.tpP==null?'기록 부족':`최근 ${bn.days}일 중 ${rk(bn.tpP)}`}</div></div>
+<div class="kpi"><div class="l">개인 계정 롱 비율</div><div class="v">${pc(bn.gl)}</div><div class="small mute">24시간 ${pc1(bn.dgl)} · ${bn.glP==null?'기록 부족':`최근 ${bn.days}일 중 ${rk(bn.glP)}`}</div></div>
+<div class="kpi"><div class="l">상위 트레이더 롱 비중</div><div class="v">${pc(bn.tp)}</div><div class="small mute">24시간 ${pc1(bn.dtp)} · ${bn.tpP==null?'기록 부족':`최근 ${bn.days}일 중 ${rk(bn.tpP)}`}</div></div>
 </div>
 <h3 style="margin-top:14px">롱 비율<span class="lg"><i style="background:#338ced"></i>상위 트레이더 (포지션)<i style="background:#e76624"></i>개인 계정</span></h3><svg id="sgBn" width="100%" height="170" style="display:block"></svg>
-<p class="small mute" style="margin:8px 0 0">가격이 90일 범위의 위쪽일 때 개인 계정 롱 비율이 높은 쪽 끝이면 고점 쪽, 개인이 낮은 쪽 끝이면 매집 쪽 근거로 봐요. 큰손(상위 트레이더)과 개인이 반대로 쏠리면 큰손 쪽을 따라요.</p>`:`<p class="small mute" style="margin:8px 0 0">바이낸스에 ${esc(bnSym(c))} 선물이 없거나 응답이 없어서 거래소 전체 데이터는 빠졌어요.</p>`}</div>`}
+<p class="small mute" style="margin:8px 0 0">미결제약정이 늘거나 롱 비율이 높고 낮은 것만으로는 지난 4년 기록에서 맞지 않아서 참고로만 보여요. 하루 사이 개인 롱 비율이 5%p 넘게 늘고 상위 트레이더 롱 비중은 3%p 넘게 줄었을 때만 하락 쪽 근거로 봐요.</p>`:`<p class="small mute" style="margin:8px 0 0">바이낸스에 ${esc(bnSym(c))} 선물이 없거나 응답이 없어서 거래소 전체 데이터는 빠졌어요.</p>`}</div>`}
 <div class="card">
 <div class="row" style="justify-content:space-between"><h2 style="margin:0">흐름</h2><div class="seg" id="sgRg">${[[7,'7일'],[30,'30일']].map(([d,l])=>`<button type="button" data-rg="${d}" class="${d===sgRange?'on':''}">${l}</button>`).join('')}</div></div>
 <h3 style="margin-top:12px">가격</h3><svg id="sgPx" width="100%" height="170" style="display:block"></svg>

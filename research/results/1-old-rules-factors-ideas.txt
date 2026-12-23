@@ -1,0 +1,443 @@
+528 coins, 2023-01-01 to 2026-12-01, 80.0 coins an hour
+
+== rules, all years ==
+flush h6                  24h n= 17149 | list hit 48.7% z  -3.5 mean  +0.02 t   0.3 | peers hit 49.9% z  -0.4 mean  +0.05 t   0.7 med  -0.01 | coin +0.38 up 51% | 23: 48% -0.0 (5036)  24: 51% +0.1 (4692)  25: 51% +0.1 (4115)  26: 50% +0.1 (3306)
+flush h6                  72h n= 17136 | list hit 47.6% z  -5.8 mean  -0.11 t  -1.2 | peers hit 49.4% z  -1.7 mean  -0.05 t  -0.6 med  -0.09 | coin +0.53 up 48% | 23: 49% -0.0 (5036)  24: 50% +0.2 (4692)  25: 50% -0.1 (4115)  26: 49% -0.4 (3293)
+flush h6                 168h n= 17117 | list hit 45.7% z  -9.1 mean  -0.62 t  -4.3 | peers hit 48.7% z  -3.5 mean  -0.52 t  -3.4 med  -0.22 | coin -0.27 up 45% | 23: 48% -0.0 (5036)  24: 49% +0.2 (4692)  25: 50% -0.9 (4115)  26: 48% -1.8 (3274)
+flush h24                 24h n= 21463 | list hit 49.5% z  -1.5 mean  +0.07 t   1.4 | peers hit 50.7% z   2.0 mean  +0.08 t   1.6 med  +0.04 | coin +0.33 up 51% | 23: 50% +0.0 (5579)  24: 51% +0.1 (5753)  25: 50% +0.1 (5439)  26: 51% +0.0 (4692)
+flush h24                 72h n= 21422 | list hit 49.3% z  -2.1 mean  +0.03 t   0.4 | peers hit 50.6% z   1.8 mean  +0.07 t   1.0 med  +0.07 | coin +0.38 up 48% | 23: 51% +0.1 (5579)  24: 52% +0.2 (5753)  25: 50% -0.0 (5439)  26: 50% +0.0 (4651)
+flush h24                168h n= 21376 | list hit 48.5% z  -4.4 mean  -0.18 t  -1.7 | peers hit 50.1% z   0.3 mean  -0.12 t  -1.0 med  +0.02 | coin -0.00 up 45% | 23: 50% +0.1 (5579)  24: 51% +0.2 (5753)  25: 50% -0.3 (5439)  26: 49% -0.5 (4605)
+flush d7                  24h n= 10845 | list hit 50.4% z   0.8 mean  -0.05 t  -1.0 | peers hit 51.2% z   2.5 mean  -0.04 t  -0.8 med  +0.06 | coin +0.05 up 50% | 23: 52% -0.1 (2727)  24: 51% -0.1 (2567)  25: 51% -0.0 (2829)  26: 51% +0.0 (2722)
+flush d7                  72h n= 10823 | list hit 49.6% z  -0.9 mean  +0.01 t   0.1 | peers hit 50.4% z   0.8 mean  +0.04 t   0.4 med  +0.03 | coin +0.12 up 48% | 23: 51% -0.1 (2727)  24: 50% -0.2 (2567)  25: 50% +0.2 (2829)  26: 50% +0.3 (2700)
+flush d7                 168h n= 10783 | list hit 48.8% z  -2.5 mean  -0.02 t  -0.1 | peers hit 49.7% z  -0.5 mean  +0.04 t   0.2 med  -0.03 | coin -0.00 up 44% | 23: 50% +0.1 (2727)  24: 49% -0.1 (2567)  25: 50% -0.1 (2829)  26: 49% +0.3 (2660)
+flo h6                    24h n=  5000 | list hit 45.5% z  -6.4 mean  -0.02 t  -0.1 | peers hit 46.7% z  -4.6 mean  +0.01 t   0.1 med  -0.25 | coin +0.08 up 46% | 23: 48% -0.1 (986)  24: 44% -0.4 (852)  25: 49% +0.5 (1909)  26: 44% -0.3 (1253)
+flo h6                    72h n=  4992 | list hit 46.1% z  -5.0 mean  -0.18 t  -0.6 | peers hit 47.1% z  -3.8 mean  -0.13 t  -0.4 med  -0.33 | coin +0.18 up 45% | 23: 46% -0.1 (986)  24: 48% -0.6 (852)  25: 48% +0.2 (1909)  26: 47% -0.3 (1245)
+flo h6                   168h n=  4988 | list hit 45.9% z  -4.6 mean  -0.61 t  -2.2 | peers hit 47.4% z  -3.3 mean  -0.59 t  -2.1 med  -0.42 | coin -0.36 up 44% | 23: 45% -0.4 (986)  24: 48% -0.3 (852)  25: 48% -0.1 (1909)  26: 48% -1.6 (1241)
+flo h24                   24h n=  5000 | list hit 45.5% z  -6.4 mean  -0.02 t  -0.1 | peers hit 46.7% z  -4.6 mean  +0.01 t   0.1 med  -0.25 | coin +0.08 up 46% | 23: 48% -0.1 (986)  24: 44% -0.4 (852)  25: 49% +0.5 (1909)  26: 44% -0.3 (1253)
+flo h24                   72h n=  4992 | list hit 46.1% z  -5.0 mean  -0.18 t  -0.6 | peers hit 47.1% z  -3.8 mean  -0.13 t  -0.4 med  -0.33 | coin +0.18 up 45% | 23: 46% -0.1 (986)  24: 48% -0.6 (852)  25: 48% +0.2 (1909)  26: 47% -0.3 (1245)
+flo h24                  168h n=  4988 | list hit 45.9% z  -4.6 mean  -0.61 t  -2.2 | peers hit 47.4% z  -3.3 mean  -0.59 t  -2.1 med  -0.42 | coin -0.36 up 44% | 23: 45% -0.4 (986)  24: 48% -0.3 (852)  25: 48% -0.1 (1909)  26: 48% -1.6 (1241)
+flo d7                    24h n=  5000 | list hit 45.5% z  -6.4 mean  -0.02 t  -0.1 | peers hit 46.7% z  -4.6 mean  +0.01 t   0.1 med  -0.25 | coin +0.08 up 46% | 23: 48% -0.1 (986)  24: 44% -0.4 (852)  25: 49% +0.5 (1909)  26: 44% -0.3 (1253)
+flo d7                    72h n=  4992 | list hit 46.1% z  -5.0 mean  -0.18 t  -0.6 | peers hit 47.1% z  -3.8 mean  -0.13 t  -0.4 med  -0.33 | coin +0.18 up 45% | 23: 46% -0.1 (986)  24: 48% -0.6 (852)  25: 48% +0.2 (1909)  26: 47% -0.3 (1245)
+flo d7                   168h n=  4988 | list hit 45.9% z  -4.6 mean  -0.61 t  -2.2 | peers hit 47.4% z  -3.3 mean  -0.59 t  -2.1 med  -0.42 | coin -0.36 up 44% | 23: 45% -0.4 (986)  24: 48% -0.3 (852)  25: 48% -0.1 (1909)  26: 48% -1.6 (1241)
+lev h6                    24h n=  4912 | list hit 53.6% z   4.5 mean  -0.28 t  -1.9 | peers hit 52.2% z   2.9 mean  -0.26 t  -1.8 med  +0.26 | coin +0.30 up 46% | 23: 52% -0.1 (1688)  24: 54% -0.1 (1800)  25: 47% -1.0 (780)  26: 53% -0.2 (644)
+lev h6                    72h n=  4912 | list hit 52.6% z   3.5 mean  -0.95 t  -2.2 | peers hit 52.1% z   2.8 mean  -0.93 t  -2.3 med  +0.35 | coin +1.09 up 44% | 23: 54% -0.1 (1688)  24: 51% -0.4 (1800)  25: 51% -3.7 (780)  26: 52% -1.1 (644)
+lev h6                   168h n=  4912 | list hit 51.8% z   2.1 mean  -0.96 t  -2.3 | peers hit 50.5% z   0.6 mean  -0.90 t  -2.3 med  +0.14 | coin +1.18 up 44% | 23: 54% -0.5 (1688)  24: 50% -0.5 (1800)  25: 47% -2.3 (780)  26: 48% -1.5 (644)
+lev h24                   24h n=  5293 | list hit 51.7% z   2.3 mean  -0.39 t  -2.5 | peers hit 51.6% z   2.2 mean  -0.32 t  -2.1 med  +0.15 | coin +0.36 up 45% | 23: 51% -0.2 (1806)  24: 54% -0.0 (1863)  25: 47% -0.9 (917)  26: 53% -0.7 (707)
+lev h24                   72h n=  5292 | list hit 51.1% z   1.6 mean  -0.82 t  -2.3 | peers hit 50.9% z   1.3 mean  -0.75 t  -2.2 med  +0.15 | coin +0.87 up 44% | 23: 52% -0.3 (1806)  24: 51% -0.1 (1863)  25: 49% -2.8 (917)  26: 50% -0.7 (706)
+lev h24                  168h n=  5291 | list hit 49.6% z  -0.5 mean  -0.71 t  -2.0 | peers hit 49.7% z  -0.4 mean  -0.64 t  -1.8 med  -0.07 | coin +1.02 up 45% | 23: 51% -0.6 (1806)  24: 50% -0.3 (1863)  25: 46% -1.8 (917)  26: 51% -0.1 (705)
+lev d7                    24h n=  3246 | list hit 50.8% z   0.9 mean  -0.41 t  -2.1 | peers hit 51.3% z   1.3 mean  -0.36 t  -1.9 med  +0.11 | coin +0.38 up 46% | 23: 53% -0.2 (1082)  24: 51% -0.2 (1102)  25: 50% -0.7 (612)  26: 50% -0.7 (450)
+lev d7                    72h n=  3245 | list hit 49.2% z  -0.8 mean  -1.43 t  -2.4 | peers hit 49.6% z  -0.4 mean  -1.39 t  -2.3 med  -0.06 | coin +1.44 up 46% | 23: 50% -0.7 (1082)  24: 50% -0.2 (1102)  25: 50% -5.0 (612)  26: 47% -1.1 (449)
+lev d7                   168h n=  3244 | list hit 48.6% z  -1.6 mean  -1.63 t  -2.9 | peers hit 48.9% z  -1.2 mean  -1.41 t  -2.6 med  -0.20 | coin +1.64 up 45% | 23: 50% -1.0 (1082)  24: 50% -0.6 (1102)  25: 46% -3.0 (612)  26: 47% -2.2 (448)
+sq h6                     24h n=  2337 | list hit 53.9% z   3.8 mean  -0.33 t  -1.0 | peers hit 52.7% z   2.5 mean  -0.25 t  -0.8 med  +0.35 | coin +0.69 up 45% | 23: 54% -0.1 (861)  24: 51% -0.0 (878)  25: 54% -1.1 (336)  26: 54% -0.5 (262)
+sq h6                     72h n=  2336 | list hit 53.0% z   2.6 mean  -0.60 t  -1.1 | peers hit 50.4% z   0.4 mean  -0.60 t  -1.1 med  +0.08 | coin +1.74 up 47% | 23: 50% -0.6 (861)  24: 50% -0.3 (878)  25: 49% -2.9 (336)  26: 54% +1.5 (261)
+sq h6                    168h n=  2336 | list hit 54.6% z   3.7 mean  +0.08 t   0.1 | peers hit 51.7% z   1.7 mean  +0.05 t   0.1 med  +0.44 | coin +1.62 up 46% | 23: 54% +0.4 (861)  24: 50% -0.4 (878)  25: 47% -1.2 (336)  26: 55% +2.1 (261)
+sq h24                    24h n=  3729 | list hit 53.2% z   3.8 mean  -0.26 t  -1.2 | peers hit 51.1% z   1.3 mean  -0.26 t  -1.2 med  +0.11 | coin +0.32 up 44% | 23: 51% -0.0 (1286)  24: 52% -0.2 (1393)  25: 52% -1.3 (578)  26: 49% +0.2 (472)
+sq h24                    72h n=  3728 | list hit 52.4% z   2.5 mean  -0.39 t  -1.3 | peers hit 50.9% z   0.9 mean  -0.39 t  -1.4 med  +0.14 | coin +0.96 up 46% | 23: 52% -0.4 (1286)  24: 49% -0.7 (1393)  25: 52% -0.6 (578)  26: 53% +0.8 (471)
+sq h24                   168h n=  3728 | list hit 50.4% z   0.5 mean  -0.46 t  -1.3 | peers hit 48.9% z  -1.3 mean  -0.43 t  -1.2 med  -0.23 | coin +1.57 up 46% | 23: 51% -0.3 (1286)  24: 47% -1.4 (1393)  25: 47% -0.5 (578)  26: 52% +2.2 (471)
+sq d7                     24h n=  2846 | list hit 50.7% z   0.7 mean  -0.42 t  -1.9 | peers hit 50.0% z   0.0 mean  -0.41 t  -1.9 med  +0.00 | coin +0.48 up 46% | 23: 52% +0.1 (981)  24: 48% -0.2 (971)  25: 49% -1.0 (443)  26: 50% -1.2 (451)
+sq d7                     72h n=  2846 | list hit 50.6% z   0.6 mean  -0.20 t  -0.8 | peers hit 50.4% z   0.4 mean  -0.17 t  -0.7 med  +0.05 | coin +0.57 up 46% | 23: 52% +0.0 (981)  24: 50% -0.0 (971)  25: 49% -0.9 (443)  26: 50% -0.2 (451)
+sq d7                    168h n=  2846 | list hit 49.6% z  -0.4 mean  -0.16 t  -0.4 | peers hit 49.1% z  -0.9 mean  -0.12 t  -0.3 med  -0.19 | coin +0.96 up 44% | 23: 51% +0.0 (981)  24: 47% -0.0 (971)  25: 46% -0.3 (443)  26: 52% -0.4 (451)
+fhi h6                    24h n=  1257 | list hit 52.3% z   1.6 mean  -0.75 t  -1.7 | peers hit 51.7% z   1.2 mean  -0.79 t  -1.8 med  +0.23 | coin +0.73 up 44% | 23: 50% -0.4 (369)  24: 54% +0.3 (661)  25: 48% -4.1 (99)  26: 49% -4.9 (128)
+fhi h6                    72h n=  1256 | list hit 50.7% z   0.5 mean  -3.22 t  -2.2 | peers hit 49.7% z  -0.2 mean  -3.38 t  -2.3 med  -0.06 | coin +3.65 up 46% | 23: 49% -0.7 (369)  24: 52% -0.2 (661)  25: 43% -32.3 (99)  26: 46% -5.3 (127)
+fhi h6                   168h n=  1256 | list hit 51.5% z   1.0 mean  -2.73 t  -1.8 | peers hit 50.0% z   0.0 mean  -2.88 t  -1.9 med  +0.00 | coin +3.81 up 43% | 23: 49% -0.4 (369)  24: 51% -0.7 (661)  25: 45% -19.0 (99)  26: 50% -9.0 (127)
+fhi h24                   24h n=  1257 | list hit 52.3% z   1.6 mean  -0.75 t  -1.7 | peers hit 51.7% z   1.2 mean  -0.79 t  -1.8 med  +0.23 | coin +0.73 up 44% | 23: 50% -0.4 (369)  24: 54% +0.3 (661)  25: 48% -4.1 (99)  26: 49% -4.9 (128)
+fhi h24                   72h n=  1256 | list hit 50.7% z   0.5 mean  -3.22 t  -2.2 | peers hit 49.7% z  -0.2 mean  -3.38 t  -2.3 med  -0.06 | coin +3.65 up 46% | 23: 49% -0.7 (369)  24: 52% -0.2 (661)  25: 43% -32.3 (99)  26: 46% -5.3 (127)
+fhi h24                  168h n=  1256 | list hit 51.5% z   1.0 mean  -2.73 t  -1.8 | peers hit 50.0% z   0.0 mean  -2.88 t  -1.9 med  +0.00 | coin +3.81 up 43% | 23: 49% -0.4 (369)  24: 51% -0.7 (661)  25: 45% -19.0 (99)  26: 50% -9.0 (127)
+fhi d7                    24h n=  1257 | list hit 52.3% z   1.6 mean  -0.75 t  -1.7 | peers hit 51.7% z   1.2 mean  -0.79 t  -1.8 med  +0.23 | coin +0.73 up 44% | 23: 50% -0.4 (369)  24: 54% +0.3 (661)  25: 48% -4.1 (99)  26: 49% -4.9 (128)
+fhi d7                    72h n=  1256 | list hit 50.7% z   0.5 mean  -3.22 t  -2.2 | peers hit 49.7% z  -0.2 mean  -3.38 t  -2.3 med  -0.06 | coin +3.65 up 46% | 23: 49% -0.7 (369)  24: 52% -0.2 (661)  25: 43% -32.3 (99)  26: 46% -5.3 (127)
+fhi d7                   168h n=  1256 | list hit 51.5% z   1.0 mean  -2.73 t  -1.8 | peers hit 50.0% z   0.0 mean  -2.88 t  -1.9 med  +0.00 | coin +3.81 up 43% | 23: 49% -0.4 (369)  24: 51% -0.7 (661)  25: 45% -19.0 (99)  26: 50% -9.0 (127)
+T h6                      24h n=   907 | list hit 53.1% z   1.7 mean  -1.50 t  -2.5 | peers hit 51.4% z   0.7 mean  -1.49 t  -2.5 med  +0.31 | coin +1.40 up 44% | 23: 46% -1.0 (185)  24: 55% -0.1 (571)  25: 36% -9.5 (59)  26: 50% -6.0 (92)
+T h6                      72h n=   906 | list hit 51.4% z   0.7 mean  -4.27 t  -2.1 | peers hit 50.4% z   0.2 mean  -4.57 t  -2.2 med  +0.13 | coin +5.05 up 47% | 23: 50% -1.3 (185)  24: 52% -1.1 (571)  25: 39% -43.6 (59)  26: 49% -7.8 (91)
+T h6                     168h n=   906 | list hit 53.2% z   1.6 mean  -3.77 t  -1.7 | peers hit 51.0% z   0.5 mean  -4.12 t  -1.9 med  +0.40 | coin +5.31 up 43% | 23: 49% -0.8 (185)  24: 52% -0.7 (571)  25: 44% -30.3 (59)  26: 52% -15.4 (91)
+T h24                     24h n=  1193 | list hit 53.4% z   2.2 mean  -1.17 t  -2.5 | peers hit 52.4% z   1.5 mean  -1.19 t  -2.5 med  +0.31 | coin +1.10 up 44% | 23: 50% -0.4 (285)  24: 56% +0.0 (732)  25: 36% -9.6 (69)  26: 43% -6.1 (107)
+T h24                     72h n=  1192 | list hit 50.8% z   0.6 mean  -3.11 t  -2.1 | peers hit 50.3% z   0.2 mean  -3.32 t  -2.3 med  +0.05 | coin +3.62 up 46% | 23: 49% -1.5 (285)  24: 52% -0.3 (732)  25: 39% -38.0 (69)  26: 47% -6.5 (106)
+T h24                    168h n=  1192 | list hit 51.2% z   0.7 mean  -3.20 t  -2.0 | peers hit 49.7% z  -0.1 mean  -3.54 t  -2.2 med  -0.16 | coin +4.26 up 44% | 23: 47% -2.0 (285)  24: 52% -0.5 (732)  25: 43% -28.5 (69)  26: 50% -12.6 (106)
+T d7                      24h n=  1152 | list hit 51.9% z   1.3 mean  -0.92 t  -2.0 | peers hit 51.0% z   0.6 mean  -0.97 t  -2.1 med  +0.11 | coin +0.96 up 44% | 23: 51% -0.4 (333)  24: 52% +0.3 (626)  25: 45% -6.3 (78)  26: 49% -5.6 (115)
+T d7                      72h n=  1151 | list hit 51.1% z   0.7 mean  -3.20 t  -2.0 | peers hit 50.5% z   0.3 mean  -3.39 t  -2.1 med  +0.08 | coin +3.64 up 45% | 23: 48% -0.9 (333)  24: 53% +0.2 (626)  25: 42% -39.1 (78)  26: 47% -5.7 (114)
+T d7                     168h n=  1151 | list hit 50.5% z   0.3 mean  -2.87 t  -1.8 | peers hit 49.6% z  -0.3 mean  -3.00 t  -1.9 med  -0.12 | coin +3.59 up 43% | 23: 47% -0.9 (333)  24: 52% -0.5 (626)  25: 44% -22.1 (78)  26: 52% -9.9 (114)
+floP any                  24h n= 11410 | list hit 50.4% z   0.9 mean  -0.13 t  -1.7 | peers hit 49.6% z  -0.8 mean  -0.12 t  -1.6 med  -0.02 | coin -0.05 up 49% | 23: 49% -0.1 (2216)  24: 49% -0.1 (2513)  25: 51% +0.1 (3804)  26: 49% -0.5 (2877)
+floP any                  72h n= 11392 | list hit 49.6% z  -0.8 mean  -0.16 t  -1.1 | peers hit 49.6% z  -0.9 mean  -0.11 t  -0.8 med  -0.04 | coin +0.09 up 48% | 23: 49% +0.0 (2216)  24: 50% -0.1 (2513)  25: 50% +0.1 (3804)  26: 50% -0.5 (2859)
+floP any                 168h n= 11363 | list hit 50.9% z   1.7 mean  -0.22 t  -1.4 | peers hit 50.2% z   0.5 mean  -0.18 t  -1.1 med  +0.03 | coin -0.13 up 45% | 23: 50% -0.1 (2216)  24: 51% +0.3 (2513)  25: 51% -0.0 (3804)  26: 49% -0.8 (2830)
+fhiP any                  24h n=  1933 | list hit 51.9% z   1.7 mean  -0.71 t  -2.4 | peers hit 51.6% z   1.4 mean  -0.76 t  -2.6 med  +0.12 | coin +0.72 up 44% | 23: 53% -0.2 (779)  24: 52% -0.0 (884)  25: 49% -4.2 (133)  26: 47% -5.0 (137)
+fhiP any                  72h n=  1932 | list hit 50.7% z   0.6 mean  -1.66 t  -2.3 | peers hit 49.7% z  -0.2 mean  -1.73 t  -2.3 med  -0.02 | coin +2.44 up 48% | 23: 51% -0.3 (779)  24: 50% -0.2 (884)  25: 44% -19.3 (133)  26: 48% -2.3 (136)
+fhiP any                 168h n=  1932 | list hit 49.0% z  -0.7 mean  -2.18 t  -2.7 | peers hit 48.3% z  -1.2 mean  -2.07 t  -2.6 med  -0.41 | coin +4.72 up 51% | 23: 49% -0.9 (779)  24: 49% -0.7 (884)  25: 41% -14.6 (133)  26: 48% -5.7 (136)
+divA any                  24h n=  6438 | list hit 49.0% z  -1.5 mean  +0.14 t   1.6 | peers hit 48.5% z  -2.3 mean  +0.12 t   1.4 med  -0.08 | coin +0.19 up 47% | 23: 48% +0.1 (1860)  24: 49% -0.1 (1562)  25: 49% +0.1 (1629)  26: 49% +0.5 (1387)
+divA any                  72h n=  6433 | list hit 50.2% z   0.3 mean  +0.44 t   2.3 | peers hit 49.9% z  -0.2 mean  +0.41 t   2.1 med  -0.01 | coin +0.50 up 46% | 23: 51% +0.5 (1860)  24: 49% +0.2 (1562)  25: 48% +0.5 (1629)  26: 51% +0.5 (1382)
+divA any                 168h n=  6426 | list hit 50.5% z   0.6 mean  +0.75 t   2.4 | peers hit 49.9% z  -0.1 mean  +0.71 t   2.3 med  -0.01 | coin +0.68 up 45% | 23: 51% +0.7 (1860)  24: 48% +0.3 (1562)  25: 49% +0.9 (1629)  26: 52% +1.0 (1375)
+glA any                   24h n=  9595 | list hit 49.2% z  -1.6 mean  +0.11 t   1.5 | peers hit 48.8% z  -2.4 mean  +0.12 t   1.6 med  -0.07 | coin +0.28 up 48% | 23: 47% +0.1 (2374)  24: 48% +0.0 (2399)  25: 50% +0.1 (2909)  26: 50% +0.3 (1913)
+glA any                   72h n=  9579 | list hit 49.5% z  -0.9 mean  +0.40 t   1.9 | peers hit 49.1% z  -1.7 mean  +0.43 t   2.0 med  -0.09 | coin +0.86 up 48% | 23: 48% +0.2 (2374)  24: 47% -0.1 (2399)  25: 50% +1.3 (2909)  26: 51% +0.1 (1897)
+glA any                  168h n=  9564 | list hit 50.1% z   0.2 mean  +0.28 t   1.3 | peers hit 49.6% z  -0.8 mean  +0.37 t   1.7 med  -0.07 | coin +0.52 up 45% | 23: 48% +0.1 (2374)  24: 49% +0.2 (2399)  25: 50% +0.8 (2909)  26: 51% +0.3 (1882)
+divT any                  24h n=  1070 | list hit 49.9% z  -0.1 mean  +0.14 t   0.6 | peers hit 50.7% z   0.4 mean  +0.19 t   0.8 med  +0.05 | coin -0.15 up 47% | 23: 50% +0.4 (416)  24: 51% +0.0 (260)  25: 46% -1.2 (183)  26: 55% +1.2 (211)
+divT any                  72h n=  1070 | list hit 50.4% z   0.2 mean  +0.63 t   1.6 | peers hit 49.3% z  -0.5 mean  +0.80 t   2.0 med  -0.15 | coin -0.49 up 44% | 23: 53% +0.6 (416)  24: 46% +0.1 (260)  25: 44% -1.2 (183)  26: 51% +3.7 (211)
+divT any                 168h n=  1070 | list hit 49.7% z  -0.2 mean  -0.15 t  -0.2 | peers hit 49.0% z  -0.6 mean  +0.08 t   0.1 med  -0.23 | coin +0.50 up 43% | 23: 49% +0.4 (416)  24: 50% -0.1 (260)  25: 43% -3.3 (183)  26: 53% +2.5 (211)
+glT any                   24h n=  2717 | list hit 47.7% z  -2.4 mean  -0.12 t  -1.0 | peers hit 47.6% z  -2.4 mean  -0.10 t  -1.0 med  -0.13 | coin +0.22 up 48% | 23: 48% +0.1 (913)  24: 47% -0.3 (916)  25: 46% -0.1 (524)  26: 50% -0.2 (364)
+glT any                   72h n=  2717 | list hit 50.0% z   0.0 mean  +0.02 t   0.1 | peers hit 48.9% z  -1.1 mean  +0.10 t   0.5 med  -0.11 | coin +0.18 up 45% | 23: 50% +0.3 (913)  24: 49% -0.1 (916)  25: 44% -0.3 (524)  26: 52% +0.7 (364)
+glT any                  168h n=  2716 | list hit 47.0% z  -2.7 mean  -0.20 t  -0.7 | peers hit 46.9% z  -2.7 mean  -0.12 t  -0.4 med  -0.57 | coin +0.43 up 45% | 23: 48% -0.1 (913)  24: 46% -0.4 (916)  25: 46% -0.5 (524)  26: 47% +0.9 (363)
+T2 h6                     24h n=  2241 | list hit 51.7% z   1.6 mean  -0.58 t  -2.1 | peers hit 50.9% z   0.8 mean  -0.56 t  -2.0 med  +0.08 | coin +0.65 up 45% | 23: 51% +0.3 (812)  24: 51% -0.4 (893)  25: 51% -2.7 (231)  26: 51% -1.6 (305)
+T2 h6                     72h n=  2240 | list hit 51.9% z   1.7 mean  -1.10 t  -1.7 | peers hit 50.7% z   0.6 mean  -1.06 t  -1.7 med  +0.11 | coin +1.80 up 46% | 23: 51% +0.2 (812)  24: 49% -0.5 (893)  25: 52% -8.9 (231)  26: 52% -0.3 (304)
+T2 h6                    168h n=  2240 | list hit 51.0% z   0.9 mean  -1.58 t  -2.3 | peers hit 49.2% z  -0.7 mean  -1.48 t  -2.2 med  -0.22 | coin +3.53 up 48% | 23: 50% -0.2 (812)  24: 48% -0.6 (893)  25: 52% -6.7 (231)  26: 47% -3.3 (304)
+T2 h24                    24h n=  2788 | list hit 52.3% z   2.4 mean  -0.26 t  -1.1 | peers hit 52.1% z   2.2 mean  -0.28 t  -1.2 med  +0.19 | coin +0.19 up 43% | 23: 52% +0.1 (989)  24: 53% -0.1 (1044)  25: 47% -1.7 (377)  26: 55% -0.6 (378)
+T2 h24                    72h n=  2787 | list hit 52.2% z   2.0 mean  -0.73 t  -1.5 | peers hit 50.4% z   0.4 mean  -0.75 t  -1.5 med  +0.09 | coin +1.17 up 45% | 23: 52% +0.3 (989)  24: 50% -0.3 (1044)  25: 48% -6.0 (377)  26: 50% +0.6 (377)
+T2 h24                   168h n=  2786 | list hit 50.0% z  -0.0 mean  -1.38 t  -2.4 | peers hit 48.7% z  -1.0 mean  -1.38 t  -2.4 med  -0.31 | coin +2.73 up 47% | 23: 49% -0.4 (989)  24: 48% -0.9 (1044)  25: 50% -5.4 (377)  26: 50% -1.4 (376)
+T2 d7                     24h n=  2916 | list hit 51.1% z   1.1 mean  -0.44 t  -2.1 | peers hit 50.7% z   0.8 mean  -0.45 t  -2.1 med  +0.07 | coin +0.50 up 46% | 23: 52% +0.1 (1023)  24: 51% -0.0 (1001)  25: 48% -1.2 (476)  26: 50% -1.8 (416)
+T2 d7                     72h n=  2915 | list hit 50.6% z   0.6 mean  -0.90 t  -1.8 | peers hit 49.7% z  -0.3 mean  -0.87 t  -1.8 med  -0.02 | coin +1.21 up 45% | 23: 52% +0.1 (1023)  24: 49% -0.3 (1001)  25: 46% -5.1 (476)  26: 50% +0.2 (415)
+T2 d7                    168h n=  2914 | list hit 49.1% z  -0.8 mean  -1.31 t  -2.5 | peers hit 48.2% z  -1.7 mean  -1.11 t  -2.1 med  -0.44 | coin +2.19 up 46% | 23: 49% -0.3 (1023)  24: 48% -1.0 (1001)  25: 45% -3.1 (476)  26: 49% -1.0 (414)
+
+== factors before 2025-01-01: all coins == rank correlation x100 with the return after 24 h / 3 days / 7 days (t), the same with volatility taken out, then mean % against peers of the top and bottom fifth after 3 days
+r6        -1.1 (-1.6)    0.3 ( 0.5)   -0.1 (-0.2)  | without volatility  -0.8 (-1.3)    0.3 ( 0.6)   -0.2 (-0.4)  | top +0.23 / bottom -0.15
+r24       -3.8 (-5.2)   -2.6 (-3.9)   -2.0 (-3.1)  | without volatility  -3.5 (-5.4)   -2.7 (-4.5)   -2.4 (-4.0)  | top -0.07 / bottom -0.13
+r72       -4.9 (-7.2)   -4.2 (-4.8)   -4.3 (-3.9)  | without volatility  -4.3 (-6.8)   -3.6 (-4.5)   -3.8 (-3.7)  | top +0.01 / bottom -0.02
+r168      -5.2 (-7.7)   -5.4 (-5.2)   -5.0 (-3.5)  | without volatility  -3.4 (-5.3)   -3.6 (-3.7)   -2.4 (-1.8)  | top +0.04 / bottom +0.04
+r720      -3.5 (-4.8)   -3.2 (-3.1)   -2.9 (-2.2)  | without volatility  -0.9 (-1.2)   -0.3 (-0.3)    0.7 ( 0.5)  | top +0.04 / bottom -0.08
+loc90     -1.6 (-2.3)   -0.5 (-0.5)    0.7 ( 0.5)  | without volatility  -0.7 (-1.0)    0.4 ( 0.4)    2.1 ( 1.3)  | top +0.18 / bottom -0.26
+dd90       0.8 ( 1.0)    1.8 ( 1.4)    3.2 ( 1.8)  | without volatility  -0.8 (-1.1)    0.1 ( 0.1)    1.4 ( 0.9)  | top +0.24 / bottom -0.11
+doi6       0.7 ( 1.5)    1.7 ( 3.5)    1.5 ( 2.9)  | without volatility  -0.3 (-0.6)    0.5 ( 1.1)    0.1 ( 0.3)  | top +0.12 / bottom +0.08
+doi24     -0.4 (-0.8)   -0.2 (-0.4)    0.6 ( 1.2)  | without volatility  -1.2 (-2.5)   -1.2 (-2.5)   -0.6 (-1.2)  | top -0.06 / bottom +0.01
+doi72     -1.4 (-3.0)   -0.8 (-1.4)   -0.3 (-0.5)  | without volatility  -2.1 (-4.5)   -1.7 (-2.8)   -1.5 (-2.2)  | top -0.02 / bottom -0.16
+doi168    -1.3 (-2.8)   -0.8 (-1.1)   -1.0 (-1.1)  | without volatility  -1.1 (-2.3)   -0.7 (-1.1)   -1.0 (-1.2)  | top +0.12 / bottom -0.12
+fund      -0.9 (-1.6)   -1.3 (-1.9)   -2.4 (-2.7)  | without volatility   0.1 ( 0.3)   -0.1 (-0.2)   -1.1 (-1.4)  | top -0.05 / bottom +0.03
+fund3d    -0.8 (-1.4)   -1.8 (-2.2)   -2.8 (-2.3)  | without volatility   0.4 ( 0.7)   -0.6 (-0.8)   -1.3 (-1.2)  | top +0.02 / bottom -0.06
+fund7d    -0.9 (-1.5)   -1.8 (-2.1)   -3.1 (-2.4)  | without volatility   0.3 ( 0.6)   -0.6 (-0.7)   -1.7 (-1.4)  | top -0.02 / bottom -0.15
+fpct       1.1 ( 2.3)    1.1 ( 1.8)    1.0 ( 1.3)  | without volatility   0.5 ( 1.1)    0.5 ( 0.8)    0.1 ( 0.1)  | top +0.07 / bottom -0.04
+gl         2.5 ( 4.2)    1.5 ( 1.7)    1.1 ( 0.8)  | without volatility   0.8 ( 1.1)   -0.4 (-0.4)   -1.5 (-1.0)  | top -0.10 / bottom +0.25
+glP        2.1 ( 3.5)    1.1 ( 1.6)    0.9 ( 1.1)  | without volatility   1.6 ( 2.8)    0.6 ( 0.9)    0.2 ( 0.3)  | top -0.17 / bottom +0.17
+dgl24      0.4 ( 0.7)    0.3 ( 0.6)   -0.1 (-0.3)  | without volatility   1.2 ( 2.1)    1.0 ( 2.1)    0.6 ( 1.5)  | top -0.09 / bottom +0.05
+dgl168     1.3 ( 2.5)    1.1 ( 1.6)    1.4 ( 1.5)  | without volatility   1.2 ( 2.2)    1.1 ( 1.5)    1.4 ( 1.6)  | top -0.19 / bottom +0.06
+tp         1.4 ( 2.8)    1.1 ( 1.5)    0.2 ( 0.2)  | without volatility   0.7 ( 1.4)    0.3 ( 0.4)   -0.8 (-0.8)  | top -0.19 / bottom -0.10
+tpP        0.9 ( 1.9)    0.9 ( 1.4)    0.3 ( 0.3)  | without volatility   0.6 ( 1.3)    0.6 ( 0.9)    0.1 ( 0.1)  | top +0.08 / bottom -0.04
+dtp24      1.0 ( 2.1)    0.5 ( 1.1)    0.2 ( 0.5)  | without volatility   1.0 ( 2.2)    0.6 ( 1.4)    0.3 ( 0.7)  | top +0.02 / bottom -0.10
+dtp168     0.9 ( 1.8)    1.3 ( 1.9)    0.6 ( 0.7)  | without volatility   0.5 ( 1.2)    0.9 ( 1.5)    0.1 ( 0.2)  | top +0.03 / bottom -0.17
+ta         2.8 ( 4.6)    1.8 ( 2.0)    1.4 ( 1.0)  | without volatility   0.8 ( 1.1)   -0.3 (-0.3)   -1.4 (-0.9)  | top -0.05 / bottom +0.22
+dta24      0.9 ( 1.6)    0.4 ( 0.9)    0.0 ( 0.1)  | without volatility   1.5 ( 2.7)    1.0 ( 2.2)    0.7 ( 1.6)  | top -0.05 / bottom +0.01
+tpgl      -1.4 (-2.5)   -0.7 (-0.9)   -1.0 (-0.9)  | without volatility  -0.2 (-0.3)    0.6 ( 0.7)    0.7 ( 0.6)  | top +0.18 / bottom -0.15
+tb24      -1.0 (-1.9)    0.1 ( 0.1)    0.9 ( 1.0)  | without volatility  -1.2 (-2.3)   -0.3 (-0.5)    0.7 ( 0.8)  | top +0.06 / bottom -0.10
+tb168     -1.1 (-1.8)    0.0 ( 0.0)    1.0 ( 0.8)  | without volatility  -0.4 (-0.6)    0.8 ( 0.9)    2.2 ( 1.6)  | top +0.12 / bottom -0.21
+vsurge    -3.5 (-6.2)   -2.1 (-2.6)   -0.9 (-0.8)  | without volatility  -2.5 (-4.4)   -1.1 (-1.4)    0.3 ( 0.2)  | top -0.07 / bottom -0.10
+oiv        5.3 ( 7.4)    5.5 ( 5.2)    6.5 ( 4.1)  | without volatility  -0.8 (-1.5)   -0.8 (-1.1)   -1.4 (-1.1)  | top -0.11 / bottom +0.01
+size      -0.5 (-0.9)    0.4 ( 0.4)    1.2 ( 1.0)  | without volatility  -0.3 (-0.5)    0.6 ( 0.7)    1.8 ( 1.4)  | top +0.04 / bottom -0.11
+vol7      -8.2 (-8.8)   -8.3 (-5.9)  -10.2 (-5.0)  | without volatility   NaN ( NaN)    NaN ( NaN)    NaN ( NaN)  | top -0.01 / bottom +0.01
+
+== factors before 2025-01-01: upper third of the 90-day range == rank correlation x100 with the return after 24 h / 3 days / 7 days (t), the same with volatility taken out, then mean % against peers of the top and bottom fifth after 3 days
+r6        -1.8 (-1.3)    1.4 ( 1.1)    0.6 ( 0.4)  | without volatility  -2.1 (-1.5)    1.4 ( 1.1)    0.6 ( 0.4)  | top +0.55 / bottom +0.30
+r24       -4.6 (-3.3)   -2.3 (-1.7)   -1.5 (-1.1)  | without volatility  -3.4 (-2.4)   -1.2 (-0.8)   -0.6 (-0.4)  | top +0.28 / bottom -0.11
+r72       -4.6 (-3.5)   -3.5 (-2.2)   -2.9 (-1.8)  | without volatility  -2.0 (-1.5)   -0.5 (-0.3)   -0.0 (-0.0)  | top +0.65 / bottom -0.06
+r168      -5.6 (-4.5)   -4.4 (-2.7)   -4.4 (-2.0)  | without volatility  -0.1 (-0.1)    1.5 ( 0.9)    1.9 ( 0.9)  | top +0.97 / bottom -0.34
+r720      -6.4 (-4.8)   -5.8 (-3.5)   -5.0 (-2.1)  | without volatility   0.8 ( 0.7)    2.2 ( 1.5)    3.9 ( 2.0)  | top +0.76 / bottom -0.35
+loc90     -1.3 (-1.0)    1.3 ( 0.9)    1.3 ( 0.6)  | without volatility  -0.2 (-0.2)    2.5 ( 1.6)    2.1 ( 1.0)  | top +0.32 / bottom -0.00
+dd90       3.0 ( 2.1)    5.4 ( 3.1)    6.4 ( 2.7)  | without volatility   0.6 ( 0.4)    2.4 ( 1.4)    2.7 ( 1.3)  | top +0.15 / bottom -0.26
+doi6      -0.0 (-0.0)    1.9 ( 1.7)    1.4 ( 1.3)  | without volatility  -1.8 (-1.5)   -0.3 (-0.2)   -0.9 (-0.8)  | top +0.48 / bottom +0.56
+doi24     -2.5 (-2.0)   -1.8 (-1.7)    0.4 ( 0.3)  | without volatility  -3.1 (-2.3)   -2.7 (-2.4)   -0.8 (-0.7)  | top -0.04 / bottom +0.54
+doi72     -2.3 (-2.0)   -1.5 (-1.1)   -0.7 (-0.5)  | without volatility  -3.0 (-2.4)   -2.0 (-1.3)   -1.0 (-0.7)  | top +0.28 / bottom +0.15
+doi168    -2.4 (-2.0)   -1.4 (-1.1)   -1.6 (-1.0)  | without volatility  -1.1 (-0.9)    0.3 ( 0.2)    0.7 ( 0.5)  | top +0.77 / bottom -0.12
+fund      -1.5 (-1.3)   -2.3 (-1.6)   -4.5 (-2.7)  | without volatility  -0.0 (-0.0)   -0.4 (-0.3)   -2.3 (-1.3)  | top +0.82 / bottom +0.21
+fund3d    -1.2 (-1.0)   -2.5 (-1.5)   -4.7 (-2.4)  | without volatility   0.7 ( 0.5)   -0.2 (-0.1)   -1.8 (-0.8)  | top +0.59 / bottom +0.01
+fund7d    -1.0 (-0.8)   -1.6 (-1.0)   -4.2 (-2.0)  | without volatility   1.1 ( 0.9)    0.8 ( 0.5)   -0.8 (-0.3)  | top +0.38 / bottom +0.06
+fpct       1.3 ( 1.0)    0.3 ( 0.2)   -0.6 (-0.3)  | without volatility   0.4 ( 0.3)   -1.0 (-0.6)   -2.2 (-1.1)  | top +0.15 / bottom +0.28
+gl         1.9 ( 1.6)    0.5 ( 0.3)    2.1 ( 0.9)  | without volatility  -0.5 (-0.4)   -2.2 (-1.2)   -0.6 (-0.2)  | top +0.22 / bottom +0.73
+glP        2.3 ( 2.0)    2.3 ( 1.6)    1.6 ( 0.9)  | without volatility   1.2 ( 1.0)    0.6 ( 0.4)   -0.3 (-0.2)  | top -0.01 / bottom +0.69
+dgl24     -0.6 (-0.4)   -1.1 (-0.8)   -1.3 (-1.1)  | without volatility   0.7 ( 0.5)   -0.2 (-0.2)   -0.6 (-0.5)  | top -0.04 / bottom +0.44
+dgl168     1.3 ( 1.0)    1.2 ( 0.7)    1.6 ( 0.8)  | without volatility   0.4 ( 0.3)   -0.1 (-0.1)    0.0 ( 0.0)  | top -0.35 / bottom +0.41
+tp         0.3 ( 0.2)   -1.7 (-1.0)   -3.9 (-1.9)  | without volatility  -1.3 (-1.1)   -2.7 (-1.7)   -4.7 (-2.3)  | top -0.04 / bottom +0.33
+tpP        0.4 ( 0.4)    0.3 ( 0.2)   -1.2 (-0.6)  | without volatility  -0.6 (-0.5)    0.3 ( 0.2)   -0.1 (-0.1)  | top +0.60 / bottom +0.28
+dtp24      1.0 ( 0.9)   -0.0 (-0.0)   -1.1 (-0.9)  | without volatility   0.1 ( 0.1)   -0.5 (-0.5)   -1.1 (-0.8)  | top +0.33 / bottom -0.02
+dtp168    -0.2 (-0.2)    1.1 ( 0.8)    0.2 ( 0.1)  | without volatility  -0.7 (-0.5)    1.1 ( 0.7)    0.7 ( 0.4)  | top +0.41 / bottom +0.10
+ta         2.1 ( 1.7)    0.5 ( 0.3)    1.9 ( 0.8)  | without volatility  -0.4 (-0.3)   -2.0 (-1.0)   -1.0 (-0.4)  | top +0.29 / bottom +0.66
+dta24      0.6 ( 0.4)   -0.2 (-0.2)   -0.4 (-0.3)  | without volatility   1.5 ( 1.2)    0.6 ( 0.5)    0.4 ( 0.3)  | top +0.02 / bottom +0.23
+tpgl      -1.1 (-0.9)   -1.6 (-1.0)   -4.9 (-2.2)  | without volatility   0.4 ( 0.3)    0.6 ( 0.3)   -2.5 (-1.0)  | top +0.26 / bottom +0.10
+tb24      -1.4 (-1.2)   -0.2 (-0.1)    0.3 ( 0.2)  | without volatility  -0.7 (-0.6)    0.6 ( 0.4)    0.7 ( 0.4)  | top +0.44 / bottom +0.25
+tb168      0.2 ( 0.1)    1.1 ( 0.7)    0.3 ( 0.1)  | without volatility   2.3 ( 1.8)    3.5 ( 1.9)    2.6 ( 1.1)  | top +0.47 / bottom -0.25
+vsurge    -4.5 (-3.4)   -3.4 (-2.2)   -2.7 (-1.5)  | without volatility  -1.1 (-0.8)    0.5 ( 0.3)    1.6 ( 0.9)  | top +0.49 / bottom -0.21
+oiv        7.5 ( 5.4)    7.9 ( 4.1)    7.6 ( 2.8)  | without volatility  -0.1 (-0.1)   -0.6 (-0.4)   -1.9 (-1.0)  | top +0.08 / bottom +0.53
+size       1.0 ( 0.8)    3.1 ( 1.8)    5.8 ( 2.2)  | without volatility   0.1 ( 0.1)    1.9 ( 1.1)    4.2 ( 1.7)  | top +0.14 / bottom -0.04
+vol7     -11.1 (-7.7)  -11.6 (-6.1)  -13.1 (-4.6)  | without volatility   NaN ( NaN)    NaN ( NaN)    NaN ( NaN)  | top +0.51 / bottom +0.22
+
+== factors before 2025-01-01: lower third == rank correlation x100 with the return after 24 h / 3 days / 7 days (t), the same with volatility taken out, then mean % against peers of the top and bottom fifth after 3 days
+r6        -1.6 (-1.5)    0.2 ( 0.2)    0.5 ( 0.5)  | without volatility  -2.1 (-2.1)   -1.0 (-1.1)   -0.4 (-0.5)  | top +0.11 / bottom -0.08
+r24       -4.0 (-4.0)   -3.1 (-3.4)   -2.0 (-2.2)  | without volatility  -4.2 (-4.4)   -4.5 (-4.9)   -3.1 (-3.4)  | top -0.24 / bottom -0.02
+r72       -5.5 (-5.4)   -4.3 (-3.4)   -3.9 (-2.5)  | without volatility  -6.2 (-6.5)   -5.8 (-4.6)   -5.3 (-3.8)  | top -0.37 / bottom +0.17
+r168      -4.6 (-4.3)   -5.7 (-3.8)   -4.4 (-2.1)  | without volatility  -4.5 (-4.6)   -6.5 (-4.9)   -4.9 (-2.8)  | top -0.36 / bottom +0.33
+r720      -1.3 (-1.3)   -2.2 (-1.7)   -2.0 (-1.1)  | without volatility  -1.7 (-1.7)   -2.5 (-1.9)   -2.9 (-1.6)  | top -0.05 / bottom +0.11
+loc90     -0.5 (-0.6)   -1.2 (-0.9)    0.3 ( 0.1)  | without volatility  -0.8 (-0.9)   -1.2 (-0.9)   -0.1 (-0.0)  | top -0.05 / bottom +0.05
+dd90       2.9 ( 2.5)    1.2 ( 0.7)    2.7 ( 1.0)  | without volatility  -0.3 (-0.3)   -1.7 (-1.2)   -1.2 (-0.6)  | top -0.24 / bottom +0.25
+doi6      -0.3 (-0.3)    1.1 ( 1.3)    1.9 ( 2.2)  | without volatility  -1.0 (-1.2)    0.3 ( 0.3)    1.1 ( 1.3)  | top -0.06 / bottom +0.15
+doi24     -2.0 (-2.4)    0.3 ( 0.4)    1.7 ( 1.7)  | without volatility  -2.5 (-2.9)    0.2 ( 0.2)    1.2 ( 1.3)  | top -0.07 / bottom -0.05
+doi72     -1.7 (-2.0)   -0.1 (-0.1)    0.6 ( 0.5)  | without volatility  -2.1 (-2.5)    0.2 ( 0.2)    0.4 ( 0.3)  | top -0.03 / bottom -0.08
+doi168    -0.9 (-1.0)    0.4 ( 0.3)   -0.5 (-0.3)  | without volatility  -0.6 (-0.7)    0.4 ( 0.4)   -0.7 (-0.5)  | top -0.03 / bottom +0.06
+fund       0.9 ( 1.0)    0.4 ( 0.4)   -0.5 (-0.4)  | without volatility   1.1 ( 1.2)    0.9 ( 0.8)    0.5 ( 0.4)  | top +0.38 / bottom -0.11
+fund3d     0.2 ( 0.2)   -0.2 (-0.1)   -0.0 (-0.0)  | without volatility   0.6 ( 0.7)    0.5 ( 0.4)    0.9 ( 0.6)  | top +0.14 / bottom -0.10
+fund7d    -0.2 (-0.3)   -0.3 (-0.2)   -1.4 (-0.8)  | without volatility   0.2 ( 0.3)    0.3 ( 0.2)   -0.4 (-0.2)  | top +0.01 / bottom -0.25
+fpct       1.9 ( 2.3)    1.2 ( 1.2)    1.7 ( 1.2)  | without volatility   1.5 ( 1.7)    0.9 ( 0.9)    0.8 ( 0.6)  | top +0.28 / bottom -0.07
+gl         1.7 ( 1.8)    0.4 ( 0.3)    0.3 ( 0.1)  | without volatility   0.9 ( 0.9)   -0.2 (-0.2)   -0.8 (-0.4)  | top -0.29 / bottom -0.12
+glP        2.4 ( 2.8)    1.7 ( 1.6)    1.0 ( 0.8)  | without volatility   2.4 ( 2.8)    2.1 ( 1.8)    0.6 ( 0.5)  | top +0.00 / bottom -0.11
+dgl24      1.1 ( 1.1)    0.8 ( 0.9)   -0.1 (-0.1)  | without volatility   1.9 ( 2.1)    1.5 ( 1.7)    0.7 ( 0.8)  | top -0.03 / bottom -0.08
+dgl168     1.9 ( 2.1)    1.8 ( 1.5)    1.2 ( 0.9)  | without volatility   2.3 ( 2.5)    2.7 ( 2.3)    1.5 ( 1.1)  | top +0.04 / bottom -0.13
+tp         0.5 ( 0.6)    0.9 ( 0.7)    0.5 ( 0.4)  | without volatility   0.5 ( 0.5)    0.7 ( 0.6)   -0.2 (-0.1)  | top -0.18 / bottom -0.13
+tpP       -0.3 (-0.3)   -0.7 (-0.6)    0.2 ( 0.2)  | without volatility  -0.2 (-0.2)   -0.4 (-0.3)    0.2 ( 0.2)  | top -0.07 / bottom -0.11
+dtp24      0.1 ( 0.1)   -0.2 (-0.2)   -0.5 (-0.6)  | without volatility   0.2 ( 0.2)   -0.0 (-0.0)   -0.4 (-0.6)  | top -0.01 / bottom -0.06
+dtp168     0.1 ( 0.1)    0.9 ( 0.8)    0.4 ( 0.3)  | without volatility  -0.4 (-0.5)    0.4 ( 0.3)   -0.0 (-0.0)  | top -0.07 / bottom -0.17
+ta         2.0 ( 2.1)    0.6 ( 0.4)    0.6 ( 0.3)  | without volatility   0.9 ( 0.9)   -0.3 (-0.2)   -0.9 (-0.4)  | top -0.24 / bottom -0.03
+dta24      1.9 ( 2.1)    0.8 ( 0.9)    0.4 ( 0.5)  | without volatility   2.4 ( 2.7)    1.2 ( 1.3)    0.8 ( 1.0)  | top +0.02 / bottom -0.09
+tpgl      -1.1 (-1.2)    0.5 ( 0.4)    0.7 ( 0.4)  | without volatility  -0.5 (-0.6)    0.8 ( 0.6)    1.2 ( 0.7)  | top +0.13 / bottom -0.11
+tb24      -1.3 (-1.5)   -0.1 (-0.1)    0.1 ( 0.0)  | without volatility  -1.6 (-1.8)   -0.8 (-0.9)   -0.6 (-0.4)  | top -0.16 / bottom +0.01
+tb168     -0.3 (-0.3)    0.5 ( 0.4)    0.4 ( 0.2)  | without volatility  -0.4 (-0.4)    0.4 ( 0.3)    0.5 ( 0.3)  | top +0.02 / bottom -0.08
+vsurge    -2.6 (-2.9)   -1.1 (-1.0)   -0.1 (-0.0)  | without volatility  -2.0 (-2.2)   -0.9 (-0.8)   -0.3 (-0.2)  | top -0.25 / bottom +0.01
+oiv        4.5 ( 4.5)    4.7 ( 3.1)    6.2 ( 2.8)  | without volatility   0.5 ( 0.6)    1.2 ( 0.9)    1.5 ( 0.8)  | top -0.06 / bottom +0.00
+size      -1.1 (-1.2)   -2.2 (-1.6)   -2.4 (-1.2)  | without volatility  -0.7 (-0.8)   -1.6 (-1.1)   -1.5 (-0.7)  | top -0.01 / bottom +0.03
+vol7      -5.4 (-4.2)   -5.1 (-2.6)   -7.1 (-2.4)  | without volatility   NaN ( NaN)    NaN ( NaN)    NaN ( NaN)  | top +0.02 / bottom -0.11
+
+== grid, before 2025-01-01: crowd and top traders moving apart in 24 h ==
+crowd in, top out high 2/1  24h n=  2485 | list hit 51.2% z   1.2 mean  -0.06 t  -0.5 | peers hit 49.9% z  -0.1 mean  -0.10 t  -0.7 med  -0.00 | coin +0.14 up 47% | 23: 52% +0.0 (1138)  24: 48% -0.2 (1347)
+crowd in, top out high 2/1  72h n=  2483 | list hit 51.3% z   1.3 mean  -0.02 t  -0.1 | peers hit 50.0% z   0.0 mean  -0.02 t  -0.1 med  +0.00 | coin +0.50 up 45% | 23: 51% -0.0 (1138)  24: 49% -0.0 (1345)
+crowd in, top out high 2/2  24h n=  1172 | list hit 50.1% z   0.1 mean  +0.11 t   0.6 | peers hit 48.6% z  -0.9 mean  +0.12 t   0.6 med  -0.12 | coin +0.11 up 48% | 23: 50% +0.1 (482)  24: 48% +0.1 (690)
+crowd in, top out high 2/2  72h n=  1172 | list hit 50.5% z   0.4 mean  +0.13 t   0.4 | peers hit 49.4% z  -0.4 mean  +0.14 t   0.5 med  -0.08 | coin +1.10 up 48% | 23: 47% -0.1 (482)  24: 51% +0.3 (690)
+crowd in, top out high 2/3  24h n=   578 | list hit 52.6% z   1.2 mean  +0.43 t   1.7 | peers hit 51.0% z   0.5 mean  +0.47 t   1.9 med  +0.10 | coin -0.22 up 45% | 23: 50% +0.2 (222)  24: 51% +0.6 (356)
+crowd in, top out high 2/3  72h n=   578 | list hit 54.8% z   2.3 mean  +0.83 t   2.0 | peers hit 54.3% z   2.1 mean  +0.83 t   2.0 med  +0.64 | coin +0.78 up 47% | 23: 50% +0.1 (222)  24: 57% +1.3 (356)
+crowd in, top out high 2/5  24h n=   157 | list hit 51.0% z   0.2 mean  +0.46 t   0.8 | peers hit 52.2% z   0.6 mean  +0.41 t   0.7 med  +0.18 | coin -0.11 up 49% | 23: 52% +0.3 (48)  24: 52% +0.4 (109)
+crowd in, top out high 2/5  72h n=   157 | list hit 62.4% z   3.1 mean  +2.71 t   3.3 | peers hit 61.1% z   2.5 mean  +2.66 t   3.4 med  +1.52 | coin -0.90 up 42% | 23: 54% +2.9 (48)  24: 64% +2.5 (109)
+crowd in, top out high 3/1  24h n=  2024 | list hit 50.7% z   0.7 mean  -0.11 t  -0.7 | peers hit 50.2% z   0.2 mean  -0.13 t  -0.9 med  +0.02 | coin +0.28 up 48% | 23: 52% -0.1 (958)  24: 48% -0.2 (1066)
+crowd in, top out high 3/1  72h n=  2023 | list hit 50.1% z   0.1 mean  -0.16 t  -0.6 | peers hit 48.7% z  -1.0 mean  -0.16 t  -0.6 med  -0.17 | coin +0.88 up 46% | 23: 51% -0.2 (958)  24: 47% -0.1 (1065)
+crowd in, top out high 3/2  24h n=   944 | list hit 50.3% z   0.2 mean  +0.15 t   0.7 | peers hit 48.6% z  -0.8 mean  +0.15 t   0.7 med  -0.09 | coin -0.02 up 46% | 23: 49% -0.0 (404)  24: 49% +0.3 (540)
+crowd in, top out high 3/2  72h n=   944 | list hit 52.0% z   1.2 mean  +0.33 t   1.1 | peers hit 49.9% z  -0.0 mean  +0.28 t   0.9 med  -0.00 | coin +0.79 up 46% | 23: 48% -0.0 (404)  24: 51% +0.5 (540)
+crowd in, top out high 3/3  24h n=   456 | list hit 54.4% z   1.9 mean  +0.81 t   3.0 | peers hit 53.7% z   1.5 mean  +0.82 t   3.1 med  +0.23 | coin -0.73 up 43% | 23: 54% +0.7 (181)  24: 53% +0.9 (275)
+crowd in, top out high 3/3  72h n=   456 | list hit 57.2% z   3.0 mean  +1.31 t   2.8 | peers hit 55.7% z   2.4 mean  +1.23 t   2.8 med  +0.83 | coin +0.23 up 46% | 23: 52% +0.8 (181)  24: 58% +1.5 (275)
+crowd in, top out high 3/5  24h n=   117 | list hit 51.3% z   0.3 mean  +0.65 t   0.9 | peers hit 54.7% z   0.9 mean  +0.48 t   0.7 med  +0.54 | coin -0.30 up 46% | 23: 55% +0.2 (42)  24: 55% +0.6 (75)
+crowd in, top out high 3/5  72h n=   117 | list hit 59.8% z   2.0 mean  +2.76 t   2.7 | peers hit 59.0% z   1.8 mean  +2.65 t   2.8 med  +1.16 | coin -1.09 up 44% | 23: 55% +2.8 (42)  24: 61% +2.6 (75)
+crowd in, top out high 5/1  24h n=  1263 | list hit 52.3% z   1.7 mean  +0.11 t   0.6 | peers hit 51.5% z   1.0 mean  +0.08 t   0.4 med  +0.10 | coin +0.08 up 46% | 23: 53% +0.1 (619)  24: 50% +0.1 (644)
+crowd in, top out high 5/1  72h n=  1262 | list hit 50.8% z   0.5 mean  -0.08 t  -0.2 | peers hit 48.9% z  -0.7 mean  -0.10 t  -0.3 med  -0.12 | coin +0.81 up 45% | 23: 51% -0.4 (619)  24: 47% +0.2 (643)
+crowd in, top out high 5/2  24h n=   587 | list hit 53.3% z   1.6 mean  +0.53 t   2.2 | peers hit 52.6% z   1.3 mean  +0.52 t   2.2 med  +0.18 | coin -0.37 up 43% | 23: 52% +0.4 (255)  24: 53% +0.6 (332)
+crowd in, top out high 5/2  72h n=   587 | list hit 54.9% z   2.2 mean  +0.59 t   1.4 | peers hit 50.5% z   0.2 mean  +0.48 t   1.2 med  +0.12 | coin +0.52 up 43% | 23: 47% +0.2 (255)  24: 53% +0.7 (332)
+crowd in, top out high 5/3  24h n=   289 | list hit 55.7% z   1.9 mean  +1.31 t   4.1 | peers hit 57.8% z   2.6 mean  +1.36 t   4.0 med  +0.74 | coin -1.02 up 40% | 23: 62% +1.7 (124)  24: 55% +1.1 (165)
+crowd in, top out high 5/3  72h n=   289 | list hit 58.5% z   2.8 mean  +1.41 t   2.4 | peers hit 55.0% z   1.6 mean  +1.33 t   2.4 med  +0.83 | coin +0.10 up 44% | 23: 56% +1.7 (124)  24: 54% +1.0 (165)
+crowd in, top out high 5/5  24h n=    85 | list hit 51.8% z   0.3 mean  +0.44 t   0.5 | peers hit 54.1% z   0.7 mean  +0.39 t   0.4 med  +0.34 | coin +0.26 up 51% | 23: 53% +0.3 (32)  24: 55% +0.5 (53)
+crowd in, top out high 5/5  72h n=    85 | list hit 61.2% z   2.1 mean  +2.80 t   2.3 | peers hit 60.0% z   1.7 mean  +2.70 t   2.4 med  +1.42 | coin -1.30 up 39% | 23: 63% +3.4 (32)  24: 58% +2.2 (53)
+crowd in, top out high 8/1  24h n=   600 | list hit 53.0% z   1.5 mean  +0.30 t   1.0 | peers hit 52.8% z   1.4 mean  +0.31 t   1.0 med  +0.18 | coin -0.17 up 46% | 23: 56% +0.4 (335)  24: 49% +0.2 (265)
+crowd in, top out high 8/1  72h n=   600 | list hit 53.7% z   1.7 mean  +0.25 t   0.4 | peers hit 50.8% z   0.4 mean  +0.17 t   0.3 med  +0.11 | coin +0.57 up 44% | 23: 53% +0.2 (335)  24: 48% +0.2 (265)
+crowd in, top out high 8/2  24h n=   267 | list hit 60.7% z   3.4 mean  +1.29 t   3.8 | peers hit 58.4% z   2.7 mean  +1.25 t   3.6 med  +0.77 | coin -1.04 up 40% | 23: 60% +0.9 (144)  24: 57% +1.6 (123)
+crowd in, top out high 8/2  72h n=   267 | list hit 61.4% z   3.2 mean  +1.79 t   2.8 | peers hit 54.5% z   1.3 mean  +1.49 t   2.4 med  +0.78 | coin -0.44 up 42% | 23: 53% +1.1 (144)  24: 56% +1.9 (123)
+crowd in, top out high 8/3  24h n=   128 | list hit 64.1% z   3.2 mean  +2.34 t   4.6 | peers hit 65.6% z   3.5 mean  +2.33 t   4.4 med  +1.50 | coin -1.81 up 39% | 23: 71% +2.6 (63)  24: 60% +2.1 (65)
+crowd in, top out high 8/3  72h n=   128 | list hit 65.6% z   3.2 mean  +3.27 t   3.8 | peers hit 60.9% z   2.4 mean  +3.11 t   4.0 med  +2.03 | coin -1.67 up 40% | 23: 62% +3.7 (63)  24: 60% +2.6 (65)
+crowd in, top out high 8/5  24h n=    32 | list hit 65.6% z   1.8 mean  +2.21 t   1.6 | peers hit 65.6% z   1.8 mean  +2.12 t   1.4 med  +1.47 | coin -1.85 up 47% | 23: 63% +1.7 (16)  24: 69% +2.6 (16)
+crowd in, top out high 8/5  72h n=    32 | list hit 78.1% z   3.2 mean  +6.55 t   3.8 | peers hit 71.9% z   2.5 mean  +5.86 t   3.3 med  +3.58 | coin -3.94 up 38% | 23: 69% +6.7 (16)  24: 75% +5.1 (16)
+crowd in, top out not high 2/1  24h n=  6065 | list hit 51.2% z   1.9 mean  +0.10 t   1.8 | peers hit 51.5% z   2.3 mean  +0.10 t   1.9 med  +0.07 | coin +0.12 up 49% | 23: 51% +0.0 (2797)  24: 52% +0.2 (3268)
+crowd in, top out not high 2/1  72h n=  6046 | list hit 51.3% z   1.9 mean  +0.17 t   1.9 | peers hit 51.0% z   1.5 mean  +0.17 t   1.9 med  +0.08 | coin +0.39 up 49% | 23: 51% +0.0 (2797)  24: 51% +0.3 (3249)
+crowd in, top out not high 2/2  24h n=  2828 | list hit 52.0% z   2.0 mean  +0.16 t   1.6 | peers hit 51.4% z   1.4 mean  +0.16 t   1.8 med  +0.09 | coin +0.11 up 48% | 23: 51% +0.1 (1133)  24: 52% +0.2 (1695)
+crowd in, top out not high 2/2  72h n=  2820 | list hit 52.7% z   2.7 mean  +0.36 t   2.2 | peers hit 51.8% z   1.9 mean  +0.36 t   2.3 med  +0.15 | coin +0.40 up 49% | 23: 53% +0.3 (1133)  24: 51% +0.4 (1687)
+crowd in, top out not high 2/3  24h n=  1348 | list hit 53.3% z   2.2 mean  +0.26 t   1.6 | peers hit 53.4% z   2.4 mean  +0.26 t   1.7 med  +0.21 | coin +0.23 up 49% | 23: 55% +0.2 (494)  24: 53% +0.3 (854)
+crowd in, top out not high 2/3  72h n=  1345 | list hit 53.4% z   2.2 mean  +0.36 t   1.5 | peers hit 53.0% z   2.1 mean  +0.38 t   1.6 med  +0.32 | coin +0.80 up 50% | 23: 56% +0.6 (494)  24: 51% +0.3 (851)
+crowd in, top out not high 2/5  24h n=   367 | list hit 55.3% z   2.0 mean  +0.42 t   1.3 | peers hit 54.5% z   1.7 mean  +0.49 t   1.5 med  +0.38 | coin +0.61 up 53% | 23: 51% -0.4 (103)  24: 56% +0.8 (264)
+crowd in, top out not high 2/5  72h n=   366 | list hit 56.3% z   2.2 mean  +0.98 t   1.7 | peers hit 53.3% z   1.1 mean  +0.90 t   1.6 med  +0.61 | coin +1.08 up 52% | 23: 53% +0.3 (103)  24: 53% +1.1 (263)
+crowd in, top out not high 3/1  24h n=  4385 | list hit 51.5% z   2.0 mean  +0.12 t   1.7 | peers hit 51.4% z   1.9 mean  +0.13 t   1.9 med  +0.08 | coin +0.19 up 50% | 23: 51% +0.1 (2138)  24: 51% +0.2 (2247)
+crowd in, top out not high 3/1  72h n=  4375 | list hit 52.0% z   2.7 mean  +0.16 t   1.4 | peers hit 52.0% z   2.7 mean  +0.13 t   1.1 med  +0.18 | coin +0.50 up 49% | 23: 52% +0.0 (2138)  24: 52% +0.2 (2237)
+crowd in, top out not high 3/2  24h n=  2002 | list hit 53.0% z   2.5 mean  +0.21 t   1.7 | peers hit 51.9% z   1.7 mean  +0.21 t   1.8 med  +0.13 | coin +0.12 up 48% | 23: 51% +0.1 (870)  24: 53% +0.3 (1132)
+crowd in, top out not high 3/2  72h n=  2000 | list hit 54.3% z   3.6 mean  +0.47 t   2.4 | peers hit 53.3% z   2.9 mean  +0.46 t   2.4 med  +0.26 | coin +0.26 up 47% | 23: 54% +0.4 (870)  24: 53% +0.5 (1130)
+crowd in, top out not high 3/3  24h n=   974 | list hit 55.1% z   2.9 mean  +0.37 t   2.0 | peers hit 54.6% z   2.7 mean  +0.37 t   2.0 med  +0.30 | coin +0.27 up 49% | 23: 56% +0.3 (372)  24: 54% +0.4 (602)
+crowd in, top out not high 3/3  72h n=   973 | list hit 55.5% z   3.2 mean  +0.70 t   2.4 | peers hit 55.3% z   3.0 mean  +0.71 t   2.5 med  +0.56 | coin +0.62 up 49% | 23: 57% +0.8 (372)  24: 54% +0.6 (601)
+crowd in, top out not high 3/5  24h n=   287 | list hit 55.1% z   1.7 mean  +0.34 t   0.9 | peers hit 53.0% z   1.0 mean  +0.44 t   1.1 med  +0.28 | coin +0.71 up 52% | 23: 48% -0.7 (89)  24: 55% +0.9 (198)
+crowd in, top out not high 3/5  72h n=   287 | list hit 56.4% z   2.0 mean  +1.00 t   1.5 | peers hit 54.7% z   1.4 mean  +0.99 t   1.5 med  +0.68 | coin +1.10 up 52% | 23: 56% +0.1 (89)  24: 54% +1.4 (198)
+crowd in, top out not high 5/1  24h n=  2161 | list hit 53.7% z   3.5 mean  +0.24 t   2.1 | peers hit 53.5% z   3.3 mean  +0.22 t   2.0 med  +0.20 | coin +0.14 up 49% | 23: 54% +0.2 (1181)  24: 53% +0.2 (980)
+crowd in, top out not high 5/1  72h n=  2158 | list hit 52.8% z   2.4 mean  +0.32 t   1.7 | peers hit 52.1% z   1.9 mean  +0.30 t   1.6 med  +0.23 | coin +0.40 up 48% | 23: 53% +0.3 (1181)  24: 51% +0.3 (977)
+crowd in, top out not high 5/2  24h n=  1019 | list hit 54.2% z   2.7 mean  +0.28 t   1.6 | peers hit 53.3% z   2.1 mean  +0.26 t   1.5 med  +0.20 | coin +0.04 up 49% | 23: 52% +0.1 (510)  24: 55% +0.4 (509)
+crowd in, top out not high 5/2  72h n=  1018 | list hit 54.6% z   2.8 mean  +0.53 t   1.8 | peers hit 53.4% z   2.1 mean  +0.51 t   1.8 med  +0.32 | coin +0.35 up 47% | 23: 54% +0.6 (510)  24: 53% +0.4 (508)
+crowd in, top out not high 5/3  24h n=   546 | list hit 58.4% z   3.9 mean  +0.75 t   3.1 | peers hit 58.2% z   3.8 mean  +0.74 t   3.1 med  +0.61 | coin +0.03 up 48% | 23: 61% +0.7 (253)  24: 56% +0.8 (293)
+crowd in, top out not high 5/3  72h n=   546 | list hit 56.6% z   2.8 mean  +0.88 t   2.2 | peers hit 56.6% z   2.8 mean  +0.87 t   2.3 med  +0.66 | coin +0.59 up 48% | 23: 59% +1.0 (253)  24: 55% +0.7 (293)
+crowd in, top out not high 5/5  24h n=   176 | list hit 57.4% z   2.0 mean  +0.36 t   0.7 | peers hit 57.4% z   2.0 mean  +0.39 t   0.7 med  +0.64 | coin +0.49 up 51% | 23: 53% -0.5 (66)  24: 60% +0.9 (110)
+crowd in, top out not high 5/5  72h n=   176 | list hit 57.4% z   1.9 mean  +0.94 t   1.1 | peers hit 55.1% z   1.2 mean  +0.71 t   0.8 med  +0.61 | coin +0.52 up 48% | 23: 59% -0.1 (66)  24: 53% +1.2 (110)
+crowd in, top out not high 8/1  24h n=   926 | list hit 55.1% z   3.1 mean  +0.54 t   3.2 | peers hit 55.2% z   3.1 mean  +0.53 t   3.2 med  +0.27 | coin -0.37 up 47% | 23: 56% +0.6 (583)  24: 55% +0.4 (343)
+crowd in, top out not high 8/1  72h n=   926 | list hit 53.7% z   1.8 mean  +0.59 t   2.1 | peers hit 51.9% z   1.0 mean  +0.58 t   2.1 med  +0.22 | coin -0.34 up 45% | 23: 52% +0.6 (583)  24: 52% +0.5 (343)
+crowd in, top out not high 8/2  24h n=   455 | list hit 56.5% z   2.8 mean  +0.62 t   2.4 | peers hit 55.6% z   2.4 mean  +0.66 t   2.5 med  +0.47 | coin -0.54 up 45% | 23: 55% +0.6 (265)  24: 56% +0.8 (190)
+crowd in, top out not high 8/2  72h n=   455 | list hit 56.4% z   2.5 mean  +0.89 t   2.0 | peers hit 54.7% z   1.9 mean  +0.85 t   2.0 med  +0.54 | coin -0.47 up 44% | 23: 55% +1.1 (265)  24: 55% +0.5 (190)
+crowd in, top out not high 8/3  24h n=   237 | list hit 59.5% z   2.9 mean  +0.96 t   2.4 | peers hit 59.5% z   2.9 mean  +0.99 t   2.6 med  +0.95 | coin -0.72 up 45% | 23: 62% +1.1 (127)  24: 56% +0.9 (110)
+crowd in, top out not high 8/3  72h n=   237 | list hit 58.6% z   2.3 mean  +1.08 t   1.5 | peers hit 55.7% z   1.6 mean  +0.98 t   1.4 med  +0.62 | coin -0.63 up 44% | 23: 57% +1.6 (127)  24: 55% +0.2 (110)
+crowd in, top out not high 8/5  24h n=    95 | list hit 60.0% z   1.9 mean  +1.00 t   1.5 | peers hit 60.0% z   1.9 mean  +0.86 t   1.3 med  +0.82 | coin -0.51 up 47% | 23: 54% +0.4 (39)  24: 64% +1.2 (56)
+crowd in, top out not high 8/5  72h n=    95 | list hit 62.1% z   2.1 mean  +1.78 t   1.6 | peers hit 56.8% z   1.2 mean  +1.39 t   1.2 med  +1.79 | coin -0.85 up 44% | 23: 56% +1.5 (39)  24: 57% +1.3 (56)
+crowd out, top in high 2/1  24h n=  2844 | list hit 49.8% z  -0.2 mean  +0.36 t   2.8 | peers hit 50.8% z   0.8 mean  +0.30 t   2.3 med  +0.06 | coin +0.70 up 47% | 23: 52% +0.3 (1247)  24: 50% +0.3 (1597)
+crowd out, top in high 2/1  72h n=  2841 | list hit 50.5% z   0.5 mean  +0.70 t   3.4 | peers hit 50.6% z   0.6 mean  +0.65 t   3.1 med  +0.09 | coin +1.64 up 49% | 23: 51% +0.7 (1247)  24: 51% +0.6 (1594)
+crowd out, top in high 2/2  24h n=  1480 | list hit 48.0% z  -1.4 mean  +0.27 t   1.3 | peers hit 48.0% z  -1.3 mean  +0.25 t   1.2 med  -0.11 | coin +0.68 up 46% | 23: 49% +0.4 (561)  24: 48% +0.1 (919)
+crowd out, top in high 2/2  72h n=  1478 | list hit 48.8% z  -0.9 mean  +0.65 t   2.0 | peers hit 49.5% z  -0.4 mean  +0.65 t   2.1 med  -0.09 | coin +1.83 up 49% | 23: 50% +1.0 (561)  24: 49% +0.4 (917)
+crowd out, top in high 2/3  24h n=   735 | list hit 47.9% z  -1.1 mean  +0.05 t   0.2 | peers hit 48.3% z  -0.9 mean  +0.07 t   0.2 med  -0.25 | coin +0.81 up 49% | 23: 45% +0.3 (231)  24: 50% -0.0 (504)
+crowd out, top in high 2/3  72h n=   734 | list hit 48.0% z  -1.0 mean  +0.73 t   1.3 | peers hit 47.8% z  -1.2 mean  +0.66 t   1.2 med  -0.36 | coin +2.22 up 50% | 23: 45% +1.2 (231)  24: 49% +0.4 (503)
+crowd out, top in high 2/5  24h n=   173 | list hit 49.1% z  -0.2 mean  +0.11 t   0.2 | peers hit 49.7% z  -0.1 mean  +0.04 t   0.1 med  -0.02 | coin +1.46 up 55% | 23: 52% +0.7 (44)  24: 49% -0.2 (129)
+crowd out, top in high 2/5  72h n=   172 | list hit 51.7% z   0.4 mean  +1.81 t   1.4 | peers hit 54.7% z   1.2 mean  +1.64 t   1.3 med  +0.46 | coin +3.96 up 56% | 23: 57% +2.3 (44)  24: 54% +1.4 (128)
+crowd out, top in high 3/1  24h n=  2293 | list hit 48.5% z  -1.4 mean  +0.39 t   2.6 | peers hit 50.0% z  -0.0 mean  +0.34 t   2.3 med  -0.00 | coin +0.67 up 46% | 23: 51% +0.5 (1026)  24: 49% +0.2 (1267)
+crowd out, top in high 3/1  72h n=  2291 | list hit 49.1% z  -0.8 mean  +0.68 t   2.9 | peers hit 49.5% z  -0.5 mean  +0.62 t   2.6 med  -0.07 | coin +1.63 up 49% | 23: 50% +0.7 (1026)  24: 49% +0.5 (1265)
+crowd out, top in high 3/2  24h n=  1172 | list hit 47.4% z  -1.6 mean  +0.23 t   1.0 | peers hit 47.7% z  -1.4 mean  +0.19 t   0.9 med  -0.16 | coin +0.69 up 46% | 23: 48% +0.4 (448)  24: 48% +0.0 (724)
+crowd out, top in high 3/2  72h n=  1170 | list hit 48.2% z  -1.1 mean  +0.68 t   1.8 | peers hit 48.1% z  -1.1 mean  +0.63 t   1.7 med  -0.36 | coin +1.98 up 49% | 23: 49% +1.1 (448)  24: 48% +0.3 (722)
+crowd out, top in high 3/3  24h n=   588 | list hit 46.8% z  -1.5 mean  -0.22 t  -0.7 | peers hit 48.1% z  -0.9 mean  -0.17 t  -0.6 med  -0.24 | coin +0.51 up 49% | 23: 47% +0.0 (183)  24: 49% -0.3 (405)
+crowd out, top in high 3/3  72h n=   587 | list hit 47.0% z  -1.4 mean  +0.49 t   0.9 | peers hit 46.8% z  -1.4 mean  +0.48 t   0.9 med  -0.41 | coin +1.85 up 50% | 23: 45% +0.4 (183)  24: 48% +0.5 (404)
+crowd out, top in high 3/5  24h n=   142 | list hit 48.6% z  -0.3 mean  -0.02 t  -0.0 | peers hit 50.7% z   0.2 mean  -0.05 t  -0.1 med  +0.09 | coin +1.07 up 55% | 23: 51% +1.2 (35)  24: 50% -0.5 (107)
+crowd out, top in high 3/5  72h n=   141 | list hit 51.8% z   0.4 mean  +2.33 t   1.6 | peers hit 53.9% z   0.9 mean  +2.06 t   1.4 med  +0.51 | coin +4.15 up 58% | 23: 51% +1.9 (35)  24: 55% +2.1 (106)
+crowd out, top in high 5/1  24h n=  1403 | list hit 48.7% z  -0.9 mean  +0.41 t   2.1 | peers hit 49.5% z  -0.3 mean  +0.32 t   1.6 med  -0.06 | coin +0.71 up 47% | 23: 51% +0.4 (675)  24: 48% +0.2 (728)
+crowd out, top in high 5/1  72h n=  1403 | list hit 49.3% z  -0.5 mean  +0.79 t   2.2 | peers hit 49.8% z  -0.1 mean  +0.71 t   2.1 med  -0.01 | coin +1.58 up 48% | 23: 53% +1.3 (675)  24: 47% +0.2 (728)
+crowd out, top in high 5/2  24h n=   699 | list hit 46.1% z  -2.1 mean  +0.16 t   0.6 | peers hit 46.5% z  -1.8 mean  +0.08 t   0.3 med  -0.35 | coin +0.73 up 45% | 23: 48% +0.5 (285)  24: 45% -0.2 (414)
+crowd out, top in high 5/2  72h n=   699 | list hit 47.9% z  -1.0 mean  +0.65 t   1.3 | peers hit 48.2% z  -0.9 mean  +0.47 t   1.0 med  -0.31 | coin +1.88 up 49% | 23: 49% +1.3 (285)  24: 47% -0.1 (414)
+crowd out, top in high 5/3  24h n=   349 | list hit 46.7% z  -1.2 mean  -0.08 t  -0.2 | peers hit 46.1% z  -1.3 mean  -0.06 t  -0.1 med  -0.45 | coin +0.54 up 46% | 23: 46% +0.0 (128)  24: 46% -0.1 (221)
+crowd out, top in high 5/3  72h n=   349 | list hit 49.3% z  -0.2 mean  +1.28 t   1.7 | peers hit 49.6% z  -0.2 mean  +1.14 t   1.5 med  -0.10 | coin +2.35 up 49% | 23: 46% +0.4 (128)  24: 52% +1.6 (221)
+crowd out, top in high 5/5  24h n=    91 | list hit 56.0% z   1.1 mean  +0.88 t   0.8 | peers hit 58.2% z   1.5 mean  +0.95 t   0.9 med  +1.23 | coin +1.70 up 57% | 23: 56% +2.4 (25)  24: 59% +0.4 (66)
+crowd out, top in high 5/5  72h n=    91 | list hit 54.9% z   0.9 mean  +3.57 t   1.9 | peers hit 58.2% z   1.5 mean  +3.25 t   1.7 med  +1.93 | coin +4.31 up 56% | 23: 56% +2.8 (25)  24: 59% +3.4 (66)
+crowd out, top in high 8/1  24h n=   676 | list hit 50.9% z   0.4 mean  +0.37 t   1.3 | peers hit 49.9% z  -0.1 mean  +0.27 t   0.9 med  -0.05 | coin +0.78 up 47% | 23: 53% +0.7 (340)  24: 47% -0.2 (336)
+crowd out, top in high 8/1  72h n=   675 | list hit 49.0% z  -0.5 mean  +1.20 t   1.8 | peers hit 48.0% z  -1.0 mean  +1.09 t   1.7 med  -0.25 | coin +2.22 up 49% | 23: 49% +1.6 (340)  24: 47% +0.6 (335)
+crowd out, top in high 8/2  24h n=   367 | list hit 50.1% z   0.0 mean  +0.32 t   0.8 | peers hit 48.0% z  -0.7 mean  +0.20 t   0.5 med  -0.21 | coin +0.91 up 45% | 23: 51% +0.5 (172)  24: 45% -0.1 (195)
+crowd out, top in high 8/2  72h n=   366 | list hit 49.5% z  -0.2 mean  +1.34 t   2.2 | peers hit 50.0% z   0.0 mean  +1.14 t   1.9 med  +0.04 | coin +2.77 up 49% | 23: 48% +0.9 (172)  24: 52% +1.4 (194)
+crowd out, top in high 8/3  24h n=   193 | list hit 48.2% z  -0.5 mean  +0.32 t   0.6 | peers hit 47.7% z  -0.6 mean  +0.41 t   0.7 med  -0.35 | coin +0.88 up 48% | 23: 44% +0.3 (90)  24: 50% +0.5 (103)
+crowd out, top in high 8/3  72h n=   193 | list hit 50.3% z   0.1 mean  +2.20 t   2.2 | peers hit 50.3% z   0.1 mean  +2.07 t   2.0 med  +0.31 | coin +3.44 up 49% | 23: 43% +0.9 (90)  24: 56% +3.1 (103)
+crowd out, top in high 8/5  24h n=    56 | list hit 58.9% z   1.3 mean  +2.22 t   2.0 | peers hit 58.9% z   1.3 mean  +2.15 t   1.8 med  +1.08 | coin +2.50 up 59% | 23: 56% +4.2 (18)  24: 61% +1.2 (38)
+crowd out, top in high 8/5  72h n=    56 | list hit 66.1% z   2.3 mean  +6.35 t   3.0 | peers hit 66.1% z   2.3 mean  +5.72 t   2.7 med  +4.54 | coin +5.87 up 55% | 23: 56% +5.9 (18)  24: 71% +5.6 (38)
+crowd out, top in not high 2/1  24h n=  6009 | list hit 48.4% z  -2.5 mean  +0.01 t   0.2 | peers hit 49.3% z  -1.1 mean  -0.00 t  -0.0 med  -0.03 | coin +0.45 up 51% | 23: 50% +0.1 (2799)  24: 49% -0.1 (3210)
+crowd out, top in not high 2/1  72h n=  5995 | list hit 48.9% z  -1.6 mean  -0.01 t  -0.1 | peers hit 48.8% z  -1.9 mean  -0.08 t  -0.9 med  -0.14 | coin +1.02 up 51% | 23: 49% -0.1 (2799)  24: 49% -0.1 (3196)
+crowd out, top in not high 2/2  24h n=  2794 | list hit 48.6% z  -1.4 mean  +0.12 t   1.3 | peers hit 49.9% z  -0.1 mean  +0.10 t   1.1 med  -0.00 | coin +0.53 up 51% | 23: 49% +0.1 (1087)  24: 50% +0.1 (1707)
+crowd out, top in not high 2/2  72h n=  2787 | list hit 48.9% z  -1.2 mean  +0.04 t   0.3 | peers hit 49.4% z  -0.6 mean  -0.00 t  -0.0 med  -0.06 | coin +1.01 up 50% | 23: 51% +0.1 (1087)  24: 48% -0.1 (1700)
+crowd out, top in not high 2/3  24h n=  1261 | list hit 48.5% z  -1.0 mean  -0.05 t  -0.4 | peers hit 49.8% z  -0.1 mean  -0.04 t  -0.3 med  -0.01 | coin +0.40 up 50% | 23: 48% -0.0 (424)  24: 51% -0.1 (837)
+crowd out, top in not high 2/3  72h n=  1257 | list hit 47.5% z  -1.7 mean  -0.16 t  -0.7 | peers hit 49.0% z  -0.7 mean  -0.19 t  -0.8 med  -0.07 | coin +0.69 up 49% | 23: 52% +0.1 (424)  24: 47% -0.4 (833)
+crowd out, top in not high 2/5  24h n=   269 | list hit 48.0% z  -0.6 mean  -0.07 t  -0.2 | peers hit 46.5% z  -1.1 mean  -0.22 t  -0.6 med  -0.22 | coin +0.92 up 53% | 23: 38% -0.8 (74)  24: 50% -0.0 (195)
+crowd out, top in not high 2/5  72h n=   267 | list hit 51.7% z   0.5 mean  +0.14 t   0.2 | peers hit 53.9% z   1.1 mean  -0.02 t  -0.0 med  +0.95 | coin +1.72 up 53% | 23: 53% -0.4 (74)  24: 54% +0.1 (193)
+crowd out, top in not high 3/1  24h n=  4208 | list hit 48.7% z  -1.6 mean  +0.09 t   1.3 | peers hit 49.5% z  -0.7 mean  +0.05 t   0.7 med  -0.02 | coin +0.52 up 51% | 23: 50% +0.1 (2062)  24: 49% -0.0 (2146)
+crowd out, top in not high 3/1  72h n=  4199 | list hit 49.6% z  -0.6 mean  +0.11 t   1.0 | peers hit 49.4% z  -0.7 mean  +0.01 t   0.1 med  -0.07 | coin +1.25 up 52% | 23: 50% +0.0 (2062)  24: 49% -0.0 (2137)
+crowd out, top in not high 3/2  24h n=  1957 | list hit 48.3% z  -1.5 mean  +0.03 t   0.3 | peers hit 49.3% z  -0.6 mean  +0.01 t   0.1 med  -0.04 | coin +0.42 up 51% | 23: 49% +0.1 (809)  24: 49% -0.0 (1148)
+crowd out, top in not high 3/2  72h n=  1952 | list hit 48.7% z  -1.2 mean  +0.01 t   0.0 | peers hit 49.3% z  -0.6 mean  -0.02 t  -0.1 med  -0.09 | coin +0.96 up 49% | 23: 51% +0.1 (809)  24: 48% -0.1 (1143)
+crowd out, top in not high 3/3  24h n=   864 | list hit 48.4% z  -0.9 mean  -0.06 t  -0.4 | peers hit 50.2% z   0.1 mean  -0.07 t  -0.4 med  +0.01 | coin +0.42 up 50% | 23: 50% +0.1 (317)  24: 51% -0.2 (547)
+crowd out, top in not high 3/3  72h n=   862 | list hit 48.5% z  -0.9 mean  -0.00 t  -0.0 | peers hit 49.9% z  -0.1 mean  -0.07 t  -0.2 med  -0.01 | coin +0.86 up 49% | 23: 54% +0.3 (317)  24: 48% -0.3 (545)
+crowd out, top in not high 3/5  24h n=   193 | list hit 50.3% z   0.1 mean  +0.06 t   0.1 | peers hit 48.7% z  -0.4 mean  -0.09 t  -0.2 med  -0.10 | coin +0.96 up 52% | 23: 40% -0.5 (60)  24: 53% +0.1 (133)
+crowd out, top in not high 3/5  72h n=   192 | list hit 51.0% z   0.3 mean  +0.15 t   0.2 | peers hit 53.6% z   0.9 mean  -0.02 t  -0.0 med  +0.82 | coin +1.26 up 49% | 23: 53% -0.4 (60)  24: 54% +0.1 (132)
+crowd out, top in not high 5/1  24h n=  2051 | list hit 49.5% z  -0.4 mean  +0.05 t   0.5 | peers hit 49.1% z  -0.8 mean  -0.02 t  -0.2 med  -0.06 | coin +0.50 up 51% | 23: 49% +0.0 (1111)  24: 50% -0.1 (940)
+crowd out, top in not high 5/1  72h n=  2050 | list hit 49.3% z  -0.6 mean  +0.15 t   0.9 | peers hit 49.1% z  -0.8 mean  +0.03 t   0.2 med  -0.14 | coin +1.24 up 50% | 23: 48% -0.1 (1111)  24: 50% +0.1 (939)
+crowd out, top in not high 5/2  24h n=   981 | list hit 48.4% z  -1.0 mean  -0.05 t  -0.3 | peers hit 48.8% z  -0.7 mean  -0.12 t  -0.8 med  -0.07 | coin +0.49 up 52% | 23: 48% +0.0 (471)  24: 50% -0.3 (510)
+crowd out, top in not high 5/2  72h n=   980 | list hit 48.5% z  -0.9 mean  -0.00 t  -0.0 | peers hit 50.4% z   0.2 mean  -0.11 t  -0.4 med  +0.07 | coin +1.23 up 49% | 23: 52% +0.1 (471)  24: 49% -0.3 (509)
+crowd out, top in not high 5/3  24h n=   444 | list hit 49.5% z  -0.2 mean  +0.01 t   0.0 | peers hit 50.9% z   0.4 mean  -0.15 t  -0.6 med  +0.03 | coin +0.63 up 51% | 23: 50% +0.4 (181)  24: 51% -0.5 (263)
+crowd out, top in not high 5/3  72h n=   443 | list hit 47.2% z  -1.1 mean  -0.12 t  -0.3 | peers hit 49.7% z  -0.1 mean  -0.30 t  -0.7 med  -0.01 | coin +0.82 up 48% | 23: 54% +0.5 (181)  24: 47% -0.9 (262)
+crowd out, top in not high 5/5  24h n=   117 | list hit 59.0% z   1.9 mean  +0.76 t   1.5 | peers hit 60.7% z   2.3 mean  +0.53 t   1.0 med  +0.58 | coin +1.96 up 59% | 23: 56% +0.4 (36)  24: 63% +0.6 (81)
+crowd out, top in not high 5/5  72h n=   117 | list hit 53.8% z   0.8 mean  +0.27 t   0.3 | peers hit 58.1% z   1.5 mean  -0.03 t  -0.0 med  +1.23 | coin +1.68 up 50% | 23: 50% -0.3 (36)  24: 62% +0.1 (81)
+crowd out, top in not high 8/1  24h n=   844 | list hit 49.2% z  -0.5 mean  +0.09 t   0.5 | peers hit 49.1% z  -0.5 mean  -0.01 t  -0.1 med  -0.05 | coin +0.51 up 51% | 23: 49% +0.2 (537)  24: 49% -0.3 (307)
+crowd out, top in not high 8/1  72h n=   844 | list hit 47.4% z  -1.5 mean  +0.11 t   0.4 | peers hit 46.6% z  -1.9 mean  -0.14 t  -0.5 med  -0.42 | coin +0.94 up 48% | 23: 47% -0.1 (537)  24: 45% -0.2 (307)
+crowd out, top in not high 8/2  24h n=   424 | list hit 52.4% z   1.0 mean  +0.36 t   1.4 | peers hit 52.6% z   1.1 mean  +0.21 t   0.8 med  +0.19 | coin +0.80 up 55% | 23: 51% +0.3 (246)  24: 54% +0.1 (178)
+crowd out, top in not high 8/2  72h n=   424 | list hit 48.6% z  -0.6 mean  +0.32 t   0.8 | peers hit 47.9% z  -0.8 mean  +0.05 t   0.1 med  -0.28 | coin +0.91 up 46% | 23: 48% -0.0 (246)  24: 48% +0.2 (178)
+crowd out, top in not high 8/3  24h n=   193 | list hit 50.3% z   0.1 mean  +0.21 t   0.5 | peers hit 51.3% z   0.3 mean  -0.02 t  -0.0 med  +0.04 | coin +0.92 up 53% | 23: 48% +0.5 (93)  24: 54% -0.5 (100)
+crowd out, top in not high 8/3  72h n=   193 | list hit 50.3% z   0.1 mean  +0.26 t   0.4 | peers hit 48.2% z  -0.5 mean  -0.04 t  -0.1 med  -0.38 | coin +1.23 up 49% | 23: 52% +1.0 (93)  24: 45% -1.0 (100)
+crowd out, top in not high 8/5  24h n=    42 | list hit 57.1% z   0.9 mean  +1.02 t   1.3 | peers hit 61.9% z   1.5 mean  +0.69 t   0.9 med  +0.40 | coin +2.43 up 67% | 23: 50% +0.2 (12)  24: 67% +0.9 (30)
+crowd out, top in not high 8/5  72h n=    42 | list hit 57.1% z   0.9 mean  +0.66 t   0.5 | peers hit 54.8% z   0.6 mean  +0.34 t   0.2 med  +1.09 | coin +2.18 up 55% | 23: 42% -1.1 (12)  24: 60% +0.9 (30)
+crowd out, top in low 2/1  24h n=  2985 | list hit 48.0% z  -2.0 mean  -0.03 t  -0.4 | peers hit 49.3% z  -0.7 mean  -0.02 t  -0.2 med  -0.02 | coin +0.41 up 53% | 23: 49% +0.1 (1423)  24: 50% -0.1 (1562)
+crowd out, top in low 2/1  72h n=  2979 | list hit 48.8% z  -1.3 mean  -0.07 t  -0.6 | peers hit 48.6% z  -1.5 mean  -0.08 t  -0.7 med  -0.14 | coin +1.15 up 52% | 23: 48% -0.2 (1423)  24: 49% +0.0 (1556)
+crowd out, top in low 2/2  24h n=  1360 | list hit 48.7% z  -1.0 mean  +0.04 t   0.4 | peers hit 50.0% z   0.0 mean  +0.07 t   0.6 med  -0.00 | coin +0.53 up 53% | 23: 50% +0.3 (538)  24: 50% -0.1 (822)
+crowd out, top in low 2/2  72h n=  1359 | list hit 49.9% z  -0.1 mean  -0.04 t  -0.2 | peers hit 50.9% z   0.7 mean  -0.00 t  -0.0 med  +0.14 | coin +1.10 up 52% | 23: 52% -0.0 (538)  24: 50% +0.0 (821)
+crowd out, top in low 2/3  24h n=   631 | list hit 49.6% z  -0.2 mean  +0.06 t   0.3 | peers hit 49.9% z  -0.0 mean  +0.10 t   0.6 med  -0.01 | coin +0.61 up 52% | 23: 50% +0.2 (208)  24: 50% +0.0 (423)
+crowd out, top in low 2/3  72h n=   631 | list hit 49.0% z  -0.5 mean  +0.25 t   0.8 | peers hit 50.9% z   0.4 mean  +0.28 t   0.9 med  +0.11 | coin +1.38 up 54% | 23: 55% +0.7 (208)  24: 49% +0.1 (423)
+crowd out, top in low 2/5  24h n=   131 | list hit 46.6% z  -0.7 mean  -0.15 t  -0.3 | peers hit 45.0% z  -1.1 mean  -0.31 t  -0.6 med  -0.22 | coin +0.80 up 54% | 23: 39% -0.6 (38)  24: 47% -0.2 (93)
+crowd out, top in low 2/5  72h n=   131 | list hit 51.9% z   0.4 mean  +0.06 t   0.1 | peers hit 53.4% z   0.7 mean  -0.26 t  -0.3 med  +0.94 | coin +2.34 up 58% | 23: 50% +0.1 (38)  24: 55% -0.4 (93)
+crowd out, top in low 3/1  24h n=  2018 | list hit 48.5% z  -1.2 mean  +0.04 t   0.4 | peers hit 50.2% z   0.2 mean  +0.03 t   0.3 med  +0.01 | coin +0.59 up 53% | 23: 50% +0.1 (1029)  24: 51% -0.1 (989)
+crowd out, top in low 3/1  72h n=  2015 | list hit 49.0% z  -0.8 mean  -0.00 t  -0.0 | peers hit 49.4% z  -0.5 mean  -0.06 t  -0.4 med  -0.06 | coin +1.31 up 53% | 23: 49% -0.2 (1029)  24: 50% +0.1 (986)
+crowd out, top in low 3/2  24h n=   936 | list hit 47.9% z  -1.3 mean  -0.04 t  -0.3 | peers hit 49.5% z  -0.3 mean  -0.02 t  -0.2 med  -0.02 | coin +0.51 up 52% | 23: 49% +0.1 (399)  24: 50% -0.1 (537)
+crowd out, top in low 3/2  72h n=   935 | list hit 49.2% z  -0.5 mean  -0.07 t  -0.3 | peers hit 50.9% z   0.6 mean  -0.02 t  -0.1 med  +0.15 | coin +0.93 up 50% | 23: 52% -0.1 (399)  24: 50% -0.0 (536)
+crowd out, top in low 3/3  24h n=   419 | list hit 49.6% z  -0.1 mean  +0.08 t   0.3 | peers hit 51.8% z   0.7 mean  +0.13 t   0.6 med  +0.09 | coin +0.72 up 52% | 23: 52% +0.5 (149)  24: 51% -0.1 (270)
+crowd out, top in low 3/3  72h n=   419 | list hit 51.3% z   0.5 mean  +0.52 t   1.1 | peers hit 53.0% z   1.2 mean  +0.55 t   1.2 med  +0.41 | coin +1.65 up 54% | 23: 58% +1.0 (149)  24: 50% +0.3 (270)
+crowd out, top in low 3/5  24h n=    89 | list hit 48.3% z  -0.3 mean  -0.22 t  -0.4 | peers hit 47.2% z  -0.5 mean  -0.40 t  -0.7 med  -0.11 | coin +0.54 up 52% | 23: 45% -0.3 (29)  24: 48% -0.5 (60)
+crowd out, top in low 3/5  72h n=    89 | list hit 53.9% z   0.7 mean  +0.32 t   0.3 | peers hit 52.8% z   0.5 mean  -0.16 t  -0.2 med  +0.94 | coin +2.08 up 53% | 23: 52% +0.5 (29)  24: 53% -0.5 (60)
+crowd out, top in low 5/1  24h n=   930 | list hit 49.0% z  -0.6 mean  +0.05 t   0.3 | peers hit 48.5% z  -0.9 mean  +0.02 t   0.1 med  -0.11 | coin +0.85 up 55% | 23: 46% -0.0 (529)  24: 51% +0.1 (401)
+crowd out, top in low 5/1  72h n=   930 | list hit 47.8% z  -1.2 mean  -0.08 t  -0.4 | peers hit 48.9% z  -0.6 mean  -0.11 t  -0.6 med  -0.19 | coin +1.39 up 51% | 23: 48% -0.5 (529)  24: 51% +0.4 (401)
+crowd out, top in low 5/2  24h n=   461 | list hit 48.6% z  -0.6 mean  +0.00 t   0.0 | peers hit 48.6% z  -0.6 mean  -0.05 t  -0.2 med  -0.07 | coin +0.74 up 55% | 23: 47% +0.1 (229)  24: 50% -0.2 (232)
+crowd out, top in low 5/2  72h n=   461 | list hit 47.9% z  -0.8 mean  -0.08 t  -0.2 | peers hit 51.0% z   0.4 mean  -0.08 t  -0.2 med  +0.12 | coin +1.43 up 50% | 23: 53% +0.0 (229)  24: 49% -0.2 (232)
+crowd out, top in low 5/3  24h n=   214 | list hit 50.9% z   0.2 mean  +0.22 t   0.6 | peers hit 52.3% z   0.7 mean  +0.16 t   0.4 med  +0.15 | coin +1.04 up 50% | 23: 53% +1.0 (90)  24: 52% -0.5 (124)
+crowd out, top in low 5/3  72h n=   214 | list hit 51.9% z   0.5 mean  +0.52 t   0.8 | peers hit 53.7% z   1.0 mean  +0.44 t   0.7 med  +0.43 | coin +1.81 up 53% | 23: 61% +1.3 (90)  24: 48% -0.2 (124)
+crowd out, top in low 5/5  24h n=    53 | list hit 60.4% z   1.5 mean  +0.82 t   1.0 | peers hit 64.2% z   2.0 mean  +0.63 t   0.7 med  +0.59 | coin +2.40 up 62% | 23: 63% +1.3 (19)  24: 65% +0.3 (34)
+crowd out, top in low 5/5  72h n=    53 | list hit 60.4% z   1.5 mean  +0.12 t   0.1 | peers hit 62.3% z   1.6 mean  -0.36 t  -0.3 med  +1.71 | coin +2.58 up 55% | 23: 53% +0.3 (19)  24: 68% -0.7 (34)
+crowd out, top in low 8/1  24h n=   363 | list hit 45.5% z  -1.7 mean  -0.05 t  -0.2 | peers hit 46.0% z  -1.5 mean  -0.05 t  -0.2 med  -0.20 | coin +0.43 up 53% | 23: 45% +0.1 (237)  24: 48% -0.4 (126)
+crowd out, top in low 8/1  72h n=   363 | list hit 45.2% z  -1.8 mean  -0.52 t  -1.4 | peers hit 44.9% z  -1.8 mean  -0.53 t  -1.5 med  -0.69 | coin +0.26 up 45% | 23: 45% -0.4 (237)  24: 44% -0.7 (126)
+crowd out, top in low 8/2  24h n=   181 | list hit 49.7% z  -0.1 mean  +0.37 t   1.1 | peers hit 51.9% z   0.5 mean  +0.27 t   0.8 med  +0.10 | coin +0.65 up 55% | 23: 54% +0.5 (105)  24: 49% -0.0 (76)
+crowd out, top in low 8/2  72h n=   181 | list hit 48.1% z  -0.5 mean  +0.29 t   0.5 | peers hit 47.0% z  -0.8 mean  +0.20 t   0.3 med  -0.37 | coin +0.77 up 44% | 23: 50% +0.4 (105)  24: 43% -0.1 (76)
+crowd out, top in low 8/3  24h n=    86 | list hit 52.3% z   0.4 mean  +0.77 t   1.1 | peers hit 53.5% z   0.6 mean  +0.61 t   0.9 med  +0.11 | coin +1.26 up 51% | 23: 57% +1.8 (42)  24: 50% -0.5 (44)
+crowd out, top in low 8/3  72h n=    86 | list hit 55.8% z   1.1 mean  +1.05 t   0.9 | peers hit 51.2% z   0.2 mean  +0.87 t   0.8 med  +0.25 | coin +1.75 up 52% | 23: 57% +2.6 (42)  24: 45% -0.7 (44)
+crowd out, top in low 8/5  24h n=    22 | list hit 54.5% z   0.4 mean  +0.59 t   0.6 | peers hit 59.1% z   0.9 mean  +0.48 t   0.5 med  +0.39 | coin +2.44 up 64% | 23: 63% +1.8 (8)  24: 57% -0.3 (14)
+crowd out, top in low 8/5  72h n=    22 | list hit 54.5% z   0.4 mean  -0.93 t  -0.7 | peers hit 50.0% z   0.0 mean  -0.90 t  -0.6 med  -0.33 | coin +1.67 up 64% | 23: 38% -1.9 (8)  24: 57% -0.3 (14)
+
+== largest 3-day moves (daily samples), to spot broken prices ==
+EVAAUSDT 2026-11-28 +1149% biggest hour +36%, high/low that hour 3.8399999141693115/2.7076001167297363, volume $157.2M
+MYXUSDT 2025-09-06 +1101% biggest hour +40%, high/low that hour 8.324600219726562/4.48199987411499, volume $690.1M
+AIAUSDT 2025-11-04 +518% biggest hour -22%, high/low that hour 3.0680999755859375/2.0655999183654785, volume $46.9M
+AKEUSDT 2026-11-12 +399% biggest hour +50%, high/low that hour 0.010499999858438969/0.006819000001996756, volume $158.6M
+JELLYJELLYUSDT 2025-11-02 +385% biggest hour -29%, high/low that hour 0.4135800004005432/0.263590008020401, volume $116.0M
+ESPORTSUSDT 2026-06-10 +334% biggest hour -29%, high/low that hour 0.22443999350070953/0.15546999871730804, volume $21.0M
+SIRENUSDT 2026-04-04 +333% biggest hour +41%, high/low that hour 0.4440000057220459/0.3019999861717224, volume $193.5M
+JCTUSDT 2026-11-06 +279% biggest hour +48%, high/low that hour 0.007286999840289354/0.004654000047594309, volume $89.4M
+龙虾USDT 2026-09-11 +279% biggest hour +23%, high/low that hour 0.08899000287055969/0.07102800160646439, volume $25.3M
+HUSDT 2026-06-11 +252% biggest hour +18%, high/low that hour 0.17219999432563782/0.14101000130176544, volume $26.2M
+BIGTIMEUSDT 2023-12-02 +203% biggest hour +21%, high/low that hour 0.9478999972343445/0.671999990940094, volume $185.8M
+LABUSDT 2026-05-01 +201% biggest hour -39%, high/low that hour 1.4598000049591064/0.784600019454956, volume $148.5M
+ALPINEUSDT 2025-09-25 +197% biggest hour +33%, high/low that hour 3.0653998851776123/2.193700075149536, volume $34.9M
+AGTUSDT 2026-11-09 +195% biggest hour +79%, high/low that hour 0.045079998672008514/0.023919999599456787, volume $41.5M
+SOONUSDT 2025-11-05 +184% biggest hour +108%, high/low that hour 3.0332000255584717/0.9211999773979187, volume $250.1M
+TACUSDT 2026-08-24 +179% biggest hour +28%, high/low that hour 0.0033950000070035458/0.0025130000431090593, volume $8.7M
+BANUSDT 2025-02-20 +170% biggest hour +30%, high/low that hour 0.14350000023841858/0.1006999984383583, volume $80.4M
+BEATUSDT 2026-06-06 +168% biggest hour +13%, high/low that hour 2.3529000282287598/2.0889999866485596, volume $10.7M
+BULLAUSDT 2026-11-25 +149% biggest hour +81%, high/low that hour 0.05920000001788139/0.031139999628067017, volume $52.4M
+PNUTUSDT 2025-05-07 +148% biggest hour +18%, high/low that hour 0.3399899899959564/0.27347999811172485, volume $146.8M
+FILUSDT 2025-11-05 +147% biggest hour +19%, high/low that hour 3.1530001163482666/2.4489998817443848, volume $398.4M
+BANANAS31USDT 2025-07-08 +147% biggest hour +15%, high/low that hour 0.019099000841379166/0.015930000692605972, volume $69.1M
+MAGMAUSDT 2026-08-26 +146% biggest hour +9%, high/low that hour 0.35352998971939087/0.31755000352859497, volume $16.5M
+ACEUSDT 2026-08-12 +144% biggest hour -28%, high/low that hour 0.3520599901676178/0.23399999737739563, volume $82.4M
+QUSDT 2026-10-15 +141% biggest hour +23%, high/low that hour 0.10489200055599213/0.07904999703168869, volume $134.1M
+ALLOUSDT 2026-06-04 +140% biggest hour +20%, high/low that hour 0.3978999853134155/0.3179999887943268, volume $119.1M
+FHEUSDT 2026-01-15 +138% biggest hour -13%, high/low that hour 0.15408000349998474/0.13118000328540802, volume $25.8M
+DEXEUSDT 2026-07-24 +136% biggest hour +33%, high/low that hour 4.048999786376953/2.927999973297119, volume $85.7M
+1000PEPEUSDT 2024-02-26 +131% biggest hour +13%, high/low that hour 0.0027759000658988953/0.0023972000926733017, volume $252.2M
+SXPUSDT 2023-03-29 +130% biggest hour +13%, high/low that hour 0.5950000286102295/0.4722000062465668, volume $325.1M
+1MBABYDOGEUSDT 2024-12-07 +127% biggest hour +20%, high/low that hour 0.003877100069075823/0.003140100045129657, volume $251.7M
+DASHUSDT 2025-11-01 +125% biggest hour +19%, high/low that hour 107.9000015258789/89.55999755859375, volume $97.5M
+MUBARAKUSDT 2025-05-07 +124% biggest hour +22%, high/low that hour 0.06296999752521515/0.04933999851346016, volume $47.9M
+BSBUSDT 2026-06-15 +120% biggest hour +18%, high/low that hour 0.6847100257873535/0.511489987373352, volume $43.9M
+PIPPINUSDT 2025-12-08 +116% biggest hour +15%, high/low that hour 0.2688800096511841/0.2286199927330017, volume $126.7M
+ARIAUSDT 2026-04-10 +116% biggest hour +22%, high/low that hour 0.8790000081062317/0.6970000267028809, volume $46.7M
+APEUSDT 2024-10-19 +113% biggest hour +21%, high/low that hour 0.9269000291824341/0.7559999823570251, volume $87.5M
+1000SHIBUSDT 2024-03-02 +113% biggest hour +20%, high/low that hour 0.02167999930679798/0.016628000885248184, volume $425.8M
+TRXUSDT 2024-12-01 +112% biggest hour +20%, high/low that hour 0.44999998807907104/0.35986000299453735, volume $850.2M
+MUSDT 2025-09-03 +109% biggest hour +10%, high/low that hour 1.6924999952316284/1.4955999851226807, volume $93.0M
+
+== ideas, before 2025-01-01 ==
+quiet build 24h           24h n=  2205 | list hit 47.6% z  -2.1 mean  -0.01 t  -0.1 | peers hit 46.3% z  -3.4 mean  -0.07 t  -0.8 med  -0.21 | coin +0.19 up 49% | 23: 47% +0.0 (1497)  24: 45% -0.3 (708)
+quiet build 24h           72h n=  2204 | list hit 47.8% z  -2.0 mean  -0.00 t  -0.0 | peers hit 47.6% z  -2.1 mean  -0.04 t  -0.3 med  -0.21 | coin +0.68 up 48% | 23: 48% +0.0 (1497)  24: 47% -0.2 (707)
+quiet build 24h          168h n=  2200 | list hit 46.3% z  -2.8 mean  -0.13 t  -0.5 | peers hit 46.3% z  -2.9 mean  -0.20 t  -0.8 med  -0.42 | coin +1.37 up 48% | 23: 46% -0.2 (1497)  24: 46% -0.1 (703)
+quiet build 7d            24h n=  1230 | list hit 45.6% z  -2.9 mean  -0.13 t  -0.9 | peers hit 48.0% z  -1.4 mean  -0.14 t  -1.0 med  -0.14 | coin +0.01 up 46% | 23: 47% -0.0 (745)  24: 50% -0.3 (485)
+quiet build 7d            72h n=  1230 | list hit 43.7% z  -4.0 mean  -0.35 t  -1.5 | peers hit 45.0% z  -3.4 mean  -0.45 t  -1.9 med  -0.58 | coin +0.07 up 47% | 23: 45% -0.3 (745)  24: 45% -0.7 (485)
+quiet build 7d           168h n=  1229 | list hit 46.4% z  -2.3 mean  -0.21 t  -0.5 | peers hit 46.5% z  -2.2 mean  -0.37 t  -1.0 med  -0.60 | coin +1.03 up 48% | 23: 46% -0.3 (745)  24: 47% -0.4 (484)
+top traders in, flat      24h n=  3928 | list hit 47.6% z  -3.0 mean  -0.06 t  -0.7 | peers hit 49.2% z  -1.0 mean  -0.09 t  -1.1 med  -0.05 | coin +0.42 up 50% | 23: 50% -0.1 (1193)  24: 49% -0.1 (2735)
+top traders in, flat      72h n=  3912 | list hit 47.1% z  -3.5 mean  -0.20 t  -1.4 | peers hit 48.3% z  -2.2 mean  -0.23 t  -1.7 med  -0.17 | coin +0.87 up 49% | 23: 49% -0.3 (1193)  24: 48% -0.2 (2719)
+top traders in, flat     168h n=  3887 | list hit 46.4% z  -3.5 mean  -0.28 t  -1.2 | peers hit 47.8% z  -2.7 mean  -0.30 t  -1.4 med  -0.31 | coin +1.30 up 48% | 23: 47% -0.5 (1193)  24: 48% -0.2 (2694)
+crowd out, flat           24h n=  3835 | list hit 49.5% z  -0.6 mean  +0.08 t   1.2 | peers hit 48.9% z  -1.3 mean  +0.05 t   0.7 med  -0.05 | coin +0.38 up 52% | 23: 50% +0.2 (2197)  24: 48% -0.1 (1638)
+crowd out, flat           72h n=  3834 | list hit 49.9% z  -0.1 mean  +0.11 t   0.9 | peers hit 49.5% z  -0.7 mean  +0.05 t   0.4 med  -0.07 | coin +1.14 up 52% | 23: 50% +0.2 (2197)  24: 49% -0.1 (1637)
+crowd out, flat          168h n=  3824 | list hit 50.3% z   0.4 mean  +0.06 t   0.4 | peers hit 50.7% z   0.8 mean  -0.04 t  -0.2 med  +0.10 | coin +1.80 up 51% | 23: 51% +0.0 (2197)  24: 50% -0.1 (1627)
+both                      24h n=   766 | list hit 48.2% z  -1.0 mean  -0.04 t  -0.2 | peers hit 48.4% z  -0.9 mean  -0.10 t  -0.4 med  -0.15 | coin +0.55 up 48% | 23: 48% +0.2 (299)  24: 48% -0.3 (467)
+both                      72h n=   765 | list hit 48.1% z  -1.0 mean  +0.51 t   1.2 | peers hit 49.5% z  -0.2 mean  +0.37 t   0.9 med  -0.03 | coin +1.47 up 48% | 23: 50% +0.4 (299)  24: 49% +0.3 (466)
+both                     168h n=   764 | list hit 46.6% z  -1.8 mean  +0.71 t   0.9 | peers hit 47.8% z  -1.1 mean  +0.72 t   0.9 med  -0.39 | coin +2.82 up 48% | 23: 47% +0.4 (299)  24: 48% +0.9 (465)
+crowd low, top high       24h n=  3420 | list hit 49.4% z  -0.7 mean  +0.06 t   0.7 | peers hit 48.2% z  -2.1 mean  +0.01 t   0.1 med  -0.09 | coin +0.36 up 48% | 23: 48% +0.1 (1860)  24: 49% -0.1 (1560)
+crowd low, top high       72h n=  3416 | list hit 49.9% z  -0.1 mean  +0.36 t   2.5 | peers hit 49.9% z  -0.1 mean  +0.31 t   2.2 med  -0.00 | coin +1.23 up 50% | 23: 51% +0.5 (1860)  24: 49% +0.1 (1556)
+crowd low, top high      168h n=  3413 | list hit 50.5% z   0.4 mean  +0.58 t   1.7 | peers hit 49.5% z  -0.5 mean  +0.51 t   1.5 med  -0.05 | coin +2.19 up 49% | 23: 51% +0.7 (1860)  24: 48% +0.3 (1553)
+shorts pay 3d, flat       24h n=  1159 | list hit 45.9% z  -2.6 mean  -0.14 t  -0.9 | peers hit 45.8% z  -2.7 mean  -0.24 t  -1.5 med  -0.20 | coin +0.46 up 50% | 23: 47% -0.0 (711)  24: 44% -0.6 (448)
+shorts pay 3d, flat       72h n=  1157 | list hit 46.8% z  -2.1 mean  -0.16 t  -0.6 | peers hit 46.4% z  -2.4 mean  -0.34 t  -1.4 med  -0.35 | coin +1.29 up 51% | 23: 46% -0.2 (711)  24: 47% -0.6 (446)
+shorts pay 3d, flat      168h n=  1154 | list hit 45.2% z  -2.7 mean  -0.56 t  -1.3 | peers hit 44.0% z  -3.5 mean  -0.85 t  -2.1 med  -0.91 | coin +2.44 up 52% | 23: 44% -0.9 (711)  24: 44% -0.8 (443)
+deep flush 24h            24h n=   951 | list hit 49.1% z  -0.5 mean  -0.14 t  -0.6 | peers hit 48.7% z  -0.8 mean  -0.25 t  -1.1 med  -0.09 | coin +0.93 up 56% | 23: 48% -0.5 (466)  24: 49% -0.0 (485)
+deep flush 24h            72h n=   951 | list hit 45.8% z  -2.3 mean  -0.40 t  -1.2 | peers hit 47.5% z  -1.4 mean  -0.47 t  -1.4 med  -0.30 | coin +1.89 up 53% | 23: 47% -0.6 (466)  24: 48% -0.4 (485)
+deep flush 24h           168h n=   950 | list hit 45.2% z  -2.9 mean  -0.76 t  -1.8 | peers hit 47.9% z  -1.3 mean  -0.77 t  -1.9 med  -0.24 | coin +1.78 up 52% | 23: 48% -0.7 (466)  24: 48% -0.9 (484)
+high, price+OI 10%        24h n=  1249 | list hit 53.8% z   2.6 mean  -0.43 t  -1.9 | peers hit 51.7% z   1.2 mean  -0.40 t  -1.8 med  +0.23 | coin +0.63 up 46% | 23: 51% -0.6 (617)  24: 52% -0.2 (632)
+high, price+OI 10%        72h n=  1249 | list hit 55.6% z   3.5 mean  -0.41 t  -0.9 | peers hit 53.1% z   2.0 mean  -0.41 t  -1.0 med  +0.89 | coin +1.04 up 44% | 23: 52% -0.8 (617)  24: 54% -0.1 (632)
+high, price+OI 10%       168h n=  1248 | list hit 54.4% z   2.9 mean  -0.97 t  -1.3 | peers hit 53.8% z   2.7 mean  -1.01 t  -1.5 med  +1.10 | coin +2.75 up 46% | 23: 54% -0.7 (617)  24: 54% -1.3 (631)
+high, funding 3d 30%      24h n=   635 | list hit 51.8% z   0.9 mean  +0.07 t   0.2 | peers hit 51.7% z   0.8 mean  +0.08 t   0.3 med  +0.19 | coin +0.31 up 47% | 23: 50% -0.5 (218)  24: 53% +0.4 (417)
+high, funding 3d 30%      72h n=   635 | list hit 54.0% z   2.0 mean  -0.08 t  -0.2 | peers hit 52.4% z   1.2 mean  -0.18 t  -0.4 med  +0.51 | coin +1.41 up 47% | 23: 48% -1.4 (218)  24: 55% +0.5 (417)
+high, funding 3d 30%     168h n=   635 | list hit 51.8% z   0.9 mean  -0.48 t  -0.5 | peers hit 50.2% z   0.1 mean  -0.60 t  -0.8 med  +0.08 | coin +3.41 up 46% | 23: 47% -0.9 (218)  24: 52% -0.5 (417)
+high, crowd top 10%       24h n=  1901 | list hit 48.3% z  -1.5 mean  -0.00 t  -0.0 | peers hit 48.1% z  -1.6 mean  -0.06 t  -0.6 med  -0.11 | coin +0.28 up 50% | 23: 49% +0.1 (961)  24: 48% -0.2 (940)
+high, crowd top 10%       72h n=  1901 | list hit 50.6% z   0.5 mean  +0.10 t   0.5 | peers hit 49.6% z  -0.4 mean  +0.05 t   0.3 med  -0.07 | coin +0.57 up 47% | 23: 50% +0.2 (961)  24: 49% -0.1 (940)
+high, crowd top 10%      168h n=  1894 | list hit 47.6% z  -1.8 mean  -0.38 t  -1.2 | peers hit 47.0% z  -2.3 mean  -0.44 t  -1.4 med  -0.57 | coin +1.94 up 48% | 23: 48% -0.3 (961)  24: 46% -0.6 (933)
+high, crowd piles in      24h n=  3108 | list hit 52.8% z   2.9 mean  +0.09 t   0.8 | peers hit 51.1% z   1.1 mean  +0.06 t   0.5 med  +0.08 | coin +0.14 up 46% | 23: 54% +0.2 (1528)  24: 48% -0.1 (1580)
+high, crowd piles in      72h n=  3106 | list hit 52.0% z   2.2 mean  +0.02 t   0.1 | peers hit 50.3% z   0.3 mean  -0.00 t  -0.0 med  +0.03 | coin +0.59 up 46% | 23: 52% -0.1 (1528)  24: 49% +0.1 (1578)
+high, crowd piles in     168h n=  3099 | list hit 52.0% z   1.7 mean  +0.03 t   0.1 | peers hit 49.9% z  -0.1 mean  +0.05 t   0.2 med  -0.02 | coin +1.31 up 46% | 23: 53% +0.2 (1528)  24: 47% -0.1 (1571)
+high, top traders out     24h n=  1283 | list hit 55.2% z   3.6 mean  +0.01 t   0.1 | peers hit 55.4% z   3.9 mean  +0.02 t   0.1 med  +0.55 | coin +0.05 up 44% | 23: 53% +0.0 (484)  24: 57% +0.0 (799)
+high, top traders out     72h n=  1281 | list hit 53.9% z   2.7 mean  -0.03 t  -0.1 | peers hit 53.6% z   2.4 mean  -0.06 t  -0.2 med  +0.64 | coin +0.89 up 47% | 23: 53% +0.1 (484)  24: 54% -0.2 (797)
+high, top traders out    168h n=  1277 | list hit 54.5% z   2.5 mean  -0.13 t  -0.2 | peers hit 53.1% z   1.9 mean  -0.22 t  -0.3 med  +0.74 | coin +2.10 up 47% | 23: 52% +0.3 (484)  24: 54% -0.5 (793)
+high, both                24h n=   289 | list hit 55.7% z   1.9 mean  +1.31 t   4.1 | peers hit 57.8% z   2.6 mean  +1.36 t   4.0 med  +0.74 | coin -1.02 up 40% | 23: 62% +1.7 (124)  24: 55% +1.1 (165)
+high, both                72h n=   289 | list hit 58.5% z   2.8 mean  +1.41 t   2.4 | peers hit 55.0% z   1.6 mean  +1.33 t   2.4 med  +0.83 | coin +0.10 up 44% | 23: 56% +1.7 (124)  24: 54% +1.0 (165)
+high, both               168h n=   287 | list hit 57.8% z   2.7 mean  +2.25 t   2.6 | peers hit 55.4% z   1.8 mean  +2.21 t   2.8 med  +0.94 | coin +0.28 up 43% | 23: 56% +1.8 (124)  24: 55% +2.5 (163)
+high, volume x5 +10%      24h n=   291 | list hit 57.0% z   2.4 mean  +0.15 t   0.2 | peers hit 53.3% z   1.1 mean  -0.03 t  -0.0 med  +0.99 | coin +0.54 up 41% | 23: 55% +0.6 (165)  24: 51% -0.8 (126)
+high, volume x5 +10%      72h n=   291 | list hit 58.1% z   2.7 mean  -1.26 t  -0.9 | peers hit 55.0% z   1.7 mean  -1.23 t  -0.9 med  +1.41 | coin +3.24 up 46% | 23: 58% -0.4 (165)  24: 52% -2.3 (126)
+high, volume x5 +10%     168h n=   290 | list hit 55.9% z   2.0 mean  -2.98 t  -1.3 | peers hit 54.1% z   1.3 mean  -3.10 t  -1.4 med  +1.42 | coin +6.81 up 48% | 23: 59% -0.7 (165)  24: 47% -6.2 (125)
+high, +30% in 7d          24h n=   882 | list hit 56.0% z   3.3 mean  +0.07 t   0.3 | peers hit 54.5% z   2.5 mean  +0.09 t   0.3 med  +0.63 | coin +0.32 up 42% | 23: 55% -0.2 (356)  24: 54% +0.3 (526)
+high, +30% in 7d          72h n=   882 | list hit 53.7% z   2.1 mean  -0.63 t  -1.2 | peers hit 50.0% z   0.0 mean  -0.65 t  -1.3 med  +0.03 | coin +1.69 up 46% | 23: 51% -1.3 (356)  24: 50% -0.2 (526)
+high, +30% in 7d         168h n=   880 | list hit 52.5% z   1.1 mean  -1.37 t  -1.3 | peers hit 51.2% z   0.7 mean  -1.47 t  -1.5 med  +0.31 | coin +3.94 up 47% | 23: 54% -1.5 (356)  24: 49% -1.5 (524)
+any, +15% in 24h          24h n=  2300 | list hit 54.8% z   4.2 mean  +0.08 t   0.5 | peers hit 53.6% z   3.5 mean  +0.10 t   0.6 med  +0.47 | coin +0.35 up 44% | 23: 53% +0.0 (793)  24: 54% +0.1 (1507)
+any, +15% in 24h          72h n=  2299 | list hit 56.0% z   4.8 mean  +0.09 t   0.3 | peers hit 54.7% z   4.1 mean  +0.09 t   0.3 med  +0.92 | coin +0.95 up 45% | 23: 55% -0.2 (793)  24: 55% +0.2 (1506)
+any, +15% in 24h         168h n=  2296 | list hit 53.5% z   2.7 mean  -0.42 t  -0.8 | peers hit 52.9% z   2.8 mean  -0.52 t  -1.1 med  +0.86 | coin +2.80 up 47% | 23: 53% -0.8 (793)  24: 53% -0.4 (1503)
