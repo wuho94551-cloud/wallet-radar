@@ -85,26 +85,20 @@ const FX = {
   vol7: (s, i) => vol[s][i],
   tbP: (s, i) => rank(tb24[s], i, 720, 240), tbP7: (s, i) => rank(tb168[s], i, 720, 240), volP: (s, i) => rank(vol[s], i, 2160, 720), oiP: (s, i) => rank(D.oi[s], i, 720, 240), rng30: (s, i) => hi30[s][i - 1] / lo30[s][i - 1] - 1, up30: (s, i) => D.px[s][i] / hi30[s][i - 1] - 1 };
 
+// The rules of index.html, run the way the site runs them. Binance's daily file (ratios, open interest) comes out around 07:30 UTC the next day,
+// so from 08:00 on the site knows yesterday, and before that the day before. All of these say the coin will fall behind the others.
 if (PARTS.includes('rules')) {
   const code = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)[0];
-  const { sigs, keysOf } = new Function('usd', 'pct', code + ';return { sigs, keysOf };')(String, String);
-  const DIR = { flush: 1, flo: 1, lev: -1, sq: -1, fhi: -1, T: -1, C: 1, floP: 1, fhiP: -1, divA: 1, glA: 1, divT: -1, glT: -1, T2: -1 }, last = {}, ev = {};
-  const see = (k, w, s, i) => { const L = last[k + ' ' + w] ??= new Int32Array(syms.length).fill(-1e6); if (i - L[s] > 24) (ev[k + ' ' + w] ??= []).push([s, i]); L[s] = i; };
-  const bnKey = r => /역지표/.test(r) ? 0 : /큰손과 개인이 반대/.test(r) ? 'divT' : /큰손은 롱, 개인은 숏/.test(r) ? 'divA' : /개인 롱 쏠림/.test(r) ? 'glT' : /개인 숏 쏠림/.test(r) ? 'glA' : 0;
-  for (let i = I0; i < N; i++) for (const s of list[i]) {
-    const px = D.px[s][i], oi = D.oi[s][i], fa = D.fund[s][i]; if (!(oi > 0)) continue;
-    const x = { c: syms[s], px, oi, f: fa === fa ? fa / 8760 : 1.25e-5 }, r9 = r90(s, i), bn = { glP: rank(D.gl[s], i, 500, 48), tpP: rank(D.tp[s], i, 500, 48), gl: D.gl[s][i], tp: D.tp[s][i], days: 21 }, fp = fa === fa ? rank(D.fund[s], i, 720, 240) : NaN;
-    if (bn.glP !== bn.glP) bn.glP = null; if (bn.tpP !== bn.tpP) bn.tpP = null;
-    for (const [w, n] of WIN) {
-      const p0 = i >= n ? D.px[s][i - n] : NaN, o0 = i >= n ? D.oi[s][i - n] : NaN, base = p0 > 0 && o0 > 0 ? { px: p0, oi: o0 } : null;
-      for (const k of keysOf(sigs(x, base, null, { r90: r9 }))) see(k, w, s, i);                       // what the list and the scorecard use
-      const d = sigs(x, base, fp === fp ? fp : null, { r90: r9, bn }), ks = keysOf(d);                  // what the coin view uses: funding rank and Binance ratios
-      if (ks.includes('T')) see('T2', w, s, i);
-      if (w === 'h24') { for (const r of [...d.acc, ...d.top]) { const k = bnKey(r[1]); if (k) see(k, 'any', s, i); } if (fp === fp) { if (ks.includes('flo')) see('floP', 'any', s, i); if (ks.includes('fhi')) see('fhiP', 'any', s, i); } }
-    }
-  }
-  console.log('\n== rules, all years ==');
-  for (const k in DIR) for (const w of ['h6', 'h24', 'd7', 'any']) if (ev[k + ' ' + w]) for (const h of HZ) console.log(row(k + ' ' + w, h, grade(ev[k + ' ' + w], DIR[k], h)));
+  const { sigs, keysOf, bnDay } = new Function('usd', 'pct', code + ';return { sigs, keysOf, bnDay };')(String, String);
+  const d0 = (24 - (T0 / H) % 24) % 24, file = syms.map((_, s) => { const at = t => { const i = Math.round((t - T0) / H); return i >= 0 && i < N && D.px[s][i] > 0 && D.oi[s][i] > 0 ? { oi: D.oi[s][i], px: D.px[s][i], g: D.gl[s][i], p: D.tp[s][i] } : null; }, out = []; for (let a = d0; a + 24 <= N; a += 24) out.push(bnDay(at, Array.from({ length: 24 }, (_, k) => T0 + (a + k) * H))); return out; });
+  const last = {}, ev = {}, see = (k, s, i) => { const L = last[k] ??= new Int32Array(syms.length).fill(-1e6); if (i - L[s] > 24) (ev[k] ??= []).push([s, i]); L[s] = i; };
+  for (let i = I0; i < N; i++) { const day = Math.floor((i - d0 - 8) / 24) - 1; for (const s of list[i]) {
+    const px = D.px[s][i], oi = D.oi[s][i], fa = D.fund[s][i], f3 = FX.fund3d(s, i), q = sigs({ c: syms[s], px, p24: D.px[s][i - 24], oi: oi > 0 ? oi : 0, f: fa === fa ? fa / 8760 : 1.25e-5 }, null, { r90: r90(s, i), d3: f3 === f3 ? { px: D.px[s][i - 72], f: f3 } : null, bn: file[s][day] });
+    for (const k of keysOf(q)) see(k, s, i); if (q.b >= 2) see('any', s, i); if (q.b >= 4) { see('any, two or more', s, i); see((q.high ? 'T' : 'S') + ', two or more', s, i); }
+  } }
+  console.log('\n== rules, all years =='); for (const k of ['any', 'any, two or more', 'T', 'S', 'T, two or more', 'S, two or more', 'up', 'cx', 'sp', 'qo']) for (const h of HZ) console.log(row(k, h, ev[k] ? grade(ev[k], -1, h) : null));
+  console.log('\n== rules, after ' + SPLIT + ' =='); for (const k of ['any', 'any, two or more', 'T', 'S', 'up', 'cx', 'sp', 'qo']) for (const h of HZ) console.log(row(k, h, ev[k] ? grade(ev[k].filter(e => e[1] >= split), -1, h) : null));
+  console.log('PAST ' + JSON.stringify(Object.fromEntries(Object.entries({ T: 'T', S: 'S', two: 'any, two or more', up: 'up', cx: 'cx', sp: 'sp', qo: 'qo' }).filter(([, k]) => ev[k]).map(([o, k]) => [o, [ev[k].length, ...HZ.map(h => +(grade(ev[k], -1, h).all.hit * 100).toFixed(1))]]))));
 }
 
 if (PARTS.includes('factors')) {

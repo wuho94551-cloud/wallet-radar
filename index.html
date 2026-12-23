@@ -592,11 +592,27 @@ const locTxt=l=>`90일 고점보다 ${pct(l.dd)}, 90일 범위의 ${l.p>=.5?`위
 const lvl=s=>s>=4?['강함','hi']:s>=2?['보통','mid']:s>=1?['약함','lo']:['없음','no'];
 const winLabel=w=>({a6:'6시간',a1:'24시간',a7:'7일'}[w]);
 const Z7=[0,0,0,0,0,null,null];
-// x: coin now {c,px,oi,f,S,L,hq}; base: {px,oi} at the start of the window
-// o.fw: same-wallet flow [t0,S_dq,S_up,S_dn,S_top,S_topWallet,L_dq,...(5),S_la,S_sc,S_lc,S_sa] from the collector; o.bn: Binance context; o.r90: [high,low,days]
-// Returns two scores. a: smart wallets are really buying (새 롱). b: a top when the price is in the upper third of its 90-day range,
-// otherwise plain selling pressure (매도 우위): the same evidence near a low says "selling into a bounce", not "top".
-function sigs(x,base,fpct,o={}){
+// What Binance's whole-exchange numbers showed within one day. at(t): {oi,px,g: retail accounts' long share,p: top traders' long share} at hour t, or null; ts: the hours of the day.
+// cx: within 24 h the crowd went long (5 points) while the top traders cut their longs (3 points): [crowd, top traders]
+// q1, q7: the price stood still while open interest grew, over a day and over a week: [price, open interest]
+function bnDay(at,ts){
+  const out={};
+  for(const t of ts){
+    const n=at(t),d=at(t-864e5),w=at(t-7*864e5);if(!n)continue;
+    if(d&&n.g-d.g>=.05&&n.p-d.p<=-.03)out.cx=[n.g-d.g,n.p-d.p];
+    if(d&&Math.abs(n.px/d.px-1)<=.02&&n.oi/d.oi-1>=.1)out.q1=[n.px/d.px-1,n.oi/d.oi-1];
+    if(w&&Math.abs(n.px/w.px-1)<=.05&&n.oi/w.oi-1>=.2)out.q7=[n.px/w.px-1,n.oi/w.oi-1];
+  }
+  return out.cx||out.q1||out.q7?out:null;
+}
+// what the rules look at in a row of index.json besides the row itself
+const optsOf=(c,win)=>({fw:c.fw?.[FWK[win]],r90:c.r90,d3:c.d3,bn:c.bn});
+// x: coin now {c,px,p24,oi,f,S,L,hq}; base: {px} at the start of the window
+// o.fw: same-wallet flow [t0,S_dq,S_up,S_dn,S_top,S_topWallet,L_dq,...(5),S_la,S_sc,S_lc,S_sa] from the collector; o.r90: [high,low,days];
+// o.d3: {px,f}: price three days ago and the average funding since (per year); o.bn: what bnDay() found
+// Returns two scores. a: smart wallets are really buying (새 롱). b: the coin is likely to fall behind the others, because smart wallets are
+// really selling or because it meets a condition that did so in the past. Called a top (고점) in the upper third of the 90-day range, 하락 주의 below it.
+function sigs(x,base,o={}){
   const acc=[],top=[],P=x.px,S=x.S||Z7,L=x.L||Z7,hk=!!x.hq,hq=x.hq||[0,0],trad=isTrad(x.c);
   // a short covered by the same wallet's spot is a hedge, not a bet on the price falling
   const gross=S[2]+S[3],sNet=(S[4]+(hq[0]||0))*P,lL=L[2],lS=Math.max(0,L[3]-(hq[1]||0)*P);
@@ -617,36 +633,29 @@ function sigs(x,base,fpct,o={}){
     if(fp>=.05&&dp<=.02){acc.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매수 ${usd(flow,1)} (${why})`,weak&&'buyw']);bought=!weak}
     if(fp<=-.05&&dp>=-.02){top.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매도 ${usd(flow,1)} (${why})`,weak&&'sellw']);sold=!weak}
   }
-  const bo=o.bn&&o.bn.doi!=null,doi=bo?o.bn.doi:base&&base.oi?x.oi/base.oi-1:null,src=bo?'바이낸스 ':'';
-  if(dp!=null&&doi!=null){
-    if(high&&dp>=.03&&doi>=.03)top.push([1,`가격 ${pct(dp)}, ${src}미결제약정 ${pct(doi)} 동반 상승 (레버리지 쌓임)`,'lev']);
-    if(high&&dp>=.03&&doi<=-.03)top.push([1,`${src}미결제약정 ${pct(doi)} 줄며 상승 (숏 청산 주도)`,'sq']);
-    if(dp<=-.03&&doi<=-.03)acc.push([1,`${src}미결제약정 ${pct(doi)} 줄며 하락 (롱 레버리지 해소)`,'flush']);
-  }
   if(both&&sNet<0&&lL>0&&lL>=2*lS)top.push([1,`손실 그룹은 롱 ${usd(lL)}, 스마트 그룹은 ${hk?'헤지를 빼고도 ':''}순숏 ${usd(sNet)} (역지표 경고)`,'ct']);
   if(both&&sNet>0&&lS>0&&lS>=2*lL)acc.push([1,`손실 그룹은 숏 ${usd(lS)}, 스마트 그룹은 순롱 ${usd(sNet,1)}`,'ca']);
-  const fy=x.f*8760;
-  if(trad||!liquid){}   // stock and FX markets: funding jumps on oracle gaps around market hours, not on crowding
-  else if(fpct!=null){if(high&&fpct>=.9&&x.f>BASE_F*1.5)top.push([1,`펀딩 연 ${pct(fy)}, 최근 30일 중 상위 ${Math.max(1,Math.round((1-fpct)*100))}% (롱 과열)`,'fhi']);if(fpct<=.1&&x.f<0)acc.push([1,`펀딩 연 ${pct(fy)}, 최근 30일 중 하위 ${Math.max(1,Math.round(fpct*100))}% (숏 쏠림)`,'flo'])}
-  else{if(high&&fy>=.5)top.push([1,`펀딩 연 ${pct(fy)} (롱 과열)`,'fhi']);if(fy<=-.3)acc.push([1,`펀딩 연 ${pct(fy)} (숏 쏠림)`,'flo'])}
-  const b=o.bn;
-  if(b&&b.glP!=null){
-    const g=`바이낸스 개인 계정 롱 비율 ${Math.round(b.gl*100)}%`,t=b.tpP!=null?`상위 트레이더 롱 비중 ${Math.round(b.tp*100)}%`:'';
-    if(b.tpP!=null&&b.glP>=.8&&b.tpP<=.2&&high)top.push([1,`${g}는 최근 ${b.days}일 중 높은 편인데 ${t}는 낮은 편 (큰손과 개인이 반대)`]);
-    else if(b.tpP!=null&&b.glP<=.2&&b.tpP>=.8)acc.push([1,`${g}는 최근 ${b.days}일 중 낮은 편인데 ${t}는 높은 편 (큰손은 롱, 개인은 숏)`]);
-    else if(b.glP>=.9&&high)top.push([1,`${g}, 최근 ${b.days}일 중 상위 ${Math.max(1,Math.round((1-b.glP)*100))}% (개인 롱 쏠림)`]);
-    else if(b.glP<=.1)acc.push([1,`${g}, 최근 ${b.days}일 중 하위 ${Math.max(1,Math.round(b.glP*100))}% (개인 숏 쏠림)`]);
+  // Conditions that held up on four years of Binance data (2023-01 to 2026-11, research/backtest.mjs): the coin then fell behind the others 55 to 58 times
+  // out of 100, and 60 times when two of them met. The conditions were picked on 2023-2024 and confirmed once on 2025-2026. Coins only; stocks and FX were not tested.
+  // Rising or falling open interest, funding and the ratios by themselves told nothing, and none of 22 ideas for finding accumulation held up, so 매집 rests on the wallets alone.
+  const past=[];
+  if(!trad){
+    const r1=x.p24?P/x.p24-1:null,d3=o.d3,r3=d3&&d3.px?P/d3.px-1:null,B=o.bn||{},q=B.q7||B.q1,pt=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%p';
+    if(r1!=null&&r1>=.15)past.push([2,`하루 만에 ${pct(r1)} 급등`,'up']);
+    if(B.cx)past.push([2,`바이낸스에서 하루 사이 개인 계정은 롱으로 몰리고(롱 비율 ${pt(B.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(B.cx[1])})`,'cx']);
+    if(liquid&&r3!=null&&d3.f<=-.1&&Math.abs(r3)<=.05)past.push([2,`숏이 사흘째 돈을 내는데(평균 펀딩 연 ${pct(d3.f)}) 가격은 3일 동안 ${pct(r3)}로 제자리`,'sp']);
+    if(q)past.push([2,`가격은 ${B.q7?'7일':'24시간'} 동안 ${pct(q[0])}로 제자리인데 바이낸스 미결제약정만 ${pct(q[1])}`,'qo']);
   }
+  top.unshift(...past);
   const sum=a=>a.reduce((s,r)=>s+r[0],0);
-  // crowding and leverage only support a call: without real buying 매집 stays 약함, and without real selling so does 매도 우위.
-  // Near the high, overheating is evidence of a top by itself.
-  return {acc,top,a:bought?sum(acc):Math.min(1,sum(acc)),b:sold||high?sum(top):Math.min(1,sum(top)),flow,dp,br,loc,high,bought,sold};
+  // the rest only supports a call: without real buying 매집 stays 약함, and so does the other side without real selling or one of the conditions above
+  return {acc,top,a:bought?sum(acc):Math.min(1,sum(acc)),b:sold||past.length?sum(top):Math.min(1,sum(top)),flow,dp,br,loc,high,bought,sold,past:past.map(r=>r[2])};
 }
 // the same score means different things at the top and at the bottom of the range, so the name follows the price
-const accName=s=>s.high?'추격 매수':'매집',topName=s=>s.high?'고점':'매도 우위';
+const accName=s=>s.high?'추격 매수':'매집',topName=s=>s.high?'고점':'하락 주의';
 // a coin is listed (and graded) when either group holds at least $1M in it
 const listed=c=>c.S[2]+c.S[3]>=1e6||c.L[2]+c.L[3]>=1e6;
-// what the scorecard logs: the named signals from 보통 up (A 매집, C 추격 매수, T 고점, S 매도 우위), and the 1-point evidence next to them
+// what the scorecard logs: the named signals from 보통 up (A 매집, C 추격 매수, T 고점, S 하락 주의), and each piece of evidence behind them
 const keysOf=s=>[s.a>=2&&(s.high?'C':'A'),s.b>=2&&(s.high?'T':'S'),...s.acc.map(r=>r[2]),...s.top.map(r=>r[2])].filter(Boolean);
 /* </signal-rules> */
 function chips(s){const A=lvl(s.a),B=lvl(s.b);return ((s.a?`<span class="chip ${s.high?'':'acc'} ${A[1]}">${accName(s)} ${A[0]}</span>`:'')+(s.b?`<span class="chip ${s.high?'top':''} ${B[1]}">${topName(s)} ${B[0]}</span>`:''))||'<span class="small mute nosig">–</span>'}
