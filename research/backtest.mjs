@@ -1,5 +1,5 @@
 // Grades the signal rules of index.html on past data, the same way the live scorecard does.
-// node research/backtest.mjs <hist.bin> [parts]      parts: rules, factors, states, grid, ideas, more, odd (default: all)
+// node research/backtest.mjs <hist.bin> [parts]      parts: rules, factors, states, grid, ideas, more, odd (default: all), confirm (only when named)
 //
 // Only the evidence that needs no wallets can be graded: price against open interest, funding, and Binance's long/short ratios.
 // A signal counts when it is new (not on for 24 h), and is right when the coin then does better or worse than the median coin
@@ -194,5 +194,32 @@ if (PARTS.includes('ideas') || PARTS.includes('more')) {
   for (const [name, a, b] of [['before', I0, split], ...(process.env.CONFIRM ? [['after', split, N]] : [])]) {
     console.log(`\n== ideas, ${name} ${SPLIT} ==`);
     for (const k in IDEAS) { const [dir, c] = IDEAS[k], ev = collect(c, a, b); for (const h of HZ) console.log(row(k, h, grade(ev.filter(e => e[1] + h < b), dir, h))); }
+  }
+}
+
+/* The short list, fixed on the results before SPLIT (this commit), then tried once on the years after it. A condition holds up when it is right more
+   often than its twins with z >= 2 after 24 h or 3 days, points the same way at every horizon, and does so in both later years. */
+if (PARTS.includes('confirm')) {
+  const f = FX, loc = (a, b) => (s, i) => f.loc90(s, i) >= a && f.loc90(s, i) < b, low = loc(-1, 1 / 3), mid3 = loc(1 / 3, 2 / 3), hi3 = loc(2 / 3, 9), apart = (g, t) => (s, i) => f.dgl24(s, i) >= g && f.dtp24(s, i) <= -t, FINAL = {
+    '1 crowd in, top out 5/3': [-1, apart(.05, .03)],
+    '2 top traders out 3': [-1, (s, i) => f.dtp24(s, i) <= -.03],
+    '3 +15% in 24h': [-1, (s, i) => f.r24(s, i) >= .15],
+    '4 new 30d high, volume x2': [-1, (s, i) => f.up30(s, i) > 0 && f.vsurge(s, i) >= 2],
+    '5 low, volume x3, no move': [-1, (s, i) => low(s, i) && Math.abs(f.r24(s, i)) <= .02 && f.vsurge(s, i) >= 3],
+    '6 low, crowd gives up 7d': [-1, (s, i) => low(s, i) && f.dgl168(s, i) <= -.1],
+    '7 shorts pay 3d, flat': [-1, (s, i) => f.fund3d(s, i) <= -.1 && Math.abs(f.r72(s, i)) <= .05],
+    '8 quiet OI build 24h': [-1, (s, i) => Math.abs(f.r24(s, i)) <= .02 && f.doi24(s, i) >= .1 && !(hi3(s, i) && i - born[s] >= 720)],
+    '9 quiet OI build 7d': [-1, (s, i) => Math.abs(f.r168(s, i)) <= .05 && f.doi168(s, i) >= .2 && !(hi3(s, i) && i - born[s] >= 720)],
+    // the first one in more detail: stricter and looser, and by where the price sits
+    '1a crowd in, top out 3/2': [-1, apart(.03, .02)], '1b crowd in, top out 3/3': [-1, apart(.03, .03)], '1c crowd in, top out 8/3': [-1, apart(.08, .03)],
+    '1d 5/3 upper third': [-1, (s, i) => hi3(s, i) && apart(.05, .03)(s, i)], '1e 5/3 middle third': [-1, (s, i) => mid3(s, i) && apart(.05, .03)(s, i)], '1f 5/3 lower third': [-1, (s, i) => low(s, i) && apart(.05, .03)(s, i)],
+    '1g the other way round 5/3': [1, (s, i) => f.dgl24(s, i) <= -.05 && f.dtp24(s, i) >= .03] };
+  for (const [name, a, b] of [['before', I0, split], ['after', split, N]]) {
+    console.log(`\n== short list, ${name} ${SPLIT} ==`);
+    for (const k in FINAL) { const [dir, c] = FINAL[k], ev = collect(c, a, b); for (const h of HZ) console.log(row(k, h, grade(ev.filter(e => e[1] + h < b), dir, h))); }
+    for (const [x, top, dir] of [['vol7', 1, -1], ['vol7', 0, 1], ['r24', 1, -1], ['r72', 1, -1], ['vsurge', 1, -1]]) {
+      const ev = []; for (let i = Math.ceil(a / 24) * 24; i < b; i += 24) { const L = list[i].map(s => [f[x](s, i), s]).filter(v => Number.isFinite(v[0])).sort((p, q) => p[0] - q[0]), k = Math.floor(L.length / 5); for (const v of top ? L.slice(-k) : L.slice(0, k)) ev.push([v[1], i]); }
+      for (const h of HZ) console.log(row(`${x} ${top ? 'top' : 'bottom'} fifth, ${dir > 0 ? 'up' : 'down'}`, h, grade(ev.filter(e => e[1] + h < b), dir, h)));
+    }
   }
 }
