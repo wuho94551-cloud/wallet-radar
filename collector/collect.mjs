@@ -7,6 +7,7 @@
 //   latest/<coin>.json  every cohort position in the coin right now (for holder table, liquidation map)
 //   m/<coin>.json       wallets that changed the most over 24h and 7d, and same-wallet flows
 //   rng.json            90-day high and low per coin, so the page can tell a top from a bounce in a downtrend
+//   bn.json             coins where, on Binance yesterday, the crowd went long while the top traders cut their longs
 //   score.json          every signal from the moment it first showed, and how the coin did afterwards
 //   snap/...            position snapshots used to compute changes (rolling)
 //
@@ -15,6 +16,7 @@
 // spot (or staked HYPE) counts as a hedge, not as a bet on the price falling.
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 
 const OUT = process.argv[2] || 'data';
 const HL = 'https://api.hyperliquid.xyz/info';
@@ -25,6 +27,7 @@ const MM_MAX_POS = 40;                // more open positions than this looks lik
 const KEEP_MS = 30 * 864e5;
 const MOVE_USD = 1e4;                 // a wallet counts as adding or cutting when its change is worth at least this
 const RNG_DAYS = 90, RNG_PER_RUN = 40; // price range window, and how many coins get theirs refreshed in one run (all of them the first time)
+const ARCH = 'https://data.binance.vision/data/futures/um/daily/metrics/';
 const NOW = Date.now();
 const HOUR = Math.floor(NOW / 36e5) * 36e5;
 // spot tokens that stand for a perp. Unit-wrapped assets (UBTC -> BTC, UETH -> ETH ...) are matched by name;
@@ -38,6 +41,14 @@ const wr = (f, v) => { const p = path.join(OUT, f); fs.mkdirSync(path.dirname(p)
 const key = c => c.replace(/[^A-Za-z0-9]/g, '_');
 const n6 = v => (v == null || !isFinite(v)) ? null : +(+v).toPrecision(6);
 const ymd = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
+const isTrad = c => c.includes(':');   // stocks, indices, FX and commodities
+// The rules live in index.html, so what gets graded is always what the page showed. A broken block must not stop the scan, but it should show up in the run
+let R = null;
+try {
+  const code = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)?.[0];
+  if (!code) throw new Error('no <signal-rules> block in index.html');
+  R = new Function('usd', 'pct', code + ';return { sigs, keysOf, optsOf, listed, crowdShift, FWK };')(String, String);
+} catch (e) { console.log('::warning::signal rules not loaded: ' + e.message); }
 
 /* ---------- Hyperliquid client: 1200 weight / min / IP, we stay under 900 ---------- */
 const used = [];
@@ -242,11 +253,63 @@ for (const c of Object.keys(rng)) {
 }
 wr('rng.json', rng);
 
+/* ---------- 7c. the crowd against the top traders on Binance ---------- */
+// Binance's API turns US addresses away, and GitHub's machines are there, but its public archive is open: one small file per coin and day with the
+// long/short ratios, out around 07:30 UTC the day after. BTC's file tells whether yesterday is out; then every coin is read once.
+// bn.json: { d: the day that was read, c: { coin: what crowdShift() found }, late: coins whose file was not out yet }
+const DAY = 864e5, iso = t => new Date(t).toISOString().slice(0, 10), bnSym = c => (/^k[A-Z]/.test(c) ? '1000' + c.slice(1) : c) + 'USDT';
+// adds one coin's file to m, { hour: { g: retail accounts' long share, p: top traders' long share, d: ms off the full hour } }; false when there is no file
+async function ratios(c, day, m = {}) {
+  const s = bnSym(c);
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(`${ARCH}${s}/${s}-metrics-${day}.zip`, { signal: AbortSignal.timeout(20000) });
+      if (r.status === 404) return false;
+      if (!r.ok) throw new Error(`${s} ${day}: HTTP ${r.status}`);
+      const b = Buffer.from(await r.arrayBuffer()), share = v => +v > 0 ? +v / (1 + +v) : null;
+      let e = b.length - 22; while (e > 0 && b.readUInt32LE(e) !== 0x06054b50) e--;   // the zip holds one csv; its size is only sure in the directory at the end
+      const at = 30 + b.readUInt16LE(26) + b.readUInt16LE(28), raw = b.subarray(at, at + b.readUInt32LE(b.readUInt32LE(e + 16) + 20));
+      // create_time, symbol, open interest, its value, top traders by count, top traders by position, all accounts, taker volume. Every 5 minutes, not in order
+      for (const l of (b.readUInt16LE(8) ? zlib.inflateRawSync(raw) : raw).toString('latin1').split('\n')) {
+        const v = l.split(','), t = Date.parse(v[0].replace(' ', 'T') + 'Z'); if (!(t > 0)) continue;
+        const h = Math.round(t / 36e5) * 36e5, d = t > h ? t - h + 1 : h - t, p = share(v[5]), g = share(v[6]);
+        if (d <= 6e5 && p && g && !(m[h]?.d <= d)) m[h] = { g, p, d };   // the reading closest to the full hour, the one before it when two are as close
+      }
+      return true;
+    } catch (e) { if (i >= 2) throw e; await sleep(2000 * (i + 1)); }
+  }
+}
+let bn = rd('bn.json', { d: '', c: {}, late: [] });
+async function readBinance() {
+  const y = iso(NOW - DAY), t0 = Date.parse(y + 'T00:00Z'), coins = [...tracked].filter(c => mkt[c] && !isTrad(c));
+  const todo = bn.d === y ? bn.late.filter(c => coins.includes(c)) : [...coins];
+  if (bn.d !== y) { if (!await ratios('BTC', y)) return; bn = { d: y, c: {}, late: [] }; }
+  else if (!todo.length || NOW > t0 + 1.5 * DAY) return;   // a coin that has no file by noon was delisted
+  bn.late = [];
+  const until = Date.now() + 9e4;   // a slow archive must not hold up the scan; the next run goes on with the rest
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    for (let c; (c = todo.shift());) {
+      if (Date.now() > until) { bn.late.push(c); continue; }
+      const m = {}, [a, b] = await Promise.all([ratios(c, iso(t0 - DAY), m), ratios(c, y, m)]).catch(() => [true, false]);
+      if (!b) { if (a) bn.late.push(c); continue; }   // nothing for either day: not on Binance
+      const f = R.crowdShift(t => m[t], Array.from({ length: 24 }, (_, k) => t0 + k * 36e5));
+      if (f) bn.c[c] = f.map((v, i) => i < 2 ? +v.toFixed(4) : v);
+    }
+  }));
+  console.log(`Binance ${y}: ${coins.length} coins, crowd against top traders in ${Object.keys(bn.c).join(' ') || 'none'}, late ${bn.late.length}`);
+  wr('bn.json', bn);
+}
+if (R) try { await readBinance(); } catch (e) { console.log('::warning::Binance archive: ' + e.message); }
+// a day counts until the next one is out, and never longer than 36 hours
+const bnOf = c => NOW <= Date.parse(bn.d + 'T00:00Z') + 2.5 * DAY ? bn.c[c] || null : null;
+
 /* ---------- 8. history, latest holders, movers, index ---------- */
 // S_hq / L_hq: shorts covered by the same wallet's spot; S_d1 / L_d1: same-wallet change since the previous run
 const COLS = ['t', 'px', 'oi', 'f', 'S_lc', 'S_sc', 'S_ln', 'S_sn', 'S_net', 'S_le', 'S_se', 'L_lc', 'L_sc', 'L_ln', 'L_sn', 'L_net', 'L_le', 'L_se', 'spotQ', 'S_hq', 'L_hq', 'L_spotQ', 'S_d1', 'L_d1'];
 const at = (rows, t) => { let best = null; for (const r of rows) if (r[0] < HOUR && Math.abs(r[0] - t) <= Math.max(36e5, (HOUR - t) / 8) && (!best || Math.abs(r[0] - t) < Math.abs(best[0] - t))) best = r; return best; };
 const pick = r => r ? { t: r[0], px: r[1], oi: r[2], S_net: r[8], L_net: r[15], spotQ: r[18] } : null;
+// price three days ago and the average funding since then (per year)
+const three = rows => { const b = at(rows, HOUR - 3 * DAY), v = rows.filter(r => r[0] > HOUR - 3 * DAY && r[3] != null); return b && v.length >= 24 ? { px: b[1], f: n6(v.reduce((a, r) => a + r[3], 0) / v.length * 8760) } : null; };
 
 function movers(c, old) {
   if (!old) return null;
@@ -292,7 +355,7 @@ for (const c of tracked) {
     hq: [n6(A.S.hq), n6(A.L.hq)],
     spot: A.S.sph ? { h: A.S.sph, q: n6(A.S.spq), v: Math.round(A.S.spq * m.px) } : null,
     lspot: A.L.sph ? { h: A.L.sph, q: n6(A.L.spq) } : null,
-    fw, r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null,
+    fw, r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c),
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
@@ -302,55 +365,61 @@ console.log(`wrote ${index.length} coins`);
 
 /* ---------- 9. scorecard ---------- */
 // Logs a signal when it first shows on a coin, then how the coin did 24 h, 3 days and 7 days later next to the middle
-// (median) coin of the same list. The median, because a few coins that shoot up pull the average above most of the list.
-// The rules come from index.html itself, so what gets graded is always what the page showed.
-// score.json: { t, live, ev: [{ t, c, w: window, k: key from keysOf(), s: score, px, r24, r72, r168: [coin, middle], now: [coin, middle] }] }
+// (median) one of the other coins on the list. The median, because a few coins that shoot up pull the average above most of the list.
+// score.json: { v, t, live, ev: [{ t, c, w: window, k: key from keysOf(), s: score, y: reasons, px, r24, r72, r168: [coin, middle], now: [coin, middle] }] }
+const RULES = 2;   // raise it when the signal rules change, and say below what happens to the events of the old ones
 const AFTER = [24, 72, 168], QUIET = 24 * 36e5;
-const named = k => k.length === 1, scoreKeep = k => (named(k) ? 365 : 60) * 864e5;   // the 1-point evidence shows up far more often, so it needs less history
+const named = k => k.length === 1, scoreKeep = k => (named(k) ? 365 : 60) * 864e5;   // the single pieces of evidence show up far more often, so they need less history
 function scorecard() {
-  const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const code = page.match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)?.[0];
-  if (!code) throw new Error('no <signal-rules> block in index.html');
-  const { sigs, keysOf, listed, isTrad, FWK } = new Function('usd', 'pct', code + ';return { sigs, keysOf, listed, isTrad, FWK };')(String, String);
-
-  // the first run starts from last week's crypto signals, rebuilt from stored snapshots (marked bf)
-  const old = rd('score.json', null), seed = old ? null : JSON.parse(fs.readFileSync(new URL('score-seed.json', import.meta.url), 'utf8'));
-  const S = old || { live: NOW, ev: seed.ev }, on = old ? rd('snap/on.json', {}) : seed.on;
-  // when nobody was watching (the stock list before the first run, or a day without runs), a signal that is on began
+  const old = rd('score.json', null), S = old || { v: RULES, live: NOW, ev: [] }, on = rd('snap/on.json', {}), changed = S.v !== RULES;
+  if (changed) {
+    // 2 (2026-12-23): evidence from open interest and funding that failed on four years of data went out, 급등, 개인 몰림 and 숏 쏠림 came in.
+    // 매집 means what it did. 고점 and 매도 우위 used to show only when the smart wallets were really selling, so each of those also goes on as that evidence
+    S.ev = S.ev.filter(e => !['flush', 'flo', 'lev', 'sq', 'fhi'].includes(e.k)).sort((a, b) => a.t - b.t);
+    const seen = {};
+    for (const e of S.ev.filter(e => e.k === 'S' || e.k === 'T')) {
+      const id = `${e.c}|${e.w}|`, { s, ...x } = e; e.y = ['sell'];
+      if (!(e.t - seen[id] <= 2 * QUIET)) S.ev.push({ ...x, k: 'sell' });
+      seen[id] = e.t; on[id + 'sell'] = Math.max(on[id + 'S'] || 0, on[id + 'T'] || 0);
+    }
+    S.v = RULES;
+  }
+  // When nobody was watching (the first run, a day without runs, a condition that is new in the rules), a signal that is on began
   // at an unknown time, so it is noted but not logged
-  const watched = c => old ? NOW - old.t <= QUIET : !isTrad(c);
+  const watched = (k, s) => old && NOW - old.t <= QUIET && !(changed && (s.past.includes(k) || ('ST'.includes(k) && !s.sold)));
 
   // a signal that stays on, or flickers, counts once: it is new only after a day without it
   let added = 0;
   for (const x of index) {
-    if (!listed(x)) continue;
-    for (const [a, w] of [['a6', 'h6'], ['a1', 'h24'], ['a7', 'd7']]) {
-      const s = sigs(x, x[a], null, { fw: x.fw[FWK[a]], r90: x.r90 });
-      for (const k of keysOf(s)) {
+    if (!R.listed(x)) continue;
+    for (const [a, w] of Object.entries(R.FWK)) {
+      if (!a.startsWith('a')) continue;
+      const s = R.sigs(x, x[a], R.optsOf(x, a));
+      for (const k of R.keysOf(s)) {
         const id = `${x.c}|${w}|${k}`;
-        if (!(on[id] >= NOW - QUIET) && watched(x.c)) { S.ev.push({ t: NOW, c: x.c, w, k, ...(named(k) && { s: 'AC'.includes(k) ? s.a : s.b }), px: x.px }); added++; }
+        if (!(on[id] >= NOW - QUIET) && watched(k, s)) { S.ev.push({ t: NOW, c: x.c, w, k, ...(named(k) && { s: 'AC'.includes(k) ? s.a : s.b }), ...('ST'.includes(k) && { y: [...s.past, ...(s.sold ? ['sell'] : [])] }), px: x.px }); added++; }
         on[id] = NOW;
       }
     }
   }
-  for (const id in on) if (on[id] < NOW - QUIET) delete on[id];
+  for (const id in on) if (!(on[id] >= NOW - QUIET)) delete on[id];
 
   // results
   const row = (c, t) => { let b = null, d = 3 * 36e5 + 1; for (const r of hist[c] || []) { const e = Math.abs(r[0] - t); if (e < d) { d = e; b = r; } } return b; };   // closest run, at most 3 h away
   const big = r => r[6] + r[7] >= 1e6 || r[13] + r[14] >= 1e6, memo = {};
-  const middle = (t0, t1, trad) => memo[`${t0}|${t1}|${trad}`] ??= (() => {
-    const v = [];
-    for (const c in hist) { if (isTrad(c) !== trad) continue; const a = row(c, t0), b = row(c, t1); if (a && b && big(a) && a[1] > 0) v.push(b[1] / a[1] - 1); }
-    v.sort((p, q) => p - q);
+  // the middle of the other coins: with the coin itself among them, a random pick would come out right a little less than half of the time
+  const middle = (t0, t1, me) => {
+    const all = memo[`${t0}|${t1}|${isTrad(me)}`] ??= Object.keys(hist).filter(c => isTrad(c) === isTrad(me)).map(c => { const a = row(c, t0), b = row(c, t1); return a && b && big(a) && a[1] > 0 ? [c, b[1] / a[1] - 1] : null; }).filter(Boolean).sort((p, q) => p[1] - q[1]);
+    const v = all.filter(x => x[0] !== me).map(x => x[1]);
     return v.length < 5 ? null : (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2;
-  })();
-  const perf = (e, t1) => { const b = row(e.c, t1), m = middle(Math.floor(e.t / 36e5) * 36e5, t1, isTrad(e.c)); return b && m != null && e.px > 0 ? [+(b[1] / e.px - 1).toFixed(4), +m.toFixed(4)] : null; };
+  };
+  const perf = (e, t1) => { const b = row(e.c, t1), m = middle(Math.floor(e.t / 36e5) * 36e5, t1, e.c); return b && m != null && e.px > 0 ? [+(b[1] / e.px - 1).toFixed(4), +m.toFixed(4)] : null; };
   for (const e of S.ev) {
     const t0 = Math.floor(e.t / 36e5) * 36e5;
     for (const h of AFTER) {
       const t1 = t0 + h * 36e5;
-      if (e['r' + h] !== undefined || HOUR < t1) continue;
-      const r = perf(e, t1);
+      if ((e['r' + h] !== undefined && !changed) || HOUR < t1) continue;
+      const r = perf(e, t1) || (changed && e['r' + h]) || null;
       if (r || HOUR > t1 + 6 * 36e5) e['r' + h] = r;   // no price for that time (delisted): null, and stop trying
     }
     if (e.r168 === undefined && HOUR > t0) e.now = perf(e, HOUR); else delete e.now;
@@ -362,4 +431,4 @@ function scorecard() {
   console.log(`scorecard: ${added} new, ${S.ev.length} logged, ${S.ev.filter(e => e.r168 !== undefined).length} finished`);
 }
 // the scan above is already saved; a broken scorecard must not take it down, but it should show up in the run
-try { scorecard(); } catch (e) { console.log('::warning::scorecard skipped: ' + e.message); }
+if (R) try { scorecard(); } catch (e) { console.log('::warning::scorecard skipped: ' + e.message); }
