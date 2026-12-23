@@ -10,15 +10,22 @@ jobs:
   backtest:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      TOP: 200   # coins a month, by the month before; ranks 1 to 80 are the ones the rules were picked and tried on
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         id: hist
         with:
           path: hist.bin
-          key: hist-${{ hashFiles('research/fetch.mjs') }}
+          key: hist200-${{ hashFiles('research/fetch.mjs') }}
       - name: Download history
         if: steps.hist.outputs.cache-hit != 'true'
         run: node research/fetch.mjs hist.bin
+      - uses: actions/cache/save@v4
+        if: steps.hist.outputs.cache-hit != 'true'
+        with:
+          path: hist.bin
+          key: hist200-${{ hashFiles('research/fetch.mjs') }}
       - name: Grade
         run: node --max-old-space-size=8000 research/backtest.mjs hist.bin rules
