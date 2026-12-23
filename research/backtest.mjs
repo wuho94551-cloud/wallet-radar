@@ -10,6 +10,12 @@ const [,, FILE, PARTS = 'rules,factors,states,grid,ideas,more,odd'] = process.ar
 const { T0, N, mStart, syms, F, uni } = head, H = 36e5, HZ = [24, 72, 168], WIN = [['h6', 6], ['h24', 24], ['d7', 168]], SPLIT = process.env.SPLIT || '2025-01-01';
 const D = {}; { let p = 4 + hl; for (const f of F) D[f] = []; for (let s = 0; s < syms.length; s++) for (const f of F) { D[f].push(new Float32Array(raw.buffer.slice(raw.byteOffset + p, raw.byteOffset + p + N * 4))); p += N * 4; } }
 const I0 = Math.round((mStart[3] - T0) / H), split = Math.round((Date.parse(SPLIT + 'T00:00Z') - T0) / H), year = i => new Date(T0 + i * H).getUTCFullYear();   // three months of history first
+// The rules of index.html. Each condition is used on coins that traded enough ($M a day in the month before, see TESTED there), so the list ends where the last of
+// them does, except for `wide`, which looks further down
+const RULES = new Function('usd', 'pct', fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)[0] + ';return { sigs, keysOf, crowdShift, TESTED };')(String, String);
+const daily = uni.map((u, m) => { if (!m) return new Map(); const a = Math.round((mStart[m - 1] - T0) / H) + 1, b = Math.round((mStart[m] - T0) / H); return new Map(u.map(s => { let q = 0; for (let i = a; i <= b; i++) if (D.qv[s][i] >= 0) q += D.qv[s][i]; return [s, q / (b - a + 1) * 24 / 1e6]; })); });
+const FLOOR = PARTS.includes('wide') ? 0 : Math.min(...Object.values(RULES.TESTED)); for (let m = 1; m < uni.length; m++) uni[m] = uni[m].filter(s => daily[m].get(s) >= FLOOR);
+const mon = new Uint8Array(N).fill(uni.length - 1); for (let m = 0; m < uni.length; m++) mon.fill(m, Math.round((mStart[m] - T0) / H), Math.min(N - 1, Math.round((mStart[m + 1] - T0) / H)));   // the month of each hour
 const list = new Array(N); for (let m = 0; m < uni.length; m++) for (let i = Math.round((mStart[m] - T0) / H); i < Math.min(N, Math.round((mStart[m + 1] - T0) / H)); i++) list[i] = uni[m].filter(s => D.px[s][i] > 0); list[N - 1] ??= [];
 console.log(`${syms.length} coins, ${new Date(T0 + I0 * H).toISOString().slice(0, 10)} to ${new Date(T0 + (N - 1) * H).toISOString().slice(0, 10)}, ${(list.slice(I0).reduce((a, l) => a + l.length, 0) / (N - I0)).toFixed(1)} coins an hour`);
 
@@ -87,13 +93,12 @@ const FX = {
 
 // The rules of index.html, run the way the site runs them. Binance's daily file with the long/short ratios comes out around 07:30 UTC the next day,
 // so from 08:00 on the site knows yesterday, and before that the day before. All of these say the coin will fall behind the others.
-function events() {
-  const code = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)[0];
-  const { sigs, keysOf, crowdShift } = new Function('usd', 'pct', code + ';return { sigs, keysOf, crowdShift };')(String, String);
+function events(all) {   // all: every condition on every coin, whatever it traded
+  const { sigs, keysOf, crowdShift } = RULES;
   const d0 = (24 - (T0 / H) % 24) % 24, shift = syms.map((_, s) => { const at = t => { const i = Math.round((t - T0) / H), g = D.gl[s][i], p = D.tp[s][i]; return g > 0 && p > 0 ? { g, p } : null; }, out = []; for (let a = d0; a + 24 <= N; a += 24) out.push(crowdShift(at, Array.from({ length: 24 }, (_, k) => T0 + (a + k) * H))); return out; });
   const last = {}, ev = {}, see = (k, s, i) => { const L = last[k] ??= new Int32Array(syms.length).fill(-1e6); if (i - L[s] > 24) (ev[k] ??= []).push([s, i]); L[s] = i; };
   for (let i = I0; i < N; i++) { const day = Math.floor((i - d0 - 8) / 24) - 1; for (const s of list[i]) {
-    const oi = D.oi[s][i], fa = D.fund[s][i], f3 = FX.fund3d(s, i), q = sigs({ c: syms[s], px: D.px[s][i], p24: D.px[s][i - 24], oi: oi > 0 ? oi : 0, f: fa === fa ? fa / 8760 : 1.25e-5 }, null, { r90: r90(s, i), d3: f3 === f3 ? { px: D.px[s][i - 72], f: f3 } : null, cx: shift[s][day] }), w = q.high ? 'high' : 'below';
+    const oi = D.oi[s][i], fa = D.fund[s][i], f3 = FX.fund3d(s, i), q = sigs({ c: syms[s], px: D.px[s][i], p24: D.px[s][i - 24], oi: oi > 0 ? oi : 0, f: fa === fa ? fa / 8760 : 1.25e-5 }, null, { r90: r90(s, i), d3: f3 === f3 ? { px: D.px[s][i - 72], f: f3 } : null, cx: shift[s][day], bv: all ? Infinity : daily[mon[i]].get(s) }), w = q.high ? 'high' : 'below';
     for (const k of keysOf(q)) { see(k, s, i); if (k.length > 1) see(k + ' ' + w, s, i); } if (q.b >= 2) see('any', s, i); if (q.b >= 4) { see('two', s, i); see('two ' + w, s, i); }
   } }
   return ev;
@@ -112,9 +117,8 @@ if (PARTS.includes('rules')) {
    seeing any of it. A condition holds up in such a group when after 3 days it is right more often than the middle of its own group and than its peers,
    with z >= 2 against the group, and stays above 50% both before and after SPLIT. The site may then use it down to the smallest daily volume at which it does. */
 if (PARTS.includes('wide')) {
-  const ev = events(), mon = new Uint8Array(N); for (let m = 0; m < uni.length; m++) for (let i = Math.round((mStart[m] - T0) / H); i < Math.min(N, Math.round((mStart[m + 1] - T0) / H)); i++) mon[i] = m; mon[N - 1] = uni.length - 1;
+  const ev = events(true);
   const place = uni.map(u => new Map(u.map((s, j) => [s, j + 1])));
-  const daily = uni.map((u, m) => { if (!m) return new Map(); const a = Math.round((mStart[m - 1] - T0) / H) + 1, b = Math.round((mStart[m] - T0) / H); return new Map(u.map(s => { let q = 0; for (let i = a; i <= b; i++) if (D.qv[s][i] >= 0) q += D.qv[s][i]; return [s, q / (b - a + 1) * 24 / 1e6]; })); });   // $M a day, the month before
   const [c1, c2, c3, c4] = (process.env.CUTS || '80,120,160,200').split(',').map(Number), G = Object.fromEntries([[`1-${c1}`, r => r <= c1], [`${c1 + 1}-${c4}`, r => r > c1], [`${c1 + 1}-${c2}`, r => r > c1 && r <= c2], [`${c2 + 1}-${c3}`, r => r > c2 && r <= c3], [`${c3 + 1}-${c4}`, r => r > c3],
     ['$50M+', (r, v) => v >= 50], ['$20-50M', (r, v) => v >= 20 && v < 50], ['$10-20M', (r, v) => v >= 10 && v < 20], ['$5-10M', (r, v) => v >= 5 && v < 10], ['under $5M', (r, v) => v < 5]].map(([k, f]) => [k, uni.map((u, m) => u.filter(s => f(place[m].get(s), daily[m].get(s) ?? 0)))]));
   const big = uni.map(u => u.slice(0, c1)), midOf = (L, s, i, h) => { const v = []; for (const x of L[mon[i]]) if (x !== s && D.px[x][i] > 0) v.push(ret(x, i, h)); return v.length >= 5 ? median(v) : NaN; };

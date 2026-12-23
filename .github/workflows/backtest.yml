@@ -28,4 +28,8 @@ jobs:
           path: hist.bin
           key: hist200-${{ hashFiles('research/fetch.mjs') }}
       - name: Grade
-        run: node --max-old-space-size=8000 research/backtest.mjs hist.bin wide
+        run: node --max-old-space-size=8000 research/backtest.mjs hist.bin rules
+      - name: Count again
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/recount_rules.py hist.bin 5,20,5
