@@ -7,7 +7,7 @@
 //   latest/<coin>.json  every cohort position in the coin right now (for holder table, liquidation map)
 //   m/<coin>.json       wallets that changed the most over 24h and 7d, and same-wallet flows
 //   rng.json            90-day high and low per coin, so the page can tell a top from a bounce in a downtrend
-//   bn.json             coins where, on Binance yesterday, the crowd went long while the top traders cut their longs
+//   bn.json             from Binance: how much each coin trades, and where the crowd went long yesterday while the top traders cut their longs
 //   score.json          every signal from the moment it first showed, and how the coin did afterwards
 //   snap/...            position snapshots used to compute changes (rolling)
 //
@@ -27,7 +27,7 @@ const MM_MAX_POS = 40;                // more open positions than this looks lik
 const KEEP_MS = 30 * 864e5;
 const MOVE_USD = 1e4;                 // a wallet counts as adding or cutting when its change is worth at least this
 const RNG_DAYS = 90, RNG_PER_RUN = 40; // price range window, and how many coins get theirs refreshed in one run (all of them the first time)
-const ARCH = 'https://data.binance.vision/data/futures/um/daily/metrics/';
+const ARCH = 'https://data.binance.vision/data/futures/um/';
 const NOW = Date.now();
 const HOUR = Math.floor(NOW / 36e5) * 36e5;
 // spot tokens that stand for a perp. Unit-wrapped assets (UBTC -> BTC, UETH -> ETH ...) are matched by name;
@@ -47,8 +47,26 @@ let R = null;
 try {
   const code = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)?.[0];
   if (!code) throw new Error('no <signal-rules> block in index.html');
-  R = new Function('usd', 'pct', code + ';return { sigs, keysOf, optsOf, listed, crowdShift, FWK };')(String, String);
+  R = new Function('usd', 'pct', code + ';return { sigs, keysOf, optsOf, held, listed, crowdShift, FWK, TESTED };')(String, String);
 } catch (e) { console.log('::warning::signal rules not loaded: ' + e.message); }
+
+/* ---------- Binance's public archive ---------- */
+// Binance's API turns US addresses away, and GitHub's machines are there, but its archive is open: zipped csv files per coin and day or month
+const DAY = 864e5, iso = t => new Date(t).toISOString().slice(0, 10), bnSym = c => (/^k[A-Z]/.test(c) ? '1000' + c.slice(1) : c) + 'USDT';
+// the rows of one file, null when there is no such file
+async function csv(file) {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(ARCH + file, { signal: AbortSignal.timeout(20000) });
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
+      const b = Buffer.from(await r.arrayBuffer());
+      let e = b.length - 22; while (e > 0 && b.readUInt32LE(e) !== 0x06054b50) e--;   // the zip holds one csv; its size is only sure in the directory at the end
+      const at = 30 + b.readUInt16LE(26) + b.readUInt16LE(28), raw = b.subarray(at, at + b.readUInt32LE(b.readUInt32LE(e + 16) + 20));
+      return (b.readUInt16LE(8) ? zlib.inflateRawSync(raw) : raw).toString('latin1').split('\n').map(l => l.split(','));
+    } catch (e) { if (i >= 2) throw e; await sleep(2000 * (i + 1)); }
+  }
+}
 
 /* ---------- Hyperliquid client: 1200 weight / min / IP, we stay under 900 ---------- */
 const used = [];
@@ -200,6 +218,32 @@ const grp = A => A ? [A.lc, A.sc, Math.round(A.ln), Math.round(A.sn), n6(A.lq - 
 /* ---------- 6. which coins to track ---------- */
 const hDir = path.join(OUT, 'h');
 const tracked = new Set(fs.existsSync(hDir) ? fs.readdirSync(hDir).map(f => rd('h/' + f, null)?.c).filter(Boolean) : []);
+// How much a coin traded on Binance last month, in $M a day. The conditions that need no wallets (급등, 개인 몰림, 숏 쏠림) were tested on coins from
+// R.TESTED up, so those are followed whether or not the two groups hold them.
+// bn.json: { v: { m: the month, c: { coin: $M a day, 0 when it was not on Binance all month }, old: the same for the month before, until every file of m is in },
+//            d: the day whose ratios were read (7c), c: { coin: what crowdShift() found }, late: coins still to be read for that day }
+let bn = rd('bn.json', { d: '', c: {}, late: [] });
+const coin = c => !isTrad(c) && c !== 'PAXG';   // PAXG follows the gold price, so it was left out of the test
+const FLOOR = R ? Math.min(...Object.values(R.TESTED)) : Infinity;
+const traded = c => bn.v?.c[c] ?? bn.v?.old[c] ?? 0, tested = (min = FLOOR) => Object.keys(mkt).filter(c => traded(c) >= min);
+async function readVolumes() {
+  const d = new Date(NOW), m = iso(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).slice(0, 7), days = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 0)).getUTCDate();
+  const file = c => `monthly/klines/${bnSym(c)}/1d/${bnSym(c)}-1d-${m}.zip`, neu = bn.v?.m !== m;
+  if (neu) { if (!await csv(file('BTC'))) return; bn.v = { m, c: {}, old: bn.v?.c || {} }; }   // BTC's file tells whether last month is out
+  const v = bn.v, had = new Set(tested(R.TESTED.cx)), until = Date.now() + 9e4;   // a slow archive must not hold up the scan; the next run goes on with the rest
+  await pool(Object.keys(mkt).filter(c => coin(c) && v.c[c] == null), 6, async c => {
+    if (Date.now() > until) return;
+    const f = await csv(file(c)), q = (f || []).filter(l => +l[0] > 0).map(l => +l[7]);
+    if (!f && v.old[c] > 0 && d.getUTCDate() <= 10) return;   // it had one a month ago: probably not out yet
+    v.c[c] = q.length >= days * .95 ? +(q.reduce((a, b) => a + b, 0) / days / 1e6).toPrecision(4) : 0;
+  });
+  if (Object.keys(mkt).every(c => !coin(c) || v.c[c] != null)) v.old = {};
+  bn.late = [...new Set([...bn.late, ...tested(R.TESTED.cx).filter(c => !had.has(c))])];   // new among those whose ratios count: the day's are still to be read
+  if (neu) console.log(`Binance ${m}: volume of ${Object.keys(v.c).length} coins, ${tested().length} trade enough`);
+  wr('bn.json', bn);
+}
+if (R) try { await readVolumes(); } catch (e) { console.log('::warning::Binance volumes: ' + e.message); }
+for (const c of tested()) tracked.add(c);
 const byOi = Object.entries(mkt).map(([c, m]) => [c, m.oi * m.px]).sort((a, b) => b[1] - a[1]).slice(0, 40).map(x => x[0]);
 for (const c of byOi) tracked.add(c);
 for (const [c, A] of Object.entries(agg)) if (A.S.ln + A.S.sn + A.L.ln + A.L.sn >= 1e5) tracked.add(c);
@@ -254,39 +298,26 @@ for (const c of Object.keys(rng)) {
 wr('rng.json', rng);
 
 /* ---------- 7c. the crowd against the top traders on Binance ---------- */
-// Binance's API turns US addresses away, and GitHub's machines are there, but its public archive is open: one small file per coin and day with the
-// long/short ratios, out around 07:30 UTC the day after. BTC's file tells whether yesterday is out; then every coin is read once.
-// bn.json: { d: the day that was read, c: { coin: what crowdShift() found }, late: coins whose file was not out yet }
-const DAY = 864e5, iso = t => new Date(t).toISOString().slice(0, 10), bnSym = c => (/^k[A-Z]/.test(c) ? '1000' + c.slice(1) : c) + 'USDT';
+// One small file per coin and day with the long/short ratios, out around 07:30 UTC the day after. BTC's file tells whether yesterday is out; then every
+// coin is read once.
 // adds one coin's file to m, { hour: { g: retail accounts' long share, p: top traders' long share, d: ms off the full hour } }; false when there is no file
 async function ratios(c, day, m = {}) {
-  const s = bnSym(c);
-  for (let i = 0; ; i++) {
-    try {
-      const r = await fetch(`${ARCH}${s}/${s}-metrics-${day}.zip`, { signal: AbortSignal.timeout(20000) });
-      if (r.status === 404) return false;
-      if (!r.ok) throw new Error(`${s} ${day}: HTTP ${r.status}`);
-      const b = Buffer.from(await r.arrayBuffer()), share = v => +v > 0 ? +v / (1 + +v) : null;
-      let e = b.length - 22; while (e > 0 && b.readUInt32LE(e) !== 0x06054b50) e--;   // the zip holds one csv; its size is only sure in the directory at the end
-      const at = 30 + b.readUInt16LE(26) + b.readUInt16LE(28), raw = b.subarray(at, at + b.readUInt32LE(b.readUInt32LE(e + 16) + 20));
-      // create_time, symbol, open interest, its value, top traders by count, top traders by position, all accounts, taker volume. Every 5 minutes, not in order
-      for (const l of (b.readUInt16LE(8) ? zlib.inflateRawSync(raw) : raw).toString('latin1').split('\n')) {
-        const v = l.split(','), t = Date.parse(v[0].replace(' ', 'T') + 'Z'); if (!(t > 0)) continue;
-        const h = Math.round(t / 36e5) * 36e5, d = t > h ? t - h + 1 : h - t, p = share(v[5]), g = share(v[6]);
-        if (d <= 6e5 && p && g && !(m[h]?.d <= d)) m[h] = { g, p, d };   // the reading closest to the full hour, the one before it when two are as close
-      }
-      return true;
-    } catch (e) { if (i >= 2) throw e; await sleep(2000 * (i + 1)); }
+  const f = await csv(`daily/metrics/${bnSym(c)}/${bnSym(c)}-metrics-${day}.zip`), share = v => +v > 0 ? +v / (1 + +v) : null;
+  // create_time, symbol, open interest, its value, top traders by count, top traders by position, all accounts, taker volume. Every 5 minutes, not in order
+  for (const v of f || []) {
+    const t = Date.parse(v[0].replace(' ', 'T') + 'Z'); if (!(t > 0)) continue;
+    const h = Math.round(t / 36e5) * 36e5, d = t > h ? t - h + 1 : h - t, p = share(v[5]), g = share(v[6]);
+    if (d <= 6e5 && p && g && !(m[h]?.d <= d)) m[h] = { g, p, d };   // the reading closest to the full hour, the one before it when two are as close
   }
+  return !!f;
 }
-let bn = rd('bn.json', { d: '', c: {}, late: [] });
 async function readBinance() {
-  const y = iso(NOW - DAY), t0 = Date.parse(y + 'T00:00Z'), coins = [...tracked].filter(c => mkt[c] && !isTrad(c));
+  const y = iso(NOW - DAY), t0 = Date.parse(y + 'T00:00Z'), coins = tested(R.TESTED.cx);
   const todo = bn.d === y ? bn.late.filter(c => coins.includes(c)) : [...coins];
-  if (bn.d !== y) { if (!await ratios('BTC', y)) return; bn = { d: y, c: {}, late: [] }; }
+  if (bn.d !== y) { if (!await ratios('BTC', y)) return; Object.assign(bn, { d: y, c: {} }); }
   else if (!todo.length || NOW > t0 + 1.5 * DAY) return;   // a coin that has no file by noon was delisted
   bn.late = [];
-  const until = Date.now() + 9e4;   // a slow archive must not hold up the scan; the next run goes on with the rest
+  const until = Date.now() + 9e4;
   await Promise.all(Array.from({ length: 6 }, async () => {
     for (let c; (c = todo.shift());) {
       if (Date.now() > until) { bn.late.push(c); continue; }
@@ -355,7 +386,7 @@ for (const c of tracked) {
     hq: [n6(A.S.hq), n6(A.L.hq)],
     spot: A.S.sph ? { h: A.S.sph, q: n6(A.S.spq), v: Math.round(A.S.spq * m.px) } : null,
     lspot: A.L.sph ? { h: A.L.sph, q: n6(A.L.spq) } : null,
-    fw, r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c),
+    fw, r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), bv: traded(c) || null,
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
@@ -367,26 +398,21 @@ console.log(`wrote ${index.length} coins`);
 // Logs a signal when it first shows on a coin, then how the coin did 24 h, 3 days and 7 days later next to the middle
 // (median) one of the other coins on the list. The median, because a few coins that shoot up pull the average above most of the list.
 // score.json: { v, t, live, ev: [{ t, c, w: window, k: key from keysOf(), s: score, y: reasons, px, r24, r72, r168: [coin, middle], now: [coin, middle] }] }
-const RULES = 2;   // raise it when the signal rules change, and say below what happens to the events of the old ones
+const RULES = 3;   // raise it when the signal rules change, and say below what happens to the events of the old ones
 const AFTER = [24, 72, 168], QUIET = 24 * 36e5;
 const named = k => k.length === 1, scoreKeep = k => (named(k) ? 365 : 60) * 864e5;   // the single pieces of evidence show up far more often, so they need less history
 function scorecard() {
-  const old = rd('score.json', null), S = old || { v: RULES, live: NOW, ev: [] }, on = rd('snap/on.json', {}), changed = S.v !== RULES;
+  const old = rd('score.json', null), S = old || { v: RULES, live: NOW, ev: [] }, on = rd('snap/on.json', {});
+  const bv = Object.fromEntries(index.map(x => [x.c, x.bv])), may = (c, k) => bv[c] >= R.TESTED[k], wide = new Set(tested()), changed = S.v !== RULES && wide.size > 0;
   if (changed) {
-    // 2 (2026-12-23): evidence from open interest and funding that failed on four years of data went out, 급등, 개인 몰림 and 숏 쏠림 came in.
-    // 매집 means what it did. 고점 and 매도 우위 used to show only when the smart wallets were really selling, so each of those also goes on as that evidence
-    S.ev = S.ev.filter(e => !['flush', 'flo', 'lev', 'sq', 'fhi'].includes(e.k)).sort((a, b) => a.t - b.t);
-    const seen = {};
-    for (const e of S.ev.filter(e => e.k === 'S' || e.k === 'T')) {
-      const id = `${e.c}|${e.w}|`, { s, ...x } = e; e.y = ['sell'];
-      if (!(e.t - seen[id] <= 2 * QUIET)) S.ev.push({ ...x, k: 'sell' });
-      seen[id] = e.t; on[id + 'sell'] = Math.max(on[id + 'S'] || 0, on[id + 'T'] || 0);
-    }
+    // 3 (2026-12-23): the conditions that need no wallets look at every coin that trades enough on Binance, whether or not the two groups hold it, and at
+    // no other coin, so what they gave on other coins goes. Everything else means what it did
+    S.ev = S.ev.filter(e => e.k in R.TESTED ? may(e.c, e.k) : !'ST'.includes(e.k) || e.y.some(k => k === 'sell' || may(e.c, k)));
     S.v = RULES;
   }
-  // When nobody was watching (the first run, a day without runs, a condition that is new in the rules), a signal that is on began
-  // at an unknown time, so it is noted but not logged
-  const watched = (k, s) => old && NOW - old.t <= QUIET && !(changed && (s.past.includes(k) || ('ST'.includes(k) && !s.sold)));
+  // When nobody was watching (the first run, a day without runs, a coin that is new on the list because the rules changed, 숏 쏠림 before a coin has three
+  // days of history), a signal that is on began at an unknown time, so it is noted but not logged
+  const watched = (x, k, s) => old && NOW - old.t <= QUIET && !(changed && !R.held(x)) && !(s.past.includes('sp') && (k === 'sp' || 'ST'.includes(k)) && NOW - x.first < 4 * DAY);
 
   // a signal that stays on, or flickers, counts once: it is new only after a day without it
   let added = 0;
@@ -397,7 +423,7 @@ function scorecard() {
       const s = R.sigs(x, x[a], R.optsOf(x, a));
       for (const k of R.keysOf(s)) {
         const id = `${x.c}|${w}|${k}`;
-        if (!(on[id] >= NOW - QUIET) && watched(k, s)) { S.ev.push({ t: NOW, c: x.c, w, k, ...(named(k) && { s: 'AC'.includes(k) ? s.a : s.b }), ...('ST'.includes(k) && { y: [...s.past, ...(s.sold ? ['sell'] : [])] }), px: x.px }); added++; }
+        if (!(on[id] >= NOW - QUIET) && watched(x, k, s)) { S.ev.push({ t: NOW, c: x.c, w, k, ...(named(k) && { s: 'AC'.includes(k) ? s.a : s.b }), ...('ST'.includes(k) && { y: [...s.past, ...(s.sold ? ['sell'] : [])] }), px: x.px }); added++; }
         on[id] = NOW;
       }
     }
@@ -406,10 +432,10 @@ function scorecard() {
 
   // results
   const row = (c, t) => { let b = null, d = 3 * 36e5 + 1; for (const r of hist[c] || []) { const e = Math.abs(r[0] - t); if (e < d) { d = e; b = r; } } return b; };   // closest run, at most 3 h away
-  const big = r => r[6] + r[7] >= 1e6 || r[13] + r[14] >= 1e6, memo = {};
+  const counts = (c, r) => wide.has(c) || r[6] + r[7] >= 1e6 || r[13] + r[14] >= 1e6, memo = {};
   // the middle of the other coins: with the coin itself among them, a random pick would come out right a little less than half of the time
   const middle = (t0, t1, me) => {
-    const all = memo[`${t0}|${t1}|${isTrad(me)}`] ??= Object.keys(hist).filter(c => isTrad(c) === isTrad(me)).map(c => { const a = row(c, t0), b = row(c, t1); return a && b && big(a) && a[1] > 0 ? [c, b[1] / a[1] - 1] : null; }).filter(Boolean).sort((p, q) => p[1] - q[1]);
+    const all = memo[`${t0}|${t1}|${isTrad(me)}`] ??= Object.keys(hist).filter(c => isTrad(c) === isTrad(me)).map(c => { const a = row(c, t0), b = row(c, t1); return a && b && counts(c, a) && a[1] > 0 ? [c, b[1] / a[1] - 1] : null; }).filter(Boolean).sort((p, q) => p[1] - q[1]);
     const v = all.filter(x => x[0] !== me).map(x => x[1]);
     return v.length < 5 ? null : (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2;
   };
