@@ -9,7 +9,7 @@ permissions:
   contents: read
   actions: read
 env:
-  COLLECTED: 51552670141   # the run of wallets.yml whose files are used; they are kept for a week
+  COLLECTED: 51552670141   # the run of wallets.yml whose files are used; GitHub keeps them until 2026-12-31
 jobs:
   grade:
     runs-on: ubuntu-latest
