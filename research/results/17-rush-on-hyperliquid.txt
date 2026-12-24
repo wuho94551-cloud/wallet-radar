@@ -1,0 +1,45 @@
+# a rush on Hyperliquid, 2024-11 to 2026-11 (hl_test.mjs), then counted again (upbit_recount.py)
+645 coins, 2023-01-01 to 2026-12-01, 191.9 coins an hour
+
+== a rush on Hyperliquid, from 2024-11: 211 of 645 contracts are there, 13% of coin days have a number ==
+HL x5                     24h n=  1292 | list hit 55.3% z   3.4 mean  -0.03 t  -0.1 | peers hit 53.9% z   2.6 mean  -0.16 t  -0.4 med  +0.37 | twins hit 52.6% z   1.8 mean  -0.07 t  -0.2 | coin +0.23 up 43% | 24: 50% -0.2 (173)  25: 56% -0.0 (591)  26: 53% -0.3 (528)
+HL x5                     72h n=  1289 | list hit 53.8% z   2.0 mean  -0.60 t  -1.1 | peers hit 53.1% z   1.8 mean  -0.41 t  -0.8 med  +0.46 | twins hit 51.9% z   1.3 mean  +0.06 t   0.1 | coin +1.06 up 44% | 24: 55% +0.0 (173)  25: 49% -1.2 (591)  26: 57% +0.3 (525)
+HL x5                    168h n=  1286 | list hit 53.8% z   2.2 mean  +0.11 t   0.2 | peers hit 52.3% z   1.5 mean  +0.32 t   0.5 med  +0.50 | twins hit 50.9% z   0.5 mean  +1.23 t   1.5 | coin -0.88 up 39% | 24: 50% -1.7 (173)  25: 50% -0.8 (591)  26: 55% +2.3 (522)
+HL x5, 2025               24h n=   591 | list hit 57.9% z   3.2 mean  +0.19 t   0.3 | peers hit 55.7% z   2.6 mean  -0.00 t  -0.0 med  +0.68 | twins hit 55.0% z   2.4 mean  +0.06 t   0.1 | coin -0.36 up 39% | 25: 56% -0.0 (591)
+HL x5, 2025               72h n=   591 | list hit 51.1% z   0.4 mean  -1.36 t  -1.5 | peers hit 49.2% z  -0.3 mean  -1.17 t  -1.4 med  -0.20 | twins hit 48.7% z  -0.6 mean  -0.70 t  -0.8 | coin +1.51 up 42% | 25: 49% -1.2 (591)
+HL x5, 2025              168h n=   591 | list hit 54.3% z   1.6 mean  -0.90 t  -1.0 | peers hit 50.3% z   0.1 mean  -0.83 t  -1.1 med  +0.04 | twins hit 49.9% z  -0.0 mean  -0.05 t  -0.1 | coin -1.59 up 36% | 25: 50% -0.8 (591)
+HL x5, 2026               24h n=   528 | list hit 52.5% z   1.0 mean  -0.30 t  -0.5 | peers hit 53.2% z   1.3 mean  -0.31 t  -0.6 med  +0.32 | twins hit 51.3% z   0.5 mean  -0.26 t  -0.5 | coin +0.51 up 46% | 26: 53% -0.3 (528)
+HL x5, 2026               72h n=   525 | list hit 56.8% z   2.1 mean  +0.03 t   0.0 | peers hit 56.8% z   2.5 mean  +0.31 t   0.4 med  +1.03 | twins hit 54.9% z   2.2 mean  +0.73 t   1.3 | coin -0.11 up 42% | 26: 57% +0.3 (525)
+HL x5, 2026              168h n=   522 | list hit 55.0% z   1.7 mean  +1.66 t   1.7 | peers hit 55.4% z   2.0 mean  +2.30 t   1.9 med  +1.45 | twins hit 52.3% z   0.9 mean  +3.04 t   1.7 | coin -2.62 up 37% | 26: 55% +2.3 (522)
+HL x5, nothing else on    24h n=   683 | list hit 53.7% z   1.9 mean  +0.01 t   0.0 | peers hit 53.0% z   1.5 mean  -0.06 t  -0.2 med  +0.22 | twins hit 51.7% z   0.9 mean  +0.01 t   0.0 | coin +0.05 up 43% | 24: 45% -1.2 (91)  25: 55% +0.5 (324)  26: 53% -0.4 (268)
+HL x5, nothing else on    72h n=   681 | list hit 52.1% z   1.0 mean  -0.68 t  -1.4 | peers hit 53.5% z   1.8 mean  -0.49 t  -1.2 med  +0.44 | twins hit 52.4% z   1.3 mean  -0.33 t  -0.8 | coin +0.91 up 44% | 24: 52% -1.6 (91)  25: 52% -0.4 (324)  26: 56% -0.2 (266)
+HL x5, nothing else on   168h n=   680 | list hit 52.1% z   0.9 mean  -0.24 t  -0.4 | peers hit 51.8% z   0.9 mean  -0.12 t  -0.2 med  +0.31 | twins hit 50.6% z   0.3 mean  +0.17 t   0.3 | coin -1.17 up 38% | 24: 47% -2.5 (91)  25: 51% -0.6 (324)  26: 54% +1.2 (265)
+HL x5, not on Upbit       24h n=   622 | list hit 56.3% z   2.6 mean  +0.05 t   0.1 | peers hit 54.5% z   2.1 mean  -0.14 t  -0.2 med  +0.53 | twins hit 53.4% z   1.5 mean  +0.11 t   0.2 | coin +0.17 up 41% | 24: 53% +0.3 (101)  25: 58% +0.4 (340)  26: 49% -1.4 (181)
+HL x5, not on Upbit       72h n=   622 | list hit 53.9% z   1.7 mean  -1.64 t  -1.7 | peers hit 52.4% z   1.1 mean  -1.43 t  -1.7 med  +0.51 | twins hit 51.8% z   0.9 mean  -0.93 t  -1.1 | coin +2.17 up 43% | 24: 58% +0.1 (101)  25: 51% -1.9 (340)  26: 51% -1.3 (181)
+HL x5, not on Upbit      168h n=   621 | list hit 52.3% z   0.9 mean  -0.62 t  -0.6 | peers hit 50.1% z   0.0 mean  -0.38 t  -0.4 med  +0.03 | twins hit 49.1% z  -0.4 mean  +0.62 t   0.5 | coin -0.12 up 40% | 24: 54% +0.8 (101)  25: 51% -1.5 (340)  26: 46% +1.0 (180)
+Upbit x5, the same time   24h n=  1029 | list hit 59.6% z   5.6 mean  +0.47 t   1.3 | peers hit 59.2% z   5.6 mean  +0.49 t   1.3 med  +1.21 | twins hit 56.3% z   3.9 mean  +0.48 t   1.4 | coin -0.58 up 39% | 24: 55% -0.8 (154)  25: 61% +0.2 (411)  26: 59% +1.2 (464)
+Upbit x5, the same time   72h n=  1027 | list hit 57.8% z   4.0 mean  +1.34 t   2.8 | peers hit 56.9% z   3.9 mean  +1.47 t   3.1 med  +1.36 | twins hit 56.3% z   3.6 mean  +1.69 t   3.9 | coin -0.87 up 40% | 24: 56% +0.4 (154)  25: 56% +0.9 (411)  26: 58% +2.3 (462)
+Upbit x5, the same time  168h n=  1025 | list hit 58.0% z   4.0 mean  +1.40 t   1.9 | peers hit 55.2% z   2.8 mean  +1.88 t   2.1 med  +1.43 | twins hit 55.7% z   3.5 mean  +2.13 t   2.7 | coin -1.21 up 39% | 24: 50% -2.3 (154)  25: 53% +0.8 (411)  26: 59% +4.2 (460)
+
+== next to it, nothing is decided by these ==
+HL x3                     24h n=  2723 | list hit 53.1% z   3.0 mean  -0.07 t  -0.3 | peers hit 53.2% z   3.3 mean  -0.06 t  -0.3 med  +0.25 | twins hit 52.2% z   2.3 mean  -0.00 t  -0.0 | coin +0.54 up 46% | 24: 51% -0.5 (380)  25: 54% +0.1 (1299)  26: 53% -0.1 (1044)
+HL x3                     72h n=  2719 | list hit 52.0% z   1.7 mean  -0.47 t  -1.4 | peers hit 50.7% z   0.7 mean  -0.38 t  -1.3 med  +0.16 | twins hit 49.9% z  -0.1 mean  -0.12 t  -0.4 | coin +1.43 up 48% | 24: 46% -1.2 (380)  25: 51% -0.5 (1299)  26: 52% +0.0 (1040)
+HL x3                    168h n=  2713 | list hit 50.6% z   0.5 mean  -0.15 t  -0.4 | peers hit 49.9% z  -0.1 mean  -0.09 t  -0.2 med  -0.02 | twins hit 49.3% z  -0.7 mean  +0.25 t   0.7 | coin +0.04 up 42% | 24: 44% -1.6 (380)  25: 49% -0.6 (1299)  26: 53% +1.1 (1034)
+HL x10                    24h n=   451 | list hit 58.5% z   3.5 mean  +0.02 t   0.0 | peers hit 59.2% z   3.8 mean  +0.01 t   0.0 med  +1.12 | twins hit 57.9% z   3.3 mean  -0.01 t  -0.0 | coin -0.26 up 38% | 24: 61% -0.6 (56)  25: 58% -0.8 (198)  26: 60% +1.0 (197)
+HL x10                    72h n=   449 | list hit 57.5% z   2.9 mean  +1.04 t   1.0 | peers hit 54.1% z   1.7 mean  +1.44 t   1.4 med  +1.24 | twins hit 55.7% z   2.3 mean  +1.80 t   1.9 | coin -0.61 up 40% | 24: 59% +1.5 (56)  25: 49% -0.1 (198)  26: 58% +3.0 (195)
+HL x10                   168h n=   448 | list hit 60.0% z   3.7 mean  +1.55 t   1.4 | peers hit 55.6% z   2.2 mean  +2.02 t   1.8 med  +1.57 | twins hit 55.6% z   2.2 mean  +2.62 t   2.4 | coin -3.10 up 35% | 24: 52% -1.4 (56)  25: 54% +0.5 (198)  26: 59% +4.6 (194)
+HL x5 or Upbit x5         24h n=  1917 | list hit 57.3% z   5.8 mean  +0.15 t   0.5 | peers hit 56.5% z   5.3 mean  +0.09 t   0.3 med  +0.73 | twins hit 54.1% z   3.6 mean  +0.18 t   0.7 | coin -0.08 up 41% | 24: 53% -0.5 (276)  25: 58% +0.2 (856)  26: 56% +0.2 (785)
+HL x5 or Upbit x5         72h n=  1913 | list hit 56.1% z   4.1 mean  +0.16 t   0.4 | peers hit 55.1% z   3.7 mean  +0.31 t   0.8 med  +0.88 | twins hit 54.6% z   3.7 mean  +0.62 t   1.8 | coin +0.30 up 42% | 24: 56% +0.3 (276)  25: 52% -0.4 (856)  26: 58% +1.1 (781)
+HL x5 or Upbit x5        168h n=  1909 | list hit 55.3% z   3.5 mean  +0.52 t   1.1 | peers hit 53.7% z   2.7 mean  +0.83 t   1.5 med  +0.80 | twins hit 52.9% z   2.4 mean  +1.36 t   2.1 | coin -0.77 up 40% | 24: 51% -1.2 (276)  25: 52% -0.3 (856)  26: 57% +2.8 (777)
+1292 times on Hyperliquid, 1029 on Upbit, 1917 on either
+233 contracts found on Upbit; 2024-11-01 to 2026-12-02
+HL x5                   24h n= 1292 | twins 52.6% z 1.8 | peers 53.9% z 2.6 | twins by year 2024: 49% (173) 2025: 55% (591) 2026: 51% (528)
+HL x5                   72h n= 1289 | twins 51.9% z 1.3 | peers 53.1% z 1.8 | twins by year 2024: 54% (173) 2025: 49% (591) 2026: 55% (525)
+HL x5                  168h n= 1286 | twins 50.9% z 0.5 | peers 52.3% z 1.5 | twins by year 2024: 50% (173) 2025: 50% (591) 2026: 52% (522)
+Upbit x5                24h n= 1029 | twins 56.3% z 3.9 | peers 59.2% z 5.6 | twins by year 2024: 48% (154) 2025: 58% (411) 2026: 58% (464)
+Upbit x5                72h n= 1027 | twins 56.3% z 3.6 | peers 56.9% z 3.9 | twins by year 2024: 57% (154) 2025: 54% (411) 2026: 58% (462)
+Upbit x5               168h n= 1025 | twins 55.7% z 3.5 | peers 55.2% z 2.8 | twins by year 2024: 52% (154) 2025: 53% (411) 2026: 60% (460)
+233 contracts found on Upbit; 2024-11-01 to 2026-12-02, only while none of the three was on
+HL x5                   24h n=  683 | twins 51.7% z 0.9 | peers 53.0% z 1.5 | twins by year 2024: 43% (91) 2025: 56% (324) 2026: 49% (268)
+HL x5                   72h n=  681 | twins 52.4% z 1.3 | peers 53.5% z 1.8 | twins by year 2024: 53% (91) 2025: 51% (324) 2026: 54% (266)
+HL x5                  168h n=  680 | twins 50.6% z 0.3 | peers 51.8% z 0.9 | twins by year 2024: 48% (91) 2025: 52% (324) 2026: 50% (265)

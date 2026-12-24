@@ -1,0 +1,79 @@
+# the whole market, 2018-2026 (market_test.mjs), then counted again (market_recount.py)
+308 won markets, 708 USDT pairs, 197 on both; left out because the price is another coin's: PROS -, BEAM -, IOTX -, DIA -, NOT -, STRK -, LIT -, DATA +50766%, BNB -, BTT -100%, STRAX -86%
+
+year: middle of the measures (btc, alts, won, part), highest premium of BTC and of the middle coin, and the middle coin's next 30 days
+2017 +3.7% - 5.960 3.766 | +37.5% -Infinity% | +15.0%
+2018 +1.7% +0.8% 0.620 0.521 | +55.1% +5.5% | -14.3%
+2019 +0.1% +0.2% 0.792 0.306 | +7.0% +7.0% | -2.8%
+2020 -0.4% -0.3% 1.050 0.126 | +8.9% +9.0% | +5.6%
+2021 +3.2% +3.3% 1.283 0.329 | +18.1% +18.2% | -1.2%
+2022 +1.5% +1.6% 0.777 0.215 | +6.5% +6.7% | -13.5%
+2023 +1.4% +1.5% 1.006 0.246 | +5.8% +5.8% | -3.4%
+2024 +2.2% +2.2% 0.986 0.212 | +10.4% +10.5% | -4.5%
+2025 +1.4% +1.4% 0.758 0.247 | +8.2% +8.2% | -14.8%
+2026 +0.2% +0.2% 0.856 0.236 | +3.1% +3.0% | -5.7%
+
+== btc ==
+ 7 days, the middle coin: after 328 high days -0.2%, after 2837 others -1.8%, gap +1.6% | until 2021 +1.5% (161 days), since 2022 +1.5% (167 days) | shifts as bad 87.3%
+ 7 days, BTC            : after 328 high days +1.8%, after 2837 others +0.7%, gap +1.0% | until 2021 +0.7% (161 days), since 2022 +1.2% (167 days) | shifts as bad 82.1%
+30 days, the middle coin: after 318 high days -2.2%, after 2824 others -3.7%, gap +1.4% | until 2021 +2.2% (161 days), since 2022 -0.4% (157 days) | shifts as bad 66.3%
+30 days, BTC            : after 318 high days +2.0%, after 2824 others +4.1%, gap -2.1% | until 2021 -4.8% (161 days), since 2022 -0.1% (157 days) | shifts as bad 41.7%
+90 days, the middle coin: after 318 high days +4.8%, after 2764 others -4.9%, gap +9.7% | until 2021 +5.7% (161 days), since 2022 +10.6% (157 days) | shifts as bad 85.0%
+90 days, BTC            : after 318 high days +15.3%, after 2764 others +14.2%, gap +1.1% | until 2021 -14.2% (161 days), since 2022 +14.2% (157 days) | shifts as bad 69.5%
+spells of high days, and the middle coin / BTC in the 30 days after the first one: 2019-06-04~07-16 -6%/+45%, 2020-03-12~03-17 +43%/+43%, 2020-09-04~10-18 -18%/+2%, 2020-11-27~11-27 -2%/+53%, 2020-12-22~01-27 +16%/+30%, 2021-02-19~05-30 +18%/+3%, 2022-05-11~05-13 -3%/-0%, 2022-11-11~11-14 -6%/+0%, 2022-12-03~12-05 -18%/-1%, 2023-06-18~06-18 +13%/+13%, 2023-08-19~09-05 -3%/+3%, 2023-11-16~04-20 +16%/+17%, 2025-01-28~02-08 -28%/-16%, 2025-10-10~11-01 -5%/-7%, 2026-11-14~11-29 -/-
+14 spells, lower after 30 days: 9
+
+== alts ==
+ 7 days, the middle coin: after 327 high days -0.1%, after 2542 others -1.8%, gap +1.7% | until 2021 +1.4% (161 days), since 2022 +1.6% (166 days) | shifts as bad 90.3%
+ 7 days, BTC            : after 327 high days +1.9%, after 2542 others +0.7%, gap +1.1% | until 2021 +0.6% (161 days), since 2022 +1.3% (166 days) | shifts as bad 84.9%
+30 days, the middle coin: after 317 high days -2.2%, after 2529 others -3.4%, gap +1.2% | until 2021 +0.0% (161 days), since 2022 -0.3% (156 days) | shifts as bad 65.0%
+30 days, BTC            : after 317 high days +2.1%, after 2529 others +4.7%, gap -2.5% | until 2021 -6.9% (161 days), since 2022 -0.1% (156 days) | shifts as bad 36.8%
+90 days, the middle coin: after 317 high days +4.6%, after 2469 others -1.6%, gap +6.2% | until 2021 -7.5% (161 days), since 2022 +10.4% (156 days) | shifts as bad 78.2%
+90 days, BTC            : after 317 high days +15.1%, after 2469 others +18.1%, gap -3.0% | until 2021 -28.3% (161 days), since 2022 +14.0% (156 days) | shifts as bad 55.2%
+spells of high days, and the middle coin / BTC in the 30 days after the first one: 2019-06-04~07-16 -6%/+45%, 2020-03-12~03-17 +43%/+43%, 2020-09-04~10-18 -18%/+2%, 2020-11-27~11-27 -2%/+53%, 2020-12-22~01-27 +16%/+30%, 2021-02-19~05-30 +18%/+3%, 2022-05-11~05-13 -3%/-0%, 2022-11-11~11-13 -6%/+0%, 2022-12-03~12-05 -18%/-1%, 2023-06-18~06-18 +13%/+13%, 2023-08-19~09-04 -3%/+3%, 2023-11-16~04-20 +16%/+17%, 2025-01-28~02-08 -28%/-16%, 2025-10-10~11-01 -5%/-7%, 2026-11-14~11-29 -/-
+14 spells, lower after 30 days: 9
+
+== won ==
+ 7 days, the middle coin: after 327 high days +0.6%, after 2753 others -1.9%, gap +2.5% | until 2021 +1.3% (124 days), since 2022 +3.4% (203 days) | shifts as bad 94.5%
+ 7 days, BTC            : after 327 high days +1.2%, after 2753 others +0.8%, gap +0.4% | until 2021 -0.1% (124 days), since 2022 +0.8% (203 days) | shifts as bad 65.9%
+30 days, the middle coin: after 327 high days +1.7%, after 2730 others -4.0%, gap +5.7% | until 2021 +6.4% (124 days), since 2022 +5.9% (203 days) | shifts as bad 82.9%
+30 days, BTC            : after 327 high days +5.7%, after 2730 others +3.9%, gap +1.8% | until 2021 +3.8% (124 days), since 2022 +1.0% (203 days) | shifts as bad 69.6%
+90 days, the middle coin: after 301 high days +12.3%, after 2696 others -4.6%, gap +16.8% | until 2021 +42.4% (124 days), since 2022 -0.3% (177 days) | shifts as bad 88.8%
+90 days, BTC            : after 301 high days +24.5%, after 2696 others +14.1%, gap +10.4% | until 2021 +22.9% (124 days), since 2022 +2.2% (177 days) | shifts as bad 90.9%
+spells of high days, and the middle coin / BTC in the 30 days after the first one: 2018-12-23~12-27 -9%/-9%, 2019-04-02~04-10 -13%/+13%, 2019-05-13~06-05 +33%/+4%, 2020-01-15~01-22 +44%/+17%, 2020-02-07~02-21 -30%/-18%, 2020-07-29~08-19 +17%/+4%, 2020-11-22~12-05 +0%/+29%, 2020-12-22~01-16 +16%/+30%, 2021-02-22~02-26 +8%/-3%, 2021-04-07~04-23 +8%/+2%, 2022-04-02~04-02 -37%/-16%, 2022-08-01~08-04 -18%/-14%, 2022-11-01~11-16 -22%/-17%, 2023-01-14~02-25 +4%/+4%, 2023-06-26~07-19 -1%/-3%, 2023-10-18~11-17 +33%/+29%, 2024-03-02~03-17 +2%/+12%, 2024-11-08~12-10 +71%/+32%, 2025-07-15~07-25 -3%/+0%, 2026-01-26~02-11 -25%/-23%, 2026-08-22~10-03 +15%/+12%, 2026-10-26~10-26 -32%/-25%
+22 spells, lower after 30 days: 10
+
+== part ==
+ 7 days, the middle coin: after 315 high days +1.4%, after 2846 others -2.0%, gap +3.4% | until 2021 +3.6% (146 days), since 2022 +3.1% (169 days) | shifts as bad 98.6%
+ 7 days, BTC            : after 315 high days +1.7%, after 2846 others +0.8%, gap +1.0% | until 2021 +0.5% (146 days), since 2022 +1.3% (169 days) | shifts as bad 78.1%
+30 days, the middle coin: after 315 high days +2.4%, after 2823 others -4.2%, gap +6.6% | until 2021 +17.6% (146 days), since 2022 -3.1% (169 days) | shifts as bad 90.3%
+30 days, BTC            : after 315 high days +6.0%, after 2823 others +3.7%, gap +2.4% | until 2021 +6.5% (146 days), since 2022 -1.4% (169 days) | shifts as bad 68.3%
+90 days, the middle coin: after 309 high days +12.1%, after 2769 others -5.6%, gap +17.8% | until 2021 +44.3% (146 days), since 2022 -7.0% (163 days) | shifts as bad 90.8%
+90 days, BTC            : after 309 high days +10.8%, after 2769 others +14.8%, gap -4.0% | until 2021 -4.6% (146 days), since 2022 -4.3% (163 days) | shifts as bad 46.4%
+spells of high days, and the middle coin / BTC in the 30 days after the first one: 2019-05-18~06-01 +22%/+28%, 2020-11-24~05-13 -16%/+24%, 2021-09-04~09-08 -22%/-1%, 2023-01-28~01-28 +2%/+2%, 2023-03-31~04-12 -7%/+3%, 2023-06-24~08-04 -4%/-4%, 2023-09-23~09-26 +9%/+24%, 2023-10-15~11-11 +30%/+31%, 2024-11-15~01-16 +42%/+15%, 2026-01-24~01-30 -34%/-28%, 2026-02-14~02-27 -2%/+7%, 2026-04-25~05-02 -5%/-0%, 2026-10-24~10-29 -29%/-24%
+13 spells, lower after 30 days: 8
+  return fnb._ureduce(a, func=_nanmedian, keepdims=keepdims,
+btc    7 days coin high 328 -0.2% others 2837 -1.8% gap +1.6% until 2021 +1.5% since 2022 +1.5% shifts as bad 87.3%
+btc    7 days BTC  high 328 +1.8% others 2837 +0.7% gap +1.0% until 2021 +0.7% since 2022 +1.2% shifts as bad 82.1%
+btc   30 days coin high 318 -2.2% others 2824 -3.7% gap +1.4% until 2021 +2.2% since 2022 -0.4% shifts as bad 66.3%
+btc   30 days BTC  high 318 +2.0% others 2824 +4.1% gap -2.1% until 2021 -4.8% since 2022 -0.1% shifts as bad 41.7%
+btc   90 days coin high 318 +4.8% others 2764 -4.9% gap +9.7% until 2021 +5.7% since 2022 +10.6% shifts as bad 85.0%
+btc   90 days BTC  high 318 +15.3% others 2764 +14.2% gap +1.1% until 2021 -14.2% since 2022 +14.2% shifts as bad 69.5%
+alts   7 days coin high 327 -0.1% others 2542 -1.8% gap +1.7% until 2021 +1.4% since 2022 +1.6% shifts as bad 90.3%
+alts   7 days BTC  high 327 +1.9% others 2542 +0.7% gap +1.1% until 2021 +0.6% since 2022 +1.3% shifts as bad 84.9%
+alts  30 days coin high 317 -2.2% others 2529 -3.4% gap +1.2% until 2021 +0.0% since 2022 -0.3% shifts as bad 65.0%
+alts  30 days BTC  high 317 +2.1% others 2529 +4.7% gap -2.5% until 2021 -6.9% since 2022 -0.1% shifts as bad 36.8%
+alts  90 days coin high 317 +4.6% others 2469 -1.6% gap +6.2% until 2021 -7.5% since 2022 +10.4% shifts as bad 78.2%
+alts  90 days BTC  high 317 +15.1% others 2469 +18.1% gap -3.0% until 2021 -28.3% since 2022 +14.0% shifts as bad 55.2%
+won    7 days coin high 327 +0.6% others 2753 -1.9% gap +2.5% until 2021 +1.3% since 2022 +3.4% shifts as bad 94.5%
+won    7 days BTC  high 327 +1.2% others 2753 +0.8% gap +0.4% until 2021 -0.1% since 2022 +0.8% shifts as bad 65.9%
+won   30 days coin high 327 +1.7% others 2730 -4.0% gap +5.7% until 2021 +6.4% since 2022 +5.9% shifts as bad 82.9%
+won   30 days BTC  high 327 +5.7% others 2730 +3.9% gap +1.8% until 2021 +3.8% since 2022 +1.0% shifts as bad 69.6%
+won   90 days coin high 301 +12.3% others 2696 -4.6% gap +16.8% until 2021 +42.4% since 2022 -0.3% shifts as bad 88.8%
+won   90 days BTC  high 301 +24.5% others 2696 +14.1% gap +10.4% until 2021 +22.9% since 2022 +2.2% shifts as bad 90.9%
+part   7 days coin high 315 +1.4% others 2846 -2.0% gap +3.4% until 2021 +3.6% since 2022 +3.1% shifts as bad 98.6%
+part   7 days BTC  high 315 +1.7% others 2846 +0.8% gap +1.0% until 2021 +0.5% since 2022 +1.3% shifts as bad 78.1%
+part  30 days coin high 315 +2.4% others 2823 -4.2% gap +6.6% until 2021 +17.6% since 2022 -3.1% shifts as bad 90.3%
+part  30 days BTC  high 315 +6.0% others 2823 +3.7% gap +2.4% until 2021 +6.5% since 2022 -1.4% shifts as bad 68.3%
+part  90 days coin high 309 +12.1% others 2769 -5.6% gap +17.8% until 2021 +44.3% since 2022 -7.0% shifts as bad 90.8%
+part  90 days BTC  high 309 +10.8% others 2769 +14.8% gap -4.0% until 2021 -4.6% since 2022 -4.3% shifts as bad 46.4%
