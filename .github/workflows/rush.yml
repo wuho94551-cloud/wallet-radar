@@ -30,7 +30,9 @@ jobs:
         run: node --max-old-space-size=10000 research/backtest.mjs old.bin none
       - name: Grade 2023 to 2026
         run: node --max-old-space-size=10000 research/backtest.mjs hist.bin none
-      - name: When do the daily files come out
+      - name: Count again
         run: |
-          L='https://s3-ap-northeast-1.amazonaws.com/data.binance.vision?delimiter=/&prefix=data/futures/um/daily'
-          for p in klines/BTCUSDT/1d/BTCUSDT-1d-2026-12-2 klines/WIFUSDT/1d/WIFUSDT-1d-2026-12-2 klines/HYPEUSDT/1d/HYPEUSDT-1d-2026-12-2 metrics/BTCUSDT/BTCUSDT-metrics-2026-12-2; do curl -s "$L/$p" | grep -oE '<Key>[^<]+zip</Key><LastModified>[^<]+' | sed -E 's/<[^>]+>/ /g'; done
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/upbit_recount.py old.bin - 2020-01-01 2023-01-02 5 'yesterday x5'
+          python3 research/upbit_recount.py old.bin - 2020-01-01 2023-01-02 5 'yesterday x5' alone
+          python3 research/upbit_recount.py hist.bin - 2023-01-01 2026-12-02 5 'yesterday x5'

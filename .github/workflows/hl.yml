@@ -1,0 +1,53 @@
+# One-off research job: does a rush of trading on Hyperliquid itself tell which coins fall behind afterwards?
+# Runs only when its files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
+name: hl
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/hl_*', '.github/workflows/hl.yml']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      matrix: { part: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: hl
+        with: { path: 'hl-${{ matrix.part }}.json.gz', key: "hl-${{ matrix.part }}-${{ hashFiles('research/hl_fetch.mjs') }}" }
+      - name: Download
+        if: steps.hl.outputs.cache-hit != 'true'
+        run: node research/hl_fetch.mjs hl-${{ matrix.part }}.json.gz ${{ matrix.part }}/4
+  grade:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { UPBIT: 'up-0.bin,up-1.bin,up-2.bin', HLV: 'hl-0.json.gz,hl-1.json.gz,hl-2.json.gz,hl-3.json.gz', ALSO: ./upbit_test.mjs, UP: none, THEN: ./hl_test.mjs }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: "hist200-${{ hashFiles('research/fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: "upbit-0-${{ hashFiles('research/upbit_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: "upbit-1-${{ hashFiles('research/upbit_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: "upbit-2-${{ hashFiles('research/upbit_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hl-0.json.gz, key: "hl-0-${{ hashFiles('research/hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hl-1.json.gz, key: "hl-1-${{ hashFiles('research/hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hl-2.json.gz, key: "hl-2-${{ hashFiles('research/hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hl-3.json.gz, key: "hl-3-${{ hashFiles('research/hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Grade
+        run: node --max-old-space-size=10000 research/backtest.mjs hist.bin none
+      - name: Count again
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/upbit_recount.py hist.bin up-0.bin,up-1.bin,up-2.bin 2024-11-01 2026-12-02 5 'HL x5;Upbit x5' 2>&1 | grep -v Warning
+          python3 research/upbit_recount.py hist.bin up-0.bin,up-1.bin,up-2.bin 2024-11-01 2026-12-02 5 'HL x5' alone 2>&1 | grep -v Warning
