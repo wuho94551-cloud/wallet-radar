@@ -1,0 +1,16 @@
+# One-off research job: tests whether Upbit's share of trading and the kimchi premium tell which coins fall behind afterwards.
+# Runs only when its files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
+name: upbit
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/upbit_*']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node research/upbit_probe.mjs
