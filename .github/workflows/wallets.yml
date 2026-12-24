@@ -1,0 +1,41 @@
+# One-off research job: collects a year of daily positions of Hyperliquid wallets, to test whether following a group of them would have worked.
+# Runs only when its own files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
+name: wallets
+on:
+  push:
+    branches: [backtest]
+    paths: [research/wallets_fetch.mjs, .github/workflows/wallets.yml]
+permissions:
+  contents: read
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node research/wallets_fetch.mjs pick cand.json
+      - uses: actions/upload-artifact@v4
+        with: { name: cand, path: cand.json, retention-days: 7 }
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: node research/wallets_fetch.mjs prices prices.json.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: prices, path: prices.json.gz, retention-days: 7 }
+  positions:
+    needs: pick
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: cand }
+      - run: node research/wallets_fetch.mjs positions cand.json ${{ matrix.shard }} 8 pos-${{ matrix.shard }}.jsonl.gz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'pos-${{ matrix.shard }}', path: 'pos-*.jsonl.gz', retention-days: 7 }

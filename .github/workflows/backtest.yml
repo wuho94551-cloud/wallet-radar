@@ -1,9 +1,10 @@
 # One-off research job: grades the signal rules on Binance's public price and open interest history.
-# Runs only when the `backtest` branch is pushed. It has no schedule and writes nothing to the repository.
+# Runs only when its files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
 name: backtest
 on:
   push:
     branches: [backtest]
+    paths: ['research/fetch.mjs', 'research/backtest.mjs', 'research/recount*.py']
 permissions:
   contents: read
 jobs:
