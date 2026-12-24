@@ -4,13 +4,43 @@ name: upbit
 on:
   push:
     branches: [backtest]
-    paths: ['research/upbit_*']
+    paths: ['research/upbit_*', '.github/workflows/upbit.yml']
 permissions:
   contents: read
 jobs:
-  probe:
+  fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 60
+    strategy:
+      matrix: { part: [0, 1, 2] }
     steps:
       - uses: actions/checkout@v4
-      - run: node research/upbit_probe.mjs
+      - uses: actions/cache/restore@v4
+        id: up
+        with: { path: 'up-${{ matrix.part }}.bin', key: "upbit-${{ matrix.part }}-${{ hashFiles('research/upbit_fetch.mjs') }}", lookup-only: true }
+      - uses: actions/cache/restore@v4
+        if: steps.up.outputs.cache-hit != 'true'
+        with: { path: hist.bin, key: "hist200-${{ hashFiles('research/fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Download
+        if: steps.up.outputs.cache-hit != 'true'
+        run: node research/upbit_fetch.mjs hist.bin up-${{ matrix.part }}.bin ${{ matrix.part }}/3
+      - uses: actions/cache/save@v4
+        if: steps.up.outputs.cache-hit != 'true'
+        with: { path: 'up-${{ matrix.part }}.bin', key: "upbit-${{ matrix.part }}-${{ hashFiles('research/upbit_fetch.mjs') }}" }
+  grade:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { UPBIT: 'up-0.bin,up-1.bin,up-2.bin', ALSO: ./upbit_test.mjs, UP: 'check,pick' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: "hist200-${{ hashFiles('research/fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: "upbit-0-${{ hashFiles('research/upbit_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: "upbit-1-${{ hashFiles('research/upbit_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: "upbit-2-${{ hashFiles('research/upbit_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Grade
+        run: node --max-old-space-size=10000 research/backtest.mjs hist.bin none

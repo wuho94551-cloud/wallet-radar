@@ -93,12 +93,13 @@ const FX = {
 
 // The rules of index.html, run the way the site runs them. Binance's daily file with the long/short ratios comes out around 07:30 UTC the next day,
 // so from 08:00 on the site knows yesterday, and before that the day before. All of these say the coin will fall behind the others.
-function events(all) {   // all: every condition on every coin, whatever it traded
+function events(all, each) {   // all: every condition on every coin, whatever it traded; each: called with what the rules say about every coin at every hour
   const { sigs, keysOf, crowdShift } = RULES;
   const d0 = (24 - (T0 / H) % 24) % 24, shift = syms.map((_, s) => { const at = t => { const i = Math.round((t - T0) / H), g = D.gl[s][i], p = D.tp[s][i]; return g > 0 && p > 0 ? { g, p } : null; }, out = []; for (let a = d0; a + 24 <= N; a += 24) out.push(crowdShift(at, Array.from({ length: 24 }, (_, k) => T0 + (a + k) * H))); return out; });
   const last = {}, ev = {}, see = (k, s, i) => { const L = last[k] ??= new Int32Array(syms.length).fill(-1e6); if (i - L[s] > 24) (ev[k] ??= []).push([s, i]); L[s] = i; };
   for (let i = I0; i < N; i++) { const day = Math.floor((i - d0 - 8) / 24) - 1; for (const s of list[i]) {
     const oi = D.oi[s][i], fa = D.fund[s][i], f3 = FX.fund3d(s, i), q = sigs({ c: syms[s], px: D.px[s][i], p24: D.px[s][i - 24], oi: oi > 0 ? oi : 0, f: fa === fa ? fa / 8760 : 1.25e-5 }, null, { r90: r90(s, i), d3: f3 === f3 ? { px: D.px[s][i - 72], f: f3 } : null, cx: shift[s][day], bv: all ? Infinity : daily[mon[i]].get(s) }), w = q.high ? 'high' : 'below';
+    each?.(s, i, q);
     for (const k of keysOf(q)) { see(k, s, i); if (k.length > 1) see(k + ' ' + w, s, i); } if (q.b >= 2) see('any', s, i); if (q.b >= 4) { see('two', s, i); see('two ' + w, s, i); }
   } }
   return ev;
@@ -286,3 +287,6 @@ if (PARTS.includes('live')) {
   console.log('\n== crowd in, top traders out, read a day late from the daily files =='); show('any hour of yesterday', late(any)); show('end of yesterday', late((s, i) => on.cx[s][i - 8]));
   show('q1 near the high too', collect((s, i) => Math.abs(f.r24(s, i)) <= .02 && f.doi24(s, i) >= .1)); show('q7 near the high too', collect((s, i) => Math.abs(f.r168(s, i)) <= .05 && f.doi168(s, i) >= .2));
 }
+
+/* Questions on other data live in files of their own and get the same yardsticks: ALSO=./upbit_test.mjs */
+if (process.env.ALSO) await (await import(new URL(process.env.ALSO, import.meta.url))).default({ T0, N, H, HZ, syms, D, uni, list, mon, mStart, fill, grade, row, collect, events, FX, median, mean, ratio, ret, twins, peers, split, SPLIT, I0, year, P });
