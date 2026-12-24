@@ -1,0 +1,65 @@
+coins with $2M a day: 37 49 46 37 44 56 45 42 53 66 60 46 (first of each month), stocks and FX: 11 22 29 32 32 39 48 50 54 54 62 67
+2741 wallets, 177 market makers, 58738 wallet and coin pairs; coins without a price: PAXG 10436, io:ANTH 3228, hyna:BTC 2341, vntl:ANTHROPIC 2074, hyna:HYPE 2001, hyna:ETH 1957, vntl:OPENAI 1800, vntl:SPACEX 1726
+
+wallets in each group, by month (in brackets: held a perp in the month before)
+  site     265(178) 266(171) 261(179) 261(162) 258(156) 267(157) 264(146) 262(149) 267(151) 273(153) 270(154) 262(158)
+  active   300 300 300 300 300 300 300 300 300 300 300 300
+  perp     188 208 213 214 217 220 238 255 289 300 274 281
+  q90      198 174 174 165 156 156 169 192 230 298 254 212
+  steady   152 77 60 53 63 96 86 77 65 134 71 53
+  loser    276(193) 276(205) 275(198) 274(205) 273(206) 271(205) 273(227) 273(214) 271(211) 269(215) 269(216) 281(238)
+  loserA   268 257 255 251 253 259 286 287 264 286 288 300
+  loser90  290 196 166 141 150 153 179 190 191 217 210 300
+  coin     50 coins 39 coins 37 coins 43 coins 39 coins 44 coins 57 coins 60 coins 65 coins 71 coins 72 coins 78 coins
+  coinL    47 coins 37 coins 31 coins 36 coins 32 coins 43 coins 47 coins 58 coins 61 coins 66 coins 68 coins 70 coins
+
+what the present groups held on the last day, $M long / short
+  site     BTC 75.1/215.0  ETH 39.5/171.2  SOL 4.2/27.3  HYPE 193.7/75.7  PUMP 4.5/2.3  ZEC 3.0/8.4
+  loser    BTC 132.4/51.7  ETH 123.2/23.3  SOL 53.2/5.5  HYPE 92.6/23.9  PUMP 0.7/0.0  ZEC 6.3/11.7
+
+=== January to June: every way of reading the groups, 3 days later (rank correlation; z against 0 from coin shuffles) ===
+strongest of 76 that chance gives: |z| 2.42 half of the time, 3.37 in 5% of the shuffles
+  site     money1 +0.007 z+0.4 | money3 -0.003 z-0.1 | money7 +0.001 z+0.0 | heads1 +0.001 z+0.0 | heads3 +0.018 z+0.8 | heads7 +0.030 z+1.2 | side +0.010 z+0.3 n=5896
+  active   money1 +0.015 z+0.8 | money3 -0.003 z-0.1 | money7 +0.008 z+0.3 | heads1 +0.001 z+0.0 | heads3 +0.019 z+0.9 | heads7 +0.041 z+1.8 | side +0.009 z+0.3 n=6275
+  perp     money1 +0.002 z+0.1 | money3 +0.004 z+0.2 | money7 +0.002 z+0.1 | heads1 -0.002 z-0.1 | heads3 +0.011 z+0.5 | heads7 +0.025 z+1.0 | side +0.003 z+0.1 n=5996
+  q90      money1 +0.017 z+0.8 | money3 -0.005 z-0.2 | money7 -0.003 z-0.1 | heads1 +0.010 z+0.5 | heads3 -0.002 z-0.1 | heads7 +0.004 z+0.1 | side +0.009 z+0.3 n=5535
+  steady   money1 -0.010 z-0.4 | money3 -0.037 z-1.3 | money7 -0.021 z-0.7 | heads1 -0.019 z-0.8 | heads3 -0.025 z-0.9 | heads7 -0.002 z-0.1 | side +0.002 z+0.1 n=3666
+  loser    money1 +0.001 z+0.1 | money3 +0.005 z+0.2 | money7 -0.012 z-0.4 | heads1 +0.001 z+0.0 | heads3 +0.001 z+0.0 | heads7 -0.018 z-0.7 | side -0.000 z-0.0 n=4264
+  loserA   money1 -0.000 z-0.0 | money3 +0.001 z+0.0 | money7 -0.019 z-0.7 | heads1 -0.009 z-0.4 | heads3 -0.006 z-0.2 | heads7 -0.011 z-0.4 | side +0.005 z+0.1 n=4509
+  loser90  money1 +0.028 z+1.3 | money3 +0.031 z+1.2 | money7 -0.005 z-0.2 | heads1 +0.008 z+0.4 | heads3 +0.014 z+0.6 | heads7 +0.017 z+0.7 | side -0.015 z-0.4 n=4658
+  coin     money1 +0.008 z+0.4 | money3 +0.012 z+0.4 | money7 -0.006 z-0.2 | heads1 +0.016 z+0.7 | heads3 +0.020 z+0.7 | heads7 -0.002 z-0.1 | side +0.035 z+1.0 n=4477
+  coinL    money1 +0.025 z+1.0 | money3 +0.028 z+0.9 | money7 +0.010 z+0.3 | heads1 +0.021 z+0.8 | heads3 +0.001 z+0.0 | heads7 +0.012 z+0.4 | side -0.013 z-0.3 n=3735
+  mix      money1 +0.007 z+0.3 | money3 -0.009 z-0.3 | money7 +0.003 z+0.1 | heads1 +0.007 z+0.3 | heads3 +0.011 z+0.4 | heads7 +0.025 z+0.9 n=4211
+go on: active heads 7d (+0.041, z +1.8), loser90 money 1d (+0.028, z +1.3), steady money 3d (-0.037, z -1.3)
+
+=== The signals as the site gives them, right how often (a coin flip gets 50%) ===
+ site 1d 사는 신호 (오르면 맞음), 3d later:  245 times: against all 52.2% (z +0.7, middle +0.2%), against similar 52.7% (z +0.7, middle +0.3%)
+      1d later:  245 times: against all 49.8% (z -0.1, middle +0.0%), against similar 49.4% (z -0.2, middle -0.0%)
+      7d later:  245 times: against all 51.8% (z +0.5, middle +0.4%), against similar 53.1% (z +0.9, middle +0.5%)
+      Jan-Jun  105 times: against all 53.3% (z +0.7, middle +0.0%), against similar 57.1% (z +1.4, middle +0.8%)
+      Jul-Dec  139 times: against all 51.1% (z +0.2, middle +0.4%), against similar 48.9% (z -0.2, middle -0.2%)
+ site 1d 파는 신호 (내리면 맞음), 3d later:  432 times: against all 48.8% (z -0.4, middle -0.0%), against similar 50.7% (z +0.3, middle +0.1%)
+      1d later:  432 times: against all 51.2% (z +0.5, middle +0.1%), against similar 52.5% (z +1.0, middle +0.2%)
+      7d later:  431 times: against all 45.5% (z -1.7, middle -0.5%), against similar 46.9% (z -1.3, middle -0.5%)
+      Jan-Jun  207 times: against all 46.4% (z -1.0, middle -0.1%), against similar 48.8% (z -0.3, middle -0.2%)
+      Jul-Dec  225 times: against all 51.1% (z +0.3, middle +0.1%), against similar 52.4% (z +0.7, middle +0.3%)
+ site 1d 약한 순매수 (오르면 맞음), 3d later:  769 times: against all 51.8% (z +1.0, middle +0.1%), against similar 51.9% (z +1.0, middle +0.1%)
+ site 1d 약한 순매도 (내리면 맞음), 3d later:  551 times: against all 47.9% (z -1.0, middle -0.0%), against similar 51.7% (z +0.8, middle +0.2%)
+ site 7d 사는 신호 (오르면 맞음), 7d later:  253 times: against all 57.7% (z +2.4, middle +1.1%), against similar 57.7% (z +2.5, middle +1.2%)
+      1d later:  253 times: against all 51.0% (z +0.3, middle +0.1%), against similar 49.0% (z -0.3, middle -0.0%)
+      3d later:  253 times: against all 55.3% (z +1.7, middle +0.5%), against similar 57.3% (z +2.3, middle +0.4%)
+      Jan-Jun  117 times: against all 56.4% (z +1.4, middle +1.0%), against similar 56.4% (z +1.4, middle +0.9%)
+      Jul-Dec  134 times: against all 59.0% (z +1.8, middle +1.3%), against similar 59.0% (z +1.9, middle +1.5%)
+ site 7d 파는 신호 (내리면 맞음), 7d later:  454 times: against all 50.4% (z +0.2, middle +0.0%), against similar 50.0% (z +0.0, middle +0.0%)
+      1d later:  456 times: against all 48.9% (z -0.5, middle +0.0%), against similar 50.4% (z +0.2, middle +0.0%)
+      3d later:  455 times: against all 47.7% (z -1.0, middle -0.1%), against similar 48.6% (z -0.6, middle -0.2%)
+      Jan-Jun  231 times: against all 49.8% (z -0.1, middle -0.0%), against similar 48.1% (z -0.6, middle -0.2%)
+      Jul-Dec  222 times: against all 51.4% (z +0.3, middle +0.1%), against similar 52.3% (z +0.6, middle +0.2%)
+ site 7d 약한 순매수 (오르면 맞음), 7d later:  635 times: against all 52.8% (z +1.4, middle +0.2%), against similar 51.8% (z +0.9, middle +0.2%)
+ site 7d 약한 순매도 (내리면 맞음), 7d later:  430 times: against all 44.0% (z -2.4, middle -0.7%), against similar 45.6% (z -1.8, middle -0.5%)
+ loser 1d 사는 신호 (내리면 맞음), 3d later:  232 times: against all 47.4% (z -0.8, middle -0.2%), against similar 48.3% (z -0.5, middle -0.2%)
+ loser 1d 파는 신호 (오르면 맞음), 3d later:  309 times: against all 54.7% (z +1.6, middle +0.4%), against similar 52.8% (z +1.0, middle +0.3%)
+ loser 7d 사는 신호 (내리면 맞음), 7d later:  219 times: against all 45.7% (z -1.3, middle -0.3%), against similar 44.3% (z -1.5, middle -0.6%)
+ loser 7d 파는 신호 (오르면 맞음), 7d later:  320 times: against all 54.1% (z +1.5, middle +0.8%), against similar 55.6% (z +2.0, middle +0.9%)
+ site/loser 손실 롱·수익 숏 (내리면 맞음), 3d later:  239 times: against all 46.4% (z -1.1, middle -0.2%), against similar 49.0% (z -0.3, middle -0.1%)
+ site/loser 손실 숏·수익 롱 (오르면 맞음), 3d later:   86 times: against all 51.2% (z +0.2, middle +0.2%), against similar 46.5% (z -0.6, middle -0.2%)

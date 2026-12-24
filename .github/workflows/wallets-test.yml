@@ -21,7 +21,7 @@ jobs:
       - run: ls -la got
       - name: Grade
         run: node --max-old-space-size=12000 research/wallets_test.mjs got/prices.json.gz got/pos-*.jsonl.gz
-        env: { NUMBERS: numbers.json, CONFIRM: '0' }   # 1 only after the ways that go on are written down in research/README.md
+        env: { NUMBERS: numbers.json, CONFIRM: '1' }   # 1 since the three ways that go on are written down in research/README.md
       - name: Count again
         run: |
           python3 -m pip install -q --break-system-packages numpy
