@@ -1,0 +1,18 @@
+=== The weekly buying on stocks and FX, and by where the price stands ===
+ stocks and FX, 7d 사는 신호 (오르면 맞음), 7d later:  277 times: against all 53.1% (z +0.9, middle +0.4%), against similar 51.3% (z +0.4, middle +0.2%)
+ stocks and FX, 7d 파는 신호 (내리면 맞음), 7d later:  430 times: against all 51.9% (z +0.7, middle +0.2%), against similar 53.5% (z +1.1, middle +0.5%)
+ stocks and FX, 1d 사는 신호 (오르면 맞음), 3d later:  266 times: against all 56.0% (z +2.0, middle +0.3%), against similar 53.8% (z +1.2, middle +0.2%)
+ stocks and FX, 1d 파는 신호 (내리면 맞음), 3d later:  432 times: against all 50.0% (z +0.0, middle +0.0%), against similar 50.9% (z +0.4, middle +0.0%)
+ upper third of the 90-day range, 1d later:   51 times: against all 54.9% (z +0.7, middle +0.2%), against similar 41.2% (z -1.2, middle -0.3%)
+ upper third of the 90-day range, 3d later:   51 times: against all 60.8% (z +1.5, middle +0.6%), against similar 62.7% (z +1.6, middle +1.0%)
+ upper third of the 90-day range, 7d later:   51 times: against all 60.8% (z +1.3, middle +1.3%), against similar 56.9% (z +1.0, middle +0.6%)
+ below it, 1d later:  199 times: against all 50.3% (z +0.1, middle +0.1%), against similar 50.8% (z +0.2, middle +0.0%)
+ below it, 3d later:  199 times: against all 54.3% (z +1.2, middle +0.5%), against similar 55.8% (z +1.6, middle +0.4%)
+ below it, 7d later:  199 times: against all 57.8% (z +2.2, middle +1.3%), against similar 58.8% (z +2.5, middle +1.4%)
+ lowest third, 1d later:  122 times: against all 50.0% (z +0.0, middle +0.0%), against similar 53.3% (z +0.7, middle +0.1%)
+ lowest third, 3d later:  122 times: against all 53.3% (z +0.7, middle +0.3%), against similar 54.1% (z +0.9, middle +0.4%)
+ lowest third, 7d later:  122 times: against all 62.3% (z +2.7, middle +1.8%), against similar 59.8% (z +2.2, middle +1.6%)
+ upper third against the rest: 56.9% (51) and 58.8% (199), z -0.2: one signal
+ any coin on any day: 1d later up 45.5%, middle -0.3%; 3d later up 42.4%, middle -1.1%; 7d later up 39.1%, middle -2.5%
+ any stock or FX market on any day: 1d later up 50.8%, middle +0.0%; 3d later up 48.7%, middle -0.1%; 7d later up 47.4%, middle -0.3%
+ signals a week: 5.1; days with one on: 47%
