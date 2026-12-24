@@ -1,0 +1,36 @@
+# One-off research job: does a coin fall behind after its trading has suddenly grown fivefold? Tried on 2020 to 2022, years no other test has touched.
+# Runs only when its files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
+name: rush
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/rush_*', '.github/workflows/rush.yml']
+permissions:
+  contents: read
+jobs:
+  rush:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { ALSO: ./rush_test.mjs }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        id: old
+        with: { path: old.bin, key: "hist2020-${{ hashFiles('research/fetch.mjs') }}" }
+      - name: Download 2020 to 2022
+        if: steps.old.outputs.cache-hit != 'true'
+        run: node research/fetch.mjs old.bin
+        env: { FROM: 2020-01, TO: 2022-12, TOP: 200 }
+      - uses: actions/cache/save@v4
+        if: steps.old.outputs.cache-hit != 'true'
+        with: { path: old.bin, key: "hist2020-${{ hashFiles('research/fetch.mjs') }}" }
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: "hist200-${{ hashFiles('research/fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Grade 2020 to 2022
+        run: node --max-old-space-size=10000 research/backtest.mjs old.bin none
+      - name: Grade 2023 to 2026
+        run: node --max-old-space-size=10000 research/backtest.mjs hist.bin none
+      - name: When do the daily files come out
+        run: |
+          L='https://s3-ap-northeast-1.amazonaws.com/data.binance.vision?delimiter=/&prefix=data/futures/um/daily'
+          for p in klines/BTCUSDT/1d/BTCUSDT-1d-2026-12-2 klines/WIFUSDT/1d/WIFUSDT-1d-2026-12-2 klines/HYPEUSDT/1d/HYPEUSDT-1d-2026-12-2 metrics/BTCUSDT/BTCUSDT-metrics-2026-12-2; do curl -s "$L/$p" | grep -oE '<Key>[^<]+zip</Key><LastModified>[^<]+' | sed -E 's/<[^>]+>/ /g'; done
