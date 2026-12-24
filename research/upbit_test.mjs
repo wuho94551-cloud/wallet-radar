@@ -109,6 +109,14 @@ export default function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade, row,
     for (const [k, f] of [['Binance x5, on Upbit', (s, i) => here(s, i) && R[s][i] >= 5], ['Binance x5, not there', (s, i) => away(s, i) && R[s][i] >= 5], ['both x5', (s, i) => X5(s, i) && R[s][i] >= 5], ['only Upbit x5', (s, i) => X5(s, i) && R[s][i] < 5], ['only Binance x5', (s, i) => here(s, i) && R[s][i] >= 5 && !X5(s, i)]]) {
       console.log(`\n== control: ${k} ==`); const e = collect(f); show(`before ${SPLIT}`, -1, e.filter(x => x[1] < split), split); show(`since ${SPLIT}`, -1, e.filter(x => x[1] >= split), N); }
   }
+  if (PARTS.includes('site')) {   // nothing is picked here: does the rush look the same with what the collector can ask for, whole days in one call instead of 744 hours?
+    const today = Int32Array.from({ length: N }, (_, i) => Math.floor((T0 + i * H - D0) / DAY)), base = m => { const c = new Float64Array(ND + 1); for (let d = 0; d < ND; d++) c[d + 1] = c[d] + m.day[d]; const f = Math.round((m.first - D0) / DAY); return i => { const b = today[i] - 1, a = b - 30; return a < 0 || a < f + 1 ? NaN : (c[b] - c[a]) / 30; }; };   // 30 whole days that ended before yesterday
+    const B = {}; for (const j of S) B[j] = base(of[j].m);
+    const live = (s, i) => { if (!F[s] || !(F[s].u[i] >= 5e6)) return false; const b = B[s](i); return b > 0 && F[s].u[i] * won[i] >= 5 * b; }, a = collect(C['Upbit x5'][2]), b = collect(live), near = (e, L) => L.some(([s, i]) => s === e[0] && Math.abs(i - e[1]) <= 24);
+    console.log(`\n== the rush as the site can see it: ${a.length} times by the hours, ${b.length} times by whole days; ${pc(a.filter(e => near(e, b)).length / a.length)} of the first within a day of one of the second, ${pc(b.filter(e => near(e, a)).length / b.length)} the other way round ==`);
+    show('by the hours', -1, a, N); show('by whole days', -1, b, N); show('whole days, until 2024', -1, b.filter(e => e[1] < split), split); show('whole days, since 2025', -1, b.filter(e => e[1] >= split), N);
+    console.log('\n== how long after a listing on Upbit does it last? Bought (or shorted) so many hours after the first trade =='); for (const h of [1, 2, 3, 4, 6, 9, 12, 18, 24, 36, 48]) show(`listed ${h} h ago`, -1, collect(born(h)), N);
+  }
   if (PARTS.includes('new')) {   // rule 4, and how it looks near the top of the 90-day range
     const kn = site(), k90 = (s, i) => { let hi = 0, lo = Infinity; for (let q = Math.max(0, i - 2159); q <= i; q++) { if (D.hi[s][q] > hi) hi = D.hi[s][q]; if (D.lo[s][q] < lo) lo = D.lo[s][q]; } return (D.px[s][i] - lo) / (hi - lo) >= 2 / 3; };
     for (const k of NAMES) { const e = collect(C[k][2]), f = (n, g) => show(`${k}: ${n}`, C[k][1], e.filter(g), N); console.log(`\n== ${k}, all years ==`); show(k, C[k][1], e, N); f('none of the three on', ([s, i]) => !kn[s][i]); f('one of them on', ([s, i]) => kn[s][i]); f('upper third', ([s, i]) => k90(s, i)); f('below', ([s, i]) => !k90(s, i)); }
