@@ -1,5 +1,5 @@
 // Grades the signal rules of index.html on past data, the same way the live scorecard does.
-// node research/backtest.mjs <hist.bin> [parts]      parts: rules, factors, states, grid, ideas, more, odd (default: all), confirm, live, wide (only when named)
+// node research/backtest.mjs <hist.bin> [parts]      parts: rules, factors, states, grid, ideas, more, odd (default: all), confirm, live, wide, cost (only when named)
 //
 // Only the evidence that needs no wallets can be graded: price against open interest, funding, and Binance's long/short ratios.
 // A signal counts when it is new (not on for 24 h), and is right when the coin then does better or worse than the median coin
@@ -111,6 +111,20 @@ if (PARTS.includes('rules')) {
   const G = Object.fromEntries(K.filter(k => ev[k]).map(k => [k, HZ.map(h => grade(ev[k], -1, h))])), put = (name, f) => console.log(name + ' ' + JSON.stringify(Object.fromEntries(Object.entries(G).map(([k, g]) => [k, [...g.map(x => +(f(x) * 100).toFixed(1)), ev[k].length]]))));
   put('PAST', x => x.all.hit); put('DOWN', x => 1 - x.up);   // DOWN: how often the price itself was no higher than at the signal
   console.log('any coin, any hour, no higher later: ' + HZ.map(h => { let n = 0, d = 0; for (let i = I0; i + h < N; i++) for (const s of list[i]) { n++; if (!(ret(s, i, h) > 0)) d++; } return (d / n * 100).toFixed(1) + '%'; }).join(' '));
+}
+
+// What a short on these coins paid (-) or got (+) in funding after the signal, and what is left of the average lead over the other coins.
+// Nothing is picked here: it is the price of acting on rules that are already on the page
+if (PARTS.includes('cost')) {
+  const sum = D.fund.map(f => { const o = new Float64Array(N + 1); for (let i = 0; i < N; i++) o[i + 1] = o[i] + (f[i] === f[i] ? f[i] / 8760 : 0); return o; }), got = (s, i, h) => sum[s][i + h + 1] - sum[s][i + 1];
+  const ev = events(), q = (v, p) => { const a = Float64Array.from(v).sort(); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
+  console.log('\n== what the funding does to it: a short held for so long, in % of the position ==');
+  for (const k of ['up', 'cx', 'sp', 'two', 'two high', 'two below']) for (const h of HZ) {
+    const e = ev[k].filter(([, i]) => i + h < N && cnt[i] >= 6), f = e.map(([s, i]) => got(s, i, h)), lead = e.map(([s, i]) => avgOf(s, i, h) - ret(s, i, h));
+    const other = e.map(([s, i]) => (list[i].reduce((a, x) => a + got(x, i, h), 0) - got(s, i, h)) / (cnt[i] - 1)), net = lead.map((v, j) => v + f[j]), both = net.map((v, j) => v - other[j]), alone = e.map(([s, i], j) => f[j] - ret(s, i, h)), at = e.map(x => x[1]);
+    const t = v => { const r = test(v, v, at, h); return `${P(mean(v), 2)} (t ${r.t.toFixed(1)})`; };
+    console.log(`${k.padEnd(10)} ${String(h).padStart(3)}h n=${String(e.length).padStart(5)} | funding average ${P(mean(f), 2)}, middle ${P(q(f, .5), 2)}, worst tenth ${P(q(f, .1), 2)}, pays more than 0.3% in ${(f.filter(v => v < -.003).length / f.length * 100).toFixed(0)}% | lead over the others ${t(lead)}, after funding ${t(net)}, with the others' funding too ${t(both)} | short alone after funding ${t(alone)}`);
+  }
 }
 
 /* The rules on coins they were never picked or tried on: places 81 to 200 by the volume of the month before (hist.bin made with TOP=200). Written before
