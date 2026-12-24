@@ -1,0 +1,24 @@
+# One-off research job: is the whole market near a top when coins cost more in Korea or Koreans trade a lot?
+# Runs only when its files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
+name: market
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/market_*', '.github/workflows/market.yml']
+permissions:
+  contents: read
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: days
+        with: { path: market.json.gz, key: "market-${{ hashFiles('research/market_fetch.mjs') }}" }
+      - name: Download
+        if: steps.days.outputs.cache-hit != 'true'
+        run: node --max-old-space-size=6000 research/market_fetch.mjs market.json.gz
+      - name: Grade
+        run: node --max-old-space-size=6000 research/market_test.mjs market.json.gz
+        env: { SHOW: check }   # the data first; the results only once the data looks right
