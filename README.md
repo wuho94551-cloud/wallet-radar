@@ -14,4 +14,4 @@
 - **지갑 조회**: 총 자산, 포지션(레버리지·진입가·청산가·PnL·펀딩), 손익 추이, 자산 구성
 - **워치리스트 · 알림**: 저장한 지갑의 신규 진입, 방향 전환, 증액·감액, 청산가 근접, 손익 급변 감지
 
-API 키가 필요 없고, 모든 데이터는 브라우저에서 공개 API(Hyperliquid, Binance, Blockscout, Ethplorer, CoinGecko)로 직접 불러옵니다. 워치리스트와 신호 기록은 각자의 브라우저에만 저장됩니다.
+API 키가 필요 없고, 모든 데이터는 브라우저에서 공개 API(Hyperliquid, Binance, Blockscout, Ethplorer, CoinGecko, DefiLlama, GeckoTerminal, PublicNode)로 직접 불러옵니다. 워치리스트와 신호 기록은 각자의 브라우저에만 저장됩니다.

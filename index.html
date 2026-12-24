@@ -239,7 +239,6 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 {
 const HL='https://api.hyperliquid.xyz/info';
 const LB='https://stats-data.hyperliquid.xyz/Mainnet/leaderboard';
-const CHAINS=[{h:'eth.blockscout.com',name:'Ethereum',nat:'ETH'},{h:'base.blockscout.com',name:'Base',nat:'ETH'},{h:'arbitrum.blockscout.com',name:'Arbitrum',nat:'ETH'},{h:'explorer.optimism.io',name:'Optimism',nat:'ETH'},{h:'polygon.blockscout.com',name:'Polygon',nat:'POL'}];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isAddr=a=>/^0x[0-9a-fA-F]{40}$/.test(a);
@@ -312,23 +311,47 @@ async function leaderboard(){
 }
 const lbFind=a=>lbCache?lbCache.find(x=>x.addr===a.toLowerCase()):null;
 
-/* ---------- EVM via Blockscout ---------- */
+/* ---------- tokens on Ethereum, Base, Arbitrum, Optimism, Polygon ---------- */
+/* Blockscout lists what an address holds. Base wants a paid key there, so Base is read from the chain itself: every coin CoinGecko lists on it,
+   in a few calls. The other chains are read that way too when Blockscout fails or takes longer than 4 seconds */
 async function evm(addr){
-  const out=[];
-  const add=(c,it)=>{const t=it.token,rate=+t.exchange_rate;if(!rate)return;const amt=+it.value/10**(+t.decimals||18),v=amt*rate;
-    if(v<1)return;if(t.circulating_market_cap&&v>+t.circulating_market_cap)return;if(+t.holders_count<100)return;if(t.reputation&&t.reputation!=='ok')return;
-    out.push({chain:c.name,sym:t.symbol||'?',name:t.name,amt,usd:v,price:rate})};
-  await Promise.all(CHAINS.map(async c=>{
-    const base=`https://${c.h}/api/v2/addresses/${addr}`;let ok=true;
-    const nat=fetchT(base,{},25000).then(r=>r.ok?r.json():null).then(a=>{
-      if(a&&a.coin_balance){const amt=+a.coin_balance/1e18,rate=+a.exchange_rate||0;if(amt*rate>=1)out.push({chain:c.name,sym:c.nat,amt,usd:amt*rate,price:rate})}}).catch(()=>{ok=false});
-    const tok=(async()=>{let url=base+'/tokens?type=ERC-20',pages=0;
-      while(url&&pages<2){const j=await fetchT(url,{},25000).then(r=>r.ok?r.json():null);if(!j)break;pages++;
-        for(const it of j.items||[])add(c,it);
-        url=j.next_page_params?base+'/tokens?type=ERC-20&'+new URLSearchParams(j.next_page_params):null}})().catch(()=>{ok=false});
-    await Promise.all([nat,tok]);if(!ok)out.push({chain:c.name,err:true});
+  const all=await Promise.all(Object.entries(FLC).map(async([ck,c])=>{
+    let got=null;const bs=c.bs?evmBs(c,addr).then(r=>got=r):Promise.reject(new Error('no explorer'));
+    await Promise.race([bs.catch(()=>{}),sleep(4000)]);
+    return got||Promise.any([bs,evmRpc(ck,c,addr)]).catch(()=>[{chain:c.name,err:true}]);
   }));
-  return out;
+  return all.flat();
+}
+async function evmBs(c,addr){
+  const out=[],base=`https://${c.bs}/api/v2/addresses/${addr}`;
+  const get=async u=>{const r=await fetchT(u,{},25000);if(r.status===404)return null;if(!r.ok)throw new Error(c.bs+' '+r.status);return r.json()};
+  const nat=async()=>{const a=await get(base),amt=+a?.coin_balance/1e18,rate=+a?.exchange_rate;if(amt*rate>=1)out.push({chain:c.name,sym:c.nat,amt,usd:amt*rate,price:rate})};
+  const tok=async()=>{let url=base+'/tokens?type=ERC-20',pages=0;
+    while(url&&pages<2){const j=await get(url);if(!j)break;pages++;
+      for(const it of j.items||[]){const t=it.token,rate=+t.exchange_rate;if(!rate)continue;const amt=+it.value/10**(+t.decimals||18),v=amt*rate;
+        if(v<1||t.circulating_market_cap&&v>+t.circulating_market_cap||+t.holders_count<100||t.reputation&&t.reputation!=='ok')continue;
+        out.push({chain:c.name,sym:t.symbol||'?',name:t.name,amt,usd:v,price:rate})}
+      url=j.next_page_params?base+'/tokens?type=ERC-20&'+new URLSearchParams(j.next_page_params):null}};
+  await Promise.all([nat(),tok()]);return out;
+}
+const getJ=async(u,ms=20000)=>{const r=await fetchT(u,{},ms);if(!r.ok)throw new Error(new URL(u).host+' '+r.status);return r.json()};
+const word=h=>h.padStart(64,'0'),hex=n=>Math.round(n).toString(16);
+async function evmRpc(ck,c,addr){
+  const T=await cached('list'+ck,async()=>(await getJ(`https://tokens.coingecko.com/${c.cg}/all.json`)).tokens.filter(t=>isAddr(t.address)));
+  // Multicall3, the same contract on every chain: aggregate3([(coin, may fail, balanceOf(addr)), …])
+  const ask=balData(addr.toLowerCase()).slice(2)+'0'.repeat(56),calls=[{method:'eth_getBalance',params:[addr,'latest']}];
+  for(let i=0;i<T.length;i+=500){const t=T.slice(i,i+500);
+    calls.push({method:'eth_call',params:[{to:'0xcA11bde05977b3631167028862bE2a173976CA11',data:'0x82ad56cb'+word('20')+word(hex(t.length))+t.map((_,k)=>word(hex(t.length*32+k*192))).join('')+t.map(x=>word(x.address.slice(2).toLowerCase())+word('1')+word('60')+word('24')+ask).join('')},'latest']})}
+  const r=await rpcBatch(ck,calls,2);if(r.some(x=>x==null))throw new Error(c.name+' 응답이 없어요');
+  const held=[{id:'coingecko:'+c.gas,sym:c.nat,amt:hexNum(r[0])/1e18}];
+  r.slice(1).forEach((x,b)=>{const w=k=>x.substr(2+k*64,64),n=parseInt(w(1),16);
+    for(let k=0;k<n;k++){const p=2+parseInt(w(2+k),16)/32,t=T[b*500+k];if(parseInt(w(p),16)&&parseInt(w(p+2),16)>=32){const v=hexNum('0x'+w(p+3));if(v)held.push({a:t.address.toLowerCase(),id:c.ll+':'+t.address,sym:t.symbol,name:t.name,amt:v/10**t.decimals})}}});
+  const P={};for(let i=0;i<held.length;i+=60)Object.assign(P,(await getJ('https://coins.llama.fi/prices/current/'+held.slice(i,i+60).map(x=>x.id).join(','))).coins);
+  const out=held.map(x=>({...x,price:P[x.id]?.price||0})).map(x=>({...x,chain:c.name,usd:x.amt*x.price})).filter(x=>x.usd>=1);
+  // a holding worth more than the whole coin has a price only on paper
+  const big=out.filter(x=>x.a&&x.usd>=1e4).sort((a,b)=>b.usd-a.usd).slice(0,30);
+  const cap=big.length?await getJ(`https://api.geckoterminal.com/api/v2/networks/${c.gt}/tokens/multi/${big.map(x=>x.a).join(',')}`).then(j=>new Map(j.data.map(d=>[d.attributes.address.toLowerCase(),+(d.attributes.market_cap_usd||d.attributes.fdv_usd)||0]))).catch(()=>new Map()):new Map();
+  return out.filter(x=>!cap.get(x.a)||x.usd<=cap.get(x.a));
 }
 
 /* ---------- routing ---------- */
@@ -420,7 +443,7 @@ ${chainRows.length>1?`<h3 style="margin-top:16px">체인별</h3><div class="allo
 </div>
 ${spotRows.length?`<div class="card"><h2>Hyperliquid 현물 ${spotRows.length}</h2><div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>수량</th><th>가격</th><th>가치</th><th>매수원가</th></tr></thead><tbody>${spotRows.slice(0,40).map(b=>`<tr><td><b>${esc(b.sym)}</b>${b.stake?'<span class="tag n">스테이킹</span>':b.thin&&b.usd>=1?'<span class="tag n" title="하루 거래량에 비해 물량이 너무 커서 이 가격에 팔 수 없어요">거래 없음</span>':''}</td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td class="${b.thin?'mute':''}">${usd(b.usd)}</td><td class="mute">${b.entry?usd(b.entry):'–'}</td></tr>`).join('')}</tbody></table></div></div>`:''}
 <div class="card"><h2>온체인 토큰 (EVM) ${ev?evRows.length:''}</h2>${evErr.length?`<p class="err">응답이 없거나 일부만 불러온 체인: ${esc(evErr.join(', '))}</p>`:''}
-${!ev?'<div class="empty">5개 체인 잔고를 불러오는 중이에요. 체인에 따라 30초 넘게 걸릴 수 있어요.</div>':evRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>체인</th><th>수량</th><th>가격</th><th>가치</th></tr></thead><tbody>${evRows.slice(0,60).map(b=>`<tr><td><b>${esc(b.sym)}</b> <span class="small mute">${esc(b.name||'')}</span></td><td>${esc(b.chain)}</td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">$1 이상 토큰이 없습니다</div>'}
+${!ev?'<div class="empty">5개 체인 잔고를 불러오는 중이에요. 보통 10초 안에 끝나요.</div>':evRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>체인</th><th>수량</th><th>가격</th><th>가치</th></tr></thead><tbody>${evRows.slice(0,60).map(b=>`<tr><td><b>${esc(b.sym)}</b> <span class="small mute">${esc(b.name||'')}</span></td><td>${esc(b.chain)}</td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">$1 이상 토큰이 없습니다</div>'}
 <p class="small mute" style="margin:8px 0 0">시세가 없는 토큰과 스팸 의심 토큰은 제외했습니다. 디파이 예치·LP 포지션, BNB 체인과 솔라나 자산은 포함되지 않습니다.</p></div>`;
     $('#pnlSeg').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;pnlRange=k;document.querySelectorAll('#pnlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));drawPnl()});
     drawPnl();
@@ -989,12 +1012,13 @@ function drawSg(){
 const sgRO=new ResizeObserver(()=>{if(sgCur)drawSg()});
 
 /* ---------- 토큰 흐름 판정 ---------- */
-/* Ethereum: Ethplorer (freekey) for transfers and balances. Base/Arbitrum/Optimism/Polygon: Blockscout. Prices and symbol search: CoinGecko. */
-const FLC={eth:{name:'Ethereum',cg:'ethereum',ex:'https://etherscan.io',bs:'eth.blockscout.com',nat:'ETH'},
-  base:{name:'Base',cg:'base',ex:'https://basescan.org',bs:'base.blockscout.com',nat:'ETH'},
-  arb:{name:'Arbitrum',cg:'arbitrum-one',ex:'https://arbiscan.io',bs:'arbitrum.blockscout.com',nat:'ETH'},
-  op:{name:'Optimism',cg:'optimistic-ethereum',ex:'https://optimistic.etherscan.io',bs:'explorer.optimism.io',nat:'ETH'},
-  pol:{name:'Polygon',cg:'polygon-pos',ex:'https://polygonscan.com',bs:'polygon.blockscout.com',nat:'POL'}};
+/* Transfers: Ethplorer (freekey) on Ethereum, Blockscout on Arbitrum/Optimism/Polygon, the chain's own event log on Base. Prices and symbol search: CoinGecko.
+   cg, ll, gt: what CoinGecko, DefiLlama and GeckoTerminal call the chain. gas: CoinGecko's name of its own coin */
+const FLC={eth:{name:'Ethereum',cg:'ethereum',ll:'ethereum',gt:'eth',ex:'https://etherscan.io',bs:'eth.blockscout.com',nat:'ETH',gas:'ethereum'},
+  base:{name:'Base',cg:'base',ll:'base',gt:'base',ex:'https://basescan.org',nat:'ETH',gas:'ethereum'},
+  arb:{name:'Arbitrum',cg:'arbitrum-one',ll:'arbitrum',gt:'arbitrum',ex:'https://arbiscan.io',bs:'arbitrum.blockscout.com',nat:'ETH',gas:'ethereum'},
+  op:{name:'Optimism',cg:'optimistic-ethereum',ll:'optimism',gt:'optimism',ex:'https://optimistic.etherscan.io',bs:'explorer.optimism.io',nat:'ETH',gas:'ethereum'},
+  pol:{name:'Polygon',cg:'polygon-pos',ll:'polygon',gt:'polygon_pos',ex:'https://polygonscan.com',bs:'polygon.blockscout.com',nat:'POL',gas:'polygon-ecosystem-token'}};
 /* well-known exchange wallets on Ethereum; anything else is judged by behaviour */
 const CEX={'0x28c6c06298d514db089934071355e5743bf21d60':'Binance','0x21a31ee1afc51d94c2efccaa2092ad1028285549':'Binance','0xdfd5293d8e347dfe59e90efd55b2956a1343963d':'Binance',
   '0x56eddb7aa87536c09ccc2793473599fd21a8b17f':'Binance','0x9696f59e4d72e237be84ffd425dcad154bf96976':'Binance','0xf977814e90da44bfa03b6295a0616a897441acec':'Binance','0xbe0eb53f46cd790cd13851d5eff43d12404d33e8':'Binance',
@@ -1023,19 +1047,21 @@ async function ep(path){
   epDown=Date.now()+6e4;
   throw new Error('Ethplorer 무료 조회 한도에 걸린 것 같아요. 1~2분 뒤 다시 해 주세요.');
 }
-/* public JSON-RPC for balances, nonce, contract code: one batched call per lookup */
+/* public JSON-RPC for balances, nonce, contract code: `size` calls in one request, `par` requests side by side */
 const RPC={eth:'https://ethereum-rpc.publicnode.com',base:'https://base-rpc.publicnode.com',arb:'https://arbitrum-one-rpc.publicnode.com',op:'https://optimism-rpc.publicnode.com',pol:'https://polygon-bor-rpc.publicnode.com'};
 const STB={eth:['0xdac17f958d2ee523a2206206994597c13d831ec7','0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'],base:['0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'],arb:['0xaf88d065e77c8cc2239327c5edb3a432268e5831','0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9'],op:['0x0b2c639c533813f4aa9d7837caf62653d097ff85','0x94b008aa00579c1307b0ef2c499ad98a8ce58e58'],pol:['0x3c499c542cef5e3811e1192ce70d8cc03d5c3359','0xc2132d05d31c914a87c6611c10748aeb04b58e8f']};
-async function rpcBatch(ck,calls){
-  const out=new Array(calls.length).fill(null);
-  for(let i=0;i<calls.length;i+=20){
-    const chunk=calls.slice(i,i+20).map((c,k)=>({jsonrpc:'2.0',id:i+k,method:c.method,params:c.params}));
-    for(let tr=0;tr<3;tr++){
-      try{const r=await fetchT(RPC[ck],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(chunk)},15000);const j=await r.json();
-        if(Array.isArray(j)){for(const x of j)if(x&&x.result!=null)out[x.id]=x.result;break}}catch(e){}
-      await sleep(800*(tr+1));
+async function rpcBatch(ck,calls,size=20,par=6){
+  const out=new Array(calls.length).fill(null),todo=[];for(let i=0;i<calls.length;i+=size)todo.push(i);
+  const one=async i=>{
+    const chunk=calls.slice(i,i+size).map((c,k)=>({jsonrpc:'2.0',id:i+k,method:c.method,params:c.params}));
+    for(let tr=0;tr<3;tr++){let busy=false;
+      try{const r=await fetchT(RPC[ck],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(chunk)},15000);busy=r.status===429;const j=busy?null:await r.json();
+        if(Array.isArray(j)){for(const x of j)if(x&&x.result!=null)out[x.id]=x.result;return}}catch(e){}
+      await sleep((busy?3000:800)*(tr+1));
     }
-  }
+    todo.length=0;   // three times no answer: the rest would only wait as long again
+  };
+  await Promise.all(Array.from({length:par},async()=>{while(todo.length)await one(todo.shift())}));
   return out;
 }
 const hexNum=h=>{try{return h&&h!=='0x'?Number(BigInt(h)):0}catch(e){return 0}};
@@ -1089,13 +1115,15 @@ async function flToken(ck,P,stat){
   const t={addr:T,dec:null,sym:(coin?.symbol||P.sym||'?').toUpperCase(),name:coin?.name||'',holders:null,price:md.current_price?.usd??null,chg:md.price_change_percentage_24h??null,mcap:md.market_cap?.usd||null,vol:md.total_volume?.usd||null,cgId:coin?.id||null};
   const dp=coin?.detail_platforms?.[C.cg]?.decimal_place;if(dp!=null&&dp!=='')t.dec=+dp;
   if(t.dec==null||!coin){const m=await flTokMeta(ck,T);if(t.dec==null)t.dec=m.dec;if(!coin&&m.sym)t.sym=m.sym.toUpperCase()}
-  if(ck!=='eth'&&t.price==null){const j=await bsq(C.bs,'/tokens/'+T).catch(()=>null);
+  if(ck!=='eth'&&C.bs&&t.price==null){const j=await bsq(C.bs,'/tokens/'+T).catch(()=>null);
     if(j){t.holders=+(j.holders_count??j.holders)||null;if(j.exchange_rate)t.price=+j.exchange_rate;if(!t.mcap&&j.circulating_market_cap)t.mcap=+j.circulating_market_cap;if(!t.vol&&j.volume_24h)t.vol=+j.volume_24h;t.name=t.name||j.name||''}}
   if(t.dec==null||isNaN(t.dec))throw new Error('토큰 정보를 읽지 못했어요. 컨트랙트 주소와 체인이 맞는지 확인해 주세요.');
   return t;
 }
 
-function flFetch(ck,tok,a){
+// all: the wallets that are asked for in one go where that saves calls
+function flFetch(ck,tok,a,all=[a]){
+  if(!FLC[ck].bs)return cached(ck+all.join()+tok.addr,()=>flFetchLog(ck,tok,all)).then(f=>({ops:f.ops.filter(o=>o.from===a||o.to===a),trunc:true,since:f.since[a],tags:{},src:FLC[ck].name+' 노드'}));
   return cached(ck+a+tok.addr,async()=>{
     if(ck!=='eth')return flFetchBs(ck,tok,a);
     try{const h=await ep(`/getAddressHistory/${a}?token=${tok.addr}&type=transfer&limit=100`);const raw=h.operations||[];
@@ -1112,6 +1140,22 @@ async function flFetchBs(ck,tok,a){
     q=j.next_page_params?`/addresses/${a}/token-transfers?type=ERC-20&token=${tok.addr}&`+new URLSearchParams(j.next_page_params):null}
   ops.sort((x,y)=>y.t-x.t);
   return {ops,trunc:!!q,tags,src:'Blockscout'};
+}
+/* Base: the token's own Transfer events to and from these wallets, newest first, all wallets in the same calls. The free node takes 50,000 blocks a call
+   and Base makes five blocks a second, so it goes back 14 days, or less for a wallet with 150 transfers (exchanges and pools have thousands an hour) */
+const LOGDAYS=14,TRF='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+async function flFetchLog(ck,tok,addrs){
+  const no=()=>new Error(FLC[ck].name+' 노드가 지금 바빠요. 1~2분 뒤 다시 해 주세요.'),ask=async(calls,size)=>{const r=await rpcBatch(ck,calls,size,3);if(r.some(x=>!x))throw no();return r};
+  const block=async n=>{const [b]=await ask([{method:'eth_getBlockByNumber',params:[n,false]}]);return {n:hexNum(b.number),t:hexNum(b.timestamp)}};
+  const b1=await block('latest'),b0=await block('0x'+hex(b1.n-5e5)),per=(b1.t-b0.t)/5e5,got=new Map(),since={};let to=b1.n,left=addrs;
+  for(const days of [.01,.1,1,LOGDAYS]){
+    const lo=b1.n-Math.round(days*86400/per),H=left.map(a=>'0x'+word(a.slice(2))),calls=[];
+    for(;to>lo;to=Math.max(lo,to-5e4))for(const topics of [[TRF,H],[TRF,null,H]])calls.push({method:'eth_getLogs',params:[{address:tok.addr,fromBlock:'0x'+hex(Math.max(lo,to-5e4)+1),toBlock:'0x'+hex(to),topics}]});
+    for(const l of (await ask(calls,26)).flat())got.set(l.transactionHash+l.logIndex,{t:Math.round(l.blockTimestamp?hexNum(l.blockTimestamp):b1.t-(b1.n-hexNum(l.blockNumber))*per)*1e3,h:l.transactionHash,from:'0x'+l.topics[1].slice(26).toLowerCase(),to:'0x'+l.topics[2].slice(26).toLowerCase(),amt:hexNum(l.data)/10**tok.dec});
+    left=left.filter(a=>{let n=0;for(const o of got.values())if(o.from===a||o.to===a)n++;return n<150});if(!left.length)break;
+  }
+  for(const a of left)since[a]=LOGDAYS;
+  return {ops:[...got.values()].sort((x,y)=>y.t-x.t),since};
 }
 async function flAccts(ck,tok,addrs){
   const S=STB[ck]||[],per=4+S.length,calls=[];
@@ -1194,6 +1238,7 @@ function flSize(amt,tok){
 function flVerdict(w,A,X){
   const S=esc(X.tok.sym),me=X.K(w.a),acc=w.acct,who=X.who,V={dir:'neu',role:'',title:'',why:[],next:[],amt:0};
   if(w.err){V.role='err';V.title='전송 기록을 불러오지 못했어요';V.why.push(esc(w.err));return V}
+  if(!A.asc.length&&w.since){V.role='none';V.title=`최근 ${w.since}일 동안 이 토큰을 옮기지 않았어요`;V.why.push(`${FLC[X.ck].name}에서는 무료로 볼 수 있는 기록이 최근 ${w.since}일뿐이에요.${acc?.bal>0?` 지금 ${qty(acc.bal)} ${S} 들고 있어요.`:''}`);return V}
   if(!A.asc.length){V.role='none';V.title='이 체인에는 이 토큰 기록이 없어요';V.why.push(`${FLC[X.ck].name}에서는 이 지갑의 ${S} 전송이 보이지 않아요. 다른 체인 지갑이면 체인을 바꿔 보세요.`);return V}
   if(me.k==='cex'){V.role='cex';V.title='거래소 지갑';V.why.push(`거래소나 기관 지갑으로 보여요(${esc(kindTxt(me))}). 개인의 매집이나 매도로 해석하지 않아요.`);return V}
   const hopTxt=a=>{const h=X.hops[a];if(!h)return null;
@@ -1291,8 +1336,8 @@ async function flRun(){
     const W=[],TAGS={},errs=[];
     for(let i=0;i<ws.length;i++){
       stat(`지갑 ${i+1}/${ws.length} 전송 기록 확인 중…`,.08+.45*i/ws.length);
-      try{const f=await flFetch(ck,tok,ws[i]);Object.assign(TAGS,f.tags);const cl=flClean(f.ops,ws[i]);W.push({a:ws[i],ops:cl.ops,zero:cl.zero,spam:cl.spam,trunc:f.trunc,src:f.src})}
-      catch(e){errs.push(e);W.push({a:ws[i],ops:[],zero:0,spam:0,trunc:false,err:e.message||String(e)})}
+      try{const f=await flFetch(ck,tok,ws[i],ws);Object.assign(TAGS,f.tags);const cl=flClean(f.ops,ws[i]);W.push({a:ws[i],ops:cl.ops,zero:cl.zero,spam:cl.spam,trunc:f.trunc,since:f.since,src:f.src})}
+      catch(e){if(!C.bs)throw e;errs.push(e);W.push({a:ws[i],ops:[],zero:0,spam:0,trunc:false,err:e.message||String(e)})}
       if(seq!==flSeq)return;
     }
     if(errs.length===ws.length)throw errs[0];
@@ -1307,7 +1352,7 @@ async function flRun(){
     const hopT=[];
     for(const {A} of AN){if(!A.pass&&!(A.rOutAmt>0))continue;for(const d of flHopCands(A))if(K(d).k!=='cex'&&d!==ZERO&&!ws.includes(d)&&!hopT.includes(d))hopT.push(d)}
     const hops={},hopOps={};
-    for(const a of hopT.slice(0,3)){stat('넘어간 지갑 따라가는 중…',.75);try{const f=await flFetch(ck,tok,a);Object.assign(TAGS,f.tags);hopOps[a]=flClean(f.ops,a).ops}catch(e){}if(seq!==flSeq)return}
+    for(const a of hopT.slice(0,3)){stat('넘어간 지갑 따라가는 중…',.75);try{const f=await flFetch(ck,tok,a,hopT.slice(0,3));Object.assign(TAGS,f.tags);hopOps[a]=flClean(f.ops,a).ops}catch(e){if(!C.bs)break}if(seq!==flSeq)return}
     const need=[];
     for(const [a,ops] of Object.entries(hopOps)){if(!ACC.has(a))need.push(a);const outs={};for(const o of ops)if(o.from===a)outs[o.to]=(outs[o.to]||0)+o.amt;const top=Object.entries(outs).sort((x,y)=>y[1]-x[1]);if(top.length<5)for(const [b] of top.slice(0,3))if(!ACC.has(b)&&!CEX[b])need.push(b)}
     if(need.length){const m=await flAccts(ck,tok,[...new Set(need)]).catch(()=>new Map());for(const [k,v] of m)ACC.set(k,v)}
@@ -1374,7 +1419,7 @@ function flRender(){
 <h3 style="margin:12px 0 2px;color:var(--ink);font-weight:700">${esc(V.title)} ${V.dir!=='neu'?flDir(V.dir):''}</h3>
 <ul class="why">${V.why.map(s=>`<li>${s}</li>`).join('')}</ul>
 ${V.next.length?`<p class="small" style="margin:8px 0 0"><b>다음에 볼 것</b> ${V.next.join(' ')}</p>`:''}
-${A.asc.length?`<details${i?'':' open'} style="margin-top:12px"><summary>전송 기록 ${A.asc.length}건${removed?` · 사칭 스팸·0개 전송 ${removed}건 뺌`:''}${w.trunc?' · 최근 기록까지만 봤어요':''}${w.src?' · 출처 '+w.src:''}</summary>
+${A.asc.length?`<details${i?'':' open'} style="margin-top:12px"><summary>전송 기록 ${A.asc.length}건${removed?` · 사칭 스팸·0개 전송 ${removed}건 뺌`:''}${w.since?` · 최근 ${w.since}일만 봤어요`:w.trunc?' · 최근 기록까지만 봤어요':''}${w.src?' · 출처 '+w.src:''}</summary>
 <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>시간</th><th>방향</th><th>상대</th><th>수량</th><th>당시 가치</th><th>메모</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>
 ${A.asc.length>rows.length?`<p class="small mute">최근 ${rows.length}건만 보여요.</p>`:''}</details>`:''}
 </div>`};
