@@ -1,7 +1,7 @@
-# Counts conditions of upbit_test.mjs again, written apart from it: how often each came up and how often it was right, against its twins and its peers.
-# Usage: upbit_recount.py <hist.bin> <up-0.bin,up-1.bin,up-2.bin> <first day> <day after the last> <smallest daily volume on the list, $M> '<name;name;...>' [alone]
-#        alone: only while none of 급등, 개인 몰림 and 숏 쏠림 was on (their smallest volumes: 5, 20 and 5)
-import sys, json, calendar, numpy as np
+# Counts conditions of upbit_test.mjs, rush_test.mjs and hl_test.mjs again, written apart from them: how often each came up and how often it was right, against its twins and its peers.
+# Usage: upbit_recount.py <hist.bin> <up-0.bin,up-1.bin,up-2.bin, or - without Upbit> <first day> <day after the last> <smallest daily volume on the list, $M> '<name;name;...>' [alone]
+#        alone: only while none of 급등, 개인 몰림 and 숏 쏠림 was on (their smallest volumes: 5, 20 and 5), for `HL x5` the rush on Upbit neither. `HL x5` needs HLV=<hl-0.json.gz,...>
+import sys, os, gzip, json, calendar, numpy as np
 np.seterr(all='ignore')
 def table(f):
     raw = open(f, 'rb').read(); n = int.from_bytes(raw[:4], 'little'); return json.loads(raw[4:4 + n]), np.frombuffer(raw, dtype='<f4', offset=4 + n)
@@ -24,7 +24,7 @@ for s in range(S):
 born = np.array([int((F(s, 'px') > 0).argmax()) for s in range(S)])
 
 # Upbit: the last trade if it is no more than three hours old, in dollars at the rate known since 15:00 UTC, against Binance's index
-heads = [table(f) for f in sys.argv[2].split(',')]; rates = sorted((when(d, 15), v) for d, v in heads[0][0]['fx']); won = np.array([v for _, v in rates])[np.maximum(0, np.searchsorted([t for t, _ in rates], T0 + hours * H, side='right') - 1)]
+heads = [] if sys.argv[2] == '-' else [table(f) for f in sys.argv[2].split(',')]; rates = sorted((when(d, 15), v) for d, v in heads[0][0]['fx']) if heads else [(0, 1)]; won = np.array([v for _, v in rates])[np.maximum(0, np.searchsorted([t for t, _ in rates], T0 + hours * H, side='right') - 1)]
 MONEY, NEWNAME = set('USDT USDC USD1 USDE USDS USDG RLUSD PYUSD EURC JPYC XAUT'.split()), set('A POL RENDER KAIA AWE BTT BEAM SKY G'.split()); of, allwon = {}, np.zeros(N)
 for g, x in heads:
     p = 0
@@ -41,7 +41,7 @@ U = {}; every = np.where(allwon > 0, allwon, np.nan)
 for s, (_, m, e, qv) in of.items():
     b = F(s, 'qv'); u, u0 = total(qv, 24) / won, total(qv, 744, 24) / 30 / won; q, q0 = total(b, 24), total(b, 744, 24) / 30
     U[s] = dict(m=m, e=e, u=u, u0=u0, part=u / (u + q), part0=u0 / (u0 + q0), cut=u * won / allwon, cut0=u0 * won / (total(every, 744, 24) / 720))
-E, liq = np.array([U[s]['e'] for s in U]), np.array([U[s]['u'] >= 1e6 for s in U]) if U else 0; E = np.where(liq, E, np.nan); centre = np.where((~np.isnan(E)).sum(0) >= 10, np.nanmedian(E, 0), np.nan)
+if U: E = np.array([np.where(U[s]['u'] >= 1e6, U[s]['e'], np.nan) for s in U]); centre = np.where((~np.isnan(E)).sum(0) >= 10, np.nanmedian(E, 0), np.nan)
 for s in U:
     x = U[s]['e'] - centre; U[s]['dear'] = total(x, 24) / 24; U[s]['up'] = total(x, 6) / 6 - total(x, 30, 24) / 6
 
@@ -57,6 +57,25 @@ C = {'share x2': moved(2), 'share x3': moved(3), 'share half': lambda c: big(c) 
      'dearer 1%': dear(.01), 'dearer 2%': dear(.02), 'dearer 3%': dear(.03), 'dearer 5%': dear(.05), 'rise 1 point': up(.01), 'rise 2 points': up(.02), 'rise 3 points': up(.03),
      'share x2, dearer 1%': two(moved(2), dear(.01)), 'Upbit x5, dearer 1%': two(times(5), dear(.01)), 'slice 5%, dearer 1%': two(cut(.05), dear(.01)), 'listed 1 h ago': listed(1), 'listed 24 h ago': listed(24), 'listed 72 h ago': listed(72),
      'cheaper 1%': lambda c: big(c) & (c['dear'] <= -.01), 'cheaper 2%': lambda c: big(c) & (c['dear'] <= -.02), 'share halved': lambda c: (c['u0'] >= 5e6) & (c['part0'] >= .1) & (c['part'] / c['part0'] <= .5)}
+
+def yesterday(k):   # on every coin: Binance's last whole day, known from 08:00 UTC of the next one, against the 30 days before it
+    def f(s):
+        n = (N - 1) // 24; v = F(s, 'qv')[1:n * 24 + 1].reshape(n, 24).sum(1); ok = ~np.isnan(v); c, m = (np.concatenate([[0.0], np.cumsum(x)]) for x in (np.where(ok, v, 0), ok)); a = np.arange(n); b = np.maximum(a - 30, 0)
+        hot = (m[a] - m[b] >= 27) & (v >= 5e6) & (v / ((c[a] - c[b]) / (m[a] - m[b])) >= k); d = (hours - 8) // 24 - 1; return np.where((d >= 0) & (d < n), hot[np.clip(d, 0, n - 1)], False)
+    return f
+def own(k):   # Hyperliquid's own last 24 hours, seen every 4 hours, against the 30 whole days that ended before yesterday
+    book = [json.loads(gzip.open(f, 'rt').read()) for f in os.environ.get('HLV', '').split(',') if f]
+    def f(s):
+        b, o = syms[s][:-4], np.zeros(N, bool); name = 'k' + b[4:] if b.startswith('1000') else b
+        for g in book:
+            if name not in g['c']: continue
+            v = np.array([np.nan if x is None else x for x in g['c'][name]], 'f8'); start = round((g['T0'] - T0) / H)
+            for e in range(31 * 6, len(v) + 1):
+                i, today, last = start + 4 * e, e // 6 * 6, v[e - 6:e].sum(); before = v[today - 186:today - 6]; before = before[~np.isnan(before)]
+                if i < N and len(before) >= 162 and last >= 1e6 and last >= k * before.mean() * 6: o[i] = True
+        return o
+    return f
+EVERY = {'yesterday x5': yesterday(5), 'HL x5': own(5)}
 
 def site(s):   # is 급등, 개인 몰림 or 숏 쏠림 on?
     px, fu, g, p = F(s, 'px'), F(s, 'fund'), F(s, 'gl'), F(s, 'tp'); f3 = np.where(total(np.where(np.isnan(fu), np.nan, 1.0), 72) >= 0, total(fu, 72) / 72, np.nan); g[~(g > 0)] = np.nan; p[~(p > 0)] = np.nan; days = N // 24; d = (hours - 8) // 24 - 1
@@ -76,14 +95,15 @@ def z(w, t): b = {}; [b.__setitem__(q, b.get(q, 0) + x - .5) for x, q in zip(w, 
 print(f'{len(U)} contracts found on Upbit; {sys.argv[3]} to {sys.argv[4]}' + (', only while none of the three was on' if alone else '')); known = {}; mates = {}
 for name in names:
     way = 1 if name.startswith('cheaper') or name == 'share halved' else -1; ev = []
-    for s in sorted(U):
+    for s in range(S) if name in EVERY else sorted(U):
         was = -10**9
-        for i in np.flatnonzero(C[name](U[s]) & on[s] & (hours >= A) & (hours < B)):
+        for i in np.flatnonzero((EVERY[name](s) if name in EVERY else C[name](U[s])) & on[s] & (hours >= A) & (hours < B)):
             if i - was > 24: ev.append((s, int(i)))
             was = i
     if alone:
         for s in {s for s, _ in ev}: known.setdefault(s, site(s))
         ev = [(s, i) for s, i in ev if not known[s][i]]
+        if name.startswith('HL'): rush = {s: C['Upbit x5'](U[s]) for s in U}; ev = [(s, i) for s, i in ev if s not in rush or not rush[s][i]]
     for k in (24, 72, 168):
         out = []; n = 0; W = ([], []); t = ([], []); years = {}
         for s, i in ev:
