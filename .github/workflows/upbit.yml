@@ -31,7 +31,7 @@ jobs:
     needs: fetch
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env: { UPBIT: 'up-0.bin,up-1.bin,up-2.bin', ALSO: ./upbit_test.mjs, UP: 'check,pick' }
+    env: { UPBIT: 'up-0.bin,up-1.bin,up-2.bin', ALSO: ./upbit_test.mjs, UP: 'confirm,control,new', NAMES: 'Upbit x5;listed 1 h ago;rise 1 point' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -44,3 +44,10 @@ jobs:
         with: { path: up-2.bin, key: "upbit-2-${{ hashFiles('research/upbit_fetch.mjs') }}", fail-on-cache-miss: true }
       - name: Grade
         run: node --max-old-space-size=10000 research/backtest.mjs hist.bin none
+      - name: Count again
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          ALL='share x2;share x3;share half;Upbit x5;Upbit x10;slice 5%;slice 10%;dearer 1%;dearer 2%;dearer 3%;dearer 5%;rise 1 point;rise 2 points;rise 3 points;share x2, dearer 1%;Upbit x5, dearer 1%;slice 5%, dearer 1%;listed 1 h ago;listed 24 h ago;listed 72 h ago;cheaper 1%;cheaper 2%;share halved'
+          python3 research/upbit_recount.py hist.bin "$UPBIT" 2023-01-01 2025-01-01 5 "$ALL"
+          python3 research/upbit_recount.py hist.bin "$UPBIT" 2025-01-01 2026-12-02 5 "$NAMES"
+          python3 research/upbit_recount.py hist.bin "$UPBIT" 2023-01-01 2026-12-02 5 "$NAMES" alone

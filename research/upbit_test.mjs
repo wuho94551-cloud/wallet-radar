@@ -19,6 +19,13 @@
 //    only if they are right more often with it than without it by 2 standard errors.
 // 5. If nothing holds up, nothing goes on the site.
 //
+// PICKED (2026-12-24, after 2023 and 2024 had been graded and before 2025 and 2026 were opened)
+//   By rule 2 only `Upbit x5` goes on: volume z 5.4, 921 times. In the premium family `dearer 1%` leads (z 2.1), but at 2% it is right only 44% of the time.
+//   In both, `slice 5%, dearer 1%` leads with 24 cases, too few. The listings lead with `listed 1 h ago` (z 2.0), with 22 cases also too few. The mirror has z 0.2.
+//   Two more are tried by hand, because rule 3 has room for five and 2025 and 2026 have three times as many listings: `listed 1 h ago`, and `rise 1 point`,
+//   the condition of the premium family that meets everything else in rule 2 (z 1.8). Rules 3 to 5 stay as they are.
+//   Shown next to them and not used to decide: the same rush on Binance (`control`), to see whether it takes Upbit to notice it.
+//
 // Markets that Upbit has taken down since cannot be asked for any more. They are the ones that did worst, so if anything the results are too kind to a coin
 // on Upbit and too hard on a condition that says "falls behind". `check` shows how any coin on Upbit did at any time, to compare with.
 import fs from 'node:fs';
@@ -95,11 +102,18 @@ export default function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade, row,
   if (PARTS.includes('pick')) { console.log(`\n== ${Object.keys(C).length} conditions, before ${SPLIT} ==`); for (const k in C) show(k, C[k][1], collect(C[k][2], I0, split), split); }
 
   const NAMES = (process.env.NAMES || '').split(';').filter(Boolean);
-  if (PARTS.includes('confirm')) {
-    console.log(`\n== tried once, ${SPLIT} to ${day(N - 1)}: ${NAMES.join('; ')} ==`); for (const k of NAMES) show(k, C[k][1], collect(C[k][2], split, N), N);
+  const later = Math.round((Date.UTC(2026, 0, 1) - T0) / H);
+  if (PARTS.includes('confirm')) for (const k of NAMES) { console.log(`\n== tried once, ${SPLIT} to ${day(N - 1)}: ${k} ==`); const e = collect(C[k][2], split, N); show(k, C[k][1], e, N); show(k + ', 2025', C[k][1], e.filter(x => x[1] < later), N); show(k + ', 2026', C[k][1], e.filter(x => x[1] >= later), N); }
+  if (PARTS.includes('control')) {   // the 24 hours on Binance against its 30 days before
+    const R = syms.map((_, j) => { const b = sums(D.qv[j]), o = nan(); for (let i = I0; i < N; i++) o[i] = b(i, 24) / (b(i, 744, 24) / 30); return o; }), X5 = C['Upbit x5'][2], here = (s, i) => F[s] && F[s].u[i] >= 5e6, away = (s, i) => !(F[s] && F[s].u[i] >= 0);
+    for (const [k, f] of [['Binance x5, on Upbit', (s, i) => here(s, i) && R[s][i] >= 5], ['Binance x5, not there', (s, i) => away(s, i) && R[s][i] >= 5], ['both x5', (s, i) => X5(s, i) && R[s][i] >= 5], ['only Upbit x5', (s, i) => X5(s, i) && R[s][i] < 5], ['only Binance x5', (s, i) => here(s, i) && R[s][i] >= 5 && !X5(s, i)]]) {
+      console.log(`\n== control: ${k} ==`); const e = collect(f); show(`before ${SPLIT}`, -1, e.filter(x => x[1] < split), split); show(`since ${SPLIT}`, -1, e.filter(x => x[1] >= split), N); }
   }
   if (PARTS.includes('new')) {   // rule 4, and how it looks near the top of the 90-day range
     const kn = site(), k90 = (s, i) => { let hi = 0, lo = Infinity; for (let q = Math.max(0, i - 2159); q <= i; q++) { if (D.hi[s][q] > hi) hi = D.hi[s][q]; if (D.lo[s][q] < lo) lo = D.lo[s][q]; } return (D.px[s][i] - lo) / (hi - lo) >= 2 / 3; };
     for (const k of NAMES) { const e = collect(C[k][2]), f = (n, g) => show(`${k}: ${n}`, C[k][1], e.filter(g), N); console.log(`\n== ${k}, all years ==`); show(k, C[k][1], e, N); f('none of the three on', ([s, i]) => !kn[s][i]); f('one of them on', ([s, i]) => kn[s][i]); f('upper third', ([s, i]) => k90(s, i)); f('below', ([s, i]) => !k90(s, i)); }
+    // the other half of rule 4: are the three right more often with it than without it, on coins that trade on Upbit?
+    const three = events(false).any.filter(([s, i]) => F[s] && F[s].u[i] >= 0), se = g => g.z ? (g.hit - .5) / g.z : .5 / Math.sqrt(g.n);
+    for (const k of NAMES) { console.log(`\n== the three with and without: ${k} ==`); const a = three.filter(e => C[k][2](...e)), b = three.filter(e => !C[k][2](...e)); show('with it', -1, a, N); show('without it', -1, b, N); for (const h of HZ) { const x = grade(a, -1, h)?.peer, y = grade(b, -1, h)?.peer; if (x && y) console.log(`${h}h against peers: ${pc(x.hit)} (${x.n}) with, ${pc(y.hit)} (${y.n}) without, ${((x.hit - y.hit) / Math.hypot(se(x), se(y))).toFixed(1)} standard errors apart`); } }
   }
 }

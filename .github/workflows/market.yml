@@ -21,4 +21,7 @@ jobs:
         run: node --max-old-space-size=6000 research/market_fetch.mjs market.json.gz
       - name: Grade
         run: node --max-old-space-size=6000 research/market_test.mjs market.json.gz
-        env: { SHOW: check }   # the data first; the results only once the data looks right
+      - name: Count again
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/market_recount.py market.json.gz
