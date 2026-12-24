@@ -1,17 +1,18 @@
-# One-off: which exchanges tell a GitHub runner how much was traded in the last 24 hours? Publishes nothing.
-name: try-sources
+# One-off: compares what the trial of the changed collector wrote with the data before it. Publishes nothing.
+name: try-compare
 on:
   push:
     branches: [try-collector]
 permissions:
   contents: read
+  actions: read
 jobs:
-  probe:
+  compare:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: |
-          for u in 'https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT' 'https://data-api.binance.vision/api/v3/ticker/24hr' 'https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=BTCUSDT' \
-            'https://www.okx.com/api/v5/market/tickers?instType=SWAP' 'https://api.bybit.com/v5/market/tickers?category=linear' 'https://api.bitget.com/api/v2/mix/market/tickers?productType=USDT-FUTURES' 'https://api.gateio.ws/api/v4/futures/usdt/tickers'; do
-            curl -s -m 20 -o out.txt -w "%{http_code} %{size_download} bytes %{time_total}s  " "$u"; echo "$u"; head -c 420 out.txt; echo; echo
-          done
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, run-id: 51609008807, github-token: '${{ github.token }}' }
+      - run: python3 try/compare.py out
+      - run: gzip -9c out/data/index.json | base64 -w 3000 | sed 's/^/IDX /'
