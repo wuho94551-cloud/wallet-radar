@@ -1,0 +1,29 @@
+# One-off trial of the changed collector: reads the published data, runs it twice and keeps the results as artifacts. Publishes nothing.
+name: try-collector
+on:
+  push:
+    branches: [try-collector]
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get the changed collector and the published data
+        run: |
+          git clone -q --depth 1 --branch try-collector "https://github.com/${GITHUB_REPOSITORY}.git" src
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          rm -rf data/.git; cp -r data before
+      - name: Collect
+        run: time node src/collector/collect.mjs data
+      - name: Read Upbit another way and compare
+        run: python3 src/try/check_upbit.py data/index.json data/ub.json before/index.json
+      - name: Collect again, as the next run would
+        run: cp -r data second && time node src/collector/collect.mjs second
+      - uses: actions/upload-artifact@v4
+        with: { name: data, path: data, retention-days: 1 }
+      - uses: actions/upload-artifact@v4
+        with: { name: second, path: second, retention-days: 1 }
+      - uses: actions/upload-artifact@v4
+        with: { name: before, path: before, retention-days: 1 }
