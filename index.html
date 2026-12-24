@@ -14,6 +14,7 @@ h1,h2,h3,.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif}
 h1{font-size:22px;margin:0;letter-spacing:-.01em}h1 b{color:var(--acc)}
 h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px;color:var(--mute);font-weight:500}
 a{color:inherit}
+p,li,.small,.nt,.empty{word-break:keep-all;overflow-wrap:break-word}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 nav{display:flex;gap:4px;flex-wrap:wrap}
@@ -76,25 +77,25 @@ label.f input,label.f select{min-width:0;width:100%}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 #toast{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:9}
 #toast div{background:#202328;border:1px solid var(--acc);padding:10px 14px;border-radius:8px;max-width:340px;font-size:14px}
-.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin-top:12px}
 .meter{background:#111316;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .meter .ml{font-size:13px;color:var(--mute)}.meter .mv{font:700 26px "Space Grotesk","Noto Sans KR",sans-serif;line-height:1.2}
 .meter.acc .mv{color:var(--up)}.meter.top .mv{color:var(--dn)}
-.mbar{height:8px;background:#1f2226;border-radius:4px;overflow:hidden;margin:6px 0 8px}.mbar i{display:block;height:100%}
-.meter.acc .mbar i{background:var(--up)}.meter.top .mbar i{background:var(--dn)}
-.meter ul{margin:0;padding-left:18px;font-size:14px}.meter li{margin:3px 0}
+.meter ul{margin:4px 0 0;padding-left:18px;font-size:14px}.meter li{margin:3px 0}.meter p{margin:4px 0 0}
 .chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:5px;margin:1px 4px 1px 0;font-weight:600;white-space:nowrap}
-.chip.acc{background:var(--upbg);color:var(--up)}.chip.top{background:var(--dnbg);color:var(--dn)}.chip.lo{opacity:.7}
-.meter.sell .mv{color:#c4c9cf}.meter.sell .mbar i{background:#8b9299}
+.chip.acc{background:var(--upbg);color:var(--up)}.chip.top{background:var(--dnbg);color:var(--dn)}
+.meter.none .mv{color:var(--mute)}.meter.sell .mv{color:#c4c9cf}
 .lbar{display:inline-block;position:relative;width:64px;height:6px;border-radius:3px;background:linear-gradient(90deg,#262a2f 66.6%,#4a2229 66.6%);vertical-align:2px;margin-right:8px}
 .lbar i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:var(--ink)}
 .locrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.lbar.big{flex:1 1 160px;max-width:360px;width:auto;height:8px;margin:0}.lbar.big i{top:-4px;height:16px}
-.sgsum{margin:0 0 10px;font-size:15px}.sgsum>span{display:block;margin-top:2px}
-#v-signals{overflow-anchor:none}
+.sgsum{margin:0 0 4px;font-size:15px;display:flex;flex-wrap:wrap;gap:2px 18px}.sgsum b{margin-right:3px}.sgsum a,.sgt a{text-decoration:none}.sgsum a:hover,.sgt a:hover{text-decoration:underline}
+.sgbar{justify-content:space-between;margin-bottom:10px}.sgbar #sgMeta{margin-left:auto}.sgfind{flex-wrap:nowrap}.sgfind input{width:15em;min-height:40px;padding:6px 12px;font-size:15px}.sgfind button{min-height:40px;padding:6px 14px;font-size:15px}
+.cost{color:#f2c94c}.sgt .why.cost{white-space:nowrap}.narrow{display:none}.sgfind input::-webkit-calendar-picker-indicator{display:none!important}
+.btn{display:inline-block;text-decoration:none;background:#1d2024;border:1px solid var(--line);border-radius:8px;padding:7px 14px;font-size:14px}.btn:hover{border-color:#3a4047}.sgback{margin-bottom:12px}
 [hidden]{display:none!important}
 .lgseg button{font-size:15px;font-weight:600;min-height:38px;padding:4px 14px}
-.sct .nt,.meter .nt,.sgt .why{display:block}.sgt .why,.sgt td:nth-child(8){white-space:normal}details.out{margin-top:10px}details.out summary{cursor:pointer;font-size:14px;color:var(--mute);padding:6px 0}.sct td.nm{white-space:normal}.sct .wl{font-weight:500}.sct .tag{margin-left:2px}
-.sct.fix{table-layout:fixed}.sct th.st{text-align:center}.strip{display:block;width:min(100%,210px);margin:auto}
+.sct .nt,.meter .nt,.sgt .why{display:block}.sgt .why,.sgt td:nth-child(8){white-space:normal;word-break:keep-all}details.out{margin-top:10px}details.out summary{cursor:pointer;font-size:14px;color:var(--mute);padding:6px 0}.sct td.nm{white-space:normal}.sct .wl{font-weight:500}.sct .tag{margin-left:2px}
+.sct.fix{table-layout:fixed}.sct .st{text-align:center}.strip{display:block;width:min(100%,210px);margin:auto}
 .tag.g1{background:#13263d;color:#7db8f5}.tag.g2{background:#3a2112;color:#f29a63}
 .lg{font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin:0 5px 0 10px}
 tr.click{cursor:pointer}
@@ -108,10 +109,14 @@ textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 /* phones: one-line tabs, and a three-line row per coin instead of one line per column */
-@media(max-width:600px){.bar{padding:8px 12px;gap:2px}nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}nav a{white-space:nowrap;padding:10px 8px;font-size:14px}nav a span{display:none}
+@media(max-width:600px){.bar{padding:8px 12px;gap:2px}nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}nav a{white-space:nowrap;padding:10px 8px;font-size:14px}nav a span,.wide{display:none}.narrow{display:inline}.sgfind{flex:1 1 96px}.sgfind input{width:100%}.sgfind button{display:none}.sgbar{gap:8px}.sgbar #sgMeta{margin:0}
 .sgt tr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:12px}.sgt td{padding:0}.sgt td::before{content:none}
 .sgt td:nth-child(1){order:1;font-size:16px}.sgt td:nth-child(2){order:2;text-align:end}.sgt td:nth-child(8){order:3}.sgt td:nth-child(3){order:4;text-align:end}.sgt td:nth-child(5){order:5;grid-column:1/-1;white-space:normal}
-.sgt td:nth-child(4),.sgt td:nth-child(6),.sgt td:nth-child(7),.sgt .nosig{display:none}}
+.sgt td:nth-child(4),.sgt td:nth-child(6),.sgt td:nth-child(7),.sgt .nosig,.sgt .nil{display:none}.sgt.nosg td:nth-child(4){display:block;order:3;white-space:normal}.sgt .why:not(.cost){display:inline}
+#sgDetail .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}#sgDetail .kpi{padding:10px 12px}#sgDetail .kpi .v{font-size:20px}.meter.none{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:8px 14px}.meter.none .mv{font-size:16px}.meter.none p{flex-basis:100%}}
+/* phones and half-width windows: a wallet's address line, then its numbers three (or two) in a row */
+@media(max-width:860px){.hold thead,.moves thead{display:none}.hold tr,.moves tr{display:grid;gap:6px 8px;padding-block:10px;border-bottom:1px solid var(--line)}.hold tr{grid-template-columns:repeat(3,minmax(0,1fr))}.moves tr{grid-template-columns:minmax(0,1fr) auto}
+.hold td,.moves td{display:block;border:0;padding:0;text-align:start;white-space:normal}.hold td::before{content:attr(data-l);float:none;display:block;width:auto;margin:0;font-size:12px;color:var(--mute)}.hold td:first-child,.moves td:first-child{grid-column:1/-1}.hold td:first-child::before,.hold td:last-child::before{content:none}.hold td:last-child{align-self:end}.hold .tag:first-child{margin-left:0}}
 /* phones: scorecard rows become a name and verdict line, the dots, and three result cells side by side */
 @media(max-width:700px){.sct,.sct tbody{display:block}.sct thead,.sct colgroup{display:none}.sct tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding-block:12px;border-bottom:1px solid var(--line)}
 .sct td{border:0;padding:0;text-align:start;white-space:normal}.sct td.nm{grid-column:1/3;min-width:0}.sct td.vd{grid-column:3;grid-row:1;text-align:end}.sct td.ct{display:none}.sct td.st{grid-column:1/-1}.sct td.st:empty,.sct td.pr{display:none}.sct td.st{text-align:center}.sct td:not(.nm) .nt{font-size:12px}
@@ -122,7 +127,7 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 @media(min-width:601px) and (max-width:1140px){.sgt td:nth-child(4),.sgt td:nth-child(5){white-space:normal}.sgt td:nth-child(4) span,.sgt td:nth-child(5) span{white-space:nowrap}}
 @media(min-width:601px) and (max-width:920px){.sgt th:nth-child(6),.sgt td:nth-child(6),.sgt th:nth-child(7),.sgt td:nth-child(7){display:none}}
 @media(min-width:601px) and (max-width:760px){.sgt th:nth-child(4),.sgt td:nth-child(4){display:none}}
-@media(min-width:601px) and (max-width:690px){.sgt .lbar{display:none}.sgt th{white-space:normal;word-break:keep-all}}
+@media(min-width:601px) and (max-width:690px){.sgt .lbar{display:none}.sgt th{white-space:normal;word-break:keep-all}.sgt td,.sgt th{padding-inline:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -131,10 +136,9 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 <header><div class="bar">
 <h1>고래 지갑 <b>레이더</b></h1>
 <nav>
-<a href="#lookup" data-v="lookup">지갑 조회</a>
 <a href="#signals" data-v="signals">매집·고점</a>
+<a href="#lookup" data-v="lookup">지갑 조회</a>
 <a href="#flow" data-v="flow">토큰 흐름</a>
-<a href="#coins" data-v="coins">코인별<span> 핵심 지갑</span></a>
 <a href="#watch" data-v="watch">워치리스트<span> · 알림</span></a>
 </nav>
 <span id="badge"></span>
@@ -151,40 +155,16 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 </section>
 
 <section class="view" id="v-signals">
-<div class="card">
-<div class="row" style="justify-content:space-between">
-<div><h2 style="margin:0">매집·고점 신호</h2><p class="mute small" id="sgMeta" style="margin:4px 0 0"></p></div>
-<form class="row" id="sgForm"><input id="sgCoin" list="coinList" placeholder="코인 (BTC, HYPE, xyz:ANT…)" autocomplete="off" style="width:15em"><button class="pri">분석</button></form>
+<div class="card" id="sgTop">
+<div class="row sgbar"><div class="seg lgseg" id="sgMode"><button type="button" data-m="now" class="on">지금 신호</button><button type="button" data-m="score">신호 성적표</button></div>
+<form class="row sgfind" id="sgForm"><input id="sgCoin" list="coinList" placeholder="코인 찾기" aria-label="코인 찾기" autocomplete="off"><button>보기</button></form></div>
+<div class="row sgbar" id="sgBar"><div class="seg" id="sgKind"><button type="button" data-k="c" class="on">코인</button><button type="button" data-k="x">주식<span class="wide">·원자재</span></button></div>
+<span class="small mute" id="sgMeta"></span></div>
+<div id="sgList"></div>
+<div id="sgScore" hidden></div>
 </div>
-<p class="small mute" style="margin:10px 0 0">매집은 수익 상위 지갑(스마트 그룹)이 실제로 사고 있는지로 봐요. 고점과 하락 주의는 그 지갑들이 팔고 있거나, 지난 4년 기록에서 맞았던 가격·펀딩 조건에 걸렸을 때 떠요. 매매 추천이 아니라 판단 재료예요.</p>
-</div>
-<div id="sgDetail"></div>
-<div class="card">
-<div class="row" style="justify-content:space-between"><div class="seg lgseg" id="sgMode"><button type="button" data-m="now" class="on">지금 신호</button><button type="button" data-m="score">신호 성적표</button></div>
-<div class="row"><div class="seg" id="sgWinAll"><button type="button" data-w="a6">6시간</button><button type="button" data-w="a1" class="on">24시간</button><button type="button" data-w="a7">7일</button></div>
-<div class="seg" id="sgSort"><button type="button" data-s="a" class="on">매집 신호 순</button><button type="button" data-s="b">고점 신호 순</button><button type="button" data-s="g">규모 순</button></div>
-<div class="seg" id="sgKind"><button type="button" data-k="c" class="on">코인</button><button type="button" data-k="x">주식·원자재</button></div>
-<div class="seg" id="sgWeak"><button type="button" data-wk="0" class="on">보통 이상</button><button type="button" data-wk="1">약한 신호까지</button></div></div></div>
-<div id="sgList" style="margin-top:12px"></div>
-<div id="sgScore" style="margin-top:12px" hidden></div>
-</div>
-</section>
-
-<section class="view" id="v-coins">
-<div class="card">
-<h2>코인을 고르면, 실력 있는 지갑들이 그 코인을 어떻게 들고 있는지 스캔합니다</h2>
-<p class="mute small" style="margin:0 0 12px">Hyperliquid 리더보드에서 누적 수익 상위 지갑(계정가치 기준 이상)을 골라 해당 코인 포지션을 하나씩 조회합니다. 워치리스트 지갑도 항상 포함됩니다.</p>
-<div class="fgrid">
-<label class="f">코인<input id="cnCoin" list="coinList" placeholder="BTC, ETH, HYPE, xyz:ANT…" autocomplete="off"></label>
-<label class="f">스캔할 지갑 수<select id="cnN"><option>100</option><option selected>200</option><option>300</option><option>500</option></select></label>
-<label class="f">최소 계정가치<select id="cnMin"><option value="100000">$100K</option><option value="1000000" selected>$1M</option><option value="5000000">$5M</option></select></label>
-<label class="f">정렬 기준<select id="cnSort"><option value="allTime" selected>누적 수익</option><option value="month">30일 수익</option><option value="week">7일 수익</option></select></label>
-</div>
-<div class="row" style="margin-top:12px"><button class="pri" id="cnBtn">스캔 시작</button><button id="cnStop" disabled>중지</button><span id="cnStat" class="mute small"></span></div>
-<div class="prog"><i id="cnProg"></i></div>
+<div id="sgDetail" hidden></div>
 <datalist id="coinList"></datalist>
-</div>
-<div id="cnOut"></div>
 </section>
 
 <section class="view" id="v-watch">
@@ -257,14 +237,13 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 {
 const HL='https://api.hyperliquid.xyz/info';
 const LB='https://stats-data.hyperliquid.xyz/Mainnet/leaderboard';
-const CHAINS=[{h:'eth.blockscout.com',name:'Ethereum',nat:'ETH'},{h:'base.blockscout.com',name:'Base',nat:'ETH'},{h:'arbitrum.blockscout.com',name:'Arbitrum',nat:'ETH'},{h:'explorer.optimism.io',name:'Optimism',nat:'ETH'},{h:'polygon.blockscout.com',name:'Polygon',nat:'POL'}];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isAddr=a=>/^0x[0-9a-fA-F]{40}$/.test(a);
 const short=a=>a.slice(0,6)+'…'+a.slice(-4);
 const store={get(k,d){try{const v=localStorage.getItem('wr.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('wr.'+k,JSON.stringify(v))}catch(e){}}};
-function usd(v,sign){if(v==null||isNaN(v))return '–';const a=Math.abs(v);let s;if(a>=1e9)s=(a/1e9).toFixed(2)+'B';else if(a>=1e6)s=(a/1e6).toFixed(2)+'M';else if(a>=1e4)s=(a/1e3).toFixed(1)+'K';else s=a.toLocaleString('en-US',{maximumFractionDigits:2});return (v<0?'-':sign&&v>0?'+':'')+'$'+s}
-function px(v){if(v==null||isNaN(v)||v===0)return '–';const a=Math.abs(v);const d=a>=1000?1:a>=1?3:a>=0.01?5:8;return '$'+(+v).toLocaleString('en-US',{maximumFractionDigits:d})}
+function usd(v,sign){if(v==null||isNaN(v))return '–';const a=Math.abs(v);let s;if(a>=1e9)s=(a/1e9).toFixed(2)+'B';else if(a>=1e6)s=(a/1e6).toFixed(2)+'M';else if(a>=1e4)s=(a/1e3).toFixed(1)+'K';else s=a.toLocaleString('en-US',{maximumFractionDigits:a>=100?0:2});return (v<0?'-':sign&&v>0?'+':'')+'$'+s}
+function px(v){if(v==null||isNaN(v)||v===0)return '–';const a=Math.abs(v);const d=a>=1000?1:a>=1?3:a>=0.01?5:Math.min(12,3-Math.floor(Math.log10(a)));return '$'+(+v).toLocaleString('en-US',{maximumFractionDigits:d})}
 function qty(v){const a=Math.abs(v);if(a>=1e6)return (v/1e6).toFixed(2)+'M';if(a>=1e4)return (v/1e3).toFixed(2)+'K';return (+v).toLocaleString('en-US',{maximumFractionDigits:a>=1?2:6})}
 const cls=v=>v>0?'up':v<0?'dn':'';
 const pct=v=>(v>0?'+':'')+(v*100).toFixed(2)+'%';
@@ -330,29 +309,69 @@ async function leaderboard(){
 }
 const lbFind=a=>lbCache?lbCache.find(x=>x.addr===a.toLowerCase()):null;
 
-/* ---------- EVM via Blockscout ---------- */
+/* ---------- tokens on Ethereum, Base, Arbitrum, Optimism, Polygon ---------- */
+/* Blockscout lists what an address holds. Base wants a paid key there, so Base is read from the chain itself: every coin CoinGecko lists on it,
+   in a few calls. The other chains are read that way too when Blockscout fails or takes longer than 4 seconds */
 async function evm(addr){
-  const out=[];
-  const add=(c,it)=>{const t=it.token,rate=+t.exchange_rate;if(!rate)return;const amt=+it.value/10**(+t.decimals||18),v=amt*rate;
-    if(v<1)return;if(t.circulating_market_cap&&v>+t.circulating_market_cap)return;if(+t.holders_count<100)return;if(t.reputation&&t.reputation!=='ok')return;
-    out.push({chain:c.name,sym:t.symbol||'?',name:t.name,amt,usd:v,price:rate})};
-  await Promise.all(CHAINS.map(async c=>{
-    const base=`https://${c.h}/api/v2/addresses/${addr}`;let ok=true;
-    const nat=fetchT(base,{},25000).then(r=>r.ok?r.json():null).then(a=>{
-      if(a&&a.coin_balance){const amt=+a.coin_balance/1e18,rate=+a.exchange_rate||0;if(amt*rate>=1)out.push({chain:c.name,sym:c.nat,amt,usd:amt*rate,price:rate})}}).catch(()=>{ok=false});
-    const tok=(async()=>{let url=base+'/tokens?type=ERC-20',pages=0;
-      while(url&&pages<2){const j=await fetchT(url,{},25000).then(r=>r.ok?r.json():null);if(!j)break;pages++;
-        for(const it of j.items||[])add(c,it);
-        url=j.next_page_params?base+'/tokens?type=ERC-20&'+new URLSearchParams(j.next_page_params):null}})().catch(()=>{ok=false});
-    await Promise.all([nat,tok]);if(!ok)out.push({chain:c.name,err:true});
+  const all=await Promise.all(Object.entries(FLC).map(async([ck,c])=>{
+    let got=null;const bs=c.bs?evmBs(c,addr).then(r=>got=r):Promise.reject(new Error('no explorer'));
+    await Promise.race([bs.catch(()=>{}),sleep(4000)]);
+    return got||Promise.any([bs,evmRpc(ck,c,addr)]).catch(()=>[{chain:c.name,err:true}]);
   }));
-  return out;
+  return all.flat();
+}
+async function evmBs(c,addr){
+  const out=[],base=`https://${c.bs}/api/v2/addresses/${addr}`;
+  const get=async u=>{const r=await fetchT(u,{},25000);if(r.status===404)return null;if(!r.ok)throw new Error(c.bs+' '+r.status);return r.json()};
+  const nat=async()=>{const a=await get(base),amt=+a?.coin_balance/1e18,rate=+a?.exchange_rate;if(amt*rate>=1)out.push({chain:c.name,sym:c.nat,amt,usd:amt*rate,price:rate})};
+  const tok=async()=>{let url=base+'/tokens?type=ERC-20',pages=0;
+    while(url&&pages<2){const j=await get(url);if(!j)break;pages++;
+      for(const it of j.items||[]){const t=it.token,rate=+t.exchange_rate;if(!rate)continue;const amt=+it.value/10**(+t.decimals||18),v=amt*rate;
+        if(v<1||t.circulating_market_cap&&v>+t.circulating_market_cap||+t.holders_count<100||t.reputation&&t.reputation!=='ok')continue;
+        out.push({chain:c.name,sym:t.symbol||'?',name:t.name,amt,usd:v,price:rate})}
+      url=j.next_page_params?base+'/tokens?type=ERC-20&'+new URLSearchParams(j.next_page_params):null}};
+  await Promise.all([nat(),tok()]);return out;
+}
+const getJ=async(u,ms=20000)=>{const r=await fetchT(u,{},ms);if(!r.ok)throw new Error(new URL(u).host+' '+r.status);return r.json()};
+const word=h=>h.padStart(64,'0'),hex=n=>Math.round(n).toString(16);
+async function evmRpc(ck,c,addr){
+  const T=await cached('list'+ck,async()=>(await getJ(`https://tokens.coingecko.com/${c.cg}/all.json`)).tokens.filter(t=>isAddr(t.address)));
+  // Multicall3, the same contract on every chain: aggregate3([(coin, may fail, balanceOf(addr)), …])
+  const ask=balData(addr.toLowerCase()).slice(2)+'0'.repeat(56),calls=[{method:'eth_getBalance',params:[addr,'latest']}];
+  for(let i=0;i<T.length;i+=500){const t=T.slice(i,i+500);
+    calls.push({method:'eth_call',params:[{to:'0xcA11bde05977b3631167028862bE2a173976CA11',data:'0x82ad56cb'+word('20')+word(hex(t.length))+t.map((_,k)=>word(hex(t.length*32+k*192))).join('')+t.map(x=>word(x.address.slice(2).toLowerCase())+word('1')+word('60')+word('24')+ask).join('')},'latest']})}
+  const r=await rpcBatch(ck,calls,2);if(r.some(x=>x==null))throw new Error(c.name+' 응답이 없어요');
+  const held=[{id:'coingecko:'+c.gas,sym:c.nat,amt:hexNum(r[0])/1e18}];
+  r.slice(1).forEach((x,b)=>{const w=k=>x.substr(2+k*64,64),n=parseInt(w(1),16);
+    for(let k=0;k<n;k++){const p=2+parseInt(w(2+k),16)/32,t=T[b*500+k];if(parseInt(w(p),16)&&parseInt(w(p+2),16)>=32){const v=hexNum('0x'+w(p+3));if(v)held.push({a:t.address.toLowerCase(),id:c.ll+':'+t.address,sym:t.symbol,name:t.name,amt:v/10**t.decimals})}}});
+  const P={};for(let i=0;i<held.length;i+=60)Object.assign(P,(await getJ('https://coins.llama.fi/prices/current/'+held.slice(i,i+60).map(x=>x.id).join(','))).coins);
+  const out=held.map(x=>({...x,price:P[x.id]?.price||0})).map(x=>({...x,chain:c.name,usd:x.amt*x.price})).filter(x=>x.usd>=1);
+  // a holding worth more than the whole coin has a price only on paper
+  const big=out.filter(x=>x.a&&x.usd>=1e4).sort((a,b)=>b.usd-a.usd).slice(0,30);
+  const cap=big.length?await getJ(`https://api.geckoterminal.com/api/v2/networks/${c.gt}/tokens/multi/${big.map(x=>x.a).join(',')}`).then(j=>new Map(j.data.map(d=>[d.attributes.address.toLowerCase(),+(d.attributes.market_cap_usd||d.attributes.fdv_usd)||0]))).catch(()=>new Map()):new Map();
+  return out.filter(x=>!cap.get(x.a)||x.usd<=cap.get(x.a));
 }
 
 /* ---------- routing ---------- */
-function route(){let v=(location.hash||'#lookup').slice(1);if(v==='score'||v==='signals'){sgSetMode(v==='score'?'score':'now');v='signals'}const ok=['lookup','signals','flow','coins','watch'].includes(v)?v:'lookup';
+// #signals (where the site opens), #score, #coin/<name>, #lookup, #flow, #watch
+let rtKey='',rtBack=false;const rtY={};history.scrollRestoration='manual';
+function route(){
+  let h=(location.hash||'#signals').slice(1);try{h=decodeURIComponent(h)}catch(e){}
+  const coin=h.startsWith('coin/')?h.slice(5):'',ok=['lookup','flow','watch'].includes(h)?h:'signals',key=coin?'coin/'+coin:ok;
+  rtY[rtKey]=scrollY;rtBack=!!coin&&rtKey==='signals';
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));if(ok==='watch'){unseen=0;badge();renderWatch()}if(ok==='signals'&&!sgLoaded)sgLoad();if(ok==='flow')flOpen()}
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
+  if(ok==='watch'){unseen=0;badge();renderWatch()}
+  if(ok==='flow')flOpen();
+  if(ok==='lookup'&&!lkSeq){const a=store.get('last','');if(a)lookup(a)}
+  if(ok==='signals'){
+    $('#sgTop').hidden=!!coin;$('#sgDetail').hidden=!coin;
+    if(!coin)sgSetMode(h==='score'?'score':'now');
+    if(!sgLoaded)sgLoad();
+    if(coin)sgOpen(coin);else sgRefresh();
+  }
+  if(key!==rtKey){rtKey=key;scrollTo(0,rtY[key]||0)}
+}
 addEventListener('hashchange',route);
 
 /* ---------- lookup view ---------- */
@@ -422,7 +441,7 @@ ${chainRows.length>1?`<h3 style="margin-top:16px">체인별</h3><div class="allo
 </div>
 ${spotRows.length?`<div class="card"><h2>Hyperliquid 현물 ${spotRows.length}</h2><div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>수량</th><th>가격</th><th>가치</th><th>매수원가</th></tr></thead><tbody>${spotRows.slice(0,40).map(b=>`<tr><td><b>${esc(b.sym)}</b>${b.stake?'<span class="tag n">스테이킹</span>':b.thin&&b.usd>=1?'<span class="tag n" title="하루 거래량에 비해 물량이 너무 커서 이 가격에 팔 수 없어요">거래 없음</span>':''}</td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td class="${b.thin?'mute':''}">${usd(b.usd)}</td><td class="mute">${b.entry?usd(b.entry):'–'}</td></tr>`).join('')}</tbody></table></div></div>`:''}
 <div class="card"><h2>온체인 토큰 (EVM) ${ev?evRows.length:''}</h2>${evErr.length?`<p class="err">응답이 없거나 일부만 불러온 체인: ${esc(evErr.join(', '))}</p>`:''}
-${!ev?'<div class="empty">5개 체인 잔고를 불러오는 중이에요. 체인에 따라 30초 넘게 걸릴 수 있어요.</div>':evRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>체인</th><th>수량</th><th>가격</th><th>가치</th></tr></thead><tbody>${evRows.slice(0,60).map(b=>`<tr><td><b>${esc(b.sym)}</b> <span class="small mute">${esc(b.name||'')}</span></td><td>${esc(b.chain)}</td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">$1 이상 토큰이 없습니다</div>'}
+${!ev?'<div class="empty">5개 체인 잔고를 불러오는 중이에요. 보통 10초 안에 끝나요.</div>':evRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>토큰</th><th>체인</th><th>수량</th><th>가격</th><th>가치</th></tr></thead><tbody>${evRows.slice(0,60).map(b=>`<tr><td><b>${esc(b.sym)}</b> <span class="small mute">${esc(b.name||'')}</span></td><td>${esc(b.chain)}</td><td>${qty(b.amt)}</td><td>${px(b.price)}</td><td>${usd(b.usd)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">$1 이상 토큰이 없습니다</div>'}
 <p class="small mute" style="margin:8px 0 0">시세가 없는 토큰과 스팸 의심 토큰은 제외했습니다. 디파이 예치·LP 포지션, BNB 체인과 솔라나 자산은 포함되지 않습니다.</p></div>`;
     $('#pnlSeg').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;pnlRange=k;document.querySelectorAll('#pnlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));drawPnl()});
     drawPnl();
@@ -451,61 +470,14 @@ const pnlRO=new ResizeObserver(()=>{if(document.querySelector('#pnlSvg'))drawPnl
 $('#lkForm').addEventListener('submit',e=>{e.preventDefault();lookup($('#lkAddr').value)});
 $('#lkWatch').addEventListener('click',()=>{const a=$('#lkAddr').value.trim();if(!isAddr(a))return toast('주소를 먼저 넣어 주세요');addWatch(a,'',[]);toast('워치리스트에 추가했습니다')});
 
-/* ---------- coin scan ---------- */
-let coinPx={},stopScan=false;
+/* ---------- coin names ---------- */
+let coinPx={};
 async function loadCoins(){
   try{const ds=await dexes();const mids=await Promise.all(ds.map(d=>info(d?{type:'allMids',dex:d}:{type:'allMids'}).catch(()=>({}))));
     mids.forEach(m=>Object.entries(m).forEach(([k,v])=>{if(!k.startsWith('@')&&!k.includes('/'))coinPx[k]=+v}));
     $('#coinList').innerHTML=Object.keys(coinPx).sort().map(k=>`<option value="${esc(k)}">`).join('')}catch(e){}
 }
 function normCoin(c){c=c.trim();if(!c)return c;if(c.includes(':')){const [d,s]=c.split(':');return d.toLowerCase()+':'+s.toUpperCase()}const u=c.toUpperCase();if(coinPx[u]!=null)return u;const ks=Object.keys(coinPx);return ks.find(k=>k.toUpperCase()===u)||(coinPx['k'+u]!=null?'k'+u:null)||ks.find(k=>k.toUpperCase().endsWith(':'+u))||u}
-$('#cnStop').addEventListener('click',()=>{stopScan=true});
-$('#cnBtn').addEventListener('click',async()=>{
-  const coin=normCoin($('#cnCoin').value);if(!coin)return toast('코인을 입력해 주세요');$('#cnCoin').value=coin;
-  const N=+$('#cnN').value,min=+$('#cnMin').value,sortK=$('#cnSort').value;
-  $('#cnBtn').disabled=true;$('#cnStop').disabled=false;stopScan=false;$('#cnStat').textContent='리더보드 불러오는 중… (약 5초)';$('#cnProg').style.width='0';
-  try{
-    const lb=await leaderboard();
-    const pool=lb.filter(x=>x.av>=min).sort((a,b)=>b[sortK]-a[sortK]).slice(0,N);
-    const watch=store.get('watch',[]);for(const w of watch)if(!pool.find(p=>p.addr===w.addr))pool.push(lbFind(w.addr)||{addr:w.addr,av:0,allTime:null,month:null});
-    const dex=dexOf(coin),hits=[];let done=0;
-    await Promise.all(pool.map(async p=>{
-      if(stopScan)return;
-      try{const ch=await info(dex?{type:'clearinghouseState',user:p.addr,dex}:{type:'clearinghouseState',user:p.addr});
-        const q=parsePos(ch).find(x=>x.coin===coin);if(q)hits.push({...q,w:p,av:+ch.marginSummary.accountValue})}catch(e){}
-      done++;$('#cnProg').style.width=(done/pool.length*100)+'%';$('#cnStat').textContent=`${done}/${pool.length} 지갑 확인 · ${hits.length}개 보유 중`;
-      if(done%25===0)renderScan(coin,hits,pool.length,false);
-    }));
-    renderScan(coin,hits,pool.length,true);
-  }catch(e){$('#cnOut').innerHTML=`<div class="card err">${esc(e.message)}</div>`}
-  $('#cnBtn').disabled=false;$('#cnStop').disabled=true;
-});
-let lastScan=null;
-function renderScan(coin,hits,n,final){
-  hits.sort((a,b)=>b.ntl-a.ntl);lastScan={coin,hits,n};
-  const L=hits.filter(h=>h.szi>0),S=hits.filter(h=>h.szi<0);const ln=L.reduce((s,h)=>s+h.ntl,0),sn=S.reduce((s,h)=>s+h.ntl,0);
-  const avgE=a=>{const q=a.reduce((s,h)=>s+Math.abs(h.szi),0);return q?a.reduce((s,h)=>s+h.entry*Math.abs(h.szi),0)/q:null};
-  const mark=hits[0]?.mark||coinPx[coin];
-  const lp=L.reduce((s,h)=>s+h.upnl,0),sp=S.reduce((s,h)=>s+h.upnl,0);
-  const wl=new Set(store.get('watch',[]).map(w=>w.addr));
-  $('#cnOut').innerHTML=`
-<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(coin)} · 상위 ${n}개 지갑 중 ${hits.length}개가 보유${final?'':' (스캔 중)'}</h2><span class="mono">${px(mark)}</span></div>
-${hits.length?`<div class="ls" style="margin:12px 0">${ln?`<div class="a" style="flex:${ln}">롱 ${L.length}명 · ${usd(ln)}</div>`:''}${sn?`<div class="b" style="flex:${sn}">숏 ${S.length}명 · ${usd(sn)}</div>`:''}</div>
-<div class="kpis"><div class="kpi"><div class="l">롱 평균 진입가</div><div class="v">${px(avgE(L))}</div><div class="small ${cls(lp)}">미실현 ${usd(lp,1)}</div></div>
-<div class="kpi"><div class="l">숏 평균 진입가</div><div class="v">${px(avgE(S))}</div><div class="small ${cls(sp)}">미실현 ${usd(sp,1)}</div></div>
-<div class="kpi"><div class="l">순 포지션</div><div class="v ${cls(ln-sn)}">${usd(ln-sn,1)}</div><div class="small mute">${ln>=sn?'고수익 지갑들이 롱 쪽':'고수익 지갑들이 숏 쪽'}</div></div></div>`:'<div class="empty">이 코인을 들고 있는 지갑이 아직 없습니다</div>'}
-${final&&hits.length?`<div class="row" style="margin-top:12px"><button id="cnSave" class="pri">상위 10개를 ${esc(coin)} 핵심 지갑으로 저장</button><span class="small mute">워치리스트에 ${esc(coin)} 태그로 들어가고 이후 변화가 이상 신호로 잡힙니다</span></div>`:''}
-</div>
-${hits.length?`<div class="card scroll"><table class="stack"><thead><tr><th>지갑</th><th>방향</th><th>가치</th><th>진입</th><th>청산가</th><th>미실현 PnL</th><th>지갑 누적 PnL</th><th>30일 PnL</th><th></th></tr></thead><tbody>
-${hits.slice(0,100).map((h,i)=>`<tr><td><a href="#lookup" data-look="${esc(h.w.addr)}" class="mono">${esc(short(h.w.addr))}</a>${h.w.name?`<span class="tag n">${esc(h.w.name)}</span>`:''}</td><td><span class="tag ${h.szi>0?'l':'s'}">${h.szi>0?'롱':'숏'} ${esc(h.lev)}x</span></td><td>${usd(h.ntl)}</td><td>${px(h.entry)}</td><td>${h.liq?px(h.liq):'–'}</td><td class="${cls(h.upnl)}">${usd(h.upnl,1)}</td><td class="${cls(h.w.allTime)}">${usd(h.w.allTime,1)}</td><td class="${cls(h.w.month)}">${usd(h.w.month,1)}</td><td>${wl.has(h.w.addr)?'<span class="small mute">감시 중</span>':`<button class="sm" data-add="${i}">+ 감시</button>`}</td></tr>`).join('')}
-</tbody></table></div>`:''}`;
-}
-$('#cnOut').addEventListener('click',e=>{
-  const look=e.target.closest('[data-look]');if(look){e.preventDefault();location.hash='#lookup';lookup(look.dataset.look);return}
-  const add=e.target.closest('[data-add]');if(add&&lastScan){const h=lastScan.hits[+add.dataset.add];addWatch(h.w.addr,h.w.name||'',[lastScan.coin]);add.outerHTML='<span class="small mute">감시 중</span>';return}
-  if(e.target.id==='cnSave'&&lastScan){lastScan.hits.slice(0,10).forEach(h=>addWatch(h.w.addr,h.w.name||'',[lastScan.coin]));toast(lastScan.coin+' 핵심 지갑 '+Math.min(10,lastScan.hits.length)+'개를 저장했습니다');renderScan(lastScan.coin,lastScan.hits,lastScan.n,true)}
-});
-
 /* ---------- watchlist & monitoring ---------- */
 function addWatch(addr,label,coins){addr=addr.toLowerCase();const w=store.get('watch',[]);let x=w.find(v=>v.addr===addr);
   if(!x){x={addr,label:label||'',coins:[]};w.push(x)}else if(label&&!x.label)x.label=label;
@@ -559,7 +531,7 @@ function renderFeed(){
 function renderWatch(){
   const w=store.get('watch',[]),snap=store.get('snap',{});const lc=store.get('lastCheck',0);
   $('#wLast').textContent=lc?`마지막 확인 ${new Date(lc).toLocaleTimeString('ko-KR')} · 지갑 ${w.length}개`:`지갑 ${w.length}개 · 아직 확인 전`;
-  $('#wList').innerHTML=w.length?`<div class="scroll"><table class="stack"><thead><tr><th>지갑</th><th>관심 코인</th><th>계정가치</th><th>포지션</th><th></th></tr></thead><tbody>${w.map((x,i)=>{const s=snap[x.addr];const np=s?Object.keys(s.pos).length:null;return `<tr><td><input value="${esc(x.label)}" data-lbl="${i}" placeholder="${esc(short(x.addr))}" style="min-height:34px;padding:4px 8px;font-size:14px;width:11em"> <a href="#lookup" data-look="${esc(x.addr)}" class="small mute mono">${esc(short(x.addr))}</a></td><td>${x.coins.map(c=>`<span class="tag n">${esc(c)}</span>`).join('')||'<span class="mute">–</span>'}</td><td>${s?usd(s.av):'–'}</td><td>${np??'–'}</td><td><button class="sm" data-del="${i}" aria-label="삭제">삭제</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">코인별 핵심 지갑 탭에서 스캔한 뒤 저장하거나, 위에 직접 추가하세요.</div>';
+  $('#wList').innerHTML=w.length?`<div class="scroll"><table class="stack"><thead><tr><th>지갑</th><th>관심 코인</th><th>계정가치</th><th>포지션</th><th></th></tr></thead><tbody>${w.map((x,i)=>{const s=snap[x.addr];const np=s?Object.keys(s.pos).length:null;return `<tr><td><input value="${esc(x.label)}" data-lbl="${i}" placeholder="${esc(short(x.addr))}" style="min-height:34px;padding:4px 8px;font-size:14px;width:11em"> <a href="#lookup" data-look="${esc(x.addr)}" class="small mute mono">${esc(short(x.addr))}</a></td><td>${x.coins.map(c=>`<span class="tag n">${esc(c)}</span>`).join('')||'<span class="mute">–</span>'}</td><td>${s?usd(s.av):'–'}</td><td>${np??'–'}</td><td><button class="sm" data-del="${i}" aria-label="삭제">삭제</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">매집·고점에서 코인을 열고 ‘+ 감시’를 누르거나, 위에 직접 추가하세요.</div>';
   // coin board
   const coins={};for(const x of w){const s=snap[x.addr];for(const c of x.coins)coins[c]=coins[c]||[];if(s)for(const [c,p] of Object.entries(s.pos)){if(x.coins.length&&!x.coins.includes(c)&&p.ntl<1e6)continue;(coins[c]=coins[c]||[]).push({x,p})}}
   const ents=Object.entries(coins).map(([c,a])=>[c,a,a.reduce((s,v)=>s+v.p.ntl,0)]).sort((a,b)=>b[2]-a[2]);
@@ -580,17 +552,13 @@ async function dget(f){const r=await fetchT(DATA+f+'?v='+Math.floor(Date.now()/6
 const rowObj=r=>({t:r[0],px:r[1],oi:r[2],f:r[3],S:r.slice(4,11),L:r.slice(11,18),S_net:r[8],L_net:r[15],spotQ:r[18],S_hq:r[19],L_hq:r[20],S_d1:r[22],L_d1:r[23]});
 /* <signal-rules> collector/collect.mjs runs this block as it is, to log every signal for the scorecard.
    Keep it free of the DOM and of anything outside the block except usd and pct. */
-const FWK={a6:'h6',a1:'h24',a7:'d7',6:'h6',24:'h24',168:'d7'};
-const isTrad=c=>String(c||'').includes(':');
-const rk=p=>p>=.995?'가장 높은 수준':p<=.005?'가장 낮은 수준':Math.round(p*100)+'번째 백분위';   // HIP-3 markets: stocks, indices, FX, commodities
+const isTrad=c=>String(c||'').includes(':');   // HIP-3 markets: stocks, indices, FX, commodities
 // Hyperliquid's fixed interest part, 0.01% per 8 h (연 10.95%). Funding sits exactly here when neither side is crowded
 const BASE_F=1.25e-5,atBase=f=>Math.abs(f-BASE_F)<1e-8;
 // where the price sits in its 90-day range: {p: 0 at the low, 1 at the high; dd: distance from the high}. null when there is too little history
 function locOf(P,r){if(!r||!(r[0]>r[1])||(r[2]!=null&&r[2]<30)||!P)return null;const hi=Math.max(r[0],P),lo=Math.min(r[1],P);return {p:(P-lo)/(hi-lo),dd:P/hi-1}}
-const HIGH=2/3;   // a "top" needs the price in the upper third of that range
+const isHigh=l=>!!l&&l.p>=2/3;   // a "top" needs the price in the upper third of that range
 const locTxt=l=>`90일 고점보다 ${pct(l.dd)}, 90일 범위의 ${l.p>=.5?`위에서 ${Math.max(1,Math.round((1-l.p)*100))}%`:`아래에서 ${Math.max(1,Math.round(l.p*100))}%`} 지점`;
-const lvl=s=>s>=4?['강함','hi']:s>=2?['보통','mid']:s>=1?['약함','lo']:['없음','no'];
-const winLabel=w=>({a6:'6시간',a1:'24시간',a7:'7일'}[w]);
 const Z7=[0,0,0,0,0,null,null];
 // Did the crowd go long while the top traders cut their longs? at(t): {g: retail accounts' long share, p: top traders' long share} at hour t on Binance, or null;
 // ts: the hours to look at. Returns [change of g, change of p, t] for the last hour at which, within 24 h, g had risen 5 points and p had fallen 3
@@ -600,121 +568,155 @@ function crowdShift(at,ts){
   return out;
 }
 // what the rules look at in a row of index.json besides the row itself
-const optsOf=(c,win)=>({fw:c.fw?.[FWK[win]],r90:c.r90,d3:c.d3,cx:c.cx,bv:c.bv});
-// Conditions that held up on four years of Binance data (2023-01 to 2026-11, research/backtest.mjs): afterwards the coin fell behind the others 55 to 60 times
-// out of 100. They were picked on 2023-2024 and confirmed once on 2025-2026, on the 80 coins that traded most, and then tried on smaller coins (81st to 200th).
-// Price against open interest, funding and the ratios by themselves told nothing, and none of 22 ideas for finding accumulation held up, so 매집 rests on the wallets alone.
+const optsOf=c=>({px7:c.a7?.px,fw:c.fw?.d7,av:c.av??c.vol,r90:c.r90,d3:c.d3,cx:c.cx,bv:c.bv,ub:c.ub});
+// Conditions that held up on four years of data (2023-01 to 2026-11, branch "backtest", research/): afterwards the coin fell behind the others 55 to 60 times
+// out of 100. They were picked on 2023-2024 and confirmed once on 2025-2026. Three of them come from Binance (backtest.mjs), the rush on Upbit from upbit_test.mjs.
+// Price against open interest, funding, the ratios by themselves and how much dearer a coin is on Upbit (김치 프리미엄) told nothing, a rush on Binance or Hyperliquid
+// too little, and none of 22 ideas for finding accumulation held up, so 매집 rests on the wallets alone.
 // TESTED: how much a coin has to trade ($M a day on Binance, the month before) for each of them. Below that they no longer held up or there were too few cases.
 // They say nothing about stocks or FX.
-const TESTED={up:5,cx:20,sp:5};
-// o.bv: what the coin traded there last month; o.d3: {px,f}: price three days ago and the average funding since (per year); o.cx: what crowdShift() found
+const TESTED={up:5,cx:20,sp:5,ub:5};
+// o.bv: what the coin traded there last month; o.d3: {px,f}: price three days ago and the average funding since (per year); o.cx: what crowdShift() found;
+// o.ub: {v,x,h}: dollars traded on Upbit in the last 24 hours, how many times the usual day that is, and hours since its first trade there when it is that new
+// Returns [[text, key], ...]
 function pastOf(x,o){
   const out=[],P=x.px,on=k=>o.bv>=TESTED[k];
   const r1=x.p24?P/x.p24-1:null,d3=o.d3,r3=d3&&d3.px?P/d3.px-1:null,pt=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%p';
-  if(on('up')&&r1!=null&&r1>=.15)out.push([2,`하루 만에 ${pct(r1)} 급등`,'up']);
-  if(on('cx')&&o.cx){const k=new Date(o.cx[2]+324e5).toISOString();out.push([2,`바이낸스에서 하루 사이 개인은 롱으로 몰리고(롱 비율 ${pt(o.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(o.cx[1])}), ${+k.slice(5,7)}월 ${+k.slice(8,10)}일 ${+k.slice(11,13)}시`,'cx'])}
-  if(on('sp')&&x.oi*P>=5e6&&r3!=null&&d3.f<=-.1&&Math.abs(r3)<=.05)out.push([2,`숏이 사흘째 돈을 내는데(평균 펀딩 연 ${pct(d3.f)}) 가격은 3일 동안 ${pct(r3)}로 제자리`,'sp']);
+  if(on('up')&&r1!=null&&r1>=.15)out.push([`하루 만에 ${pct(r1)} 급등`,'up']);
+  if(on('cx')&&o.cx){const k=new Date(o.cx[2]+324e5).toISOString();out.push([`바이낸스에서 하루 사이 개인은 롱으로 몰리고(롱 비율 ${pt(o.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(o.cx[1])}), ${+k.slice(5,7)}월 ${+k.slice(8,10)}일 ${+k.slice(11,13)}시`,'cx'])}
+  if(on('sp')&&x.oi*P>=5e6&&r3!=null&&d3.f<=-.1&&Math.abs(r3)<=.05)out.push([`숏이 사흘째 돈을 내는데(평균 펀딩 하루 ${pct(d3.f/365)}) 가격은 3일 동안 ${pct(r3)}로 제자리`,'sp']);
+  if(on('ub')&&o.ub?.v>=5e6&&o.ub.x>=5)out.push([`업비트 하루 거래대금이 평소의 ${o.ub.x>=10?Math.round(o.ub.x):+o.ub.x.toFixed(1)}배(${usd(o.ub.v)})`,'ub']);
+  // new on Upbit: too few cases (68) for a signal of its own, but the others were right more often together with it
+  if(out.length&&o.ub?.h>0&&o.ub.h<=12)out.push([`업비트에 상장한 지 ${o.ub.h}시간`,'nl']);
   return out;
 }
-// x: coin now {c,px,p24,oi,f,S,L,hq}; base: {px} at the start of the window
-// o.fw: same-wallet flow [t0,S_dq,S_up,S_dn,S_top,S_topWallet,L_dq,...(5),S_la,S_sc,S_lc,S_sa] from the collector; o.r90: [high,low,days]; the rest: see pastOf()
-// Returns two scores. a: smart wallets are really buying (새 롱). b: the coin is likely to fall behind the others, because smart wallets are
-// really selling or because it meets a condition that did so in the past. Called a top (고점) in the upper third of the 90-day range, 하락 주의 below it.
-function sigs(x,base,o={}){
-  const acc=[],top=[],P=x.px,S=x.S||Z7,L=x.L||Z7,hk=!!x.hq,hq=x.hq||[0,0];
-  // a short covered by the same wallet's spot is a hedge, not a bet on the price falling
-  const gross=S[2]+S[3],sNet=(S[4]+(hq[0]||0))*P,lL=L[2],lS=Math.max(0,L[3]-(hq[1]||0)*P);
-  const big=gross>=1e6,both=big&&lL+lS>=1e6;
-  const loc=locOf(P,o.r90),high=!!loc&&loc.p>=HIGH;
-  let flow=null,dp=null,br=null,bought=false,sold=false;
-  if(base&&base.px)dp=P/base.px-1;
-  const fw=o.fw;
-  if(fw&&big&&dp!=null){
-    flow=fw[1]*P;const fp=flow/gross,up=fw[2],dn=fw[3],one=fw[4]>=.6&&Math.abs(up-dn)<2;
-    const parts=fw.length>14?fw.slice(11,15).map(v=>v*P):null;   // longs added, shorts closed, longs cut, shorts added ($)
-    const cover=flow>0&&!!parts&&parts[1]>parts[0];              // mostly shorts being closed: lifts the net, but nobody is stocking up
-    br={up,dn,top:fw[4],topA:fw[5],cover,short:flow<0&&!!parts&&parts[3]>parts[2],parts};
-    // the money and the head count should point the same way; if most wallets went the other way, a few big ones drove it
-    const against=flow>0?dn>up:flow<0?up>dn:false,small=Math.abs(flow)<Math.max(25e4,x.oi*P*.005),weak=one||against||small||cover;
-    const what=!parts?'':flow>0?`, 새 롱 ${usd(parts[0])}·숏 청산 ${usd(parts[1])}`:`, 롱 정리 ${usd(parts[2])}·새 숏 ${usd(parts[3])}`;
-    const why=`늘린 지갑 ${up}·줄인 지갑 ${dn}${one?`, 지갑 하나가 움직임의 ${Math.round(fw[4]*100)}%`:against?', 소수 지갑 주도':''}${what}${small?', 규모 작음':''}`;
-    if(fp>=.05&&dp<=.02){acc.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매수 ${usd(flow,1)} (${why})`,weak?'buyw':'buy']);bought=!weak}
-    if(fp<=-.05&&dp>=-.02){top.push([weak?1:2,`가격 ${pct(dp)} 동안 스마트 그룹 순매도 ${usd(flow,1)} (${why})`,weak?'sellw':'sell']);sold=!weak}
+// 매집: over seven days the most profitable wallets bought, on balance, at least 5% of what they hold in a coin, and its price is up 2% at most. On a year of their positions
+// (2026, research/wallets_test.mjs) such a coin did better than the others over the next seven days 58 times out of 100. Their buying within a day, their selling, the
+// losing wallets on the other side, and all of it on stocks or FX told nothing, so those are shown as numbers and give no signal.
+// held: what the group has to hold; vol: dollars traded a day here. Coins below that, and gold (PAXG), were not part of the test
+const BUY={held:1e6,flow:.05,px:.02,vol:2e6};
+// x: coin now {c,px,p24,oi,f,S,L,hq}
+// o.fw: what the same wallets did in seven days, [t0,S_dq,S_up,S_dn,S_top,S_topWallet,L_dq,...(5),S_la,S_sc,S_lc,S_sa] from the collector; o.px7: the price then;
+// o.av: dollars traded a day; o.r90: [high,low,days]; the rest: see pastOf()
+// Returns acc: the reason for 매집, or null and in no why there is none. down: the conditions that say the coin is likely to fall behind the others, see pastOf().
+// They are called a top (고점) in the upper third of the 90-day range and 하락 주의 below it; two at once did worse than one, so that is 강함
+function sigs(x,o={}){
+  const P=x.px,S=x.S||Z7,gross=S[2]+S[3],loc=locOf(P,o.r90),fw=o.fw,dp=o.px7?P/o.px7-1:null;
+  let flow=null,br=null,no=isTrad(x.c)?'trad':x.c==='PAXG'||o.av<BUY.vol?'thin':gross<BUY.held?'held':'rec';
+  if(gross>=BUY.held&&fw&&dp!=null){
+    flow=fw[1]*P;const up=fw[2],dn=fw[3],parts=fw.slice(11,15).map(v=>v*P);   // in $: longs added, shorts closed, longs cut, shorts added
+    const cover=flow>0&&parts[1]>parts[0];   // mostly shorts being closed: lifts the net, but nobody is stocking up
+    br={up,dn,parts,cover,short:flow<0&&parts[3]>parts[2]};
+    if(no==='rec')no=flow<gross*BUY.flow?'flow':dp>BUY.px?'price':cover?'cover'
+      :dn>up?'few':fw[4]>=.6&&up-dn<2?'one'   // the money and the head count should point the same way, and it should not be one wallet's doing
+      :flow<Math.max(25e4,o.av*.005)?'small':null;
   }
-  if(both&&sNet<0&&lL>0&&lL>=2*lS)top.push([1,`손실 그룹은 롱 ${usd(lL)}, 스마트 그룹은 ${hk?'헤지를 빼고도 ':''}순숏 ${usd(sNet)} (역지표 경고)`,'ct']);
-  if(both&&sNet>0&&lS>0&&lS>=2*lL)acc.push([1,`손실 그룹은 숏 ${usd(lS)}, 스마트 그룹은 순롱 ${usd(sNet,1)}`,'ca']);
-  const past=pastOf(x,o);
-  top.unshift(...past);
-  // the 1-point rest only supports a call: without real buying 매집 stays 약함, so does the other side without real selling or one of the conditions
-  // above, and 강함 (4) takes two of those
-  const cap=(a,n)=>Math.min(n>1?9:n?3:1,a.reduce((s,r)=>s+r[0],0));
-  return {acc,top,a:cap(acc,+bought),b:cap(top,past.length+sold),flow,dp,br,loc,high,bought,sold,past:past.map(r=>r[2])};
+  const acc=no?null:`스마트 그룹이 7일 동안 ${usd(flow)} 순매수했는데 가격은 ${pct(dp)}`;
+  return {acc,no,down:pastOf(x,o),flow,dp,gross,br,loc,high:isHigh(loc)};
 }
-// the same score means different things at the top and at the bottom of the range, so the name follows the price
-const accName=s=>s.high?'추격 매수':'매집',topName=s=>s.high?'고점':'하락 주의';
-// a coin is listed (and graded) when either group holds at least $1M in it, or when it meets one of the conditions that need no wallets
-const held=c=>c.S[2]+c.S[3]>=1e6||c.L[2]+c.L[3]>=1e6,listed=c=>held(c)||pastOf(c,optsOf(c,'a1')).length>0;
-// what the scorecard logs: the named signals from 보통 up (A 매집, C 추격 매수, T 고점, S 하락 주의), and each piece of evidence behind them.
-// Real buying (buy) is left out, because it is exactly what makes A and C
-const keysOf=s=>[s.a>=2&&(s.high?'C':'A'),s.b>=2&&(s.high?'T':'S'),...s.acc.concat(s.top).map(r=>r[2]).filter(k=>k!=='buy')].filter(Boolean);
+// a coin is listed when either group holds at least $1M in it, or when it meets one of the conditions that need no wallets
+const held=c=>c.S[2]+c.S[3]>=1e6||c.L[2]+c.L[3]>=1e6,listed=c=>held(c)||pastOf(c,optsOf(c)).length>0;
+// what the scorecard logs: 매집 (A), each condition, and two or more of them at once
+const keysOf=s=>[s.acc&&'A',...s.down.map(r=>r[1]).filter(k=>k in TESTED),s.down.length>1&&'two'].filter(Boolean);
 /* </signal-rules> */
-/* How the conditions did on four years of Binance data (2023-01 to 2026-11, coins from TESTED up, at most 200 a month), from research/backtest.mjs on the branch "backtest", part "rules".
-   After 24 h, 3 days and 7 days: how many times out of 100 the coin had done worse than the middle one of the other coins (a random pick: 50).
-   hi: only when the price was in the upper third of its 90-day range, lo: only below it. dn: how often the price itself was no higher than before (any coin at any time: PAST_ANY) */
+/* How the signals did on past data (branch "backtest", research/): how many times out of 100 a signal was right after 24 h, 3 days and 7 days.
+   Right means that the coin did better (매집, A) or worse (the conditions) than the middle one of the other coins, so a random pick gets 50. real: how often the price itself went that way.
+   A comes from a year of the wallets' positions (2026-01-01 to 2026-12-14, wallets_test.mjs), the rest from four years of Binance data (2023-01 to 2026-11, coins from TESTED up,
+   at most 200 a month, backtest.mjs, part "rules"). hi: only when the price was in the upper third of its 90-day range, lo: only below it */
 const PAST={
-  up:{n:11537,hit:[58.2,59,58.3],hi:[56,57.2,57.3],lo:[59.5,60.2,59.7],dn:[59.9,60.7,60.9]},
-  cx:{n:3108,hit:[55,55.4,55.7],hi:[54.7,55.7,55.1],lo:[54.8,55.4,55.9],dn:[53.3,55.4,60.6]},
-  sp:{n:6247,hit:[54.7,55.2,54.8],hi:[57.8,56.5,54.9],lo:[54.3,54.9,54.9],dn:[55.8,57.5,57.7]},
-  two:{n:1299,hit:[60.6,61.1,62.4],hi:[59.1,61.2,61.5],lo:[60.3,60.9,62],dn:[58.8,62.9,66.3]}},PAST_ANY=[52.5,53.7,55.6];
-// evidence the page used until 2026-12-23, graded the same way on the 80 coins that traded most (all: how often the coin went the way it said, against the others)
-const PAST_OUT=[['펀딩이 숏 쪽으로 쏠림',1,5000,[45.5,46.1,45.9]],['가격과 미결제약정이 같이 하락',1,21463,[49.5,49.3,48.5]],['고점권에서 가격과 미결제약정이 같이 상승',-1,5293,[51.7,51.1,49.6]],
+  A:{n:253,hit:[51,55.3,57.7],real:[42.3,45.1,45.1]},
+  up:{n:11537,hit:[58.2,59,58.3],hi:[56,57.2,57.3],lo:[59.5,60.2,59.7],real:[59.9,60.7,60.9]},
+  cx:{n:3108,hit:[55,55.4,55.7],hi:[54.7,55.7,55.1],lo:[54.8,55.4,55.9],real:[53.3,55.4,60.6]},
+  sp:{n:6247,hit:[54.7,55.2,54.8],hi:[57.8,56.5,54.9],lo:[54.3,54.9,54.9],real:[55.8,57.5,57.7]},
+  two:{n:1299,hit:[60.6,61.1,62.4],hi:[59.1,61.2,61.5],lo:[60.3,60.9,62],real:[58.8,62.9,66.3]}};
+// how often any coin on any day had risen 7 days later (the year of A), and how often it had fallen 3 days later (the four years)
+const ANY_UP=39.1,ANY_DOWN=53.7;
+// what the page used before, graded the same way: the wallets' part until 2026-12-24 (the same year), the rest until 2026-12-23 (four years, the 80 coins that traded most)
+const PAST_OUT=[['스마트 그룹이 24시간 동안 삼',1,245,[49.8,52.2,51.8]],['스마트 그룹이 24시간 동안 팖',-1,432,[51.2,48.8,45.5]],['스마트 그룹이 7일 동안 팖',-1,454,[48.9,47.7,50.4]],
+  ['펀딩이 숏 쪽으로 쏠림',1,5000,[45.5,46.1,45.9]],['가격과 미결제약정이 같이 하락',1,21463,[49.5,49.3,48.5]],['고점권에서 가격과 미결제약정이 같이 상승',-1,5293,[51.7,51.1,49.6]],
   ['고점권에서 숏 청산으로 상승',-1,3729,[53.2,52.4,50.4]],['고점권에서 펀딩 과열',-1,1257,[52.3,50.7,51.5]]];
 const p0=v=>Math.ceil(v-.5);   // halves go down: nothing should look better than it was
-const WHY={up:'급등',cx:'개인 몰림',sp:'숏 쏠림',sell:'스마트 매도'},whys=a=>a.map(k=>WHY[k]).join(' · ');
-function chips(s){const A=lvl(s.a),B=lvl(s.b);return ((s.a?`<span class="chip ${s.high?'':'acc'} ${A[1]}">${accName(s)} ${A[0]}</span>`:'')+(s.b?`<span class="chip ${s.high?'top':''} ${B[1]}">${topName(s)} ${B[0]}</span>`:''))||'<span class="small mute nosig">–</span>'}
+// k: [name, 1 when the coin should do better than the others or -1 when worse, what it is, hours after which it is judged]
+const SC={A:['매집',1,'스마트 그룹이 일주일 동안 사들였는데 값은 아직 안 오름',168],up:['급등',-1,'하루 만에 15% 이상 오름',72],cx:['개인 몰림',-1,'개인은 롱으로 몰리고 상위 트레이더는 줄임',72],
+  sp:['숏 쏠림',-1,'숏이 사흘째 돈을 내는데 가격은 제자리',72],two:['둘 이상 겹침',-1,'위의 셋 중 둘 이상이 같이 뜸 (강함)',72]};
+const whys=ks=>ks.map(k=>SC[k][0]).join(' · ');
+const accChip='<span class="chip acc">매집</span>',downName=hi=>hi?'고점':'하락 주의',downChip=(hi,n)=>`<span class="chip${hi?' top':''}">${downName(hi)}${n>1?' 강함':''}</span>`;
+const chips=s=>(s.acc?accChip:'')+(s.down.length?downChip(s.high,s.down.length):'')||'<span class="small mute nosig">–</span>';
 
 /* overview */
-let sgIdx=null,sgSortK='a',sgWin='a1',sgLoaded=false,sgKind='c',sgWeak=false;
-async function sgLoad(){sgLoaded=true;$('#sgList').innerHTML='<div class="empty">불러오는 중…</div>';renderScore();const sc=dget('score.json').catch(()=>null);try{sgIdx=await dget('index.json')}catch(e){sgIdx=null}renderSgList();sgSc=await sc;scLoaded=true;renderSgList();renderScore()}
-function renderSgList(){
-  if(!sgIdx){$('#sgMeta').textContent='';$('#sgList').innerHTML='<div class="empty">아직 자동 수집 데이터가 없어요. 위에서 코인을 고르면 지금 시점 신호는 바로 볼 수 있어요.</div>';return}
-  const hrs=Math.max(1,Math.round((sgIdx.t-sgIdx.first)/36e5));
-  $('#sgMeta').textContent=`수익 상위 ${sgIdx.nS}개 · 손실 상위 ${sgIdx.nL}개 지갑 기준 · ${new Date(sgIdx.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 갱신 · 수집 ${hrs<48?hrs+'시간':Math.round(hrs/24)+'일'}째`;
-  const cut=v=>sgWeak||v>=2?v:0;   // 1-point (약함) signals are noise on their own; hidden unless asked for
-  const rows=sgIdx.coins.filter(c=>(isTrad(c.c)?'x':'c')===sgKind).filter(listed).map(c=>{const s=sigs(c,c[sgWin],optsOf(c,sgWin));s.a=cut(s.a);s.b=cut(s.b);return {c,s}});
-  const g=r=>r.c.S[2]+r.c.S[3];const k={a:r=>(r.s.a&&!r.s.high?100:0)*1e15+r.s.a*1e15+r.s.b*1e13+g(r),b:r=>(r.s.b&&r.s.high?100:0)*1e15+r.s.b*1e15+r.s.a*1e13+g(r),g}[sgSortK];   // the named signal first, then its look-alike, then the other side's signals, then by size
-  rows.sort((x,y)=>k(y)-k(x));
-  const anyFlow=rows.some(r=>r.c.fw?.[FWK[sgWin]]);
-  const sN=c=>(c.S[4]+(c.hq?.[0]||0))*c.px;
-  const names=f=>rows.filter(r=>f(r.s)).map(r=>r.c.c),nA=names(s=>s.a&&!s.high),nT=names(s=>s.b&&s.high),nS=names(s=>s.b&&!s.high),nC=names(s=>s.a&&s.high);
-  const lst=(t,a)=>a.length?`<b>${t}</b> ${a.slice(0,6).map(esc).join(', ')}${a.length>6?` 외 ${a.length-6}개`:''}`:'';
-  const sum=[lst('매집',nA),lst('고점',nT)].filter(Boolean).join(' · ')||`${winLabel(sgWin)} 기준으로 매집이나 고점 조건에 맞는 코인은 지금 없어요.`,sub=[lst('하락 주의',nS),lst('추격 매수',nC)].filter(Boolean).join(' · ');
-  const locCell=l=>l?`<span class="lbar" title="${esc(locTxt(l))}"><i style="left:${(l.p*100).toFixed(0)}%"></i></span><span class="small mute">${pct(l.dd).replace(/\.\d+%/,'%')}</span>`:'<span class="mute">–</span>';
-  const kind=b=>!b||!b.parts?'':b.cover?' · 숏 청산 위주':b.short?' · 새 숏 위주':'';
-  $('#sgList').innerHTML=`${anyFlow?'':`<p class="small mute" style="margin:0 0 8px">${winLabel(sgWin)} 전 기록이 아직 없어서 순매수 칸은 비어 있어요. 매집은 이 기록이 있어야 판정할 수 있어요.</p>`}${sgKind==='x'?'<p class="small mute" style="margin:0 0 8px">주식·지수·원자재는 스마트 그룹이 실제로 사고파는지만 봐요. 급등이나 펀딩 같은 조건은 코인으로만 시험했어요.</p>':''}
-<p class="sgsum">${sum}${sub?`<span class="small mute">${sub}</span>`:''}${sgSc?`<span class="small mute">${scLine(1)} <a href="#score">성적표 보기</a></span>`:''}</p>
-<div class="scroll"><table class="stack sgt"><thead><tr><th>코인</th><th>가격 (24h)</th><th>90일 고점 대비</th><th>스마트 그룹</th><th>${winLabel(sgWin)} 순매수</th><th>손실 그룹</th><th>펀딩 (연)</th><th>신호</th></tr></thead><tbody>
-${rows.slice(0,80).map(({c,s})=>{const lN=c.L[4]*c.px,h=(c.hq?.[0]||0)*c.px;return `<tr class="click" data-coin="${esc(c.c)}"><td><b>${esc(c.c)}</b></td><td>${px(c.px)} <span class="small ${cls(c.px-c.p24)}">${c.p24?pct(c.px/c.p24-1):''}</span></td><td>${locCell(s.loc)}</td><td>${c.S[0]+c.S[1]?`<span class="small mute">롱 ${c.S[0]}·숏 ${c.S[1]}</span> <span class="${cls(sN(c))}"${h>=1e5?` title="현물로 헤지한 숏 ${usd(h)}는 뺐어요"`:''}>${usd(sN(c),1)}</span>`:'<span class="mute">–</span>'}</td><td><span class="${cls(s.flow)}">${s.flow==null?'–':usd(s.flow,1)}</span>${s.br&&(s.br.up||s.br.dn)?` <span class="small mute">늘림 ${s.br.up}·줄임 ${s.br.dn}${kind(s.br)}</span>`:''}</td><td class="${cls(lN)}">${c.L[0]+c.L[1]?usd(lN,1):'<span class="mute">–</span>'}</td><td class="${atBase(c.f)?'mute':cls(c.f)}">${atBase(c.f)?'기본':pct(c.f*8760)}</td><td>${chips(s)}${s.b>=2?`<span class="small mute why">${whys([...s.past,...(s.sold?['sell']:[])])}</span>`:''}</td></tr>`}).join('')}
-</tbody></table></div><p class="small mute" style="margin:8px 0 0">두 그룹 중 한쪽이라도 $1M 이상 들고 있${sgKind==='x'?`는 마켓 ${rows.length}개예요.`:`거나 급등·개인 몰림·숏 쏠림이 뜬 코인 ${rows.length}개예요. 이 세 조건은 바이낸스에서 지난달 하루 $${TESTED.up}M 넘게(개인 몰림은 $${TESTED.cx}M 넘게) 거래된 코인 ${sgIdx.coins.filter(c=>c.bv>=TESTED.up).length}개에서 찾아요.`} 순매수는 두 시점에 모두 있던 지갑끼리만 비교하고, 현물로 헤지한 숏은 빼요. 고점은 가격이 90일 범위의 위쪽 3분의 1에 있을 때만 붙이고, 그 아래에서는 하락 주의로 적어요.${sgKind==='c'?' 급등은 하루 15% 이상 오른 것, 개인 몰림은 바이낸스에서 개인이 롱으로 몰리는 사이 상위 트레이더는 롱을 줄인 것, 숏 쏠림은 숏이 사흘째 돈을 내는데 가격은 제자리인 거예요. 이런 근거가 둘 이상 겹치면 강함이에요.':''} 펀딩의 '기본'은 Hyperliquid가 늘 붙이는 연 10.95%예요.${sgWeak?'':' 1점짜리 약한 신호는 숨겼어요.'} 행을 누르면 자세히 볼 수 있어요.</p>`;
+let sgIdx=null,sgLoaded=false,sgKind='c',sgAt=0,sgLiveAt=0;
+const rk=p=>p>=.995?'가장 높은 수준':p<=.005?'가장 낮은 수준':p>=.6?`상위 ${Math.max(1,Math.round(100-p*100))}%`:p<=.4?`하위 ${Math.max(1,Math.round(p*100))}%`:'중간쯤';
+const perDay=f=>Math.abs(f)<.00005/24?'0%':(f>0?'+':'')+(f*2400).toFixed(2)+'%';
+// funding a short pays, when it is worth a word: 0.1% a day or more
+const shortCost=f=>f<=-.001/24?`하루 ${(-f*2400).toFixed(f>-.01/24?2:1)}%`:'';
+const coinLink=c=>`<a href="#coin/${encodeURIComponent(c)}">${esc(c)}</a>`;
+let sgReady=null;
+async function sgLoad(){
+  sgLoaded=true;$('#sgList').innerHTML='<div class="empty">불러오는 중…</div>';renderScore();
+  const sc=dget('score.json').catch(()=>null);await(sgReady=dget('index.json').catch(()=>null).then(i=>{sgIdx=i;sgAt=Date.now()}));
+  renderSgList();sgSc=await sc;scLoaded=true;renderSgList();renderScore();sgRefresh();if(sgCur)renderSgDetail();
 }
-$('#sgWinAll').addEventListener('click',e=>{const w=e.target.dataset.w;if(!w)return;sgWin=w;document.querySelectorAll('#sgWinAll button').forEach(b=>b.classList.toggle('on',b.dataset.w===w));renderSgList();renderScore()});
-$('#sgKind').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;sgKind=k;document.querySelectorAll('#sgKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));renderSgList();renderScore()});
-$('#sgWeak').addEventListener('click',e=>{const w=e.target.dataset.wk;if(w==null)return;sgWeak=w==='1';document.querySelectorAll('#sgWeak button').forEach(b=>b.classList.toggle('on',b.dataset.wk===w));renderSgList()});
-$('#sgSort').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s)return;sgSortK=s;document.querySelectorAll('#sgSort button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));renderSgList()});
-$('#sgForm').addEventListener('submit',e=>{e.preventDefault();sgOpen($('#sgCoin').value)});
+// The wallets are read once an hour. Prices, funding and open interest are taken as of now, so a coin says the same in the list and on its own page
+const sgNow=(c,x)=>Object.assign(c,{px:+x.markPx,p24:+x.prevDayPx,f:+x.funding,oi:+x.openInterest});
+async function sgLive(){
+  const got=await Promise.all(['','xyz'].map(d=>info(d?{type:'metaAndAssetCtxs',dex:d}:{type:'metaAndAssetCtxs'}).catch(()=>null))),m={};
+  for(const r of got)if(r)r[0].universe.forEach((u,i)=>{const x=r[1][i];if(x&&+x.markPx)m[u.name]=x});
+  if(!sgIdx||!Object.keys(m).length)return;
+  for(const c of sgIdx.coins)if(m[c.c])sgNow(c,m[c.c]);
+  sgLiveAt=Date.now();
+}
+let sgBusy=false;
+async function sgRefresh(){
+  if(sgBusy||!sgIdx||document.hidden||!$('#v-signals').classList.contains('on')||$('#sgTop').hidden)return;
+  sgBusy=true;
+  try{
+    // a new collection comes about once an hour
+    if(Date.now()-sgIdx.t>50*6e4&&Date.now()-sgAt>5*6e4){sgAt=Date.now();const [i,c]=await Promise.all(['index.json','score.json'].map(f=>dget(f).catch(()=>null)));if(i&&i.t>sgIdx.t){sgIdx=i;sgLiveAt=0;if(c)sgSc=c;renderScore()}}
+    if(Date.now()-sgLiveAt>5e4)await sgLive();
+    renderSgList();
+  }finally{sgBusy=false}
+}
+setInterval(sgRefresh,6e4);document.addEventListener('visibilitychange',sgRefresh);
+function renderSgList(){
+  if(!sgIdx){$('#sgMeta').textContent='';$('#sgList').innerHTML='<div class="empty">아직 자동 수집 데이터가 없어요. 위에서 코인을 찾으면 지금 시점 신호는 바로 볼 수 있어요.</div>';return}
+  const t=new Date(sgIdx.t),old=Date.now()-sgIdx.t>20*36e5,x=sgKind==='x';
+  $('#sgMeta').textContent=`지갑은 ${t.toLocaleString('ko-KR',{...(old?{month:'numeric',day:'numeric'}:{}),hour:'numeric',minute:'2-digit'})} 기준${sgLiveAt?', 가격은 지금 값':''}`;
+  const rows=sgIdx.coins.filter(c=>isTrad(c.c)===x).filter(listed).map(c=>{const s=sigs(c,optsOf(c)),n=s.down.length;
+    return {c,s,g:c.S[2]+c.S[3],k:(s.acc?1e3:0)+(n?(s.high?100:0)+n:0)}});   // 매집, 고점, 하락 주의, then the rest by size
+  rows.sort((x,y)=>y.k-x.k||y.g-x.g);
+  const sN=c=>(c.S[4]+(c.hq?.[0]||0))*c.px;
+  const names=f=>rows.filter(r=>f(r.s)).map(r=>r.c.c);
+  const lst=(t,a,n)=>`<span><b>${t}</b> ${!a.length?'<span class="mute">없음</span>':(n?`<span class="narrow">${a.length}개</span>`:'')+`<span${n?' class="wide"':''}>${a.slice(0,8).map(coinLink).join(', ')}${a.length>8?` 외 ${a.length-8}개`:''}</span>`}</span>`;
+  const locCell=l=>l?`<span class="lbar" title="${esc(locTxt(l))}"><i style="left:${(l.p*100).toFixed(0)}%"></i></span><span class="small mute">${pct(l.dd).replace(/\.\d+%/,'%')}</span>`:'<span class="mute">–</span>';
+  $('#sgList').innerHTML=`${x?'<p class="small mute" style="margin:0 0 6px">주식·지수·원자재·외환은 2026년 기록에서 맞는 신호가 없었어요. 그래서 신호 없이 지갑들이 뭘 들고 있는지만 보여드려요.</p>'
+:`<p class="sgsum">${lst('매집',names(s=>s.acc))}${lst('고점',names(s=>s.down.length&&s.high))}${lst('하락 주의',names(s=>s.down.length&&!s.high),1)}</p>
+<p class="small mute" style="margin:0 0 6px">${pastLine()} <a href="#score" style="white-space:nowrap">성적표 보기</a></p>`}
+${rows.some(r=>r.s.flow!=null)?'':'<p class="small mute" style="margin:0 0 6px">7일 전 기록이 아직 없어서 순매수와 매집은 비어 있어요.</p>'}
+<div class="scroll"><table class="stack sgt${x?' nosg':''}"><thead><tr><th>${x?'마켓':'코인'}</th><th>가격 (24h)</th><th>90일 고점 대비</th><th>스마트 그룹</th><th>7일 순매수</th><th>손실 그룹</th><th>펀딩 (하루)</th>${x?'':'<th>신호</th>'}</tr></thead><tbody>
+${rows.slice(0,80).map(({c,s})=>{const lN=c.L[4]*c.px,h=(c.hq?.[0]||0)*c.px,cost=s.down.length?shortCost(c.f):'',f=s.flow;return `<tr class="click" data-coin="${esc(c.c)}"><td><b>${coinLink(c.c)}</b></td><td>${px(c.px)} <span class="small ${cls(c.px-c.p24)}">${c.p24?pct(c.px/c.p24-1):''}</span></td><td>${locCell(s.loc)}</td><td>${c.S[0]+c.S[1]?`<span class="small mute">롱 ${c.S[0]}·숏 ${c.S[1]}</span> <span class="${cls(sN(c))}"${h>=1e5?` title="현물로 헤지한 숏 ${usd(h)}는 뺐어요"`:''}>${usd(sN(c),1)}</span>`:'<span class="mute">–</span>'}</td><td class="fl${Math.abs(f)>=1e4?'':' nil'}">${f==null?'<span class="mute">–</span>':Math.abs(f)<1e4?'<span class="mute" title="$10K 미만">거의 없음</span>':`<span class="narrow small mute">7일 순매수 </span><span class="${cls(f)}">${usd(f,1)}</span>${s.br.up||s.br.dn?` <span class="small mute">늘림 ${s.br.up}·줄임 ${s.br.dn}${s.br.cover?' · 숏 청산 위주':s.br.short?' · 새 숏 위주':''}</span>`:''}`}</td><td class="${Math.abs(lN)<1e4?'mute':cls(lN)}">${c.L[0]+c.L[1]?usd(lN,1):'<span class="mute">–</span>'}</td><td title="연 ${pct(c.f*8760)}" class="${Math.abs(c.f)<.001/24?'mute':cls(c.f)}">${atBase(c.f)?'기본':perDay(c.f)}</td>${x?'':`<td>${chips(s)}${s.down.length?`<span class="small mute why">${whys(s.down.map(r=>r[1]))}</span>`:''}${cost?`<span class="small why cost" title="숏이 지금 내는 펀딩이에요">숏 비용 ${cost}</span>`:''}</td>`}</tr>`}).join('')}
+</tbody></table></div>
+<details class="out"><summary>${x?'이 표를 읽는 방법':'신호를 정하는 방법'}</summary><ul class="why">
+${x?`<li><b>스마트 그룹</b>은 누적 수익 상위 ${sgIdx.nS}개, <b>손실 그룹</b>은 누적 손실 상위 ${sgIdx.nL}개 지갑이에요. 둘 중 하나가 $1M 이상 들고 있는 마켓이 나와요. 지금은 ${rows.length}개예요.</li>`
+:`<li><b>매집</b>은 누적 수익 상위 지갑들(스마트 그룹)이 일주일 동안 들고 있는 양의 5% 넘게 사들였는데 값은 2% 넘게 오르지 않은 코인이에요. 산 지갑이 여럿이고, 숏을 닫은 게 아니라 새 롱이어야 해요. 일주일에 다섯 번쯤 새로 뜨고, 하나도 없는 날이 절반쯤이에요.</li>
+<li><b>하락 주의</b>는 지난 4년 기록에서 맞았던 세 조건 중 하나에 걸린 코인이에요. 급등은 하루 15% 이상 오른 것, 개인 몰림은 바이낸스에서 개인이 롱으로 몰리는 사이 상위 트레이더는 롱을 줄인 것, 숏 쏠림은 숏이 사흘째 돈을 내는데 가격은 제자리인 거예요. 둘 이상 겹치면 강함이고, 가격이 90일 범위의 위쪽 3분의 1에 있으면 <b>고점</b>이라고 적어요.</li>
+<li>세 조건은 바이낸스에서 지난달 하루 $${TESTED.up}M 넘게(개인 몰림은 $${TESTED.cx}M 넘게) 거래된 코인 ${sgIdx.coins.filter(c=>c.bv>=TESTED.up).length}개에서 찾아요.</li>
+<li>스마트 그룹이 파는 것과 하루 사이의 순매수는 2026년 기록에서 맞지 않아서 신호로 쓰지 않아요.</li>
+<li>목록에는 스마트 그룹 ${sgIdx.nS}개나 손실 그룹 ${sgIdx.nL}개 지갑이 $1M 이상 들고 있거나 세 조건 중 하나가 뜬 코인이 나와요. 지금은 ${rows.length}개예요.</li>`}
+<li>순매수는 두 시점에 모두 있던 지갑끼리만 비교하고, 현물로 헤지한 숏은 빼요. 펀딩의 '기본'은 Hyperliquid가 늘 붙이는 하루 0.03%예요.</li>
+<li>매매 추천이 아니라 판단 재료예요.</li></ul></details>`;
+}
+$('#sgKind').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;sgKind=k;document.querySelectorAll('#sgKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));renderSgList()});
+$('#sgForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('#sgCoin').value;await coinsReady;const c=normCoin(v);if(!c)return toast('코인을 입력해 주세요');$('#sgCoin').value='';$('#sgCoin').blur();location.hash='#coin/'+encodeURIComponent(c)});
 
-/* scorecard: how the signals did after they first showed (score.json, written by the collector with the rules above) */
+/* scorecard: how the signals did on past data, and since they first showed on the site (score.json, written by the collector with the rules above) */
 let sgSc=null,scLoaded=false,scAll=false;
-const SC={A:['매집','acc',1],T:['고점','top',-1],S:['하락 주의','',-1],C:['추격 매수','',1],
-  sell:['스마트 매도',,-1,'스마트 그룹이 실제로 팖'],up:['급등',,-1,'하루 만에 15% 이상 오름'],cx:['개인 몰림',,-1,'개인은 롱으로 몰리고 상위 트레이더는 줄임'],sp:['숏 쏠림',,-1,'숏이 사흘째 돈을 내는데 가격은 제자리'],
-  buyw:['약한 순매수',,1,'숏 청산 위주이거나, 소수 지갑이거나, 규모가 작음'],ca:['손실 그룹은 숏, 스마트 그룹은 롱',,1],sellw:['약한 순매도',,-1,'소수 지갑이거나, 규모가 작음'],ct:['손실 그룹은 롱, 스마트 그룹은 숏',,-1]};
-const SC_H={24:'24시간 뒤',72:'3일 뒤',168:'7일 뒤'},SC_MAIN={a6:24,a1:72,a7:168},SC_MIN=30,SC_BLK=7;
+const SC_H={24:'24시간 뒤',72:'3일 뒤',168:'7일 뒤'},SC_MIN=30,SC_BLK=7;
 const neun=w=>w+((w.charCodeAt(w.length-1)-0xAC00)%28>0?'은':'는');   // topic particle: 은 after a final consonant, 는 after a vowel
 const pp=v=>{const s=(v*100).toFixed(1).replace('-0.0','0.0');return (+s>0?'+':'')+s+'%p'};
 // results of one signal at one horizon, turned so that plus means the coin went the way the signal said.
 // Compared with the middle coin of the list, so a random pick is right half of the time and scores 0
 function scStat(ev,k,h){
-  const pts=ev.filter(e=>e.k===k&&e['r'+h]).map(e=>({e,v:(e['r'+h][0]-e['r'+h][1])*SC[k][2]})).sort((a,b)=>a.v-b.v),n=pts.length;
+  const pts=ev.filter(e=>e.k===k&&e['r'+h]).map(e=>({e,v:(e['r'+h][0]-e['r'+h][1])*SC[k][1]})).sort((a,b)=>a.v-b.v),n=pts.length;
   const blk={};for(const p of pts){const b=Math.floor(p.e.t/(h*36e5));blk[b]=(blk[b]||0)+(p.v>0?.5:-.5)}
   return {pts,n,hit:pts.filter(p=>p.v>0).length,med:n?(pts[(n-1)>>1].v+pts[n>>1].v)/2:null,blk:Object.values(blk)};
 }
@@ -726,13 +728,10 @@ function scJudge(st){
   const z=(st.hit-st.n/2)/Math.sqrt(Math.max(st.n/4,st.blk.reduce((a,b)=>a+b*b,0)));
   return z>=2?['맞는 편','up','맞는 편이에요']:z<=-2?['틀리는 편','dn','틀리는 편이에요']:['우연 범위','mute','우연과 구분이 안 돼요'];
 }
-const scEv=()=>sgSc.ev.filter(e=>SC[e.k]&&e.w===FWK[sgWin]&&(isTrad(e.c)?'x':'c')===sgKind);
-function scLine(brief){
-  const ev=scEv(),h=SC_MAIN[sgWin],all=['A','sell'].map(k=>({k,st:scStat(ev,k,h)})),ok=all.filter(r=>scJudge(r.st)),cnt=all.map(r=>`${SC[r.k][0]} ${r.st.n}번`).join(', ');
-  const v=['up','cx','sp'].map(k=>p0(PAST[k].hit[1])),past=sgKind==='c'?`가격·펀딩 조건(급등, 개인 몰림, 숏 쏠림)은 지난 4년 기록에서 100번 중 ${Math.min(...v)}~${Math.max(...v)}번 맞았고, 둘 이상 겹치면 ${p0(PAST.two.hit[1])}번이었어요. `:'';
-  if(!ok.length)return past+(brief?`지갑으로 보는 신호가 맞는지는 아직 몰라요. 지금까지 ${cnt} 채점했어요.`:`지갑으로 보는 신호가 맞는지는 아직 몰라요. ${SC_H[h]} 결과가 신호마다 ${SC_MIN}번, ${SC_BLK*h/168}주에 걸쳐 쌓여야 하는데, 지금은 ${cnt}이에요.`);
-  const rest=all.filter(r=>!scJudge(r.st)).map(r=>SC[r.k][0]).join(', ');
-  return past+ok.map(r=>`${neun(SC[r.k][0])} ${scJudge(r.st)[2]} (${r.st.n}번 중 ${r.st.hit}번).`).join(' ')+(rest?` ${neun(rest)} 아직 더 쌓여야 해요.`:'');
+// what the signals are worth, in two sentences
+function pastLine(){
+  const v=['up','cx','sp'].map(k=>p0(PAST[k].hit[1]));
+  return `지난 기록에서 매집은 7일 뒤 100번 중 ${p0(PAST.A.hit[2])}번 다른 코인들보다 나았고, 고점과 하락 주의는 3일 뒤 ${Math.min(...v)}~${Math.max(...v)}번(강함은 ${p0(PAST.two.hit[1])}번) 뒤처졌어요. 값이 오르거나 내린다는 뜻이 아니라 다른 코인들과 견준 거예요.`;
 }
 // one dot per signal; right of the middle line = it went the way the signal said
 function scStrip(st,k,M){
@@ -741,49 +740,49 @@ function scStrip(st,k,M){
   const day=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric'});
   return `<svg class="strip" viewBox="0 0 ${W} ${H}" role="img" aria-label="${st.n}번 중 ${st.hit}번 맞음"><line x1="${W/2}" x2="${W/2}" y1="0" y2="${H}" stroke="#4a5057"/>${put.map(({x,lane,p})=>`<circle cx="${x.toFixed(1)}" cy="${(H/2+(lane%2?-1:1)*Math.ceil(lane/2)*(R*2+1)).toFixed(1)}" r="${R}" fill="var(--${p.v>0?'up':'dn'})" stroke="var(--panel)"><title>${esc(p.e.c)} · ${esc(day(p.e.t))} · ${pp(p.v)}</title></circle>`).join('')}</svg>`;
 }
-// the record on past data: how far each condition was from a coin flip, and what it was like near the 90-day high
+const scCols='<colgroup><col style="width:29%"><col style="width:9%"><col class="st" style="width:20%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:9%"></colgroup>';
+const scName=k=>`<span class="wl">${SC[k][0]}</span><span class="small mute nt">${SC[k][2]}</span>`;
+// the record on past data: how far each signal was from a coin flip
 function pastTable(){
   // the whole width is 100 times; the line in the middle is what a coin flip gets. Gray: too close to it to mean anything
-  const off=v=>Math.abs(v-50)>=3;
+  const off=v=>Math.abs(v-50)>=3,H=[24,72,168];
   const bar=v=>`<svg class="strip" viewBox="0 0 200 24" role="img" aria-label="100번 중 ${p0(v)}번 맞음"><rect y="7" width="200" height="10" rx="4" fill="#262a2f"/><path d="M0,7h${(v*2-4).toFixed(1)}a4,4 0 0 1 4,4v2a4,4 0 0 1 -4,4h-${(v*2-4).toFixed(1)}z" fill="${off(v)?`var(--${v>50?'up':'dn'})`:'#8b9299'}"/><line x1="100" x2="100" y1="1" y2="23" stroke="var(--ink)" stroke-width="2"/></svg>`;
-  const H=[24,72,168],tb=(rows,last)=>`<div class="scroll"><table class="sct fix"><colgroup><col style="width:29%"><col style="width:7%"><col class="st" style="width:19%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:9%"></colgroup><thead><tr><th>조건</th><th>뜬 횟수</th><th class="st">${SC_H[72]} 맞은 비율 (선은 50%)</th>${H.map(x=>`<th>${SC_H[x]}</th>`).join('')}<th>${last}</th></tr></thead><tbody>${rows.map(r=>
-    `<tr><td class="nm"><span class="wl">${r.nm}</span><span class="small mute nt">${r.nt}</span></td><td class="ct">${r.n.toLocaleString()}번</td><td class="st" data-h="${SC_H[72]} 맞은 비율 (선은 50%)">${bar(r.hit[1])}</td>${H.map((x,i)=>`<td data-h="${SC_H[x]}">${p0(r.hit[i])}%${r.dn?`<span class="small mute nt">실제 내림 ${p0(r.dn[i])}%</span>`:''}</td>`).join('')}<td class="vd"${r.hi?' data-h="고점권"':''}>${r.hi?p0(r.hi[1])+'%':off(r.hit[1])?'<span class="dn">반대로 감</span>':'<span class="mute">우연 범위</span>'}</td></tr>`).join('')}</tbody></table></div>`;
-  const row=(k,nm,nt)=>({nm,nt,...PAST[k]});
-  return `<h3 style="margin:16px 0 2px">지난 4년 기록으로 채점한 조건</h3><p class="small mute" style="margin:0 0 4px">2023년 1월부터 2026년 11월까지, 전달에 바이낸스에서 하루 $${TESTED.up}M 넘게 거래된 코인(한 달에 많게는 200개)을 매시간 같은 규칙으로 돌려 봤어요. 개인 몰림은 $${TESTED.cx}M 넘게 거래된 코인에서만 맞아서 그 코인들로만 셌어요. %는 신호가 뜬 뒤 다른 코인들의 중간보다 뒤처진 비율이라, 아무 코인이나 골라도 50%는 나와요.</p>
-${tb([...['up','cx','sp'].map(k=>row(k,SC[k][0],SC[k][3])),row('two','둘 이상 겹침','강함으로 표시')],'고점권')}
-<p class="small mute" style="margin:8px 0 0">'실제 내림'은 다른 코인과 상관없이 값이 내린 비율이에요. 평소에도 3일 뒤에는 ${p0(PAST_ANY[1])}%가 내려 있어요. '고점권'은 90일 범위의 위쪽 3분의 1에서 떴을 때의 3일 뒤 성적이에요. 급등한 코인은 가끔 훨씬 더 오르기도 해서, 하락에 거는 신호로 쓰기에는 위험해요.</p>
-<details class="out"><summary>시험해 보고 뺀 것</summary>${tb(PAST_OUT.map(([nm,d,n,hit])=>({nm,nt:(d>0?'오르면':'내리면')+' 맞음',n,hit})),'결과')}
-<p class="small mute" style="margin:8px 0 0">12월 23일까지 쓰던 보조 근거예요. 거래가 가장 많은 코인 80개씩으로 채점했는데, 동전 던지기와 다르지 않거나 반대로 가서 뺐어요. 매집을 찾는 조건도 22개 시험했는데 통과한 게 없었어요. 가격은 제자리인데 미결제약정만 느는 코인은 그 뒤 다른 코인보다 앞선 게 44~48%뿐이었어요. 그래서 매집은 지갑이 실제로 사는지로만 봐요.</p></details>`;
+  // m: which of the three horizons the signal is judged on
+  const tb=(rows,last)=>`<div class="scroll"><table class="sct fix">${scCols}<thead><tr><th>신호</th><th>뜬 횟수</th><th class="st">맞은 비율 (선은 50%)</th>${H.map(x=>`<th>${SC_H[x]}</th>`).join('')}<th>${last}</th></tr></thead><tbody>${rows.map(r=>
+    `<tr><td class="nm">${r.nm}</td><td class="ct">${r.n.toLocaleString()}번</td><td class="st">${bar(r.hit[r.m])}<span class="small mute nt">${SC_H[H[r.m]]} 100번 중 ${p0(r.hit[r.m])}번</span></td>${H.map((x,i)=>`<td data-h="${SC_H[x]}">${p0(r.hit[i])}%</td>`).join('')}<td class="vd" data-h="${last}">${r.end}</td></tr>`).join('')}</tbody></table></div>`;
+  const row=k=>{const p=PAST[k],m=H.indexOf(SC[k][3]);return {nm:scName(k),m,...p,end:`${p0(p.real[m])}%<span class="small mute nt">${SC[k][1]>0?'오름':'내림'}</span>`}};
+  return `<h3 style="margin:16px 0 2px">지난 기록으로 채점한 성적</h3><p class="small mute" style="margin:0 0 4px">매집은 2026년 한 해 동안 지갑들이 들고 있던 양을 날마다 되살려서, 나머지는 바이낸스의 2023~2026년 기록으로 같은 규칙을 돌려 봤어요. 매집은 다른 코인들의 중간보다 앞서면, 나머지는 뒤처지면 맞은 걸로 셌으니 아무렇게나 골라도 50%는 나와요.</p>
+${tb(Object.keys(SC).map(row),'값이 실제로')}
+<ul class="why small mute"><li>매집이 떴다고 오르는 건 아니에요. 2026년은 내리는 장이라 아무 코인이나 고르면 7일 뒤 ${p0(ANY_UP)}%만 올라 있었고, 매집이 뜬 코인은 ${p0(PAST.A.real[2])}%였어요.</li>
+<li>하락 쪽 신호로 숏을 걸어도 남는 건 거의 없었어요. 3일 동안 뒤처진 폭이 평균 0.1~0.9%인데 숏이 내는 펀딩이 0.3~0.7%였어요. 아무 때나 골라도 3일 뒤 ${p0(ANY_DOWN)}%는 내려 있어요.</li></ul>
+<details class="out"><summary>시험해 보고 뺀 것</summary>${tb(PAST_OUT.map(([nm,d,n,hit])=>({nm:`<span class="wl">${nm}</span><span class="small mute nt">${d>0?'앞서면':'뒤처지면'} 맞음</span>`,m:1,n,hit,end:off(hit[1])?'<span class="dn">반대로 감</span>':'<span class="mute">우연 범위</span>'})),'결과')}
+<p class="small mute" style="margin:8px 0 0">위의 셋은 2026년 지갑 기록, 나머지는 2023~2026년 바이낸스 기록으로 채점했어요. 지켜볼 지갑을 고르는 방법을 11가지로 바꿔 봐도 더 맞지 않았고, 주식·원자재에서는 일주일 순매수도 우연 범위였어요. 지갑 없이 매집을 찾는 조건 22개도 통과한 게 없었어요.</p></details>`;
 }
 function renderScore(){
   const el=$('#sgScore');if(!scLoaded){el.innerHTML='<div class="empty">불러오는 중…</div>';return}
-  if(!sgSc){el.innerHTML='<div class="empty">아직 성적 기록이 없어요. 다음 자동 수집이 끝나면 나와요.</div>';return}
-  const ev=scEv(),h=SC_MAIN[sgWin],trad=sgKind==='x',one=trad?'마켓':'코인';
-  const stats=ks=>ks.map(k=>({k,cnt:ev.filter(e=>e.k===k).length,m:scStat(ev,k,h),all:[24,72,168].map(x=>[x,scStat(ev,k,x)])}));
-  const table=(rows,head)=>{
-    const M=Math.min(.2,Math.max(.03,...rows.flatMap(r=>r.m.pts.map(p=>Math.abs(p.v)))));
-    return `<div class="scroll"><table class="sct fix"><colgroup><col style="width:29%"><col style="width:7%"><col class="st" style="width:19%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:9%"></colgroup><thead><tr><th>${head}</th><th>뜬 횟수</th><th class="st">틀림 ← ${SC_H[h]} → 맞음</th>${[24,72,168].map(x=>`<th>${SC_H[x]}</th>`).join('')}<th>판단</th></tr></thead><tbody>${rows.map(r=>{const c=SC[r.k],j=scJudge(r.m);
-      return `<tr><td class="nm">${c[1]!=null?`<span class="chip ${c[1]}">${c[0]}</span>`:`<span class="wl">${c[0]}</span>`}<span class="small mute nt">${c[3]?c[3]+' · ':''}${c[2]>0?'오르면':'내리면'} 맞음</span></td><td class="ct">${r.cnt}번</td><td class="st" data-h="틀림 ← ${SC_H[h]} → 맞음">${scStrip(r.m,r.k,M)}</td>${r.all.map(([x,q])=>`<td data-h="${SC_H[x]}">${q.n?`<span class="${cls(q.med)}">${pp(q.med)}</span><span class="small mute nt">${q.n}번 중 ${q.hit}번</span>`:'<span class="mute">–</span>'}</td>`).join('')}<td class="vd">${j?`<span class="${j[1]}">${j[0]}</span>`:`<span class="mute">아직 일러요</span><span class="small mute nt">${r.m.n<SC_MIN?`${r.m.n}/${SC_MIN}번`:`${r.m.blk.length*h/24}/${SC_BLK*h/24}일`}</span>`}</td></tr>`}).join('')}</tbody></table></div>`};
-  const named=stats(['A','T','S','C']).filter(r=>r.cnt||r.k!=='C'),why=stats(['sell','up','cx','sp','sellw','ct','buyw','ca']).filter(r=>r.cnt);
+  const top=`<p class="sgsum">${pastLine()}</p>${pastTable()}<h3 style="margin:24px 0 2px">사이트에 뜬 뒤의 성적</h3>`;
+  if(!(sgSc?.v>=4)){el.innerHTML=top+'<div class="empty">아직 기록이 없어요. 다음 자동 수집이 끝나면 나와요.</div>';return}
+  const ev=sgSc.ev.filter(e=>SC[e.k]),rows=Object.keys(SC).map(k=>({k,h:SC[k][3],cnt:ev.filter(e=>e.k===k).length,m:scStat(ev,k,SC[k][3]),all:[24,72,168].map(x=>[x,scStat(ev,k,x)])}));
+  const M=Math.min(.2,Math.max(.03,...rows.flatMap(r=>r.m.pts.map(p=>Math.abs(p.v)))));
+  const table=`<div class="scroll"><table class="sct fix">${scCols}<thead><tr><th>신호</th><th>뜬 횟수</th><th class="st">틀림 ← → 맞음</th>${[24,72,168].map(x=>`<th>${SC_H[x]}</th>`).join('')}<th>판단</th></tr></thead><tbody>${rows.map(r=>{const j=scJudge(r.m);
+      return `<tr><td class="nm"><span class="wl">${SC[r.k][0]}</span></td><td class="ct">${r.cnt}번</td><td class="st">${r.m.n?`${scStrip(r.m,r.k,M)}<span class="small mute nt">${SC_H[r.h]} ${r.m.n}번 중 ${r.m.hit}번</span>`:''}</td>${r.all.map(([x,q])=>`<td data-h="${SC_H[x]}">${q.n?`<span class="${cls(q.med)}">${pp(q.med)}</span><span class="small mute nt">${q.n}번 중 ${q.hit}번</span>`:'<span class="mute">–</span>'}</td>`).join('')}<td class="vd">${j?`<span class="${j[1]}">${j[0]}</span>`:`<span class="mute">아직 일러요</span><span class="small mute nt">${r.m.n<SC_MIN?`${r.m.n}/${SC_MIN}번`:`${r.m.blk.length*r.h/24}/${SC_BLK*r.h/24}일`}</span>`}</td></tr>`}).join('')}</tbody></table></div>`;
   const when=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric'});
-  const list=ev.filter(e=>e.k.length===1).sort((a,b)=>b.t-a.t);
+  // two conditions that came at the same time are one line
+  const seen=new Set(),list=ev.filter(e=>{const id=e.c+e.t+(e.k==='A');return e.k!=='two'&&!seen.has(id)&&seen.add(id)}).sort((a,b)=>b.t-a.t);
   // say what happened next to the other coins; "맞음" alone reads wrong when a 하락 주의 coin rose, only less than the rest
   const move=(r,m)=>r>=0?(m<0?'혼자 오름':r>m?'더 오름':'덜 오름'):m>=0?'혼자 내림':r<m?'더 내림':'덜 내림';
-  const others=m=>`<span class="small mute nt">다른 ${one} ${pct(m)}</span>`;
-  const cell=(e,x,first)=>{const r=e['r'+x];if(r){const ok=(r[0]-r[1])*SC[e.k][2]>0;return `${pct(r[0])} <span class="tag ${ok?'l':'s'}">${ok?'○':'×'} ${move(r[0],r[1])}</span>${others(r[1])}`}
+  const others=m=>`<span class="small mute nt">다른 코인 ${pct(m)}</span>`;
+  const cell=(e,x,first)=>{const r=e['r'+x];if(r){const ok=(r[0]-r[1])*SC[e.k][1]>0;return `${pct(r[0])} <span class="tag ${ok?'l':'s'}">${ok?'○':'×'} ${move(r[0],r[1])}</span>${others(r[1])}`}
     if(r===null)return '<span class="small mute">가격 기록 없음</span>';return first&&e.now?`<span class="mute">지금 ${pct(e.now[0])}</span>${others(e.now[1])}`:'<span class="mute">–</span>'};
-  const late=sgIdx&&sgIdx.t-sgSc.t>3*36e5,bf=ev.some(e=>e.bf);
-  el.innerHTML=`<p class="sgsum">${scLine()}${late?`<span class="small err">성적 기록이 ${esc(when(sgSc.t))}에 멈춰 있어요.</span>`:''}</p>
-${trad?'':pastTable()}
-<h3 style="margin:24px 0 2px">실제로 뜬 신호의 성적</h3><p class="small mute" style="margin:0 0 4px">신호가 새로 뜬 때부터 재서, 같은 시간 다른 ${one}들의 중간 성적보다 신호가 말한 쪽으로 더 움직였으면 맞은 걸로 세요. 점 하나가 신호 한 번이에요.</p>
-${table(named,'신호')}
-${why.length?`<h3 style="margin:20px 0 2px">근거별 성적</h3><p class="small mute" style="margin:0 0 4px">신호를 만든 근거를 하나씩 따로 채점한 거예요. 약한 근거는 혼자서는 1점이라 '약한 신호까지'를 눌러야 목록에 보여요.</p>${table(why,'근거')}`:''}
-<h3 style="margin:20px 0 4px">최근에 뜬 신호</h3>${list.length?`<div class="scroll"><table class="sct ev3"><thead><tr><th>${one}</th><th>뜬 때</th><th class="pr">그때 가격</th>${[24,72,168].map(x=>`<th>${SC_H[x]}</th>`).join('')}</tr></thead><tbody>${list.slice(0,scAll?200:15).map(e=>{const p=[24,72,168].find(x=>e['r'+x]===undefined);return `<tr class="click" data-coin="${esc(e.c)}"><td class="nm"><b>${esc(e.c)}</b> <span class="chip ${SC[e.k][1]}">${SC[e.k][0]} ${lvl(e.s)[0]}</span>${e.y?.length?`<span class="small mute nt">${whys(e.y)}</span>`:''}</td><td class="vd">${esc(when(e.t))}${e.bf?' <span class="small mute">소급</span>':''}</td><td class="pr">${px(e.px)}</td>${[24,72,168].map(x=>`<td data-h="${SC_H[x]}">${cell(e,x,x===p)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>${!scAll&&list.length>15?`<button type="button" class="sm" id="scMore" style="margin-top:10px">${list.length-15}개 더 보기</button>`:''}`:'<div class="empty">아직 새로 뜬 신호가 없어요. 기록을 시작할 때 이미 켜져 있던 신호는 세지 않아요.</div>'}
-<p class="small mute" style="margin:10px 0 0">같은 신호가 이어지는 동안은 한 번으로 세요. 비슷한 때 뜬 신호는 같이 맞고 같이 틀리기 쉬워서, 판단할 때는 묶어서 봐요.${[...named,...why].some(r=>scJudge(r.m)?.[1]==='mute')?" '우연 범위'는 동전 던지기로도 나올 만한 성적이라는 뜻이에요.":''} 수수료와 슬리피지는 빼지 않았어요.${bf&&sgSc.live?` '소급'은 ${esc(when(sgSc.live))} 전의 신호를 저장해 둔 기록으로 나중에 계산한 거예요. 기록이 하루 한 번 치라 빠진 신호가 있을 수 있어요.`:''}</p>`;
+  const late=sgIdx&&sgIdx.t-sgSc.t>3*36e5,sure=rows.map(r=>[r,scJudge(r.m)]).filter(r=>r[1]);
+  el.innerHTML=`${top}<p class="small mute" style="margin:0 0 4px">신호가 새로 뜬 때부터 재서, 같은 시간 다른 코인들의 중간보다 신호가 말한 쪽으로 더 움직였으면 맞은 걸로 세요. 점 하나가 신호 한 번이고, 신호마다 ${SC_MIN}번은 쌓여야 판단할 수 있어요.${sure.map(([r,j])=>` ${neun(SC[r.k][0])} 지금까지 ${j[2]}.`).join('')}${late?` <span class="err">성적 기록이 ${esc(when(sgSc.t))}에 멈춰 있어요.</span>`:''}</p>
+${table}
+<h3 style="margin:20px 0 4px">최근에 뜬 신호</h3>${list.length?`<div class="scroll"><table class="sct ev3"><thead><tr><th>코인</th><th>뜬 때</th><th class="pr">그때 가격</th>${[24,72,168].map(x=>`<th>${SC_H[x]}</th>`).join('')}</tr></thead><tbody>${list.slice(0,scAll?200:15).map(e=>{const p=[24,72,168].find(x=>e['r'+x]===undefined);return `<tr class="click" data-coin="${esc(e.c)}"><td class="nm"><b>${esc(e.c)}</b> ${e.k==='A'?accChip:`${downChip(e.hi,e.y.length)}<span class="small mute nt">${whys(e.y)}</span>`}</td><td class="vd">${esc(when(e.t))}</td><td class="pr">${px(e.px)}</td>${[24,72,168].map(x=>`<td data-h="${SC_H[x]}">${cell(e,x,x===p)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>${!scAll&&list.length>15?`<button type="button" class="sm" id="scMore" style="margin-top:10px">${list.length-15}개 더 보기</button>`:''}`:'<div class="empty">아직 새로 뜬 신호가 없어요. 기록을 시작할 때 이미 켜져 있던 신호는 세지 않아요.</div>'}
+<p class="small mute" style="margin:10px 0 0">같은 신호가 이어지는 동안은 한 번으로 세요. 비슷한 때 뜬 신호는 같이 맞고 같이 틀리기 쉬워서, 판단할 때는 묶어서 봐요. 수수료와 슬리피지는 빼지 않았어요.</p>`;
 }
-function sgSetMode(m){document.querySelectorAll('#sgMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#sgList').hidden=$('#sgSort').hidden=$('#sgWeak').hidden=m==='score';$('#sgScore').hidden=m!=='score'}
+function sgSetMode(m){const sc=m==='score';document.querySelectorAll('#sgMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#sgList').hidden=$('#sgBar').hidden=sc;$('#sgScore').hidden=!sc}
 $('#sgMode').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;history.replaceState(null,'',m==='score'?'#score':'#signals');sgSetMode(m)});
-const sgPick=e=>{const r=e.target.closest('[data-coin]');if(r){sgOpen(r.dataset.coin);scrollTo({top:Math.max(0,$('#sgDetail').getBoundingClientRect().top+scrollY-$('header').offsetHeight-12),behavior:'smooth'})}};
+const sgPick=e=>{const r=e.target.closest('[data-coin]');if(r&&!e.target.closest('a'))location.hash='#coin/'+encodeURIComponent(r.dataset.coin)};
 $('#sgList').addEventListener('click',sgPick);$('#sgScore').addEventListener('click',e=>{if(e.target.id==='scMore'){scAll=true;renderScore()}else sgPick(e)});
 
 /* live fallback when the collector has no data for a coin yet */
@@ -802,7 +801,7 @@ async function liveCohorts(c,prog){
 function groupAgg(rows,g){const A=[0,0,0,0,0,null,null];let lq=0,sq=0,le=0,se=0;for(const r of rows){if(r[1]!==g)continue;if(r[4]>0){A[0]++;A[2]+=r[6];lq+=r[4];le+=r[5]*r[4]}else{A[1]++;A[3]+=r[6];sq-=r[4];se-=r[5]*r[4]}}A[4]=lq-sq;A[5]=lq?le/lq:null;A[6]=sq?se/sq:null;return A}
 
 /* coin detail */
-let sgCur=null,sgFlowWin=24,sgRange=7,sgMvK='d1',sgSeq=0;
+let sgCur=null,sgRange=7,sgMvK='now',sgAll=false,sgSeq=0;
 async function fundingAll(c,start){let out=[],t=start;for(let i=0;i<3;i++){const r=await info({type:'fundingHistory',coin:c,startTime:t}).catch(()=>[]);if(!r.length)break;out=out.concat(r);t=r[r.length-1].time+1;if(r.length<500)break}return out}
 /* Binance USDT perps: whole-exchange open interest and long/short ratios (keyless, CORS ok, ~20 days hourly) */
 const bnSym=c=>(/^k[A-Z]/.test(c)?'1000'+c.slice(1):c)+'USDT';
@@ -823,72 +822,101 @@ function bnCtx(B){
   const dif=a=>{const l=last(a),p=l&&before(a,l[0]-864e5);return p?l[1]-p[1]:null},G=new Map(B.gl),T=new Map(B.tp);
   return {cx:crowdShift(t=>G.has(t)&&T.has(t)?{g:G.get(t),p:T.get(t)}:null,B.gl.slice(-24).map(p=>p[0])),dgl:dif(B.gl),dtp:dif(B.tp),oi24:chg(24),oi7:chg(168),oiv:last(B.oiv)?.[1],gl:gl?.[1],glP:rank(B.gl),tp:tp?.[1],tpP:rank(B.tp),days:Math.max(1,Math.round((B.gl.length||B.oi.length)/24))};
 }
-async function sgOpen(c){
-  c=normCoin(c||'');if(!c)return toast('코인을 입력해 주세요');$('#sgCoin').value=c;
-  const seq=++sgSeq,k=dkey(c),now=Date.now(),dex=dexOf(c);
-  $('#sgDetail').innerHTML=`<div class="card empty">${esc(c)} 불러오는 중…</div>`;
+const sgBack='<div class="row sgback"><a class="btn" href="#signals" data-back>← 목록</a></div>';
+async function sgOpen(c,quiet){
+  const seq=++sgSeq,wait=t=>{if(!quiet)$('#sgDetail').innerHTML=sgBack+`<div class="card empty">${esc(c)} ${t}</div>`};
+  if(coinPx[c]==null){   // an address typed by hand, or the names are not here yet
+    wait('불러오는 중…');await Promise.race([coinsReady,sleep(5000)]);if(seq!==sgSeq)return;
+    const n=normCoin(c);if(n!==c){c=n;rtKey='coin/'+c;history.replaceState(null,'','#coin/'+encodeURIComponent(c))}
+  }
+  if(sgCur?.c===c&&Date.now()-sgCur.at<12e4){renderSgDetail();return}
+  if(!quiet){sgCur=null;sgAll=false}wait('불러오는 중…');
+  const k=dkey(c),now=Date.now(),dex=dexOf(c);
   try{
     const [h,lt,mv,cand,ctx,fund,bn,day]=await Promise.all([
       dget(`h/${k}.json`).catch(()=>null),dget(`latest/${k}.json`).catch(()=>null),dget(`m/${k}.json`).catch(()=>null),
       info({type:'candleSnapshot',req:{coin:c,interval:'1h',startTime:now-30*864e5,endTime:now}}).catch(()=>[]),
       info(dex?{type:'metaAndAssetCtxs',dex}:{type:'metaAndAssetCtxs'}).then(([m,x])=>{const i=m.universe.findIndex(u=>u.name===c);return i<0?null:x[i]}),
       fundingAll(c,now-30*864e5),bnFetch(c),
-      info({type:'candleSnapshot',req:{coin:c,interval:'1d',startTime:now-90*864e5,endTime:now}}).catch(()=>[])]);
+      info({type:'candleSnapshot',req:{coin:c,interval:'1d',startTime:now-90*864e5,endTime:now}}).catch(()=>[]),sgReady]);
     if(seq!==sgSeq)return;
     if(!ctx)throw new Error(c+' 마켓을 찾지 못했어요');
     let holders=lt;
-    if(!holders){$('#sgDetail').innerHTML=`<div class="card"><p class="mute" style="margin:0">${esc(c)}는 아직 자동 수집 대상이 아니라서 지금 바로 수익·손실 상위 지갑 400개를 확인하고 있어요… <span id="sgProg"></span></p><div class="prog"><i id="sgProgBar"></i></div></div>`;
+    if(!holders&&quiet)return;
+    if(!holders){$('#sgDetail').innerHTML=sgBack+`<div class="card"><p class="mute" style="margin:0">${esc(c)}는 아직 자동 수집 대상이 아니라서 지금 바로 수익·손실 상위 지갑 400개를 확인하고 있어요… <span id="sgProg"></span></p><div class="prog"><i id="sgProgBar"></i></div></div>`;
       holders=await liveCohorts(c,(d,n)=>{const a=$('#sgProg'),b=$('#sgProgBar');if(a)a.textContent=`${d}/${n}`;if(b)b.style.width=(d/n*100)+'%'});if(seq!==sgSeq)return}
-    const r90=day&&day.length?[Math.max(...day.map(k=>+k.h)),Math.min(...day.map(k=>+k.l)),day.length]:null;
-    sgCur={c,h,mv,cand,fund,bn,r90,rows:holders.rows||[],live:!!holders.live,ctx:{px:+ctx.markPx,oi:+ctx.openInterest,f:+ctx.funding,p24:+ctx.prevDayPx,vol:+ctx.dayNtlVlm}};
+    const r90=day&&day.length?[Math.max(...day.map(k=>+k.h)),Math.min(...day.map(k=>+k.l)),day.length]:null,mon=(day||[]).slice(-31,-1),av=mon.length?mon.reduce((a,k)=>a+k.v*k.c,0)/mon.length:+ctx.dayNtlVlm,ir=sgIdx?.coins.find(x=>x.c===c);
+    if(ir)sgNow(ir,ctx);
+    sgCur={c,at:now,h,mv,cand,fund,bn,r90,av,rows:holders.rows||[],live:!!holders.live,ctx:{px:+ctx.markPx,oi:+ctx.openInterest,f:+ctx.funding,p24:+ctx.prevDayPx,vol:+ctx.dayNtlVlm}};
     renderSgDetail();
-  }catch(e){if(seq===sgSeq)$('#sgDetail').innerHTML=`<div class="card err">${esc(e.message)}</div>`}
+  }catch(e){if(seq===sgSeq&&!quiet)$('#sgDetail').innerHTML=sgBack+`<div class="card err">${esc(e.message)}</div>`}
 }
-function nearestRow(rows,t,winH){let b=null;for(const r of rows)if(Math.abs(r.t-t)<=Math.max(36e5,winH*36e5/8)&&(!b||Math.abs(r.t-t)<Math.abs(b.t-t)))b=r;return b}
+// a coin page that was left open is read again when somebody looks at it after ten minutes
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sgCur&&!$('#sgDetail').hidden&&$('#v-signals').classList.contains('on')&&Date.now()-sgCur.at>6e5)sgOpen(sgCur.c,1)});
 function walletCell(a,g,n){return `<a href="#lookup" data-look="${esc(a)}" class="mono">${esc(short(a))}</a>${n?`<span class="tag n">${esc(n)}</span>`:''}<span class="tag ${g==='S'?'g1':'g2'}">${g==='S'?'스마트':'손실'}</span>`}
+// why there is no 매집 on a coin now
+function whyNot(s,D){
+  const f=usd(s.flow,1),sold=s.flow<=-1e4;
+  return {rec:D.live?'자동 수집 대상이 아니라 지갑들이 사는지 알 수 없어요.':'7일 전 기록이 쌓이면 판정해요.',
+    thin:D.c==='PAXG'?'금값을 따라가는 토큰이라서 보지 않아요.':`하루 거래가 $${BUY.vol/1e6}M에 못 미치는 코인은 시험한 적이 없어서 보지 않아요.`,
+    held:`스마트 그룹이 $${BUY.held/1e6}M 넘게 들고 있을 때만 봐요.`,
+    flow:sold?`스마트 그룹이 7일 동안 ${usd(-s.flow)} 순매도했어요. 파는 쪽은 2026년 기록에서 맞지 않아서 신호로 보지 않아요.`:s.flow<1e4?'스마트 그룹이 7일 동안 거의 사지 않았어요.':`7일 순매수 ${f}는 들고 있는 양의 ${(s.flow/s.gross*100).toFixed(1)}%뿐이에요. ${BUY.flow*100}%는 넘어야 해요.`,
+    price:`7일 순매수가 ${f}지만 가격이 그동안 이미 ${pct(s.dp)} 올랐어요. ${BUY.px*100}%까지만 매집으로 봐요.`,
+    cover:`7일 순매수 ${f}의 대부분이 숏을 닫은 거예요.`,
+    few:`7일 순매수가 ${f}지만 산 지갑(${s.br?.up}개)보다 판 지갑(${s.br?.dn}개)이 많아요.`,
+    one:`7일 순매수 ${f}를 지갑 하나가 거의 다 했어요.`,
+    small:`7일 순매수 ${f}는 이 코인의 거래량에 견주면 작아요.`}[s.no];
+}
 function renderSgDetail(){
   const D=sgCur;if(!D)return;const {c,ctx}=D;
-  const hist=(D.h?.rows||[]).map(rowObj),lastH=hist.length&&!D.live?hist[hist.length-1]:null;
-  const S=lastH?lastH.S:groupAgg(D.rows,'S'),L=lastH?lastH.L:groupAgg(D.rows,'L'),hq=lastH&&lastH.S_hq!=null?[lastH.S_hq,lastH.L_hq||0]:null;
-  const now=Date.now(),wl={6:'6시간',24:'24시간',168:'7일'}[sgFlowWin];
-  // price change from hourly candles, Hyperliquid OI from the collector's history
-  const c0=(D.cand||[]).filter(k=>k.t<=now-sgFlowWin*36e5).pop(),hb=hist.length>1?nearestRow(hist.filter(r=>r.t<now-30*6e4),now-sgFlowWin*36e5,sgFlowWin):null;
-  const base=c0?{px:+c0.c,oi:hb?.oi}:null;
-  const fw=D.live?null:D.mv?.fw?.[FWK[sgFlowWin]]||null;
-  const baseNote=D.live?'자동 수집 대상이 아니라 순매수 변화는 빠져요.':!D.h?'자동 수집 기록이 없어 순매수 변화는 빠져요.':fw?`${wl} 전과 지금 모두 있던 지갑끼리 비교했어요.`:`${wl} 전 기록이 쌓이면 순매수가 계산돼요.`;
+  const hist=(D.h?.rows||[]).map(rowObj),lastH=hist.length&&!D.live?hist[hist.length-1]:null,ir=D.live?null:sgIdx?.coins.find(x=>x.c===c&&x.S);
+  const S=ir?ir.S:lastH?lastH.S:groupAgg(D.rows,'S'),L=ir?ir.L:lastH?lastH.L:groupAgg(D.rows,'L'),hq=ir?ir.hq:lastH&&lastH.S_hq!=null?[lastH.S_hq,lastH.L_hq||0]:null;
+  const now=Date.now(),fw=D.live?null:ir?ir.fw:D.mv?.fw,cand=t=>(D.cand||[]).filter(k=>k.t<=t).pop();
   const rates=D.fund.map(r=>+r.fundingRate),fpct=rates.length>=48?(rates.filter(v=>v<ctx.f).length+rates.filter(v=>v===ctx.f).length/2)/rates.length:null;   // ties count half: funding sits at the base rate for days
-  const bn=bnCtx(D.bn),ir=sgIdx?.coins.find(x=>x.c===c),t3=now-72*36e5,c3=(D.cand||[]).filter(k=>k.t<=t3).pop(),f3=D.fund.filter(r=>r.time>t3).map(r=>+r.fundingRate);
-  // the list knows Binance only up to yesterday; here it is live, and what the list showed stays on
-  const s=sigs({c,px:ctx.px,p24:ctx.p24,oi:ctx.oi,f:ctx.f,S,L,hq},base,{fw,r90:D.r90,d3:c3&&f3.length>=24?{px:+c3.c,f:f3.reduce((a,v)=>a+v,0)/f3.length*8760}:null,cx:bn?.cx||ir?.cx,bv:ir?.bv});
+  const bn=bnCtx(D.bn),t3=now-72*36e5,c3=cand(t3),f3=D.fund.filter(r=>r.time>t3).map(r=>+r.fundingRate);
+  if(ir&&bn?.cx)ir.cx=bn.cx;   // the collector knows Binance only up to yesterday; what is found here goes to the list as well
+  // judged on what the list uses, so both say the same; a coin the collector does not follow is judged on its candles
+  const s=sigs({c,px:ctx.px,p24:ctx.p24,oi:ctx.oi,f:ctx.f,S,L,hq},ir?optsOf(ir):{fw:fw?.d7,px7:+cand(now-7*864e5)?.c||null,av:D.av,r90:D.r90,d3:c3&&f3.length>=24?{px:+c3.c,f:f3.reduce((a,v)=>a+v,0)/f3.length*8760}:null,cx:bn?.cx});
   // why condition k is not looked for on this coin: it is not one that k was tested on
   const off=k=>isTrad(c)||ir?.bv>=TESTED[k]||!sgIdx?.coins.some(x=>x.bv)?'':c==='PAXG'?'이 코인은 금값을 따라가는 토큰이라서':`이 코인은 바이낸스에서 지난달 하루 $${TESTED[k]}M 넘게 거래되지 않아서`;
-  const A=lvl(s.a),B=lvl(s.b),sym=c.split(':').pop();
-  // how good that evidence was: the conditions over four years, for the place in the 90-day range where the coin is now; the wallets since the scorecard began
-  const live=k=>{if(!sgSc)return '';const h=SC_MAIN[Object.keys(SC_MAIN).find(w=>FWK[w]===FWK[sgFlowWin])],st=scStat(sgSc.ev.filter(e=>e.w===FWK[sgFlowWin]&&isTrad(e.c)===isTrad(c)),k,h),j=scJudge(st);
-    return `<span class="small mute nt">${j?`실제 성적은 ${j[0]}`:'맞는지는 아직 채점 중'}${st.n?`: ${SC_H[h]} ${st.n}번 중 ${st.hit}번 맞음`:''}</span>`};
-  const rec=k=>PAST[k]?`<span class="small mute nt">지난 4년${s.loc?` ${s.high?'고점권에서':'고점권 아래에서'}`:''}: 3일 뒤 100번 중 ${p0((s.loc?s.high?PAST[k].hi:PAST[k].lo:PAST[k].hit)[1])}번은 다른 코인들보다 뒤처짐</span>`:k==='sell'?live(k):k==='buy'?live(s.high?'C':'A'):'';
-  const meter=(cl,label,L2,score,list,note)=>`<div class="meter ${cl}"><div class="ml">${label}</div><div class="mv"${score?'':' style="color:var(--mute)"'}>${L2[0]}</div><div class="mbar"><i style="width:${Math.min(100,score/5*100)}%"></i></div><ul>${list.length?list.map(r=>`<li>${esc(r[1])}${rec(r[2])}</li>`).join(''):'<li class="mute">해당하는 신호가 없어요</li>'}${note?`<li class="mute">${note}</li>`:''}</ul></div>`;
-  const mvRows=D.mv?.[sgMvK];
+  const n=s.down.length,sym=c.split(':').pop(),cost=n?shortCost(ctx.f):'';
+  // how good the evidence was on past data; for the conditions, in the part of the 90-day range where the coin is now
+  const rec=k=>`<span class="small mute nt">지난 기록${s.loc?` (${s.high?'고점권':'고점권 아래'})`:''}: 3일 뒤 100번 중 ${p0((s.loc?s.high?PAST[k].hi:PAST[k].lo:PAST[k].hit)[1])}번은 다른 코인들보다 뒤처짐</span>`;
+  const meter=(cl,label,v,li,note)=>`<div class="meter ${cl}"><div class="ml">${label}</div><div class="mv">${v}</div>${li.length?`<ul>${li.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${note.length?`<p class="small mute">${note.join(' ')}</p>`:''}</div>`;
+  const meters=isTrad(c)?'':`<div class="meters">${s.acc?meter('acc','매집','떴어요',[`${esc(s.acc)}<span class="small mute nt">지난 기록: 7일 뒤 100번 중 ${p0(PAST.A.hit[2])}번은 다른 코인들보다 나았음. 값이 실제로 오른 건 ${p0(PAST.A.real[2])}번</span>`],[]):meter('none','매집','없음',[],[esc(whyNot(s,D))])}
+${n?meter(s.high?'top':'sell',downName(s.high),n>1?'강함':'떴어요',s.down.map(r=>esc(r[0])+rec(r[1])),[n>1?`이런 조건이 둘 이상 겹친 때는 3일 뒤 100번 중 ${p0(PAST.two.hit[1])}번 뒤처졌어요.`:'',!s.loc||s.high?'':'가격이 90일 범위의 위쪽 3분의 1이 아니라서 고점으로 보지는 않아요.',cost?`<span class="cost">숏은 지금 펀딩으로 ${cost}를 내요.</span> 지난 기록에서도 뒤처진 폭을 이 비용이 거의 다 가져갔어요.`:''].filter(Boolean)):meter('none','고점·하락 주의','없음',[],[off('up')?`${off('up')} 급등 같은 조건은 보지 않아요.`:off('cx')?`급등과 숏 쏠림에 걸리지 않았어요. ${off('cx')} 개인 몰림은 보지 않아요.`:'급등, 개인 몰림, 숏 쏠림에 모두 걸리지 않았어요.'])}</div>`;
+  const mvRows=sgMvK==='now'?null:D.mv?.[sgMvK]||[],flowIn=h=>fw?.[h]?usd(fw[h][1]*ctx.px,1):'–';
   // how much of each group's book sits in one wallet
   const topShare=g=>{const r=D.rows.filter(x=>x[1]===g),t=r.reduce((a,x)=>a+x[6],0);return t&&r.length>1?{w:r[0][0],v:r[0][6]/t}:null};
-  const ts=topShare('S'),hU=(hq?hq[0]:0)*ctx.px,sAdj=S[4]*ctx.px+hU;
+  const wset=new Set(store.get('watch',[]).map(w=>w.addr)),ts=topShare('S'),hU=(hq?hq[0]:0)*ctx.px,sAdj=S[4]*ctx.px+hU;
   const pc=v=>v==null?'–':Math.round(v*100)+'%',pc1=v=>v==null?'–':`<span class="${cls(v)}">${pp(v)}</span>`;
-  $('#sgDetail').innerHTML=`
+  $('#sgDetail').innerHTML=sgBack+`
 <div class="card">
 <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:24px">${esc(c)} <span class="mono" style="font-size:20px">${px(ctx.px)}</span> <span class="small ${cls(ctx.px-ctx.p24)}">${ctx.p24?pct(ctx.px/ctx.p24-1):''}</span></h2>
-<span class="small mute">펀딩 연 ${pct(ctx.f*8760)}${atBase(ctx.f)?' (기본값)':fpct!=null?` (30일 중 ${rk(fpct)})`:''} · 미결제약정 ${usd(ctx.oi*ctx.px)} · 24시간 거래 ${usd(ctx.vol)}</span></div>
-<div class="row" style="margin-top:10px"><span class="small mute">비교 기간</span><div class="seg" id="sgFW">${[[6,'6시간'],[24,'24시간'],[168,'7일']].map(([h,l])=>`<button type="button" data-fw="${h}" class="${h===sgFlowWin?'on':''}">${l}</button>`).join('')}</div><span class="small mute">${esc(baseNote)}</span></div>
-${isTrad(c)?'<p class="small mute" style="margin:10px 0 0">주식·지수·원자재는 지갑 움직임만 보고 판정해요. 장이 닫혀 있거나 막 열릴 때는 오라클과 가격이 벌어져 펀딩이 크게 튈 수 있어요.</p>':''}
+<span class="small mute"><span title="연 ${pct(ctx.f*8760)}">펀딩 하루 ${perDay(ctx.f)}</span>${atBase(ctx.f)?' (기본값)':fpct!=null?` (30일 중 ${rk(fpct)})`:''} · 미결제약정 ${usd(ctx.oi*ctx.px)} · 24시간 거래 ${usd(ctx.vol)}</span></div>
+${isTrad(c)?'<p class="small mute" style="margin:10px 0 0">주식·지수·원자재·외환은 2026년 기록에서 맞는 신호가 없어서 매집이나 고점을 판정하지 않고, 지갑들이 뭘 들고 있는지만 보여드려요. 장이 닫혀 있거나 막 열릴 때는 오라클과 가격이 벌어져 펀딩이 크게 튈 수 있어요.</p>':''}
 ${s.loc?`<div class="locrow"><span class="small mute">90일 저점</span><span class="lbar big"><i style="left:${(s.loc.p*100).toFixed(1)}%"></i></span><span class="small mute">90일 고점</span><span class="small">${esc(locTxt(s.loc))}</span></div>`:''}
-<div class="meters">${meter('acc',s.high?'추격 매수 (이미 90일 범위의 위쪽)':'매집 신호',A,s.a,s.acc,s.acc.length&&!s.bought?'새로 사는 물량이 뚜렷하지 않아서 약함으로만 봐요':'')}${meter(s.high?'top':'sell',s.high?'고점 신호':'하락 주의',B,s.b,s.top,[s.past.length>1?`이런 조건이 둘 이상 겹친 때는 3일 뒤 100번 중 ${p0(PAST.two.hit[1])}번 뒤처졌어요`:'',s.top.length&&s.b<2?'파는 물량이 뚜렷하지 않고 과거에 맞았던 조건도 없어서 약함으로만 봐요':'',off('up')?off('up')+' 급등 같은 조건은 보지 않아요':'',s.loc&&!s.high?'가격이 90일 범위의 위쪽 3분의 1에 있지 않아서 고점으로 보지는 않아요':''].filter(Boolean).join('. '))}</div>
+${meters}
 <div class="kpis" style="margin-top:12px">
 <div class="kpi"><div class="l">스마트 그룹 (${S[0]+S[1]}명)${hU>=1e4?' · 헤지 제외':''}</div><div class="v ${cls(sAdj)}">${usd(sAdj,1)}</div><div class="small mute">롱 ${S[0]}명 ${usd(S[2])} · 숏 ${S[1]}명 ${usd(S[3])}${hU>=1e4?` (현물 헤지 ${usd(hU)})`:''}</div>${ts&&ts.v>=.5?`<div class="small" style="color:#f2c94c;margin-top:4px">지갑 하나(${esc(short(ts.w))})가 이 그룹 포지션의 ${Math.round(ts.v*100)}%예요</div>`:''}</div>
 <div class="kpi"><div class="l">손실 그룹 (${L[0]+L[1]}명)</div><div class="v ${cls(L[4])}">${usd(L[4]*ctx.px,1)}</div><div class="small mute">롱 ${L[0]}명 ${usd(L[2])} · 숏 ${L[1]}명 ${usd(L[3])}</div></div>
 <div class="kpi"><div class="l">스마트 평균 진입가</div><div class="v">${px(S[5])}</div><div class="small mute">숏 평균 ${px(S[6])}</div></div>
-${s.flow!=null?`<div class="kpi"><div class="l">스마트 그룹 ${wl} 순매수</div><div class="v ${cls(s.flow)}">${usd(s.flow,1)}</div><div class="small mute">늘린 지갑 ${s.br.up} · 줄인 지갑 ${s.br.dn} · 가격 ${pct(s.dp)}</div>${s.br.parts?`<div class="small mute">새 롱 ${usd(s.br.parts[0])} · 숏 청산 ${usd(s.br.parts[1])} · 롱 정리 ${usd(s.br.parts[2])} · 새 숏 ${usd(s.br.parts[3])}</div>`:''}</div>`:''}
+${s.flow!=null?`<div class="kpi"><div class="l">스마트 그룹 7일 순매수</div><div class="v ${cls(s.flow)}">${usd(s.flow,1)}</div><div class="small mute">늘린 지갑 ${s.br.up} · 줄인 지갑 ${s.br.dn} · 가격 ${pct(s.dp)}</div><div class="small mute">새 롱 ${usd(s.br.parts[0])} · 숏 청산 ${usd(s.br.parts[1])} · 롱 정리 ${usd(s.br.parts[2])} · 새 숏 ${usd(s.br.parts[3])}</div><div class="small mute">24시간 ${flowIn('h24')} · 6시간 ${flowIn('h6')}</div></div>`:''}
 </div>
 ${D.live?'<p class="small mute" style="margin:10px 0 0">지금 바로 조회한 값이에요. 자동 수집이 이 코인을 포함하면 시간에 따른 변화도 보여요.</p>':''}
 </div>
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">핵심 지갑</h2><div class="seg" id="sgMv">${[['now',`보유 ${D.rows.length}`],['d1','24시간 변화'],['d7','7일 변화']].map(([k,l])=>`<button type="button" data-mv="${k}" class="${k===sgMvK?'on':''}">${l}</button>`).join('')}</div></div>
+${sgMvK!=='now'?mvRows.length?`<div class="scroll" style="margin-top:10px"><table class="moves"><thead><tr><th>지갑</th><th>수량 변화</th><th>금액</th></tr></thead><tbody>${mvRows.map(r=>{const hr=D.rows.find(x=>x[0]===r[0]),hd=hr&&hr[4]<0&&hr[8]&&hr[8]>=-hr[4]*.5;return `<tr><td>${walletCell(r[0],r[1],r[2])}${hd?'<span class="tag n" title="숏 대부분을 현물로 들고 있어요">현물 헤지</span>':''}</td><td>${qty(r[3])} → ${qty(r[4])}</td><td class="${cls(r[5])}">${usd(r[5],1)}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${sgMvK==='d1'?'24시간':'7일'} 사이 움직인 지갑이 없거나, 아직 기록이 모자라요.</div>`
+:D.rows.length?`<div class="scroll" style="margin-top:10px"><table class="stack hold"><thead><tr><th>지갑</th><th>포지션</th><th>가치</th><th>진입</th><th>청산가</th><th>지갑 누적 PnL</th><th></th></tr></thead><tbody>${D.rows.slice(0,sgAll?60:10).map(r=>`<tr><td>${walletCell(r[0],r[1],r[2])}</td><td><span class="tag ${r[4]>0?'l':'s'}">${r[4]>0?'롱':'숏'}</span> ${qty(Math.abs(r[4]))}${r[4]<0&&r[8]&&r[8]>=-r[4]*.5?`<span class="tag n" title="현물 ${qty(r[8])}개 보유">현물 헤지</span>`:''}</td><td>${usd(r[6])}</td><td>${px(r[5])}</td><td>${r[7]?px(r[7]):'–'}</td><td class="${cls(r[3])}">${usd(r[3],1)}</td><td>${wset.has(r[0].toLowerCase())?'<span class="small mute">감시 중</span>':`<button class="sm" data-addw="${esc(r[0])}" data-n="${esc(r[2]||'')}">+ 감시</button>`}</td></tr>`).join('')}</tbody></table></div>
+<div class="row" style="margin-top:10px">${D.rows.length>10&&!sgAll?`<button type="button" class="sm" data-all>${Math.min(60,D.rows.length)-10}개 더 보기</button>`:''}<button type="button" class="sm" data-top10>${D.rows.length>10?'상위 10개':'모두'} 워치리스트에 담기</button></div>`:'<div class="empty">두 그룹 중 이 코인을 들고 있는 지갑이 없어요.</div>'}
+</div>
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">흐름</h2><div class="seg" id="sgRg">${[[7,'7일'],[30,'30일']].map(([d,l])=>`<button type="button" data-rg="${d}" class="${d===sgRange?'on':''}">${l}</button>`).join('')}</div></div>
+<h3 style="margin-top:12px">가격</h3><svg id="sgPx" width="100%" height="170" style="display:block"></svg>
+<h3 style="margin-top:14px">${hist.some(r=>r.S_d1!=null)?'같은 지갑 기준 누적 순매수':'그룹별 순포지션'} (${esc(sym)} 개수)<span class="lg"><i style="background:#338ced"></i>스마트 그룹<i style="background:#e76624"></i>손실 그룹</span></h3><svg id="sgNet" width="100%" height="190" style="display:block"></svg>
+<h3 style="margin-top:14px">펀딩 (하루)</h3><svg id="sgFund" width="100%" height="130" style="display:block"></svg>
+</div>
+<div${isTrad(c)?'':' class="grid2"'}>
 ${isTrad(c)?'':`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">바이낸스 선물 (거래소 전체)</h2>${bn?`<span class="small mute">${esc(D.bn.sym)} · 최근 ${bn.days}일 기준</span>`:''}</div>
 ${bn?`<div class="kpis" style="margin-top:10px">
 <div class="kpi"><div class="l">미결제약정</div><div class="v">${usd(bn.oiv)}</div><div class="small mute">24시간 <span class="${cls(bn.oi24)}">${bn.oi24==null?'–':pct(bn.oi24)}</span> · 7일 <span class="${cls(bn.oi7)}">${bn.oi7==null?'–':pct(bn.oi7)}</span> (수량 기준)</div></div>
@@ -897,25 +925,15 @@ ${bn?`<div class="kpis" style="margin-top:10px">
 </div>
 <h3 style="margin-top:14px">롱 비율<span class="lg"><i style="background:#338ced"></i>상위 트레이더 (포지션)<i style="background:#e76624"></i>개인 계정</span></h3><svg id="sgBn" width="100%" height="170" style="display:block"></svg>
 <p class="small mute" style="margin:8px 0 0">미결제약정이 늘거나 롱 비율이 높고 낮은 것만으로는 지난 4년 기록에서 맞지 않아서 참고로만 보여요. 하루 사이 개인 롱 비율이 5%p 넘게 늘고 상위 트레이더 롱 비중은 3%p 넘게 줄었을 때만 하락 쪽 근거로 봐요.${off('cx')?` ${off('cx')} 그때도 근거로 쓰지 않아요.`:''}</p>`:`<p class="small mute" style="margin:8px 0 0">바이낸스에 ${esc(bnSym(c))} 선물이 없거나 응답이 없어서 거래소 전체 데이터는 빠졌어요.</p>`}</div>`}
-<div class="card">
-<div class="row" style="justify-content:space-between"><h2 style="margin:0">흐름</h2><div class="seg" id="sgRg">${[[7,'7일'],[30,'30일']].map(([d,l])=>`<button type="button" data-rg="${d}" class="${d===sgRange?'on':''}">${l}</button>`).join('')}</div></div>
-<h3 style="margin-top:12px">가격</h3><svg id="sgPx" width="100%" height="170" style="display:block"></svg>
-<h3 style="margin-top:14px">${hist.some(r=>r.S_d1!=null)?'같은 지갑 기준 누적 순매수':'그룹별 순포지션'} (${esc(sym)} 개수)<span class="lg"><i style="background:#338ced"></i>스마트 그룹<i style="background:#e76624"></i>손실 그룹</span></h3><svg id="sgNet" width="100%" height="190" style="display:block"></svg>
-<h3 style="margin-top:14px">펀딩 (하루 평균, 연환산)</h3><svg id="sgFund" width="100%" height="130" style="display:block"></svg>
-</div>
-<div class="grid2">
 <div class="card"><h2>청산 맵</h2><p class="small mute" style="margin:-4px 0 8px">두 그룹 지갑의 청산가를 가격대별로 모았어요. 현재가 아래는 롱 청산, 위는 숏 청산이에요.</p><svg id="sgLiq" width="100%" height="220" style="display:block"></svg></div>
-<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">많이 움직인 지갑</h2><div class="seg" id="sgMv"><button type="button" data-mv="d1" class="${sgMvK==='d1'?'on':''}">24시간</button><button type="button" data-mv="d7" class="${sgMvK==='d7'?'on':''}">7일</button></div></div>
-${mvRows&&mvRows.length?`<div class="scroll" style="margin-top:10px"><table><thead><tr><th>지갑</th><th>수량 변화</th><th>금액</th></tr></thead><tbody>${mvRows.map(r=>{const hr=D.rows.find(x=>x[0]===r[0]),hd=hr&&hr[4]<0&&hr[8]&&hr[8]>=-hr[4]*.5;return `<tr><td>${walletCell(r[0],r[1],r[2])}${hd?'<span class="tag n" title="숏 대부분을 현물로 들고 있어요">현물 헤지</span>':''}</td><td>${qty(r[3])} → ${qty(r[4])}</td><td class="${cls(r[5])}">${usd(r[5],1)}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${sgMvK==='d1'?'24시간':'7일'} 전 기록이 쌓이면 보여요.</div>`}
-</div></div>
-<div class="card"><h2>지금 들고 있는 지갑 ${D.rows.length}</h2>
-${D.rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>지갑</th><th>포지션</th><th>가치</th><th>진입</th><th>청산가</th><th>지갑 누적 PnL</th><th></th></tr></thead><tbody>${D.rows.slice(0,30).map(r=>`<tr><td>${walletCell(r[0],r[1],r[2])}</td><td><span class="tag ${r[4]>0?'l':'s'}">${r[4]>0?'롱':'숏'}</span> ${qty(r[4])}${r[4]<0&&r[8]&&r[8]>=-r[4]*.5?`<span class="tag n" title="현물 ${qty(r[8])}개 보유">현물 헤지</span>`:''}</td><td>${usd(r[6])}</td><td>${px(r[5])}</td><td>${r[7]?px(r[7]):'–'}</td><td class="${cls(r[3])}">${usd(r[3],1)}</td><td><button class="sm" data-addw="${esc(r[0])}" data-n="${esc(r[2]||'')}">+ 감시</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">두 그룹 중 이 코인을 들고 있는 지갑이 없어요.</div>'}
 </div>`;
   drawSg();if(!sgRO.__on){sgRO.observe($('#sgDetail'));sgRO.__on=1}
 }
 $('#sgDetail').addEventListener('click',e=>{
   const t=e.target;
-  if(t.dataset.fw){sgFlowWin=+t.dataset.fw;renderSgDetail();return}
+  if(t.closest('[data-back]')){if(rtBack){e.preventDefault();history.back()}return}
+  if(t.dataset.all!=null){sgAll=true;renderSgDetail();return}
+  if(t.dataset.top10!=null){const top=sgCur.rows.slice(0,10);top.forEach(r=>addWatch(r[0],r[2]||'',[sgCur.c]));toast(`${sgCur.c} 핵심 지갑 ${top.length}개를 워치리스트에 담았어요`);renderSgDetail();return}
   if(t.dataset.rg){sgRange=+t.dataset.rg;document.querySelectorAll('#sgRg button').forEach(b=>b.classList.toggle('on',b===t));drawSg();return}
   if(t.dataset.mv){sgMvK=t.dataset.mv;renderSgDetail();return}
   if(t.dataset.addw){addWatch(t.dataset.addw,t.dataset.n||'',[sgCur.c]);t.outerHTML='<span class="small mute">감시 중</span>';toast('워치리스트에 추가했어요');return}
@@ -957,7 +975,7 @@ function barChart(svg,pts,o){
   const [W,H]=svgWH(svg),P={l:8,r:76,t:10,b:22};if(!pts.length)return noData(svg,o.empty);
   let lo=Math.min(0,...pts.map(p=>p[1])),hi=Math.max(0,...pts.map(p=>p[1]));if(hi===lo)hi=lo+1;
   const n=pts.length,bw=(W-P.l-P.r)/n,Y=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
-  svg.innerHTML=[hi,0,lo].filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#5a616a':'#23272c'}"/><text x="${W-P.r+6}" y="${Y(v)+4}">${esc(o.fmt(v))}</text>`).join('')
+  svg.innerHTML=[0,hi,lo].filter((v,i)=>!i||Math.abs(Y(v)-Y(0))>=14).map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#5a616a':'#23272c'}"/><text x="${W-P.r+6}" y="${Y(v)+4}">${esc(o.fmt(v))}</text>`).join('')
    +pts.map((p,i)=>`<rect x="${(P.l+i*bw+1).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" y="${Math.min(Y(p[1]),Y(0)).toFixed(1)}" height="${Math.max(1,Math.abs(Y(p[1])-Y(0))).toFixed(1)}" rx="2" fill="#9aa3ad"/>`).join('')
    +`<text x="${P.l}" y="${H-6}">${fmtT(pts[0][0],9e9)}</text><text x="${W-P.r}" y="${H-6}" text-anchor="end">${fmtT(pts[n-1][0],9e9)}</text>`+tipBox;
   tipOn(svg,P,W,H,mx=>{const i=Math.min(n-1,Math.max(0,Math.floor((mx-P.l)/bw)));const p=pts[i];return {x:P.l+i*bw+bw/2,rows:[fmtT(p[0],9e9),o.tip(p[1])]}});
@@ -982,18 +1000,19 @@ function drawSg(){
   if($('#sgBn')&&D.bn){const f=a=>a.filter(p=>p[0]>=t0).map(p=>[p[0],p[1]]);
     lineChart($('#sgBn'),[{name:'상위 트레이더',color:'#338ced',pts:f(D.bn.tp)},{name:'개인 계정',color:'#e76624',pts:f(D.bn.gl)}],{t0:Math.max(t0,(D.bn.gl[0]||D.bn.oi[0])[0]),t1,fmt:v=>Math.round(v*100)+'%',tip:v=>'롱 '+(v*100).toFixed(1)+'%',empty:'롱숏 비율 기록이 없어요'})}
   const day={};for(const r of D.fund||[]){if(r.time<t0)continue;const d=Math.floor(r.time/864e5)*864e5;(day[d]??=[]).push(+r.fundingRate)}
-  barChart($('#sgFund'),Object.entries(day).map(([d,a])=>[+d,a.reduce((s,v)=>s+v,0)/a.length*8760]).sort((a,b)=>a[0]-b[0]),{fmt:v=>(v*100).toFixed(0)+'%',tip:v=>'연 '+pct(v),empty:'펀딩 기록이 없어요'});
+  barChart($('#sgFund'),Object.entries(day).map(([d,a])=>[+d,a.reduce((s,v)=>s+v,0)/a.length*24]).sort((a,b)=>a[0]-b[0]),{fmt:v=>(v*100).toFixed(2)+'%',tip:v=>'하루 '+pct(v),empty:'펀딩 기록이 없어요'});
   liqChart($('#sgLiq'),D.rows,D.ctx.px);
 }
 const sgRO=new ResizeObserver(()=>{if(sgCur)drawSg()});
 
 /* ---------- 토큰 흐름 판정 ---------- */
-/* Ethereum: Ethplorer (freekey) for transfers and balances. Base/Arbitrum/Optimism/Polygon: Blockscout. Prices and symbol search: CoinGecko. */
-const FLC={eth:{name:'Ethereum',cg:'ethereum',ex:'https://etherscan.io',bs:'eth.blockscout.com',nat:'ETH'},
-  base:{name:'Base',cg:'base',ex:'https://basescan.org',bs:'base.blockscout.com',nat:'ETH'},
-  arb:{name:'Arbitrum',cg:'arbitrum-one',ex:'https://arbiscan.io',bs:'arbitrum.blockscout.com',nat:'ETH'},
-  op:{name:'Optimism',cg:'optimistic-ethereum',ex:'https://optimistic.etherscan.io',bs:'explorer.optimism.io',nat:'ETH'},
-  pol:{name:'Polygon',cg:'polygon-pos',ex:'https://polygonscan.com',bs:'polygon.blockscout.com',nat:'POL'}};
+/* Transfers: Ethplorer (freekey) on Ethereum, Blockscout on Arbitrum/Optimism/Polygon, the chain's own event log on Base. Prices and symbol search: CoinGecko.
+   cg, ll, gt: what CoinGecko, DefiLlama and GeckoTerminal call the chain. gas: CoinGecko's name of its own coin */
+const FLC={eth:{name:'Ethereum',cg:'ethereum',ll:'ethereum',gt:'eth',ex:'https://etherscan.io',bs:'eth.blockscout.com',nat:'ETH',gas:'ethereum'},
+  base:{name:'Base',cg:'base',ll:'base',gt:'base',ex:'https://basescan.org',nat:'ETH',gas:'ethereum'},
+  arb:{name:'Arbitrum',cg:'arbitrum-one',ll:'arbitrum',gt:'arbitrum',ex:'https://arbiscan.io',bs:'arbitrum.blockscout.com',nat:'ETH',gas:'ethereum'},
+  op:{name:'Optimism',cg:'optimistic-ethereum',ll:'optimism',gt:'optimism',ex:'https://optimistic.etherscan.io',bs:'explorer.optimism.io',nat:'ETH',gas:'ethereum'},
+  pol:{name:'Polygon',cg:'polygon-pos',ll:'polygon',gt:'polygon_pos',ex:'https://polygonscan.com',bs:'polygon.blockscout.com',nat:'POL',gas:'polygon-ecosystem-token'}};
 /* well-known exchange wallets on Ethereum; anything else is judged by behaviour */
 const CEX={'0x28c6c06298d514db089934071355e5743bf21d60':'Binance','0x21a31ee1afc51d94c2efccaa2092ad1028285549':'Binance','0xdfd5293d8e347dfe59e90efd55b2956a1343963d':'Binance',
   '0x56eddb7aa87536c09ccc2793473599fd21a8b17f':'Binance','0x9696f59e4d72e237be84ffd425dcad154bf96976':'Binance','0xf977814e90da44bfa03b6295a0616a897441acec':'Binance','0xbe0eb53f46cd790cd13851d5eff43d12404d33e8':'Binance',
@@ -1022,19 +1041,21 @@ async function ep(path){
   epDown=Date.now()+6e4;
   throw new Error('Ethplorer 무료 조회 한도에 걸린 것 같아요. 1~2분 뒤 다시 해 주세요.');
 }
-/* public JSON-RPC for balances, nonce, contract code: one batched call per lookup */
+/* public JSON-RPC for balances, nonce, contract code: `size` calls in one request, `par` requests side by side */
 const RPC={eth:'https://ethereum-rpc.publicnode.com',base:'https://base-rpc.publicnode.com',arb:'https://arbitrum-one-rpc.publicnode.com',op:'https://optimism-rpc.publicnode.com',pol:'https://polygon-bor-rpc.publicnode.com'};
 const STB={eth:['0xdac17f958d2ee523a2206206994597c13d831ec7','0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'],base:['0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'],arb:['0xaf88d065e77c8cc2239327c5edb3a432268e5831','0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9'],op:['0x0b2c639c533813f4aa9d7837caf62653d097ff85','0x94b008aa00579c1307b0ef2c499ad98a8ce58e58'],pol:['0x3c499c542cef5e3811e1192ce70d8cc03d5c3359','0xc2132d05d31c914a87c6611c10748aeb04b58e8f']};
-async function rpcBatch(ck,calls){
-  const out=new Array(calls.length).fill(null);
-  for(let i=0;i<calls.length;i+=20){
-    const chunk=calls.slice(i,i+20).map((c,k)=>({jsonrpc:'2.0',id:i+k,method:c.method,params:c.params}));
-    for(let tr=0;tr<3;tr++){
-      try{const r=await fetchT(RPC[ck],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(chunk)},15000);const j=await r.json();
-        if(Array.isArray(j)){for(const x of j)if(x&&x.result!=null)out[x.id]=x.result;break}}catch(e){}
-      await sleep(800*(tr+1));
+async function rpcBatch(ck,calls,size=20,par=6){
+  const out=new Array(calls.length).fill(null),todo=[];for(let i=0;i<calls.length;i+=size)todo.push(i);
+  const one=async i=>{
+    const chunk=calls.slice(i,i+size).map((c,k)=>({jsonrpc:'2.0',id:i+k,method:c.method,params:c.params}));
+    for(let tr=0;tr<3;tr++){let busy=false;
+      try{const r=await fetchT(RPC[ck],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(chunk)},15000);busy=r.status===429;const j=busy?null:await r.json();
+        if(Array.isArray(j)){for(const x of j)if(x&&x.result!=null)out[x.id]=x.result;return}}catch(e){}
+      await sleep((busy?3000:800)*(tr+1));
     }
-  }
+    todo.length=0;   // three times no answer: the rest would only wait as long again
+  };
+  await Promise.all(Array.from({length:par},async()=>{while(todo.length)await one(todo.shift())}));
   return out;
 }
 const hexNum=h=>{try{return h&&h!=='0x'?Number(BigInt(h)):0}catch(e){return 0}};
@@ -1088,13 +1109,15 @@ async function flToken(ck,P,stat){
   const t={addr:T,dec:null,sym:(coin?.symbol||P.sym||'?').toUpperCase(),name:coin?.name||'',holders:null,price:md.current_price?.usd??null,chg:md.price_change_percentage_24h??null,mcap:md.market_cap?.usd||null,vol:md.total_volume?.usd||null,cgId:coin?.id||null};
   const dp=coin?.detail_platforms?.[C.cg]?.decimal_place;if(dp!=null&&dp!=='')t.dec=+dp;
   if(t.dec==null||!coin){const m=await flTokMeta(ck,T);if(t.dec==null)t.dec=m.dec;if(!coin&&m.sym)t.sym=m.sym.toUpperCase()}
-  if(ck!=='eth'&&t.price==null){const j=await bsq(C.bs,'/tokens/'+T).catch(()=>null);
+  if(ck!=='eth'&&C.bs&&t.price==null){const j=await bsq(C.bs,'/tokens/'+T).catch(()=>null);
     if(j){t.holders=+(j.holders_count??j.holders)||null;if(j.exchange_rate)t.price=+j.exchange_rate;if(!t.mcap&&j.circulating_market_cap)t.mcap=+j.circulating_market_cap;if(!t.vol&&j.volume_24h)t.vol=+j.volume_24h;t.name=t.name||j.name||''}}
   if(t.dec==null||isNaN(t.dec))throw new Error('토큰 정보를 읽지 못했어요. 컨트랙트 주소와 체인이 맞는지 확인해 주세요.');
   return t;
 }
 
-function flFetch(ck,tok,a){
+// all: the wallets that are asked for in one go where that saves calls
+function flFetch(ck,tok,a,all=[a]){
+  if(!FLC[ck].bs)return cached(ck+all.join()+tok.addr,()=>flFetchLog(ck,tok,all)).then(f=>({ops:f.ops.filter(o=>o.from===a||o.to===a),trunc:true,since:f.since[a],tags:{},src:FLC[ck].name+' 노드'}));
   return cached(ck+a+tok.addr,async()=>{
     if(ck!=='eth')return flFetchBs(ck,tok,a);
     try{const h=await ep(`/getAddressHistory/${a}?token=${tok.addr}&type=transfer&limit=100`);const raw=h.operations||[];
@@ -1111,6 +1134,22 @@ async function flFetchBs(ck,tok,a){
     q=j.next_page_params?`/addresses/${a}/token-transfers?type=ERC-20&token=${tok.addr}&`+new URLSearchParams(j.next_page_params):null}
   ops.sort((x,y)=>y.t-x.t);
   return {ops,trunc:!!q,tags,src:'Blockscout'};
+}
+/* Base: the token's own Transfer events to and from these wallets, newest first, all wallets in the same calls. The free node takes 50,000 blocks a call
+   and Base makes five blocks a second, so it goes back 14 days, or less for a wallet with 150 transfers (exchanges and pools have thousands an hour) */
+const LOGDAYS=14,TRF='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+async function flFetchLog(ck,tok,addrs){
+  const no=()=>new Error(FLC[ck].name+' 노드가 지금 바빠요. 1~2분 뒤 다시 해 주세요.'),ask=async(calls,size)=>{const r=await rpcBatch(ck,calls,size,3);if(r.some(x=>!x))throw no();return r};
+  const block=async n=>{const [b]=await ask([{method:'eth_getBlockByNumber',params:[n,false]}]);return {n:hexNum(b.number),t:hexNum(b.timestamp)}};
+  const b1=await block('latest'),b0=await block('0x'+hex(b1.n-5e5)),per=(b1.t-b0.t)/5e5,got=new Map(),since={};let to=b1.n,left=addrs;
+  for(const days of [.01,.1,1,LOGDAYS]){
+    const lo=b1.n-Math.round(days*86400/per),H=left.map(a=>'0x'+word(a.slice(2))),calls=[];
+    for(;to>lo;to=Math.max(lo,to-5e4))for(const topics of [[TRF,H],[TRF,null,H]])calls.push({method:'eth_getLogs',params:[{address:tok.addr,fromBlock:'0x'+hex(Math.max(lo,to-5e4)+1),toBlock:'0x'+hex(to),topics}]});
+    for(const l of (await ask(calls,26)).flat())got.set(l.transactionHash+l.logIndex,{t:Math.round(l.blockTimestamp?hexNum(l.blockTimestamp):b1.t-(b1.n-hexNum(l.blockNumber))*per)*1e3,h:l.transactionHash,from:'0x'+l.topics[1].slice(26).toLowerCase(),to:'0x'+l.topics[2].slice(26).toLowerCase(),amt:hexNum(l.data)/10**tok.dec});
+    left=left.filter(a=>{let n=0;for(const o of got.values())if(o.from===a||o.to===a)n++;return n<150});if(!left.length)break;
+  }
+  for(const a of left)since[a]=LOGDAYS;
+  return {ops:[...got.values()].sort((x,y)=>y.t-x.t),since};
 }
 async function flAccts(ck,tok,addrs){
   const S=STB[ck]||[],per=4+S.length,calls=[];
@@ -1193,6 +1232,7 @@ function flSize(amt,tok){
 function flVerdict(w,A,X){
   const S=esc(X.tok.sym),me=X.K(w.a),acc=w.acct,who=X.who,V={dir:'neu',role:'',title:'',why:[],next:[],amt:0};
   if(w.err){V.role='err';V.title='전송 기록을 불러오지 못했어요';V.why.push(esc(w.err));return V}
+  if(!A.asc.length&&w.since){V.role='none';V.title=`최근 ${w.since}일 동안 이 토큰을 옮기지 않았어요`;V.why.push(`${FLC[X.ck].name}에서는 무료로 볼 수 있는 기록이 최근 ${w.since}일뿐이에요.${acc?.bal>0?` 지금 ${qty(acc.bal)} ${S} 들고 있어요.`:''}`);return V}
   if(!A.asc.length){V.role='none';V.title='이 체인에는 이 토큰 기록이 없어요';V.why.push(`${FLC[X.ck].name}에서는 이 지갑의 ${S} 전송이 보이지 않아요. 다른 체인 지갑이면 체인을 바꿔 보세요.`);return V}
   if(me.k==='cex'){V.role='cex';V.title='거래소 지갑';V.why.push(`거래소나 기관 지갑으로 보여요(${esc(kindTxt(me))}). 개인의 매집이나 매도로 해석하지 않아요.`);return V}
   const hopTxt=a=>{const h=X.hops[a];if(!h)return null;
@@ -1290,8 +1330,8 @@ async function flRun(){
     const W=[],TAGS={},errs=[];
     for(let i=0;i<ws.length;i++){
       stat(`지갑 ${i+1}/${ws.length} 전송 기록 확인 중…`,.08+.45*i/ws.length);
-      try{const f=await flFetch(ck,tok,ws[i]);Object.assign(TAGS,f.tags);const cl=flClean(f.ops,ws[i]);W.push({a:ws[i],ops:cl.ops,zero:cl.zero,spam:cl.spam,trunc:f.trunc,src:f.src})}
-      catch(e){errs.push(e);W.push({a:ws[i],ops:[],zero:0,spam:0,trunc:false,err:e.message||String(e)})}
+      try{const f=await flFetch(ck,tok,ws[i],ws);Object.assign(TAGS,f.tags);const cl=flClean(f.ops,ws[i]);W.push({a:ws[i],ops:cl.ops,zero:cl.zero,spam:cl.spam,trunc:f.trunc,since:f.since,src:f.src})}
+      catch(e){if(!C.bs)throw e;errs.push(e);W.push({a:ws[i],ops:[],zero:0,spam:0,trunc:false,err:e.message||String(e)})}
       if(seq!==flSeq)return;
     }
     if(errs.length===ws.length)throw errs[0];
@@ -1306,7 +1346,7 @@ async function flRun(){
     const hopT=[];
     for(const {A} of AN){if(!A.pass&&!(A.rOutAmt>0))continue;for(const d of flHopCands(A))if(K(d).k!=='cex'&&d!==ZERO&&!ws.includes(d)&&!hopT.includes(d))hopT.push(d)}
     const hops={},hopOps={};
-    for(const a of hopT.slice(0,3)){stat('넘어간 지갑 따라가는 중…',.75);try{const f=await flFetch(ck,tok,a);Object.assign(TAGS,f.tags);hopOps[a]=flClean(f.ops,a).ops}catch(e){}if(seq!==flSeq)return}
+    for(const a of hopT.slice(0,3)){stat('넘어간 지갑 따라가는 중…',.75);try{const f=await flFetch(ck,tok,a,hopT.slice(0,3));Object.assign(TAGS,f.tags);hopOps[a]=flClean(f.ops,a).ops}catch(e){if(!C.bs)break}if(seq!==flSeq)return}
     const need=[];
     for(const [a,ops] of Object.entries(hopOps)){if(!ACC.has(a))need.push(a);const outs={};for(const o of ops)if(o.from===a)outs[o.to]=(outs[o.to]||0)+o.amt;const top=Object.entries(outs).sort((x,y)=>y[1]-x[1]);if(top.length<5)for(const [b] of top.slice(0,3))if(!ACC.has(b)&&!CEX[b])need.push(b)}
     if(need.length){const m=await flAccts(ck,tok,[...new Set(need)]).catch(()=>new Map());for(const [k,v] of m)ACC.set(k,v)}
@@ -1373,7 +1413,7 @@ function flRender(){
 <h3 style="margin:12px 0 2px;color:var(--ink);font-weight:700">${esc(V.title)} ${V.dir!=='neu'?flDir(V.dir):''}</h3>
 <ul class="why">${V.why.map(s=>`<li>${s}</li>`).join('')}</ul>
 ${V.next.length?`<p class="small" style="margin:8px 0 0"><b>다음에 볼 것</b> ${V.next.join(' ')}</p>`:''}
-${A.asc.length?`<details${i?'':' open'} style="margin-top:12px"><summary>전송 기록 ${A.asc.length}건${removed?` · 사칭 스팸·0개 전송 ${removed}건 뺌`:''}${w.trunc?' · 최근 기록까지만 봤어요':''}${w.src?' · 출처 '+w.src:''}</summary>
+${A.asc.length?`<details${i?'':' open'} style="margin-top:12px"><summary>전송 기록 ${A.asc.length}건${removed?` · 사칭 스팸·0개 전송 ${removed}건 뺌`:''}${w.since?` · 최근 ${w.since}일만 봤어요`:w.trunc?' · 최근 기록까지만 봤어요':''}${w.src?' · 출처 '+w.src:''}</summary>
 <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>시간</th><th>방향</th><th>상대</th><th>수량</th><th>당시 가치</th><th>메모</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>
 ${A.asc.length>rows.length?`<p class="small mute">최근 ${rows.length}건만 보여요.</p>`:''}</details>`:''}
 </div>`};
@@ -1401,9 +1441,7 @@ $('#v-flow').addEventListener('click',e=>{
 function flOpen(){if(flInit)return;flInit=true;const s=store.get('flow',null);if(s&&!$('#flIn').value){$('#flIn').value=s.txt||'';$('#flChain').value=FLC[s.ck]||s.ck==='auto'?s.ck:'auto'}}
 
 /* ---------- start ---------- */
-route();setTimer();loadCoins();
-const last=store.get('last','');if(last){$('#lkAddr').value=last}
-if((location.hash||'#lookup')==='#lookup'&&last)lookup(last);
+const coinsReady=loadCoins();$('#lkAddr').value=store.get('last','');route();setTimer();
 }
 </script>
 </body>

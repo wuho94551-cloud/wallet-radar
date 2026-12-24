@@ -33,7 +33,7 @@ import fs from 'node:fs';
 const MONEY = new Set('USDT,USDC,USD1,USDE,USDS,USDG,RLUSD,PYUSD,EURC,JPYC,XAUT'.split(','));   // traded as money, not as a coin to bet on
 const RENAMED = new Set('A,POL,RENDER,KAIA,AWE,BTT,BEAM,SKY,G'.split(','));                      // their first day here can be the day of a new name
 
-export default async function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade, row, collect, events, median, split, SPLIT, I0, P }) {
+export default async function ({ report, cost, T0, N, H, HZ, syms, D, uni, list, mStart, grade, row, collect, events, median, split, SPLIT, I0, P }) {
   const PARTS = (process.env.UP || 'check,pick').split(','), DAY = 864e5, day = i => new Date(T0 + i * H).toISOString().slice(0, 10), nan = () => new Float32Array(N).fill(NaN);
   const M = []; let head; for (const f of process.env.UPBIT.split(',')) {
     const raw = fs.readFileSync(f), hl = raw.readUInt32LE(0), h = JSON.parse(raw.subarray(4, 4 + hl)); let p = raw.byteOffset + 4 + hl; const take = n => { const a = new Float32Array(raw.buffer.slice(p, p + n * 4)); p += n * 4; return a; };
@@ -86,7 +86,7 @@ export default async function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade
     'cheaper 1%': ['mirror', 1, (s, i) => on(s, i) && F[s].p[i] <= -.01], 'cheaper 2%': ['mirror', 1, (s, i) => on(s, i) && F[s].p[i] <= -.02], 'share halved': ['mirror', 1, (s, i) => F[s] && F[s].uB[i] >= 5e6 && F[s].shB[i] >= .1 && F[s].sh[i] <= .5 * F[s].shB[i]] };
 
   // what the site says about each coin at each hour without Upbit: 1 when 급등, 개인 몰림 or 숏 쏠림 is on
-  let known; const site = () => { if (!known) { known = syms.map(() => new Uint8Array(N)); events(false, (s, i, q) => { if (q.past.length) known[s][i] = 1; }); } return known; };
+  let known; const site = () => { if (!known) { known = syms.map(() => new Uint8Array(N)); events(false, (s, i, q) => { if (q.down.length) known[s][i] = 1; }); } return known; };
   const show = (name, dir, ev, b) => { for (const h of HZ) console.log(row(name, h, grade(ev.filter(e => e[1] + h < b), dir, h))); }, pc = v => (v * 100).toFixed(1) + '%';
 
   if (PARTS.includes('check')) {
@@ -109,9 +109,10 @@ export default async function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade
     for (const [k, f] of [['Binance x5, on Upbit', (s, i) => here(s, i) && R[s][i] >= 5], ['Binance x5, not there', (s, i) => away(s, i) && R[s][i] >= 5], ['both x5', (s, i) => X5(s, i) && R[s][i] >= 5], ['only Upbit x5', (s, i) => X5(s, i) && R[s][i] < 5], ['only Binance x5', (s, i) => here(s, i) && R[s][i] >= 5 && !X5(s, i)]]) {
       console.log(`\n== control: ${k} ==`); const e = collect(f); show(`before ${SPLIT}`, -1, e.filter(x => x[1] < split), split); show(`since ${SPLIT}`, -1, e.filter(x => x[1] >= split), N); }
   }
+  // the usual day on Upbit as the collector knows it: the average of the 30 whole days (UTC) that ended before yesterday
+  const today = Int32Array.from({ length: N }, (_, i) => Math.floor((T0 + i * H - D0) / DAY)), base = m => { const c = new Float64Array(ND + 1); for (let d = 0; d < ND; d++) c[d + 1] = c[d] + m.day[d]; const f = Math.round((m.first - D0) / DAY); return i => { const b = today[i] - 1, a = b - 30; return a < 0 || a < f + 1 ? NaN : (c[b] - c[a]) / 30; }; };
+  const B = {}; for (const j of S) B[j] = base(of[j].m);
   if (PARTS.includes('site')) {   // nothing is picked here: does the rush look the same with what the collector can ask for, whole days in one call instead of 744 hours?
-    const today = Int32Array.from({ length: N }, (_, i) => Math.floor((T0 + i * H - D0) / DAY)), base = m => { const c = new Float64Array(ND + 1); for (let d = 0; d < ND; d++) c[d + 1] = c[d] + m.day[d]; const f = Math.round((m.first - D0) / DAY); return i => { const b = today[i] - 1, a = b - 30; return a < 0 || a < f + 1 ? NaN : (c[b] - c[a]) / 30; }; };   // 30 whole days that ended before yesterday
-    const B = {}; for (const j of S) B[j] = base(of[j].m);
     const live = (s, i) => { if (!F[s] || !(F[s].u[i] >= 5e6)) return false; const b = B[s](i); return b > 0 && F[s].u[i] * won[i] >= 5 * b; }, a = collect(C['Upbit x5'][2]), b = collect(live), near = (e, L) => L.some(([s, i]) => s === e[0] && Math.abs(i - e[1]) <= 24);
     console.log(`\n== the rush as the site can see it: ${a.length} times by the hours, ${b.length} times by whole days; ${pc(a.filter(e => near(e, b)).length / a.length)} of the first within a day of one of the second, ${pc(b.filter(e => near(e, a)).length / b.length)} the other way round ==`);
     show('by the hours', -1, a, N); show('by whole days', -1, b, N); show('whole days, until 2024', -1, b.filter(e => e[1] < split), split); show('whole days, since 2025', -1, b.filter(e => e[1] >= split), N);
@@ -123,6 +124,10 @@ export default async function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade
     // the other half of rule 4: are the three right more often with it than without it, on coins that trade on Upbit?
     const three = events(false).any.filter(([s, i]) => F[s] && F[s].u[i] >= 0), se = g => g.z ? (g.hit - .5) / g.z : .5 / Math.sqrt(g.n);
     for (const k of NAMES) { console.log(`\n== the three with and without: ${k} ==`); const a = three.filter(e => C[k][2](...e)), b = three.filter(e => !C[k][2](...e)); show('with it', -1, a, N); show('without it', -1, b, N); for (const h of HZ) { const x = grade(a, -1, h)?.peer, y = grade(b, -1, h)?.peer; if (x && y) console.log(`${h}h against peers: ${pc(x.hit)} (${x.n}) with, ${pc(y.hit)} (${y.n}) without, ${((x.hit - y.hit) / Math.hypot(se(x), se(y))).toFixed(1)} standard errors apart`); } }
+  }
+  if (PARTS.includes('page')) {   // the numbers for the page: all conditions together, with what the collector knows of Upbit
+    const isNew = m => !RENAMED.has(m.u) && m.first > D0 + 60 * DAY, seen = (s, i) => { if (!F[s]) return null; const { m } = of[s], u = F[s].u[i], b = B[s](i), k = i - m.born + 1; return { v: u, x: b > 0 ? u * won[i] / b : null, h: isNew(m) && k >= 1 && k <= 48 ? k : undefined }; };
+    const ev = events(false, null, seen); report(ev); cost(ev);
   }
   for (const f of (process.env.THEN || '').split(',').filter(Boolean)) await (await import(f)).default({ T0, N, H, syms, D, HZ, list, grade, row, collect, known: site(), C, F });
 }

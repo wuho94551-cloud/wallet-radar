@@ -1,15 +1,37 @@
-# Counts the numbers shown on the page (PAST and DOWN of `backtest.mjs <hist.bin> rules`) again, written apart from it.
-# Usage: recount_rules.py <hist.bin> <smallest daily volume in $M for: a jump, the crowd against the top traders, shorts paying>, e.g. 5,20,5
-import sys, json, numpy as np
+# Counts the numbers shown on the page (PAST and DOWN of `backtest.mjs <hist.bin> rules`, with Upbit those of upbit_test.mjs, part "page") again, written apart from it.
+# Usage: recount_rules.py <hist.bin> <smallest daily volume in $M for: a jump, the crowd against the top traders, shorts paying, a rush on Upbit>, e.g. 5,20,5,5 [up-0.bin,up-1.bin,up-2.bin]
+import sys, json, calendar, numpy as np
 np.seterr(all='ignore')
 raw = open(sys.argv[1], 'rb').read(); n = int.from_bytes(raw[:4], 'little'); h = json.loads(raw[4:4 + n]); N, S = h['N'], len(h['syms'])
 D = np.frombuffer(raw, dtype='<f4', offset=4 + n).reshape(S, len(h['F']), N); get = lambda s, f: D[s, h['F'].index(f)].astype('f8')
-lim = dict(zip(('up', 'cx', 'sp'), map(float, sys.argv[2].split(',')))); at = [round((t - h['T0']) / 36e5) for t in h['mStart']]; hours = np.arange(N)
+lim = dict(zip(('up', 'cx', 'sp', 'ub'), map(float, sys.argv[2].split(',')))); at = [round((t - h['T0']) / 36e5) for t in h['mStart']]; hours = np.arange(N)
 def back(a, k): o = np.full(N, np.nan); o[k:] = a[:-k]; return o
 def window(a, k, best):   # highest or lowest of the last k hours, by doubling
     o = np.where(a > 0, a, np.nan); w = 1
     while w < k: j = min(w, k - w); b = np.full(N, np.nan); b[j:] = o[:-j]; o = best(o, b); w += j
     return o
+
+# Upbit: for every contract the dollars of the last 24 hours, how many times the usual day (the 30 whole days that ended before yesterday) that is, and the hours since its first trade there
+upbit = {}
+if len(sys.argv) > 3:
+    when = lambda d: calendar.timegm((*map(int, d.split('-')), 15, 0, 0)) * 1000; H = 36e5; best = {}
+    for f in sys.argv[3].split(','):
+        raw2 = open(f, 'rb').read(); n2 = int.from_bytes(raw2[:4], 'little'); g = json.loads(raw2[4:4 + n2]); x = np.frombuffer(raw2, dtype='<f4', offset=4 + n2); p = 0
+        r = sorted((when(d), v) for d, v in g['fx']); won = np.array([v for _, v in r])[np.maximum(0, np.searchsorted([t for t, _ in r], h['T0'] + hours * H, side='right') - 1)]
+        for m in g['m']:
+            day, px, qv = (x[p + a:p + b].astype('f8') for a, b in ((0, g['ND']), (g['ND'], g['ND'] + N), (g['ND'] + N, g['ND'] + 2 * N))); p += g['ND'] + 2 * N
+            last = np.maximum.accumulate(np.where(px > 0, hours, -1)); held = np.where((last >= 0) & (hours - last <= 3), px[np.maximum(last, 0)], np.nan)
+            for s, k in m['on']:
+                v = (held * k / (x[p:p + N] * won) - 1)[::6]; p += N; v = v[~np.isnan(v)]
+                if not len(v): continue
+                c = abs(np.median(v))
+                if c >= .12 or (abs(v - np.median(v)) > .25).mean() > .1 or (s in best and best[s] <= c): continue
+                best[s] = c; ok = ~np.isnan(qv); t, k24 = np.cumsum(np.where(ok, qv, 0)), np.cumsum(ok)
+                sum24, n24 = t - np.concatenate([np.zeros(24), t[:-24]]), k24 - np.concatenate([np.zeros(24), k24[:-24]]); d24 = np.where((n24 >= 21.6) & (hours >= 23), sum24 / n24 * 24, np.nan)
+                D0 = g['D0']; today = np.floor((h['T0'] + hours * H - D0) / 864e5).astype(int); first = round(((m['first'] or 0) - D0) / 864e5); run = np.concatenate([[0], np.cumsum(day)]); lo = today - 31
+                usual = np.where((lo >= 0) & (lo > first), (run[np.maximum(lo + 30, 0)] - run[np.maximum(lo, 0)]) / 30, np.nan); age = hours - m['born'] + 1
+                fresh = (m['u'] not in 'A POL RENDER KAIA AWE BTT BEAM SKY G'.split()) and (m['first'] or 0) > D0 + 60 * 864e5
+                upbit[s] = (d24 / won, d24 / usual, (age >= 1) & (age <= 12) & fresh)
 P = np.empty((S, N)); on = np.zeros((S, N), bool); ev = {}
 for s in range(S):
     px = get(s, 'px'); ok = px > 0; last = np.maximum.accumulate(np.where(ok, hours, -1)); P[s] = np.where(last >= 0, px[np.maximum(last, 0)], np.nan)
@@ -24,8 +46,11 @@ for s in range(S):
     g, p = get(s, 'gl'), get(s, 'tp'); g[~(g > 0)] = np.nan; p[~(p > 0)] = np.nan
     days = N // 24; hit = ((g - back(g, 24) >= .05) & (p - back(p, 24) <= -.03))[:days * 24].reshape(days, 24).any(1); d = (hours - 8) // 24 - 1   # yesterday's file is out by 08:00 UTC
     c['cx'] = np.where((d >= 0) & (d < days), hit[np.clip(d, 0, days - 1)], False)
+    if s in upbit: c['ub'] = (upbit[s][0] >= 5e6) & (upbit[s][1] >= 5)
     for q in c: c[q] = c[q] & (vol >= lim[q])
-    c['two'] = c['up'].astype(int) + c['cx'] + c['sp'] >= 2
+    many = sum(c[q].astype(int) for q in c)
+    if s in upbit: c['nl'] = (many > 0) & upbit[s][2]; many = many + c['nl']
+    c['two'] = many >= 2; c['any'] = many >= 1
     top, low = np.fmax(window(get(s, 'hi'), 2160, np.fmax), px), np.fmin(window(get(s, 'lo'), 2160, np.fmin), px); high = ((px - low) / (top - low) >= 2 / 3) & (hours - born >= 720)
     for q in list(c): c[q + ' high'] = c[q] & high; c[q + ' below'] = c[q] & ~high
     for q in c:
