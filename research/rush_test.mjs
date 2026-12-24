@@ -22,7 +22,7 @@ export default function ({ T0, N, H, HZ, syms, D, list, grade, row, collect, eve
   const yesterday = (s, i) => { const a = Math.floor((i - 8) / 24) - 1; return a >= 0 && a < days && V[s][a] >= 5e6 && X[s][a] >= 5; };
   const sum = D.qv.map(q => { const o = new Float64Array(N + 1); for (let i = 0; i < N; i++) o[i + 1] = o[i] + (q[i] === q[i] ? q[i] : 0); return o; }), have = D.qv.map(q => { const o = new Int32Array(N + 1); for (let i = 0; i < N; i++) o[i + 1] = o[i] + (q[i] === q[i]); return o; });
   const last24 = (s, i) => { if (i < 744) return false; const v = sum[s][i + 1] - sum[s][i - 23], n = have[s][i - 23] - have[s][i - 743]; return n >= 648 && have[s][i + 1] - have[s][i - 23] === 24 && v >= 5e6 && v >= 5 * 24 * (sum[s][i - 23] - sum[s][i - 743]) / n; };
-  const known = syms.map(() => new Uint8Array(N)); events(false, (s, i, q) => { if (q.past.length) known[s][i] = 1; });
+  const known = syms.map(() => new Uint8Array(N)); events(false, (s, i, q) => { if (q.down.length) known[s][i] = 1; });
   const show = (name, ev) => { for (const h of HZ) console.log(row(name, h, grade(ev, -1, h))); }, yr = i => new Date(T0 + i * H).getUTCFullYear(), Y = Array.from({ length: yr(N - 2) - yr(I0) + 1 }, (_, k) => yr(I0) + k);
   const any = []; for (let i = Math.ceil(I0 / 24) * 24; i < N; i += 24) for (const s of list[i]) any.push([s, i]);
   console.log(`\n== ${day(I0)} to ${day(N - 1)}; coins on the list on the first of January and July: ${Y.flatMap(y => [Date.UTC(y, 0, 1), Date.UTC(y, 6, 1)]).map(t => Math.round((t - T0) / H)).filter(i => i >= I0 && i < N).map(i => `${day(i).slice(0, 7)} ${list[i].length}`).join(', ')} ==`); show('any coin, once a day', any);
