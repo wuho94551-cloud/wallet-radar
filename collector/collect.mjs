@@ -6,7 +6,7 @@
 //   h/<coin>.json       hourly history per coin (30 days)
 //   latest/<coin>.json  every cohort position in the coin right now (for holder table, liquidation map)
 //   m/<coin>.json       wallets that changed the most over 24h and 7d, and same-wallet flows
-//   rng.json            90-day high and low per coin, so the page can tell a top from a bounce in a downtrend
+//   rng.json            90-day high and low per coin, so the page can tell a top from a bounce in a downtrend, and dollars traded a day
 //   bn.json             from Binance: how much each coin trades, and where the crowd went long yesterday while the top traders cut their longs
 //   score.json          every signal from the moment it first showed, and how the coin did afterwards
 //   snap/...            position snapshots used to compute changes (rolling)
@@ -47,7 +47,7 @@ let R = null;
 try {
   const code = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)?.[0];
   if (!code) throw new Error('no <signal-rules> block in index.html');
-  R = new Function('usd', 'pct', code + ';return { sigs, keysOf, optsOf, held, listed, crowdShift, FWK, TESTED };')(String, String);
+  R = new Function('usd', 'pct', code + ';return { sigs, keysOf, optsOf, listed, crowdShift, locOf, isHigh, TESTED };')(String, String);
 } catch (e) { console.log('::warning::signal rules not loaded: ' + e.message); }
 
 /* ---------- Binance's public archive ---------- */
@@ -287,8 +287,9 @@ const stale = [...tracked].filter(c => mkt[c] && (rng[c]?.d ?? 0) < dayN).sort((
 await pool(stale, 3, async c => {
   const k = await info({ type: 'candleSnapshot', req: { coin: c, interval: '1d', startTime: NOW - RNG_DAYS * 864e5, endTime: NOW } }, 22);
   if (!Array.isArray(k)) return;
+  const mon = k.slice(-31, -1);   // the last 30 finished days
   // no candles: remember that for today with n = 0 (the page treats it as unknown) instead of asking again every run
-  rng[c] = k.length ? { d: dayN, hi: n6(Math.max(...k.map(x => +x.h))), lo: n6(Math.min(...k.map(x => +x.l))), n: k.length } : { d: dayN, hi: n6(mkt[c].px), lo: n6(mkt[c].px), n: 0 };
+  rng[c] = k.length ? { d: dayN, hi: n6(Math.max(...k.map(x => +x.h))), lo: n6(Math.min(...k.map(x => +x.l))), n: k.length, ...(mon.length && { v: Math.round(mon.reduce((a, x) => a + x.v * x.c, 0) / mon.length) }) } : { d: dayN, hi: n6(mkt[c].px), lo: n6(mkt[c].px), n: 0 };
 });
 for (const c of Object.keys(rng)) {
   if (!tracked.has(c) || !mkt[c]) { delete rng[c]; continue; }
@@ -386,7 +387,7 @@ for (const c of tracked) {
     hq: [n6(A.S.hq), n6(A.L.hq)],
     spot: A.S.sph ? { h: A.S.sph, q: n6(A.S.spq), v: Math.round(A.S.spq * m.px) } : null,
     lspot: A.L.sph ? { h: A.L.sph, q: n6(A.L.spq) } : null,
-    fw, r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), bv: traded(c) || null,
+    fw, av: rng[c]?.v ?? Math.round(m.vol), r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), bv: traded(c) || null,
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
@@ -397,42 +398,42 @@ console.log(`wrote ${index.length} coins`);
 /* ---------- 9. scorecard ---------- */
 // Logs a signal when it first shows on a coin, then how the coin did 24 h, 3 days and 7 days later next to the middle
 // (median) one of the other coins on the list. The median, because a few coins that shoot up pull the average above most of the list.
-// score.json: { v, t, live, ev: [{ t, c, w: window, k: key from keysOf(), s: score, y: reasons, px, r24, r72, r168: [coin, middle], now: [coin, middle] }] }
-const RULES = 3;   // raise it when the signal rules change, and say below what happens to the events of the old ones
-const AFTER = [24, 72, 168], QUIET = 24 * 36e5;
-const named = k => k.length === 1, scoreKeep = k => (named(k) ? 365 : 60) * 864e5;   // the single pieces of evidence show up far more often, so they need less history
+// score.json: { v, t, live, ev: [{ t, c, k: key from keysOf(), y: the conditions that were on, hi: was the price in the upper third of its 90-day range (neither for 매집),
+//               px, r24, r72, r168: [coin, middle], now: [coin, middle] }] }
+const RULES = 4;   // raise it when the signal rules change, and say below what happens to the events of the old ones
+const AFTER = [24, 72, 168], QUIET = 24 * 36e5, SCORE_KEEP = 365 * DAY;
 function scorecard() {
-  const old = rd('score.json', null), S = old || { v: RULES, live: NOW, ev: [] }, on = rd('snap/on.json', {});
-  const bv = Object.fromEntries(index.map(x => [x.c, x.bv])), may = (c, k) => bv[c] >= R.TESTED[k], wide = new Set(tested()), changed = S.v !== RULES && wide.size > 0;
+  const old = rd('score.json', null), S = old || { v: RULES, live: NOW, ev: [] }, changed = S.v !== RULES;
+  let on = rd('snap/on.json', {});
   if (changed) {
-    // 3 (2026-12-23): the conditions that need no wallets look at every coin that trades enough on Binance, whether or not the two groups hold it, and at
-    // no other coin, so what they gave on other coins goes. Everything else means what it did
-    S.ev = S.ev.filter(e => e.k in R.TESTED ? may(e.c, e.k) : !'ST'.includes(e.k) || e.y.some(k => k === 'sell' || may(e.c, k)));
+    // 4 (2026-12-24): signals have no window any more. 매집 is what 매집 and 추격 매수 (C) were in the seven-day window, not for stocks and gold; a condition is logged by itself, once instead of
+    // once per window (it never depended on the window). The wallets' selling, the weaker evidence and the names 고점 and 하락 주의 go. What stays means what it did, so its results do too
+    const kept = (c, w, k) => !coin(c) ? null : k in R.TESTED ? w === 'h24' && k : w === 'd7' && (k === 'A' || k === 'C') && 'A', r90 = Object.fromEntries(index.map(x => [x.c, x.r90]));
+    S.ev = S.ev.filter(e => kept(e.c, e.w, e.k)).map(({ w, s, y, k, ...e }) => k in R.TESTED ? { ...e, k, y: [k], hi: R.isHigh(R.locOf(e.px, r90[e.c])) } : { ...e, k: 'A' });
+    on = Object.fromEntries(Object.entries(on).map(([id, t]) => { const [c, w, k] = id.split('|'), to = kept(c, w, k); return to && [`${c}|${to}`, t]; }).filter(Boolean));
     S.v = RULES;
   }
-  // When nobody was watching (the first run, a day without runs, a coin that is new on the list because the rules changed, 숏 쏠림 before a coin has three
-  // days of history), a signal that is on began at an unknown time, so it is noted but not logged
-  const watched = (x, k, s) => old && NOW - old.t <= QUIET && !(changed && !R.held(x)) && !(s.past.includes('sp') && (k === 'sp' || 'ST'.includes(k)) && NOW - x.first < 4 * DAY);
+  // When nobody was watching (the first run, a day without runs, 둘 이상 겹침 before it was logged, a signal that looks back three or seven days on a coin that is new here),
+  // a signal that is on began at an unknown time, so it is noted but not logged
+  const LOOKS = { A: 8, sp: 4, two: 4 };
+  const watched = (x, k) => old && NOW - old.t <= QUIET && !(changed && k === 'two') && !(NOW - x.first < (LOOKS[k] || 0) * DAY);
 
   // a signal that stays on, or flickers, counts once: it is new only after a day without it
   let added = 0;
   for (const x of index) {
     if (!R.listed(x)) continue;
-    for (const [a, w] of Object.entries(R.FWK)) {
-      if (!a.startsWith('a')) continue;
-      const s = R.sigs(x, x[a], R.optsOf(x, a));
-      for (const k of R.keysOf(s)) {
-        const id = `${x.c}|${w}|${k}`;
-        if (!(on[id] >= NOW - QUIET) && watched(x, k, s)) { S.ev.push({ t: NOW, c: x.c, w, k, ...(named(k) && { s: 'AC'.includes(k) ? s.a : s.b }), ...('ST'.includes(k) && { y: [...s.past, ...(s.sold ? ['sell'] : [])] }), px: x.px }); added++; }
-        on[id] = NOW;
-      }
+    const s = R.sigs(x, R.optsOf(x));
+    for (const k of R.keysOf(s)) {
+      const id = `${x.c}|${k}`;
+      if (!(on[id] >= NOW - QUIET) && watched(x, k)) { S.ev.push({ t: NOW, c: x.c, k, ...(k !== 'A' && { y: s.down.map(r => r[1]), hi: s.high }), px: x.px }); added++; }
+      on[id] = NOW;
     }
   }
   for (const id in on) if (!(on[id] >= NOW - QUIET)) delete on[id];
 
   // results
   const row = (c, t) => { let b = null, d = 3 * 36e5 + 1; for (const r of hist[c] || []) { const e = Math.abs(r[0] - t); if (e < d) { d = e; b = r; } } return b; };   // closest run, at most 3 h away
-  const counts = (c, r) => wide.has(c) || r[6] + r[7] >= 1e6 || r[13] + r[14] >= 1e6, memo = {};
+  const wide = new Set(tested()), counts = (c, r) => wide.has(c) || r[6] + r[7] >= 1e6 || r[13] + r[14] >= 1e6, memo = {};
   // the middle of the other coins: with the coin itself among them, a random pick would come out right a little less than half of the time
   const middle = (t0, t1, me) => {
     const all = memo[`${t0}|${t1}|${isTrad(me)}`] ??= Object.keys(hist).filter(c => isTrad(c) === isTrad(me)).map(c => { const a = row(c, t0), b = row(c, t1); return a && b && counts(c, a) && a[1] > 0 ? [c, b[1] / a[1] - 1] : null; }).filter(Boolean).sort((p, q) => p[1] - q[1]);
@@ -444,13 +445,13 @@ function scorecard() {
     const t0 = Math.floor(e.t / 36e5) * 36e5;
     for (const h of AFTER) {
       const t1 = t0 + h * 36e5;
-      if ((e['r' + h] !== undefined && !changed) || HOUR < t1) continue;
-      const r = perf(e, t1) || (changed && e['r' + h]) || null;
+      if (e['r' + h] !== undefined || HOUR < t1) continue;
+      const r = perf(e, t1);
       if (r || HOUR > t1 + 6 * 36e5) e['r' + h] = r;   // no price for that time (delisted): null, and stop trying
     }
     if (e.r168 === undefined && HOUR > t0) e.now = perf(e, HOUR); else delete e.now;
   }
-  S.ev = S.ev.filter(e => e.t >= NOW - scoreKeep(e.k));
+  S.ev = S.ev.filter(e => e.t >= NOW - SCORE_KEEP);
   S.t = NOW;
   wr('snap/on.json', on);
   wr('score.json', S);
