@@ -1,0 +1,28 @@
+# One-off research job: grades 매집 and 스마트 매도 on the positions that wallets.yml collected.
+# Runs only when its own files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
+name: wallets-test
+on:
+  push:
+    branches: [backtest]
+    paths: [research/wallets_test.mjs, research/wallets_recount.py, .github/workflows/wallets-test.yml]
+permissions:
+  contents: read
+  actions: read
+env:
+  COLLECTED: 51552670141   # the run of wallets.yml whose files are used; they are kept for a week
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { run-id: '${{ env.COLLECTED }}', github-token: '${{ github.token }}', pattern: '{prices,pos-*}', path: got, merge-multiple: true }
+      - run: ls -la got
+      - name: Grade
+        run: node --max-old-space-size=12000 research/wallets_test.mjs got/prices.json.gz got/pos-*.jsonl.gz
+        env: { NUMBERS: numbers.json, CONFIRM: '0' }   # 1 only after the ways that go on are written down in research/README.md
+      - name: Count again
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/wallets_recount.py numbers.json got/prices.json.gz got/pos-*.jsonl.gz
