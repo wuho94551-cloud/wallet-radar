@@ -20,6 +20,9 @@
 //    these wallets hold may do better than their peers anyway. So the weekly buying is also held against the coins that could have given the
 //    signal on the same days (the group holds $1M and more of the coin, price up 2% at most). It stays a signal only if random picks among
 //    them are ahead as often in less than 5% of 5,000 draws.
+// 7. ADDED AFTER 6 HAD PASSED (0.6% of the draws) and before this part was run, to settle how the site shows it. Stocks, indices, commodities and FX
+//    keep the weekly buying only if it passes the bar of 1 on them too. The site calls the buying 추격 매수 instead of 매집 when the price is in the
+//    upper third of its 90-day range: the two become one signal unless their shares of right calls differ by 2 standard errors.
 //
 // Groups are picked on the first of each month with what was known then. A day's flow is the change of each wallet's average position
 // between two days, known when the second day ends, and results are counted from that day's closing price.
@@ -275,5 +278,16 @@ if (process.env.CONFIRM === '1') {
   say(` ${by.size} coins; without any one coin between ${out1[0][1].toFixed(1)}% (without ${out1[0][0]}) and ${out1.at(-1)[1].toFixed(1)}% (without ${out1.at(-1)[0]}); most often: ${[...by].sort((a, b) => b[1][0] - a[1][0]).slice(0, 14).map(([i, b]) => `${coins[i]} ${b[1]}/${b[0]}`).join(', ')}`);
   say(` by month: ${Object.entries(mo).map(([k, q]) => `${k} ${q[1]}/${q[0]}`).join(', ')}`);
   say(' other limits (net buying in % of what they hold, price up at most):'); for (const [th, cap, loose] of [[.03, .02], [.05, .02], [.08, .02], [.12, .02], [.05, -.05], [.05, 0], [.05, .05], [.05, .1], [.05, 9], [.05, .02, 1]]) say(`   ${(th * 100).toFixed(0)}%, ${cap > 1 ? 'any' : (cap * 100).toFixed(0) + '%'}${loose ? ', weak ones too' : ''}: ${line(weekly(th, cap, loose))}`);
+}
+if (process.env.CONFIRM === '1') {
+  say('\n=== The weekly buying on stocks and FX, and by where the price stands ===');
+  const NX = { b: [1, '사는 신호', '오르면'], s: [-1, '파는 신호', '내리면'] };
+  for (const j of [2, 0]) for (const k of ['b', 's']) { const e = signals('site', j, 'x')[k], hk = j ? 2 : 1; say(` stocks and FX, ${WIN[j]}d ${NX[k][1]} (${NX[k][2]} 맞음), ${HOR[hk]}d later: ${grade(e, 'x', hk, NX[k][0], ...yr)}`); }
+  const hl = coins.map(c => new Map(raw[c].r.map(x => [x[0], [x[2], x[3]]]))), where = (i, d) => { let h = 0, l = Infinity, n = 0; for (let k = 0; k < 90; k++) { const x = hl[i].get(d - k); if (x) { n++; h = Math.max(h, x[0]); l = Math.min(l, x[1]); } } return n >= 30 && h > l ? (px(i, d) - l) / (h - l) : null; };
+  const E = signals('site', 2, 'c').b, up = E.filter(([i, d]) => where(i, d) >= 2 / 3), dn = E.filter(([i, d]) => { const p = where(i, d); return p != null && p < 2 / 3; });
+  for (const [nm, e] of [['upper third of the 90-day range', up], ['below it', dn], ['lowest third', dn.filter(([i, d]) => where(i, d) < 1 / 3)]]) for (const hk of [0, 1, 2]) say(` ${nm}, ${HOR[hk]}d later: ${grade(e, 'c', hk, 1, ...yr)}`);
+  { const sh = e => { const v = e.map(([i, d]) => rel.c[2][i]?.get(d)).filter(Boolean); return [v.filter(r => r[1] > 0).length / v.length, v.length]; }, [p, n] = sh(up), [q, m] = sh(dn), z = (p - q) / Math.sqrt(p * (1 - p) / n + q * (1 - q) / m); say(` upper third against the rest: ${(p * 100).toFixed(1)}% (${n}) and ${(q * 100).toFixed(1)}% (${m}), z ${f1(z)}: ${Math.abs(z) >= 2 ? 'two signals' : 'one signal'}`); }
+  for (const [nm, kind] of [['coin', 'c'], ['stock or FX market', 'x']]) say(` any ${nm} on any day: ${HOR.map((h, hk) => { let n = 0, r = 0; const v = []; for (const m of rel[kind][hk]) if (m) for (const x of m.values()) { n++; r += x[2] > 0; v.push(x[2]); } return `${h}d later up ${(r / n * 100).toFixed(1)}%, middle ${f1(median(v) * 100)}%`; }).join('; ')}`);
+  say(` signals a week: ${(E.length / (days.length / 7)).toFixed(1)}; days with one on: ${(new Set(E.map(x => x[1])).size / days.length * 100).toFixed(0)}%`);
 }
 if (process.env.NUMBERS) fs.writeFileSync(process.env.NUMBERS, JSON.stringify(NUM));
