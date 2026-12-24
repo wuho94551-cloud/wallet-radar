@@ -128,4 +128,21 @@ for g, k, kind, hz, n, hits_all, hits_peer in want['events']:
     sign = want['sign'][g] * (1 if kind[0] == 'b' else -1); r = [rel[hz, d, i] for i, d in ev if (hz, d, i) in rel]; mine = (len(r), sum(x[0] * sign > 0 for x in r), sum(x[1] * sign > 0 for x in r))
     if mine != (n, hits_all, hits_peer): bad += 1; print('different', g, k, kind, hz, (n, hits_all, hits_peer), 'here', mine)
 print(f"signals: {len(want['events'])} lines counted again, {bad} different")
+# the weekly signals against the coins that could have given one: shares ahead of the coins of similar volatility, 7 days later
+for g, kind, ne, nh, n, h in want.get('base', []):
+    F = flows(g); prev = {}; ev = []; can = []
+    for d in T:
+        for i in uni[d][0]:
+            f = F.get((i, d))
+            if not f or f['long'] + f['short'] < 1e6: continue
+            dp = P[i, d - A] / P[i, d - 7 - A] - 1; e = f[7]; gross = f['long'] + f['short']; r = rel.get((7, d, i)); sg = 1 if kind == 'b' else -1
+            if dp * sg > .02: continue
+            if r is not None: can.append(r[1] > 0)
+            weak = (e[6] >= .6 * e[5] and abs(int(e[1]) - int(e[2])) < 2) or (e[2] > e[1] if e[0] > 0 else e[1] > e[2]) or abs(e[0]) < max(25e4, uni[d][1][i] * .005) or (e[0] > 0 and e[4] > e[3])
+            if e[0] / gross * sg >= .05 and not weak:
+                if prev.get(i) != d - 1 and r is not None: ev.append(r[1] > 0)
+                prev[i] = d
+    mine = (len(ev), int(sum(ev)), len(can), int(sum(can)))
+    if mine != (ne, nh, n, h): bad += 1; print('different', g, kind, (ne, nh, n, h), 'here', mine)
+if want.get('base'): print(f"weekly signals against the coins that could have given one: {len(want['base'])} lines counted again, {bad} different in all")
 sys.exit(1 if bad or worst > 2e-3 else 0)

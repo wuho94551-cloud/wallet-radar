@@ -16,6 +16,10 @@
 //    53% of the time over the whole year; otherwise the net buying is shown as information without a signal.
 // 5. If nothing passes, the site says that following these wallets has shown no edge, and neither 매집 nor 스마트 매도 may put a coin at the
 //    top of the list by itself.
+// 6. ADDED THE SAME DAY, after 1 had shown that the weekly buying was right 57.7% of the time (253 signals) and before this part was run: coins that
+//    these wallets hold may do better than their peers anyway. So the weekly buying is also held against the coins that could have given the
+//    signal on the same days (the group holds $1M and more of the coin, price up 2% at most). It stays a signal only if random picks among
+//    them are ahead as often in less than 5% of 5,000 draws.
 //
 // Groups are picked on the first of each month with what was known then. A day's flow is the change of each wallet's average position
 // between two days, known when the second day ends, and results are counted from that day's closing price.
@@ -248,5 +252,28 @@ if (process.env.CONFIRM === '1') {
     say(` ${label(x.w)}: ${f3(corr(V2, place.c[1], 0)[0])} / ${f3(corr(V2, place.c[1], 1)[0])}  (with the past itself ${f3(c / n / SD)})`); }
   say('\n=== Stocks, commodities, FX: the same three (whole year, 3 days later) ===');
   for (const x of pick) { const V = valuesOf(x.w, 'x'), a = corr(V, place.x[1], 0), b = corr(V, place.x[1], 1); say(` ${label(x.w)}: ${f3(a[0])} (n ${a[1]}) / ${f3(b[0])} (n ${b[1]})`); }
+}
+if (process.env.CONFIRM === '1') {
+  say('\n=== The weekly buying, asked harder: is it better than the coins that could have given the signal on the same days? (7 days later) ===');
+  const ahead = (i, d) => { const r = rel.c[2][i]?.get(d); return r ? +(r[1] > 0) : null; }, base = NUM.base = [];
+  const could = (g, k) => new Map(days.map((d, t) => [d, uni.c.get(d).filter(i => { const o = at(g, i, t), dp = px(i, d) / px(i, d - 7) - 1; return cell[g][o] + cell[g][o + 1] >= GROSS_EVENT && (k === 'b' ? dp <= .02 : dp >= -.02) && ahead(i, d) != null; })]));
+  for (const [g, k] of [['site', 'b'], ['site', 's'], ['active', 'b'], ['perp', 'b'], ['loser', 'b'], ['loser', 's']]) {
+    const C = could(g, k), E = signals(g, 2, 'c')[k].filter(([i, d]) => ahead(i, d) != null), hits = E.filter(([i, d]) => ahead(i, d)).length, rnd = rng(21); let n = 0, h = 0, as = 0;
+    for (const [d, L] of C) for (const i of L) { n++; h += ahead(i, d); }
+    // a coin that signals twice in a week is replaced by the same other coin both times, so that runs of days stay together
+    for (let r = 0; r < 5000; r++) { const m = new Map(); let s = 0; for (const [i, d] of E) { const L = C.get(d), key = i + '|' + Math.floor(d / 7); let c = m.get(key); if (c == null || !L.includes(c)) m.set(key, c = L[Math.floor(rnd() * L.length)]); s += ahead(c, d); } if (k === 'b' ? s >= hits : s <= hits) as++; }
+    base.push([g, k, E.length, hits, n, h]); say(` ${g} ${k === 'b' ? 'buying ' : 'selling'}: ${E.length} signals, ahead of similar coins ${(hits / E.length * 100).toFixed(1)}%; the coins that could have signalled ${(h / n * 100).toFixed(1)}% (n ${n}); random picks do as well in ${(as / 50).toFixed(1)}% of the draws`);
+  }
+  // where it comes from
+  const again = (i, d, h) => { const L = uni.c.get(d), R = L.map(c => px(c, d + h) / px(c, d) - 1), ok = L.map((c, j) => j).filter(j => R[j] === R[j]), a = ok.findIndex(j => L[j] === i), n = ok.length; if (a < 0 || n < 8) return null; const w = Math.min(PEERS, n - 1), b = Math.max(0, Math.min(a - (w >> 1), n - 1 - w)), pe = []; for (let q = b; q <= b + w; q++) if (q !== a) pe.push(R[ok[q]]); return [R[ok[a]] - median(pe), R[ok[a]], R[ok[a]] - median(ok.map(j => R[j]))]; };
+  const weekly = (th, cap, loose) => { const A = cell.site, last = {}, ev = []; days.forEach((d, t) => { for (const i of uni.c.get(d)) { const o = at('site', i, t), gross = A[o] + A[o + 1], b = o + 5 + 18; if (gross < GROSS_EVENT) continue; const flow = A[b], up = A[b + 1], dn = A[b + 2], dp = px(i, d) / px(i, d - 7) - 1;
+    const weak = A[b + 8] / (A[b + 7] || 1) >= .6 && Math.abs(up - dn) < 2 || dn > up || Math.abs(flow) < Math.max(25e4, mean30(i, d) * .005) || A[b + 4] > A[b + 3]; if (flow / gross >= th && dp <= cap && (loose || !weak)) { if (last[i] !== t - 1) ev.push([i, d]); last[i] = t; } } }); return ev; };
+  const line = (ev, h = 7) => { const v = ev.map(([i, d]) => again(i, d, h)).filter(Boolean), m = v.reduce((s, x) => s + x[0], 0) / v.length; return `${v.length} signals, ${(v.filter(x => x[0] > 0).length / v.length * 100).toFixed(1)}% ahead, middle ${f1(median(v.map(x => x[0])) * 100)}%, average ${f1(m * 100)}%; the coin itself rose ${(v.filter(x => x[1] > 0).length / v.length * 100).toFixed(1)}%, middle ${f1(median(v.map(x => x[1])) * 100)}%`; };
+  const E = weekly(.05, .02, false), by = new Map(), mo = {}; for (const [i, d] of E) { const a = ahead(i, d); if (a == null) continue; const b = by.get(i) || [0, 0]; b[0]++; b[1] += a; by.set(i, b); const k = date(d).slice(2, 7), q = mo[k] ??= [0, 0]; q[0]++; q[1] += a; }
+  say(' later:'); for (const h of [1, 3, 7, 14]) say(`   ${h} days: ${line(E, h)}`);
+  const all = [...by.values()].reduce((s, b) => [s[0] + b[0], s[1] + b[1]], [0, 0]), out1 = [...by].map(([i, b]) => [coins[i], (all[1] - b[1]) / (all[0] - b[0]) * 100]).sort((a, b) => a[1] - b[1]);
+  say(` ${by.size} coins; without any one coin between ${out1[0][1].toFixed(1)}% (without ${out1[0][0]}) and ${out1.at(-1)[1].toFixed(1)}% (without ${out1.at(-1)[0]}); most often: ${[...by].sort((a, b) => b[1][0] - a[1][0]).slice(0, 14).map(([i, b]) => `${coins[i]} ${b[1]}/${b[0]}`).join(', ')}`);
+  say(` by month: ${Object.entries(mo).map(([k, q]) => `${k} ${q[1]}/${q[0]}`).join(', ')}`);
+  say(' other limits (net buying in % of what they hold, price up at most):'); for (const [th, cap, loose] of [[.03, .02], [.05, .02], [.08, .02], [.12, .02], [.05, -.05], [.05, 0], [.05, .05], [.05, .1], [.05, 9], [.05, .02, 1]]) say(`   ${(th * 100).toFixed(0)}%, ${cap > 1 ? 'any' : (cap * 100).toFixed(0) + '%'}${loose ? ', weak ones too' : ''}: ${line(weekly(th, cap, loose))}`);
 }
 if (process.env.NUMBERS) fs.writeFileSync(process.env.NUMBERS, JSON.stringify(NUM));
