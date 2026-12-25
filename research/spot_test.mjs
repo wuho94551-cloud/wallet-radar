@@ -39,7 +39,7 @@
 //   c. since 2025 they are right at least 55% of the time against the whole list.
 import fs from 'node:fs';
 
-export default function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade, row, collect, events, median, I0, seen }) {
+export default function ({ report, cost, T0, N, H, HZ, syms, D, uni, list, mStart, grade, row, collect, events, median, I0, seen }) {
   const PARTS = (process.env.SP || 'check').split(','), at = d => Math.round((Date.parse(d + 'T00:00Z') - T0) / H), day = i => new Date(T0 + i * H).toISOString().slice(0, 10), pc = v => (v * 100).toFixed(1) + '%';
   const raw = fs.readFileSync(process.env.SPOT), hl = raw.readUInt32LE(0), head = JSON.parse(raw.subarray(4, 4 + hl)); if (head.T0 !== T0 || head.N !== N) throw new Error('the spot table has other hours than the price table');
   const part = k => { const p = raw.byteOffset + 4 + hl + k * N * 4; return new Float32Array(raw.buffer.slice(p, p + N * 4)); };
@@ -100,6 +100,9 @@ export default function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade, row,
     const fx = {}; for (const j in S) fx[j] = rush(D.qv[j]); const F5 = (s, i) => paired(s, i) && fx[s].v[i] >= 5e6 && fx[s].x[i] >= 5; show('futures x5, same coins', collect(F5)); show('only spot x5', collect((s, i) => X5(s, i) && !F5(s, i))); show('only futures x5', collect((s, i) => F5(s, i) && !X5(s, i)));
     if (seen) { const either = collect((s, i) => X5(s, i) || !!(B[s][i] & 4)); show('spot x5 or Upbit x5', either); show('either, 2025-26', either.filter(after)); }
   }
+
+  // the numbers for the page: the site's rules with it
+  if (PARTS.includes('page')) { const ev = events(false, null, seen, (s, i) => paired(s, i) ? { v: S[s].v[i], x: S[s].x[i] } : null); report(ev); cost(ev); }
 
   if (PARTS.includes('strong')) {   // what it adds to 강함
     const one = (s, i) => (B[s][i] & 24) === 8 && !(B[s][i] & 4), now = collect((s, i) => B[s][i] & 16), add = collect((s, i) => one(s, i) && X5(s, i)), plain = collect((s, i) => one(s, i) && paired(s, i) && !X5(s, i)), all3 = collect((s, i) => (B[s][i] & 16) || (one(s, i) && X5(s, i)));
