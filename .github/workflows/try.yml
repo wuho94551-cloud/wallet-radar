@@ -1,18 +1,50 @@
-# One-off: compares what the trial of the changed collector wrote with the data before it. Publishes nothing.
-name: try-compare
+# One-off: runs the changed collector on the real sources without publishing anything, then saves the copies under test names, reads them back and removes them again.
+name: try-safety-net
 on:
   push:
     branches: [try-collector]
 permissions:
-  contents: read
-  actions: read
+  contents: write
 jobs:
-  compare:
+  try:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { path: out, run-id: 51609008807, github-token: '${{ github.token }}' }
-      - run: python3 try/compare.py out
-      - run: gzip -9c out/data/index.json | base64 -w 3000 | sed 's/^/IDX /'
+      - name: Get collector and previous data
+        run: |
+          git clone -q --depth 1 --branch safety-net "https://github.com/${GITHUB_REPOSITORY}.git" src
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          cp -r data before; git -C src log -1 --format='collector of %H'; git -C before log -1 --format='data before: %H %s'
+      - name: Collect
+        run: node src/collector/collect.mjs data
+      - name: What changed
+        run: |
+          python3 - <<'P'
+          import json, os
+          R = lambda d, f: json.load(open(f'{d}/{f}'))
+          files = lambda d: {os.path.relpath(os.path.join(r, n), d) for r, _, ns in os.walk(d) for n in ns if '.git' not in r.split(os.sep)}
+          a, b = files('before'), files('data'); print('files', len(a), len(b), '| added', sorted(b - a)[:8], '| gone', sorted(a - b)[:8])
+          x, y = R('before', 'index.json'), R('data', 'index.json')
+          print('wallets', x['nS'], x['nL'], '->', y['nS'], y['nL'], '| failed', y['failed'], '| runs', x['runs'], '->', y['runs'], '| first kept', x['first'] == y['first'], '| coins', len(x['coins']), len(y['coins']))
+          p, q = R('before', 'score.json')['ev'], R('data', 'score.json')['ev']; k = lambda e: (e['t'], e['c'], e['k'], e['px'])
+          m = {k(e): e for e in q}; print('events', len(p), len(q), '| lost', [k(e) for e in p if k(e) not in m], '| results changed', [k(e) for e in p if k(e) in m and any(e.get(f) is not None and e[f] != m[k(e)].get(f) for f in ('r24', 'r72', 'r168'))])
+          P
+      - name: Copies
+        working-directory: data
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan next
+          git add -A
+          git commit -qm "try $(date -u +%Y-%m-%dT%H:%MZ)"
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          echo "names it would use: day-$(date -u +%u) and $(date -u +%Y-%m)"
+          git push -fq "$url" "next:refs/copies/try-day" "next:refs/copies/try-month" || echo "::warning::the copies were not saved"
+          git ls-remote "$url" 'refs/copies/*'
+          # a second time over the first, as every hour from then on
+          echo x > /tmp/x; git commit -q --allow-empty --amend -m "try again"; git push -fq "$url" "next:refs/copies/try-day" "next:refs/copies/try-month" && echo "written over"
+          # read one back the way it is described, into an empty folder
+          git init -q /tmp/back && cd /tmp/back && git fetch -q --depth 1 "$url" refs/copies/try-day && git log -1 --format='read back: %s %T' FETCH_HEAD && git -C "$OLDPWD" log -1 --format='written:   %s %T' next
+          cd "$OLDPWD"; git push -q "$url" :refs/copies/try-day :refs/copies/try-month; echo "left over: $(git ls-remote "$url" 'refs/copies/*' | wc -l)"; git ls-remote --heads "$url" | awk '{print $2}'
