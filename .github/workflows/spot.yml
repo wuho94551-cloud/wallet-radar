@@ -39,7 +39,7 @@ jobs:
     name: 2023 to 2026
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env: { UPBIT: 'up-0.bin,up-1.bin,up-2.bin', UP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, SPOT: spot.bin, SP: 'late' }
+    env: { UPBIT: 'up-0.bin,up-1.bin,up-2.bin', UP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, SPOT: spot.bin, SP: 'strong' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4

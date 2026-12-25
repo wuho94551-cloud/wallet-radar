@@ -27,6 +27,16 @@
 // 7. If nothing holds up, the site stays as it is.
 //
 // Pairs that have been taken down since are in Binance's files, so unlike on Upbit nothing is missing here.
+//
+// WHAT CAME OUT (2026-12-25, results/19): rule 2 was met in both stretches and rule 3 as well (54.6% against its twins, z 3.1). Rule 4 was not: with nothing else on
+// it was right 52.7% of the time since 2025, and 50.0% against its twins. Rule 5 was met: the four were right 62.6% of the time with it and 54.6% without it,
+// 62.1% and 53.8% since 2025. Rule 6 was not. So it may stand next to 급등, 개인 몰림 or 숏 쏠림, and next to 업비트 급증 alone it does not count.
+//
+// WRITTEN DOWN BEFORE THE SITE'S RULES WERE RUN WITH IT. On the site it turns a single condition into 강함. The cases it adds to 강함 (one of 급등, 개인 몰림 and
+// 숏 쏠림 is on and nothing else, and trading on spot has grown fivefold) go on the site if after 3 days all of this holds:
+//   a. against the whole list, which is what the page shows, they are right at least as often as 강함 is now, give or take 3 points;
+//   b. against the coins of similar volatility they are right more often than the same single conditions without a rush on spot, by 2 standard errors;
+//   c. since 2025 they are right at least 55% of the time against the whole list.
 import fs from 'node:fs';
 
 export default function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade, row, collect, events, median, I0, seen }) {
@@ -44,8 +54,8 @@ export default function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade, row,
   const S = {}; head.m.forEach((m, k) => { const qv = part(2 * k + 1); S[m.j] = { ...m, px: part(2 * k), qv, ...rush(qv) }; });
   const times = k => (s, i) => !!S[s] && S[s].v[i] >= 5e6 && S[s].x[i] >= k, X5 = times(5), all = collect(X5), paired = (s, i) => !!S[s] && S[s].v[i] >= 0;
 
-  /* what the site says at each hour. 1: a condition is on, 2: upper third of the 90-day range, 4: the rush on Upbit, 8: one of 급등, 개인 몰림, 숏 쏠림 */
-  const B = syms.map(() => new Uint8Array(N)), was = events(false, (s, i, q) => { let b = q.high ? 2 : 0; for (const [, k] of q.down) b |= k === 'ub' ? 5 : k === 'nl' ? 0 : 9; B[s][i] = b; }, seen), alone = ([s, i]) => !(B[s][i] & 1);
+  /* what the site says at each hour. 1: a condition is on, 2: upper third of the 90-day range, 4: the rush on Upbit, 8: one of 급등, 개인 몰림, 숏 쏠림, 16: 강함, two at once */
+  const B = syms.map(() => new Uint8Array(N)), was = events(false, (s, i, q) => { let b = (q.high ? 2 : 0) | (q.down.length > 1 ? 16 : 0); for (const [, k] of q.down) b |= k === 'ub' ? 5 : k === 'nl' ? 0 : 9; B[s][i] = b; }, seen), alone = ([s, i]) => !(B[s][i] & 1);
   const split = at('2025-01-01'), end = Math.min(N, split), y26 = at('2026-01-01'), after = e => e[1] >= split, year = i => new Date(T0 + i * H).getUTCFullYear();
   const G = (ev, h, b = N) => grade(ev.filter(e => e[1] + h < b), -1, h), show = (name, ev, b = N) => { for (const h of HZ) console.log(row(name, h, G(ev, h, b))); }, says = (rule, ok, why) => console.log(`>> rule ${rule}: ${ok ? 'met' : 'NOT met'} (${why})`);
   const num = (g, k) => g?.[k] ? `${pc(g[k].hit)}, z ${g[k].z.toFixed(1)}, n ${g[k].n}` : 'none', se = g => g.z ? (g.hit - .5) / g.z : .5 / Math.sqrt(g.n);
@@ -89,5 +99,12 @@ export default function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade, row,
     const hi = ([s, i]) => !!(B[s][i] & 2); for (const [k, f] of [['upper third', hi], ['below', x => !hi(x)]]) { show(k, all.filter(f)); show(k + ', 2025-26', all.filter(x => f(x) && after(x))); }
     const fx = {}; for (const j in S) fx[j] = rush(D.qv[j]); const F5 = (s, i) => paired(s, i) && fx[s].v[i] >= 5e6 && fx[s].x[i] >= 5; show('futures x5, same coins', collect(F5)); show('only spot x5', collect((s, i) => X5(s, i) && !F5(s, i))); show('only futures x5', collect((s, i) => F5(s, i) && !X5(s, i)));
     if (seen) { const either = collect((s, i) => X5(s, i) || !!(B[s][i] & 4)); show('spot x5 or Upbit x5', either); show('either, 2025-26', either.filter(after)); }
+  }
+
+  if (PARTS.includes('strong')) {   // what it adds to 강함
+    const one = (s, i) => (B[s][i] & 24) === 8 && !(B[s][i] & 4), now = collect((s, i) => B[s][i] & 16), add = collect((s, i) => one(s, i) && X5(s, i)), plain = collect((s, i) => one(s, i) && paired(s, i) && !X5(s, i)), all3 = collect((s, i) => (B[s][i] & 16) || (one(s, i) && X5(s, i)));
+    console.log('\n== 강함 on the site now, and what this one would add to it =='); show('강함 now', now); show('added', add); show('single, no rush on spot', plain); show('강함 with it', all3); for (const [k, e] of [['강함 now', now], ['added', add], ['single, no rush', plain], ['강함 with it', all3]]) show(k + ', 25-26', e.filter(after));
+    const g = G(add, 72), g0 = G(now, 72), g5 = G(add.filter(after), 72), d = apart(add, plain); says('a', g.all.hit >= g0.all.hit - .03, `added ${num(g, 'all')}; 강함 now ${num(g0, 'all')}`); says('b', d.d >= 2, `${d.t}, ${d.d.toFixed(1)} standard errors apart`); says('c', g5.all.hit >= .55, `since 2025 ${num(g5, 'all')}`);
+    const hi = ([s, i]) => !!(B[s][i] & 2); for (const [k, f] of [['upper third', hi], ['below', x => !hi(x)]]) { show('added, ' + k, add.filter(f)); show('added, ' + k + ', 25-26', add.filter(x => f(x) && after(x))); }
   }
 }
