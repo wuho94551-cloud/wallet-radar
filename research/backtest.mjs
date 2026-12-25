@@ -93,20 +93,20 @@ const FX = {
 
 // The rules of index.html, run the way the site runs them. Binance's daily file with the long/short ratios comes out around 07:30 UTC the next day,
 // so from 08:00 on the site knows yesterday, and before that the day before. All of these say the coin will fall behind the others.
-function events(all, each, upbit) {   // all: every condition on every coin, whatever it traded; each: called with what the rules say about every coin at every hour; upbit: what the site knows of a coin there, see upbit_test.mjs
+function events(all, each, upbit, spot) {   // all: every condition on every coin, whatever it traded; each: called with what the rules say about every coin at every hour; upbit, spot: what the site knows of a coin there, see upbit_test.mjs and spot_test.mjs
   const { sigs, keysOf, crowdShift } = RULES;
   const d0 = (24 - (T0 / H) % 24) % 24, shift = syms.map((_, s) => { const at = t => { const i = Math.round((t - T0) / H), g = D.gl[s][i], p = D.tp[s][i]; return g > 0 && p > 0 ? { g, p } : null; }, out = []; for (let a = d0; a + 24 <= N; a += 24) out.push(crowdShift(at, Array.from({ length: 24 }, (_, k) => T0 + (a + k) * H))); return out; });
   const last = {}, ev = {}, see = (k, s, i) => { const L = last[k] ??= new Int32Array(syms.length).fill(-1e6); if (i - L[s] > 24) (ev[k] ??= []).push([s, i]); L[s] = i; };
   for (let i = I0; i < N; i++) { const day = Math.floor((i - d0 - 8) / 24) - 1; for (const s of list[i]) {
-    const oi = D.oi[s][i], fa = D.fund[s][i], f3 = FX.fund3d(s, i), q = sigs({ c: syms[s], px: D.px[s][i], p24: D.px[s][i - 24], oi: oi > 0 ? oi : 0, f: fa === fa ? fa / 8760 : 1.25e-5 }, { r90: r90(s, i), d3: f3 === f3 ? { px: D.px[s][i - 72], f: f3 } : null, cx: shift[s][day], bv: all ? Infinity : daily[mon[i]].get(s), ub: upbit?.(s, i) }), w = q.high ? 'high' : 'below';
+    const oi = D.oi[s][i], fa = D.fund[s][i], f3 = FX.fund3d(s, i), q = sigs({ c: syms[s], px: D.px[s][i], p24: D.px[s][i - 24], oi: oi > 0 ? oi : 0, f: fa === fa ? fa / 8760 : 1.25e-5 }, { r90: r90(s, i), d3: f3 === f3 ? { px: D.px[s][i - 72], f: f3 } : null, cx: shift[s][day], bv: all ? Infinity : daily[mon[i]].get(s), ub: upbit?.(s, i), bs: spot?.(s, i) }), w = q.high ? 'high' : 'below';
     each?.(s, i, q);
-    for (const k of keysOf(q)) { see(k, s, i); see(k + ' ' + w, s, i); } if (q.down.length) see('any', s, i); if (q.down.at(-1)?.[1] === 'nl') see('nl', s, i);   // nl: just listed on Upbit, next to another condition
+    for (const k of keysOf(q)) { see(k, s, i); see(k + ' ' + w, s, i); } if (q.down.length) see('any', s, i); for (const [, k] of q.down) if (!(k in RULES.TESTED)) see(k, s, i);   // nl: just listed on Upbit, bs: a rush on Binance's spot market, both next to another condition
   } }
   return ev;
 }
 const COND = [...Object.keys(RULES.TESTED), 'two'];
 function report(ev) {
-  const K = ['any', ...COND.flatMap(k => [k, k + ' high', k + ' below']), 'nl'];
+  const K = ['any', ...COND.flatMap(k => [k, k + ' high', k + ' below']), 'nl', 'bs'];
   for (const [t, f] of [['all years', () => 1], ['before ' + SPLIT, e => e[1] < split], ['after ' + SPLIT, e => e[1] >= split]]) { console.log(`\n== rules, ${t} ==`); for (const k of K) for (const h of HZ) console.log(row(k, h, ev[k] ? grade(ev[k].filter(f), -1, h) : null)); }
   // for the page: how often it was right after 24 h, 3 days and 7 days, and how many times it came up
   const G = Object.fromEntries(K.filter(k => ev[k]).map(k => [k, HZ.map(h => grade(ev[k], -1, h))])), put = (name, f) => console.log(name + ' ' + JSON.stringify(Object.fromEntries(Object.entries(G).map(([k, g]) => [k, [...g.map(x => +(f(x) * 100).toFixed(1)), ev[k].length]]))));

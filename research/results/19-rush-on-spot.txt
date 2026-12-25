@@ -165,9 +165,6 @@ spot x10                  24h n=   342 | list hit 65.8% z   4.4 mean  +0.16 t   
 spot x10                  72h n=   342 | list hit 60.5% z   3.2 mean  -0.42 t  -0.3 | peers hit 58.5% z   2.9 mean  -0.68 t  -0.4 med  +2.97 | twins hit 58.1% z   2.8 mean  -1.08 t  -0.8 | coin +2.05 up 40% | 20: 47% -11.6 (15)  21: 57% -2.0 (170)  22: 61% +1.8 (157)
 spot x10                 168h n=   341 | list hit 61.6% z   3.5 mean  -2.24 t  -1.0 | peers hit 60.1% z   3.7 mean  -2.56 t  -1.2 med  +4.30 | twins hit 58.8% z   3.3 mean  -3.12 t  -1.6 | coin +2.82 up 36% | 20: 40% -15.2 (15)  21: 58% -5.4 (170)  22: 65% +1.7 (156)
 >> rule 2: met (24 h: twins 57.6%, z 4.7, n 1077; similar volatility 60.1%, z 5.9, n 1091 | 72 h: twins 57.0%, z 4.4, n 1076; similar volatility 58.9%, z 5.0, n 1090 | 168 h: twins 56.6%, z 4.3, n 1071; similar volatility 60.6%, z 5.4, n 1085)
-[36;1mpython3 -m pip install -q --break-system-packages numpy[0m
-[36;1mpython3 research/upbit_recount.py old.bin - 2020-01-01 2023-01-02 5 'spot x5;spot x3;spot x10'[0m
-[36;1mpython3 research/upbit_recount.py old.bin - 2020-01-01 2023-01-02 5 'spot x5' alone[0m
 0 contracts found on Upbit; 2020-01-01 to 2023-01-02
 spot x5                 24h n= 1093 | twins 57.6% z 4.7 | peers 60.1% z 5.9 | twins by year 2020: 56% (70) 2021: 56% (543) 2022: 59% (464)
 spot x5                 72h n= 1092 | twins 57.0% z 4.4 | peers 58.9% z 5.0 | twins by year 2020: 53% (70) 2021: 57% (543) 2022: 57% (463)
@@ -210,10 +207,6 @@ spot x10                  24h n=   568 | list hit 63.4% z   6.3 mean  +1.37 t   
 spot x10                  72h n=   567 | list hit 67.4% z   7.1 mean  +1.68 t   1.9 | peers hit 64.4% z   6.1 mean  +1.32 t   1.5 med  +3.71 | twins hit 61.6% z   5.5 mean  +1.34 t   1.8 | coin -0.73 up 37% | 23: 67% +2.3 (325)  24: 61% -0.0 (242)
 spot x10                 168h n=   565 | list hit 65.5% z   5.4 mean  +0.69 t   0.4 | peers hit 62.7% z   4.7 mean  +0.23 t   0.1 med  +3.68 | twins hit 60.9% z   4.7 mean  +0.88 t   0.6 | coin +1.80 up 39% | 23: 65% +2.7 (325)  24: 60% -3.1 (240)
 >> rule 2: met (24 h: twins 58.0%, z 6.2, n 1778; similar volatility 60.0%, z 7.3, n 1778 | 72 h: twins 58.7%, z 6.5, n 1775; similar volatility 61.7%, z 7.1, n 1775 | 168 h: twins 57.7%, z 5.3, n 1770; similar volatility 57.7%, z 5.1, n 1770)
-[36;1mpython3 -m pip install -q --break-system-packages numpy[0m
-[36;1mpython3 research/upbit_recount.py hist.bin "$UPBIT" 2023-01-01 2025-01-01 5 'spot x5;spot x3;spot x10' 2>&1 | grep -v Warning[0m
-[36;1mpython3 research/upbit_recount.py hist.bin "$UPBIT" 2023-01-01 2025-01-01 5 'spot x5' alone 2>&1 | grep -v Warning[0m
-  if U: E = np.array([np.where(U[s]['u'] >= 1e6, U[s]['e'], np.nan) for s in U]); centre = np.where((~np.isnan(E)).sum(0) >= 10, np.nanmedian(E, 0), np.nan)
 233 contracts found on Upbit; 2023-01-01 to 2025-01-01
 spot x5                 24h n= 1778 | twins 58.0% z 6.2 | peers 60.0% z 7.3 | twins by year 2023: 61% (954) 2024: 54% (824)
 spot x5                 72h n= 1775 | twins 58.7% z 6.5 | peers 61.7% z 7.1 | twins by year 2023: 60% (954) 2024: 57% (821)
@@ -224,7 +217,6 @@ spot x3                168h n= 4137 | twins 54.2% z 4.7 | peers 55.8% z 5.2 | tw
 spot x10                24h n=  568 | twins 58.5% z 4.0 | peers 61.1% z 5.3 | twins by year 2023: 62% (325) 2024: 54% (243)
 spot x10                72h n=  567 | twins 61.6% z 5.5 | peers 64.4% z 6.1 | twins by year 2023: 63% (325) 2024: 59% (242)
 spot x10               168h n=  565 | twins 60.9% z 4.7 | peers 62.7% z 4.7 | twins by year 2023: 61% (325) 2024: 61% (240)
-  if U: E = np.array([np.where(U[s]['u'] >= 1e6, U[s]['e'], np.nan) for s in U]); centre = np.where((~np.isnan(E)).sum(0) >= 10, np.nanmedian(E, 0), np.nan)
 233 contracts found on Upbit; 2023-01-01 to 2025-01-01, only while none of the three was on
 spot x5                 24h n=  725 | twins 57.7% z 4.1 | peers 58.9% z 4.7 | twins by year 2023: 60% (436) 2024: 54% (289)
 spot x5                 72h n=  725 | twins 53.1% z 1.7 | peers 55.6% z 2.8 | twins by year 2023: 54% (436) 2024: 52% (289)
@@ -313,11 +305,6 @@ spot x5 or Upbit x5      168h n=  3816 | list hit 60.2% z   8.4 mean  +0.78 t   
 either, 2025-26           24h n=  1588 | list hit 59.3% z   6.6 mean  +0.60 t   1.6 | peers hit 58.7% z   6.2 mean  +0.66 t   1.7 med  +1.29 | twins hit 57.2% z   5.3 mean  +0.61 t   1.7 | coin -0.88 up 38% | 25: 60% +0.9 (777)  26: 57% +0.5 (811)
 either, 2025-26           72h n=  1585 | list hit 58.2% z   4.6 mean  +0.99 t   1.6 | peers hit 57.7% z   5.1 mean  +1.32 t   2.0 med  +1.44 | twins hit 56.0% z   4.3 mean  +1.51 t   2.6 | coin -0.80 up 39% | 25: 58% +1.2 (777)  26: 58% +1.5 (808)
 either, 2025-26          168h n=  1581 | list hit 60.5% z   5.9 mean  +0.44 t   0.2 | peers hit 56.7% z   4.4 mean  +0.84 t   0.5 med  +1.96 | twins hit 56.0% z   4.4 mean  +1.34 t   0.8 | coin -1.71 up 34% | 25: 56% -1.3 (777)  26: 58% +2.9 (804)
-[36;1mpython3 -m pip install -q --break-system-packages numpy[0m
-[36;1mpython3 research/upbit_recount.py hist.bin "$UPBIT" 2025-01-01 2026-12-02 5 'spot x5;spot x3;spot x10' 2>&1 | grep -v Warning[0m
-[36;1mpython3 research/upbit_recount.py hist.bin "$UPBIT" 2025-01-01 2026-12-02 5 'spot x5' alone 2>&1 | grep -v Warning[0m
-[36;1mpython3 research/upbit_recount.py hist.bin "$UPBIT" 2023-01-01 2026-12-02 5 'spot x5' alone 2>&1 | grep -v Warning[0m
-  if U: E = np.array([np.where(U[s]['u'] >= 1e6, U[s]['e'], np.nan) for s in U]); centre = np.where((~np.isnan(E)).sum(0) >= 10, np.nanmedian(E, 0), np.nan)
 233 contracts found on Upbit; 2025-01-01 to 2026-12-02
 spot x5                 24h n= 1150 | twins 55.9% z 3.8 | peers 57.8% z 4.8 | twins by year 2025: 57% (546) 2026: 55% (604)
 spot x5                 72h n= 1147 | twins 54.6% z 3.1 | peers 56.6% z 3.7 | twins by year 2025: 52% (546) 2026: 57% (601)
@@ -328,13 +315,53 @@ spot x3                168h n= 2359 | twins 53.7% z 3.0 | peers 54.4% z 3.2 | tw
 spot x10                24h n=  391 | twins 62.9% z 5.0 | peers 62.9% z 5.1 | twins by year 2025: 63% (166) 2026: 63% (225)
 spot x10                72h n=  390 | twins 61.8% z 4.7 | peers 61.5% z 4.2 | twins by year 2025: 59% (166) 2026: 64% (224)
 spot x10               168h n=  389 | twins 62.2% z 4.5 | peers 63.8% z 4.7 | twins by year 2025: 63% (166) 2026: 62% (223)
-  if U: E = np.array([np.where(U[s]['u'] >= 1e6, U[s]['e'], np.nan) for s in U]); centre = np.where((~np.isnan(E)).sum(0) >= 10, np.nanmedian(E, 0), np.nan)
 233 contracts found on Upbit; 2025-01-01 to 2026-12-02, only while none of the three was on
 spot x5                 24h n=  375 | twins 56.3% z 2.4 | peers 56.3% z 2.3 | twins by year 2025: 58% (161) 2026: 55% (214)
 spot x5                 72h n=  374 | twins 50.0% z 0.0 | peers 52.7% z 1.0 | twins by year 2025: 50% (161) 2026: 50% (213)
 spot x5                168h n=  373 | twins 52.5% z 1.0 | peers 54.7% z 1.8 | twins by year 2025: 54% (161) 2026: 51% (212)
-  if U: E = np.array([np.where(U[s]['u'] >= 1e6, U[s]['e'], np.nan) for s in U]); centre = np.where((~np.isnan(E)).sum(0) >= 10, np.nanmedian(E, 0), np.nan)
 233 contracts found on Upbit; 2023-01-01 to 2026-12-02, only while none of the three was on
 spot x5                 24h n= 1100 | twins 57.2% z 4.7 | peers 58.0% z 5.2 | twins by year 2023: 60% (436) 2024: 54% (289) 2025: 58% (161) 2026: 55% (214)
 spot x5                 72h n= 1099 | twins 52.0% z 1.4 | peers 54.6% z 2.8 | twins by year 2023: 54% (436) 2024: 52% (289) 2025: 50% (161) 2026: 50% (213)
 spot x5                168h n= 1098 | twins 52.8% z 1.9 | peers 54.3% z 2.7 | twins by year 2023: 56% (436) 2024: 49% (289) 2025: 54% (161) 2026: 51% (212)
+
+##### what it adds to 강함 #####
+== 강함 on the site now, and what this one would add to it ==
+강함 now                    24h n=  2319 | list hit 60.7% z   9.0 mean  +0.35 t   1.0 | peers hit 58.3% z   7.1 mean  +0.38 t   1.1 med  +1.24 | twins hit 57.1% z   6.3 mean  +0.29 t   0.9 | coin -0.19 up 40% | 23: 60% +0.3 (341)  24: 60% -0.1 (487)  25: 56% +0.0 (803)  26: 59% +1.2 (688)
+강함 now                    72h n=  2318 | list hit 61.5% z   9.0 mean  +1.67 t   3.5 | peers hit 59.2% z   7.7 mean  +1.71 t   3.5 med  +2.13 | twins hit 59.0% z   7.4 mean  +1.96 t   4.1 | coin -1.50 up 37% | 23: 64% +1.7 (341)  24: 60% +0.3 (487)  25: 56% +0.5 (803)  26: 60% +4.1 (687)
+강함 now                   168h n=  2312 | list hit 61.6% z   7.5 mean  +1.80 t   1.6 | peers hit 58.5% z   6.1 mean  +2.08 t   1.7 med  +2.77 | twins hit 58.5% z   6.0 mean  +2.65 t   2.1 | coin -1.52 up 35% | 23: 61% +1.9 (341)  24: 56% -0.2 (487)  25: 57% -0.3 (803)  26: 61% +6.6 (681)
+added                     24h n=  1517 | list hit 62.5% z   9.0 mean  +0.90 t   2.4 | peers hit 60.6% z   8.0 mean  +0.88 t   2.4 med  +1.96 | twins hit 58.5% z   6.5 mean  +0.80 t   2.3 | coin -0.75 up 36% | 23: 63% +1.0 (494)  24: 60% +0.9 (442)  25: 58% +1.8 (303)  26: 60% -0.5 (278)
+added                     72h n=  1515 | list hit 63.0% z   7.7 mean  +0.60 t   0.8 | peers hit 62.1% z   7.7 mean  +0.67 t   0.9 med  +3.02 | twins hit 58.9% z   6.3 mean  +0.76 t   1.1 | coin -0.03 up 37% | 23: 63% +1.3 (494)  24: 64% +0.1 (442)  25: 60% -0.0 (303)  26: 60% +1.2 (276)
+added                    168h n=  1513 | list hit 63.8% z   7.5 mean  -0.05 t  -0.0 | peers hit 59.5% z   5.9 mean  -0.04 t  -0.0 med  +3.59 | twins hit 58.7% z   5.9 mean  +0.51 t   0.3 | coin +1.14 up 36% | 23: 61% +1.9 (494)  24: 59% +0.6 (442)  25: 60% -6.5 (303)  26: 58% +2.7 (274)
+single, no rush on spot   24h n= 13172 | list hit 55.0% z  10.1 mean  +0.23 t   3.1 | peers hit 54.4% z   9.2 mean  +0.23 t   3.2 med  +0.35 | twins hit 54.4% z   9.9 mean  +0.22 t   3.2 | coin -0.13 up 43% | 23: 54% +0.0 (2345)  24: 55% +0.4 (4089)  25: 54% +0.3 (4052)  26: 56% +0.0 (2686)
+single, no rush on spot   72h n= 13160 | list hit 55.7% z  10.4 mean  +0.49 t   4.0 | peers hit 54.0% z   8.0 mean  +0.45 t   3.8 med  +0.50 | twins hit 53.6% z   8.0 mean  +0.50 t   4.5 | coin -0.37 up 42% | 23: 55% +0.2 (2345)  24: 55% +0.5 (4089)  25: 53% +0.4 (4052)  26: 54% +0.7 (2674)
+single, no rush on spot  168h n= 13147 | list hit 55.0% z   7.7 mean  +0.74 t   3.8 | peers hit 53.3% z   5.7 mean  +0.67 t   3.5 med  +0.62 | twins hit 53.6% z   6.9 mean  +0.89 t   4.0 | coin -0.29 up 42% | 23: 53% +0.3 (2345)  24: 54% +0.6 (4089)  25: 53% +0.6 (4052)  26: 53% +1.2 (2661)
+강함 with it                24h n=  3595 | list hit 61.1% z  11.5 mean  +0.51 t   1.9 | peers hit 58.9% z   9.4 mean  +0.51 t   1.9 med  +1.41 | twins hit 57.3% z   8.0 mean  +0.43 t   1.7 | coin -0.34 up 39% | 23: 61% +0.7 (797)  24: 60% +0.3 (892)  25: 57% +0.5 (1026)  26: 59% +0.7 (880)
+강함 with it                72h n=  3592 | list hit 61.7% z  10.2 mean  +1.03 t   2.4 | peers hit 60.1% z   9.5 mean  +1.06 t   2.4 med  +2.35 | twins hit 58.5% z   8.7 mean  +1.24 t   3.1 | coin -0.72 up 38% | 23: 63% +1.5 (797)  24: 61% +0.1 (892)  25: 57% +0.4 (1026)  26: 59% +2.5 (877)
+강함 with it               168h n=  3585 | list hit 62.3% z   9.2 mean  +1.31 t   1.4 | peers hit 58.7% z   7.6 mean  +1.39 t   1.5 med  +3.00 | twins hit 58.4% z   7.5 mean  +2.03 t   2.2 | coin -0.65 up 36% | 23: 61% +1.9 (797)  24: 57% -0.1 (892)  25: 58% -0.4 (1026)  26: 59% +4.6 (870)
+강함 now, 25-26             24h n=  1491 | list hit 60.4% z   7.0 mean  +0.51 t   1.0 | peers hit 57.4% z   5.1 mean  +0.54 t   1.1 med  +1.23 | twins hit 57.0% z   4.9 mean  +0.38 t   0.8 | coin -0.59 up 39% | 25: 56% +0.0 (803)  26: 59% +1.2 (688)
+강함 now, 25-26             72h n=  1490 | list hit 60.3% z   6.3 mean  +2.06 t   3.0 | peers hit 57.9% z   5.4 mean  +2.15 t   3.1 med  +1.96 | twins hit 58.1% z   5.3 mean  +2.53 t   3.6 | coin -2.59 up 35% | 25: 56% +0.5 (803)  26: 60% +4.1 (687)
+강함 now, 25-26            168h n=  1484 | list hit 62.8% z   6.4 mean  +2.44 t   1.4 | peers hit 58.9% z   5.0 mean  +2.87 t   1.6 med  +2.95 | twins hit 58.6% z   4.6 mean  +3.52 t   1.8 | coin -3.78 up 30% | 25: 57% -0.3 (803)  26: 61% +6.6 (681)
+added, 25-26              24h n=   581 | list hit 60.4% z   4.9 mean  +0.57 t   0.7 | peers hit 59.2% z   4.4 mean  +0.74 t   0.9 med  +2.18 | twins hit 58.3% z   4.0 mean  +0.66 t   0.9 | coin -0.61 up 36% | 25: 58% +1.8 (303)  26: 60% -0.5 (278)
+added, 25-26              72h n=   579 | list hit 61.3% z   4.6 mean  +0.01 t   0.0 | peers hit 59.9% z   4.5 mean  +0.58 t   0.3 med  +2.73 | twins hit 58.2% z   3.9 mean  +0.91 t   0.6 | coin +0.05 up 36% | 25: 60% -0.0 (303)  26: 60% +1.2 (276)
+added, 25-26             168h n=   577 | list hit 63.4% z   5.2 mean  -2.97 t  -0.6 | peers hit 59.1% z   3.8 mean  -2.16 t  -0.5 med  +3.63 | twins hit 57.9% z   3.6 mean  -1.20 t  -0.3 | coin +2.12 up 32% | 25: 60% -6.5 (303)  26: 58% +2.7 (274)
+single, no rush, 25-26    24h n=  6738 | list hit 54.9% z   7.0 mean  +0.24 t   2.1 | peers hit 54.4% z   6.7 mean  +0.22 t   1.9 med  +0.35 | twins hit 54.3% z   7.0 mean  +0.21 t   1.9 | coin -0.42 up 41% | 25: 54% +0.3 (4052)  26: 56% +0.0 (2686)
+single, no rush, 25-26    72h n=  6726 | list hit 54.9% z   6.7 mean  +0.57 t   3.0 | peers hit 53.3% z   4.9 mean  +0.50 t   2.5 med  +0.36 | twins hit 53.4% z   5.4 mean  +0.63 t   3.4 | coin -1.26 up 39% | 25: 53% +0.4 (4052)  26: 54% +0.7 (2674)
+single, no rush, 25-26   168h n=  6713 | list hit 55.0% z   5.4 mean  +0.91 t   2.7 | peers hit 53.1% z   3.5 mean  +0.82 t   2.4 med  +0.57 | twins hit 53.7% z   5.1 mean  +1.19 t   3.0 | coin -2.09 up 36% | 25: 53% +0.6 (4052)  26: 53% +1.2 (2661)
+강함 with it, 25-26         24h n=  1906 | list hit 60.1% z   7.5 mean  +0.50 t   1.1 | peers hit 57.6% z   5.8 mean  +0.55 t   1.2 med  +1.35 | twins hit 56.9% z   5.6 mean  +0.43 t   1.0 | coin -0.57 up 38% | 25: 57% +0.5 (1026)  26: 59% +0.7 (880)
+강함 with it, 25-26         72h n=  1903 | list hit 60.0% z   6.6 mean  +1.16 t   1.6 | peers hit 58.0% z   5.9 mean  +1.36 t   1.8 med  +1.96 | twins hit 57.5% z   5.5 mean  +1.72 t   2.5 | coin -1.55 up 36% | 25: 57% +0.4 (1026)  26: 59% +2.5 (877)
+강함 with it, 25-26        168h n=  1896 | list hit 62.7% z   7.0 mean  +1.50 t   0.9 | peers hit 58.7% z   5.6 mean  +1.88 t   1.2 med  +2.98 | twins hit 58.1% z   5.2 mean  +2.77 t   1.6 | coin -2.69 up 31% | 25: 58% -0.4 (1026)  26: 59% +4.6 (870)
+>> rule a: met (added 63.0%, z 7.7, n 1515; 강함 now 61.5%, z 9.0, n 2318)
+>> rule b: met (62.1% (1515) against 54.0% (13160), 4.9 standard errors apart)
+>> rule c: met (since 2025 61.3%, z 4.6, n 579)
+added, upper third        24h n=   768 | list hit 59.2% z   4.9 mean  +0.18 t   0.3 | peers hit 57.6% z   4.1 mean  -0.02 t  -0.0 med  +1.21 | twins hit 54.2% z   2.3 mean  +0.09 t   0.2 | coin -0.06 up 39% | 23: 60% +0.8 (273)  24: 56% -0.1 (274)  25: 53% -0.9 (110)  26: 60% -1.0 (111)
+added, upper third        72h n=   768 | list hit 61.5% z   5.1 mean  +0.02 t   0.0 | peers hit 59.5% z   4.5 mean  -0.22 t  -0.3 med  +2.45 | twins hit 56.0% z   3.2 mean  +0.30 t   0.4 | coin +0.65 up 40% | 23: 62% +1.0 (273)  24: 60% -1.5 (274)  25: 51% -1.9 (110)  26: 59% +1.4 (111)
+added, upper third       168h n=   768 | list hit 61.8% z   5.0 mean  +1.37 t   0.9 | peers hit 57.7% z   3.6 mean  +0.84 t   0.6 med  +3.12 | twins hit 56.0% z   3.3 mean  +1.54 t   1.4 | coin +0.08 up 39% | 23: 61% +2.1 (273)  24: 56% -1.4 (274)  25: 55% +0.5 (110)  26: 58% +3.6 (111)
+added, upper third, 25-26  24h n=   221 | list hit 57.5% z   2.2 mean  -0.92 t  -0.7 | peers hit 56.6% z   2.0 mean  -0.96 t  -0.7 med  +1.65 | twins hit 54.8% z   1.4 mean  -0.77 t  -0.6 | coin +0.64 up 38% | 25: 53% -0.9 (110)  26: 60% -1.0 (111)
+added, upper third, 25-26  72h n=   221 | list hit 57.9% z   2.3 mean  -0.38 t  -0.2 | peers hit 55.2% z   1.5 mean  -0.23 t  -0.1 med  +1.23 | twins hit 53.4% z   1.0 mean  +0.63 t   0.3 | coin -0.26 up 39% | 25: 51% -1.9 (110)  26: 59% +1.4 (111)
+added, upper third, 25-26 168h n=   221 | list hit 61.1% z   3.1 mean  +2.31 t   1.1 | peers hit 56.1% z   1.8 mean  +2.09 t   0.9 med  +2.90 | twins hit 52.9% z   0.9 mean  +2.49 t   1.2 | coin -4.47 up 31% | 25: 55% +0.5 (110)  26: 58% +3.6 (111)
+added, below              24h n=   749 | list hit 65.8% z   7.9 mean  +1.63 t   3.1 | peers hit 63.8% z   7.1 mean  +1.79 t   3.4 med  +2.61 | twins hit 62.9% z   6.8 mean  +1.53 t   3.0 | coin -1.46 up 34% | 23: 67% +1.4 (221)  24: 67% +2.4 (168)  25: 61% +3.4 (193)  26: 60% -0.1 (167)
+added, below              72h n=   747 | list hit 64.7% z   6.8 mean  +1.21 t   1.0 | peers hit 64.8% z   7.1 mean  +1.59 t   1.3 med  +3.74 | twins hit 62.0% z   5.9 mean  +1.23 t   1.1 | coin -0.73 up 34% | 23: 65% +1.7 (221)  24: 69% +2.6 (168)  25: 65% +1.1 (193)  26: 61% +1.1 (165)
+added, below             168h n=   745 | list hit 65.8% z   6.5 mean  -1.53 t  -0.4 | peers hit 61.3% z   5.2 mean  -0.95 t  -0.3 med  +4.04 | twins hit 61.5% z   5.2 mean  -0.55 t  -0.2 | coin +2.23 up 34% | 23: 61% +1.6 (221)  24: 63% +3.8 (168)  25: 63% -10.6 (193)  26: 59% +2.0 (163)
+added, below, 25-26       24h n=   360 | list hit 62.2% z   4.4 mean  +1.48 t   1.5 | peers hit 60.8% z   4.0 mean  +1.78 t   1.8 med  +2.51 | twins hit 60.6% z   4.0 mean  +1.54 t   1.6 | coin -1.37 up 35% | 25: 61% +3.4 (193)  26: 60% -0.1 (167)
+added, below, 25-26       72h n=   358 | list hit 63.4% z   4.4 mean  +0.25 t   0.1 | peers hit 62.8% z   4.5 mean  +1.08 t   0.4 med  +3.39 | twins hit 61.2% z   3.9 mean  +1.09 t   0.5 | coin +0.24 up 34% | 25: 65% +1.1 (193)  26: 61% +1.1 (165)
+added, below, 25-26      168h n=   356 | list hit 64.9% z   4.6 mean  -6.25 t  -0.8 | peers hit 61.0% z   3.5 mean  -4.80 t  -0.6 med  +4.24 | twins hit 61.0% z   3.6 mean  -3.50 t  -0.5 | coin +6.21 up 32% | 25: 63% -10.6 (193)  26: 59% +2.0 (163)

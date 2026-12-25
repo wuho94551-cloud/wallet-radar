@@ -1,5 +1,5 @@
-# Counts the numbers shown on the page (PAST and DOWN of `backtest.mjs <hist.bin> rules`, with Upbit those of upbit_test.mjs, part "page") again, written apart from it.
-# Usage: recount_rules.py <hist.bin> <smallest daily volume in $M for: a jump, the crowd against the top traders, shorts paying, a rush on Upbit>, e.g. 5,20,5,5 [up-0.bin,up-1.bin,up-2.bin]
+# Counts the numbers shown on the page (PAST and DOWN of `backtest.mjs <hist.bin> rules`, with Upbit those of upbit_test.mjs, with Binance's spot market too those of spot_test.mjs, part "page") again, written apart from it.
+# Usage: recount_rules.py <hist.bin> <smallest daily volume in $M for: a jump, the crowd against the top traders, shorts paying, a rush on Upbit>, e.g. 5,20,5,5 [up-0.bin,up-1.bin,up-2.bin [spot.bin]]
 import sys, json, calendar, numpy as np
 np.seterr(all='ignore')
 raw = open(sys.argv[1], 'rb').read(); n = int.from_bytes(raw[:4], 'little'); h = json.loads(raw[4:4 + n]); N, S = h['N'], len(h['syms'])
@@ -32,6 +32,14 @@ if len(sys.argv) > 3:
                 usual = np.where((lo >= 0) & (lo > first), (run[np.maximum(lo + 30, 0)] - run[np.maximum(lo, 0)]) / 30, np.nan); age = hours - m['born'] + 1
                 fresh = (m['u'] not in 'A POL RENDER KAIA AWE BTT BEAM SKY G'.split()) and (m['first'] or 0) > D0 + 60 * 864e5
                 upbit[s] = (d24 / won, d24 / usual, (age >= 1) & (age <= 12) & fresh)
+# Binance's spot market: where the last 24 hours had at least $5M and five times the average of the 30 whole days (UTC) that ended before yesterday
+spot = {}
+if len(sys.argv) > 4:
+    raw3 = open(sys.argv[4], 'rb').read(); n3 = int.from_bytes(raw3[:4], 'little'); g = json.loads(raw3[4:4 + n3]); x = np.frombuffer(raw3, dtype='<f4', offset=4 + n3).reshape(len(g['m']), 2, N)
+    for m, (_, q) in zip(g['m'], x):
+        ok = ~np.isnan(q); t, k = (np.concatenate([[0.0], np.cumsum(v, dtype='f8')]) for v in (np.where(ok, q, 0), ok)); e = hours // 24 * 24 - 23; a = e - 720   # rows a .. e-1: the 30 days
+        with24 = hours >= 23; d = np.where(with24 & (k[hours + 1] - k[np.maximum(hours - 23, 0)] >= 21.6), (t[hours + 1] - t[np.maximum(hours - 23, 0)]) / (k[hours + 1] - k[np.maximum(hours - 23, 0)]) * 24, np.nan)
+        z = a >= 1; n30 = np.where(z, k[np.maximum(e, 0)] - k[np.maximum(a, 0)], 0); usual = np.where(n30 >= 648, (t[np.maximum(e, 0)] - t[np.maximum(a, 0)]) / n30 * 24, np.nan); spot[m['j']] = (d >= 5e6) & (d / usual >= 5)
 P = np.empty((S, N)); on = np.zeros((S, N), bool); ev = {}
 for s in range(S):
     px = get(s, 'px'); ok = px > 0; last = np.maximum.accumulate(np.where(ok, hours, -1)); P[s] = np.where(last >= 0, px[np.maximum(last, 0)], np.nan)
@@ -49,7 +57,9 @@ for s in range(S):
     if s in upbit: c['ub'] = (upbit[s][0] >= 5e6) & (upbit[s][1] >= 5)
     for q in c: c[q] = c[q] & (vol >= lim[q])
     many = sum(c[q].astype(int) for q in c)
-    if s in upbit: c['nl'] = (many > 0) & upbit[s][2]; many = many + c['nl']
+    if s in upbit: c['nl'] = (many > 0) & upbit[s][2]
+    if s in spot: c['bs'] = (c['up'] | c['cx'] | c['sp']) & spot[s]
+    for q in ('nl', 'bs'): many = many + c.get(q, 0)
     c['two'] = many >= 2; c['any'] = many >= 1
     top, low = np.fmax(window(get(s, 'hi'), 2160, np.fmax), px), np.fmin(window(get(s, 'lo'), 2160, np.fmin), px); high = ((px - low) / (top - low) >= 2 / 3) & (hours - born >= 720)
     for q in list(c): c[q + ' high'] = c[q] & high; c[q + ' below'] = c[q] & ~high

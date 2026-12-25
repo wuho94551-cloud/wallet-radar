@@ -570,7 +570,7 @@ function crowdShift(at,ts){
   return out;
 }
 // what the rules look at in a row of index.json besides the row itself
-const optsOf=c=>({px7:c.a7?.px,fw:c.fw?.d7,av:c.av??c.vol,r90:c.r90,d3:c.d3,cx:c.cx,bv:c.bv,ub:c.ub});
+const optsOf=c=>({px7:c.a7?.px,fw:c.fw?.d7,av:c.av??c.vol,r90:c.r90,d3:c.d3,cx:c.cx,bv:c.bv,ub:c.ub,bs:c.bs});
 // Conditions that held up on four years of data (2023-01 to 2026-11, branch "backtest", research/): afterwards the coin fell behind the others 55 to 60 times
 // out of 100. They were picked on 2023-2024 and confirmed once on 2025-2026. Three of them come from Binance (backtest.mjs), the rush on Upbit from upbit_test.mjs.
 // Price against open interest, funding, the ratios by themselves and how much dearer a coin is on Upbit (김치 프리미엄) told nothing, a rush on Binance or Hyperliquid
@@ -580,6 +580,7 @@ const optsOf=c=>({px7:c.a7?.px,fw:c.fw?.d7,av:c.av??c.vol,r90:c.r90,d3:c.d3,cx:c
 const TESTED={up:5,cx:20,sp:5,ub:5};
 // o.bv: what the coin traded there last month; o.d3: {px,f}: price three days ago and the average funding since (per year); o.cx: what crowdShift() found;
 // o.ub: {v,x,h}: dollars traded on Upbit in the last 24 hours, how many times the usual day that is, and hours since its first trade there when it is that new
+// o.bs: {v,x}: the same for its USDT pair on Binance's spot market
 // Returns [[text, key], ...]
 function pastOf(x,o){
   const out=[],P=x.px,on=k=>o.bv>=TESTED[k];
@@ -588,6 +589,8 @@ function pastOf(x,o){
   if(on('cx')&&o.cx){const k=new Date(o.cx[2]+324e5).toISOString();out.push([`바이낸스에서 하루 사이 개인은 롱으로 몰리고(롱 비율 ${pt(o.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(o.cx[1])}), ${+k.slice(5,7)}월 ${+k.slice(8,10)}일 ${+k.slice(11,13)}시`,'cx'])}
   if(on('sp')&&x.oi*P>=5e6&&r3!=null&&d3.f<=-.1&&Math.abs(r3)<=.05)out.push([`숏이 사흘째 돈을 내는데(평균 펀딩 하루 ${pct(d3.f/365)}) 가격은 3일 동안 ${pct(r3)}로 제자리`,'sp']);
   if(on('ub')&&o.ub?.v>=5e6&&o.ub.x>=5)out.push([`업비트 하루 거래대금이 평소의 ${o.ub.x>=10?Math.round(o.ub.x):+o.ub.x.toFixed(1)}배(${usd(o.ub.v)})`,'ub']);
+  // a rush on Binance's spot market says nothing by itself (53 times out of 100 since 2025), but these three were right more often together with it (spot_test.mjs)
+  if(out.some(r=>r[1]!=='ub')&&o.bs?.v>=5e6&&o.bs.x>=5)out.push([`바이낸스 현물 하루 거래대금도 평소의 ${o.bs.x>=10?Math.round(o.bs.x):+o.bs.x.toFixed(1)}배(${usd(o.bs.v)})`,'bs']);
   // new on Upbit: too few cases (68) for a signal of its own, but the others were right more often together with it
   if(out.length&&o.ub?.h>0&&o.ub.h<=12)out.push([`업비트에 상장한 지 ${o.ub.h}시간`,'nl']);
   return out;
