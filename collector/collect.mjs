@@ -9,6 +9,7 @@
 //   rng.json            90-day high and low per coin, so the page can tell a top from a bounce in a downtrend, and dollars traded a day
 //   bn.json             from Binance: how much each coin trades, and where the crowd went long yesterday while the top traders cut their longs
 //   ub.json             from Upbit: what each coin trades there on a usual day
+//   bs.json             from Binance's spot market: the same
 //   score.json          every signal from the moment it first showed, and how the coin did afterwards
 //   snap/...            position snapshots used to compute changes (rolling)
 //
@@ -387,6 +388,33 @@ async function readUpbit() {
 }
 if (R) try { await readUpbit(); } catch (e) { console.log('::warning::Upbit: ' + e.message); }
 
+/* ---------- 7e. trading on Binance's spot market ---------- */
+// The same for the coin's USDT pair on Binance's spot market. This address serves market data only, and answers machines in the US as well.
+// bs.json: { t: when it last answered, m: { coin: [the UTC day it was read, dollars on a usual day, the same for the next day] } }
+const SPOT = 'https://data-api.binance.vision/api/v3/', bs = rd('bs.json', { t: 0, m: {} }), onSpot = {};
+let bsBack = false;   // as ubBack
+async function spGet(q) { for (let i = 0; ; i++) try { return await getJSON(SPOT + q, {}, 20000); } catch (e) { if (i >= 2) throw e; await sleep(1500 * (i + 1)); } }
+async function readSpot() {
+  const T = Object.fromEntries((await spGet('ticker/24hr?type=MINI')).map(x => [x.symbol, x])), today = Math.floor(NOW / DAY), until = Date.now() + 6e4;
+  // the pair has the coin's name; a coin counted in thousands is there by the piece or by the thousand. Where the price is far off, the same name stands for another coin
+  const L = tested().map(c => {
+    const k = /^k[A-Z]/.test(c) && c.slice(1), hit = (k ? [[k, 1000], ['1000' + k, 1]] : [[c, 1]]).find(([n, m]) => T[n + 'USDT']?.quoteVolume > 0 && Math.abs(T[n + 'USDT'].lastPrice * m / mkt[c].px - 1) < .2);
+    return hit ? { c, name: hit[0] + 'USDT', v: +T[hit[0] + 'USDT'].quoteVolume } : null;
+  }).filter(Boolean);
+  if (!L.length) throw new Error('no coin found there');
+  const m = bs.m; bs.m = Object.fromEntries(L.filter(x => m[x.c]).map(x => [x.c, m[x.c]])); bsBack = !(bs.t >= NOW - DAY); bs.t = NOW;
+  await pool(L.filter(x => m[x.c]?.[0] !== today), 4, async x => {
+    if (Date.now() > until) return;   // as with Upbit: the next run goes on with the rest
+    const v = Object.fromEntries((await spGet(`klines?symbol=${x.name}&interval=1d&limit=33`)).map(k => [k[0] / DAY, +k[7]])), first = Math.min(...Object.keys(v));
+    const usual = a => { const d = Array.from({ length: 30 }, (_, i) => v[a + i]).filter(q => q >= 0); return first < a && d.length >= 27 ? n6(d.reduce((p, q) => p + q, 0) / d.length) : null; };
+    bs.m[x.c] = [today, usual(today - 31), usual(today - 30)];
+  });
+  for (const x of L) { const [d, a, b] = bs.m[x.c] || [], usual = d === today ? a : d === today - 1 ? b : null; onSpot[x.c] = { v: Math.round(x.v), ...(usual > 0 && { x: n6(x.v / usual) }) }; }
+  console.log(`Binance spot: ${L.length} coins, usual day known for ${Object.values(onSpot).filter(o => o.x).length}, at five times it ${Object.entries(onSpot).filter(([, o]) => o.v >= 5e6 && o.x >= 5).map(([c]) => c).join(' ') || 'none'}`);
+  wr('bs.json', bs);
+}
+if (R) try { await readSpot(); } catch (e) { console.log('::warning::Binance spot: ' + e.message); }
+
 /* ---------- 8. history, latest holders, movers, index ---------- */
 // S_hq / L_hq: shorts covered by the same wallet's spot; S_d1 / L_d1: same-wallet change since the previous run
 const COLS = ['t', 'px', 'oi', 'f', 'S_lc', 'S_sc', 'S_ln', 'S_sn', 'S_net', 'S_le', 'S_se', 'L_lc', 'L_sc', 'L_ln', 'L_sn', 'L_net', 'L_le', 'L_se', 'spotQ', 'S_hq', 'L_hq', 'L_spotQ', 'S_d1', 'L_d1'];
@@ -439,7 +467,7 @@ for (const c of tracked) {
     hq: [n6(A.S.hq), n6(A.L.hq)],
     spot: A.S.sph ? { h: A.S.sph, q: n6(A.S.spq), v: Math.round(A.S.spq * m.px) } : null,
     lspot: A.L.sph ? { h: A.L.sph, q: n6(A.L.spq) } : null,
-    fw, av: rng[c]?.v ?? Math.round(m.vol), r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), ub: onUpbit[c] || null, bv: traded(c) || null,
+    fw, av: rng[c]?.v ?? Math.round(m.vol), r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), ub: onUpbit[c] || null, bs: onSpot[c] || null, bv: traded(c) || null,
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
@@ -451,16 +479,17 @@ console.log(`wrote ${index.length} coins`);
 // (median) one of the other coins on the list. The median, because a few coins that shoot up pull the average above most of the list.
 // score.json: { v, t, live, ev: [{ t, c, k: key from keysOf(), y: the conditions that were on, hi: was the price in the upper third of its 90-day range (neither for 매집),
 //               px, r24, r72, r168: [coin, middle], now: [coin, middle] }] }
-const RULES = 5;   // raise it when the signal rules change, and say below what happens to the events of the old ones
+const RULES = 6;   // raise it when the signal rules change, and say below what happens to the events of the old ones
 const AFTER = [24, 72, 168], QUIET = 24 * 36e5, SCORE_KEEP = 365 * DAY;
 function scorecard() {
   const old = rd('score.json', null), S = old || { live: NOW, ev: [] }, on = rd('snap/on.json', {});
-  // 5 (2026-12-25): the rush on Upbit (ub) comes in, by itself and as a part of 둘 이상 겹침. Everything else means what it did, so all events and their results stay
+  // 6 (2026-12-25): 급등, 개인 몰림 or 숏 쏠림 together with a rush on Binance's spot market (bs) counts as 둘 이상 겹침 as well. What was logged until now would be logged
+  // the same way today, only that some of the single ones would be 둘 이상 겹침 too, so all events and their results stay
   S.v = RULES;
-  // When nobody was watching (the first run, a day without runs, or without an answer from Upbit for what it is part of, a signal that looks back three or seven days on a coin that is new here),
-  // a signal that is on began at an unknown time, so it is noted but not logged
+  // When nobody was watching (the first run, a day without runs, or without an answer from Upbit or from Binance's spot market for what they are part of, a signal that looks
+  // back three or seven days on a coin that is new here), a signal that is on began at an unknown time, so it is noted but not logged
   const LOOKS = { A: 8, sp: 4, two: 4 };
-  const watched = (x, k) => old && NOW - old.t <= QUIET && !(ubBack && (k === 'ub' || k === 'two')) && !(NOW - x.first < (LOOKS[k] || 0) * DAY);
+  const watched = (x, k) => old && NOW - old.t <= QUIET && !(ubBack && (k === 'ub' || k === 'two')) && !(bsBack && k === 'two') && !(NOW - x.first < (LOOKS[k] || 0) * DAY);
 
   // a signal that stays on, or flickers, counts once: it is new only after a day without it
   let added = 0;
