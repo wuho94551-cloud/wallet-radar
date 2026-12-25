@@ -1,5 +1,5 @@
-# One-off: runs the changed collector on the real sources twice, once as it is and once without the list of wallets. Publishes nothing.
-name: try-safety-net
+# One-off: runs the changed collector on the real sources twice, once as it is and once without Binance's spot market. Publishes nothing.
+name: try-spot-rush
 on:
   push:
     branches: [try-collector]
@@ -12,18 +12,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        list: ['there', 'gone']
+        spot: ['there', 'gone']
     steps:
       - name: Get collector and previous data
         run: |
-          git clone -q --depth 1 --branch safety-net "https://github.com/${GITHUB_REPOSITORY}.git" src
+          git clone -q --depth 1 --branch spot-rush "https://github.com/${GITHUB_REPOSITORY}.git" src
           git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
           cp -r data before; git -C src log -1 --format='collector of %H'; git -C before log -1 --format='data before: %H %s'
-      - name: Take the list away
-        if: matrix.list == 'gone'
-        run: sed -i 's#stats-data.hyperliquid.xyz#stats-data.invalid#' src/collector/collect.mjs && grep -n 'stats-data' src/collector/collect.mjs
+      - name: Take the spot market away
+        if: matrix.spot == 'gone'
+        run: sed -i 's#https://data-api.binance.vision#https://data-api.invalid#' src/collector/collect.mjs && grep -n 'data-api.invalid' src/collector/collect.mjs
       - name: Collect
-        run: node src/collector/collect.mjs data
+        run: time node src/collector/collect.mjs data
       - name: What changed
         run: |
           python3 - <<'P'
@@ -32,9 +32,37 @@ jobs:
           files = lambda d: {os.path.relpath(os.path.join(r, n), d) for r, _, ns in os.walk(d) for n in ns if '.git' not in r.split(os.sep)}
           a, b = files('before'), files('data'); print('files', len(a), len(b), '| added', sorted(b - a)[:8], '| gone', sorted(a - b)[:8])
           x, y = R('before', 'index.json'), R('data', 'index.json')
-          print('wallets', x['nS'], x['nL'], '->', y['nS'], y['nL'], '| failed', y['failed'], '| runs', x['runs'], '->', y['runs'], '| list is', round((y['t'] - y['wl']) / 6e4), 'min old | coins', len(x['coins']), len(y['coins']))
-          u, v = R('before', 'snap/now.json')['w'], R('data', 'snap/now.json')['w']; print('same wallets', len(set(u) & set(v)), 'of', len(v), '| held $M', *[round(sum(p[3] for w in s.values() for p in w['p']) / 1e6) for s in (u, v)])
-          p, q = R('before', 'score.json')['ev'], R('data', 'score.json')['ev']; k = lambda e: (e['t'], e['c'], e['k'], e['px'])
-          m = {k(e): e for e in q}; print('events', len(p), len(q), '| lost', [k(e) for e in p if k(e) not in m], '| results changed', [k(e) for e in p if k(e) in m and any(e.get(f) is not None and e[f] != m[k(e)].get(f) for f in ('r24', 'r72', 'r168'))])
-          print('biggest', [(c['c'], round(sum(c['S'][2:4]) / 1e6), round(c['S'][4] / 1e6, 2)) for c in y['coins'][:8]])
+          print('wallets', x['nS'], x['nL'], '->', y['nS'], y['nL'], '| failed', y['failed'], '| coins', len(x['coins']), len(y['coins']))
+          p, s = R('before', 'score.json'), R('data', 'score.json'); k = lambda e: (e['t'], e['c'], e['k'], e['px']); m = {k(e): e for e in s['ev']}
+          print('scorecard version', p['v'], '->', s['v'], '| events', len(p['ev']), len(s['ev']), '| lost', [k(e) for e in p['ev'] if k(e) not in m], '| results changed', [k(e) for e in p['ev'] if k(e) in m and any(e.get(f) is not None and e[f] != m[k(e)].get(f) for f in ('r24', 'r72', 'r168'))])
+          print('new', [(e['c'], e['k'], e.get('y')) for e in s['ev'] if k(e) not in {k(q) for q in p['ev']}])
+          C = [c for c in y['coins'] if (c.get('bv') or 0) >= 5]; B = [c for c in C if c.get('bs')]
+          print('tested', len(C), '| with spot', len(B), '| usual day known', sum('x' in c['bs'] for c in B), '| outside the tested', [c['c'] for c in y['coins'] if c.get('bs') and c not in C])
+          print('no spot pair:', ' '.join(c['c'] for c in C if not c.get('bs')))
+          print('highest', sorted(((round(c['bs']['x'], 2), c['c'], round(c['bs']['v'] / 1e6, 1)) for c in B if 'x' in c['bs']), reverse=True)[:12])
+          print('middle', sorted(c['bs']['x'] for c in B if 'x' in c['bs'])[len(B) // 2] if B else None)
+          for c in C:
+              up = c['px'] / c['p24'] - 1 >= .15 if c.get('p24') else False
+              if up or c.get('cx') or (c.get('bs') and c['bs'].get('x', 0) >= 5): print('  ', c['c'], 'up %.1f%%' % (100 * (c['px'] / c['p24'] - 1)), 'cx', c.get('cx'), 'ub', c.get('ub'), 'bs', c.get('bs'))
+          P
+      - name: Count some of it again from the hourly candles
+        if: matrix.spot == 'there'
+        run: |
+          python3 - <<'P'
+          import json, urllib.request, time
+          y = json.load(open('data/index.json')); T = y['t']; day = T // 864e5
+          C = sorted((c for c in y['coins'] if c.get('bs') and 'x' in c['bs']), key=lambda c: -c['bs']['v']); C = C[:4] + C[len(C) // 2:len(C) // 2 + 3] + C[-3:] + [c for c in C if c['c'][0] == 'k'][:3]
+          api = lambda q: json.load(urllib.request.urlopen('https://data-api.binance.vision/api/v3/' + q, timeout=30))
+          worst = 0
+          for c in C:
+              n = c['c'][1:] if c['c'][0] == 'k' and c['c'][1].isupper() else c['c']; K = {}
+              for sym in (n + 'USDT', '1000' + n + 'USDT'):
+                  try: end = int(T); rows = api(f'klines?symbol={sym}&interval=1h&limit=1000&endTime={end}')
+                  except Exception as e: continue
+                  break
+              for r in rows: K[r[0]] = float(r[7])
+              usual = sum(v for t, v in K.items() if day - 31 <= t // 864e5 <= day - 2) / 30; last = sum(v for t, v in K.items() if t > T - 25 * 36e5 and t <= T - 36e5) 
+              x = c['bs']['v'] / usual; worst = max(worst, abs(c['bs']['x'] / x - 1))
+              print(c['c'], sym, 'usual day $%.2fM' % (usual / 1e6), 'times', round(x, 4), 'collector', c['bs']['x'], '| last 24 whole hours $%.2fM' % (last / 1e6), 'ticker $%.2fM' % (c['bs']['v'] / 1e6)); time.sleep(.2)
+          print('largest difference in the multiple: %.4f%%' % (100 * worst))
           P
