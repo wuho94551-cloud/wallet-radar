@@ -75,8 +75,8 @@ export default function ({ T0, N, H, HZ, syms, D, uni, list, mStart, grade, row,
 
   if (PARTS.includes('late')) {
     console.log(`\n== spot x5, opened once: ${day(split)} to ${day(N - 1)} ==`); const e = all.filter(after), a = e.filter(x => x[1] < y26), b = e.filter(x => x[1] >= y26);
-    show('spot x5', e); show('spot x5, 2025', a); show('spot x5, 2026', b); const t = f => G(f, 72)?.twin, g = HZ.map(h => G(e, h)?.twin);
-    says(3, g[1].z >= 2.33 && g[0].hit > .5 && g[2].hit > .5 && t(a).hit > .5 && t(b).hit > .5, `twins: 24 h ${pc(g[0].hit)}, 3 days ${pc(g[1].hit)} z ${g[1].z.toFixed(2)}, 7 days ${pc(g[2].hit)}; 3 days 2025 ${pc(t(a).hit)}, 2026 ${pc(t(b).hit)}`);
+    show('spot x5', e); show('spot x5, 2025', a); show('spot x5, 2026', b); const t = f => G(f, 72)?.twin?.hit ?? NaN, g = HZ.map(h => G(e, h).twin);
+    says(3, g[1].z >= 2.33 && g[0].hit > .5 && g[2].hit > .5 && t(a) > .5 && t(b) > .5, `twins: 24 h ${pc(g[0].hit)}, 3 days ${pc(g[1].hit)} z ${g[1].z.toFixed(2)} n ${g[1].n}, 7 days ${pc(g[2].hit)}; 3 days 2025 ${pc(t(a))}, 2026 ${pc(t(b))}`);
 
     console.log('\n== does it say something new? =='); const n = all.filter(alone), m = n.filter(after); show('nothing else on', n); show('nothing else on, 2025-26', m); show('with others', all.filter(x => !alone(x)));
     const p = G(n, 72), q = G(m, 72); says(4, p.peer.hit >= .53 && p.peer.z >= 2 && q.peer.hit >= .53 && p.twin.hit > .5 && q.twin.hit > .5, `similar volatility ${num(p, 'peer')}, since 2025 ${num(q, 'peer')}; twins ${num(p, 'twin')}, since 2025 ${num(q, 'twin')}`);

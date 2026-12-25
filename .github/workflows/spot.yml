@@ -1,0 +1,75 @@
+# One-off research job: does a rush of trading on Binance's spot market tell which coins fall behind afterwards?
+# Runs only when its files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
+name: spot
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/spot_*', '.github/workflows/spot.yml']
+permissions:
+  contents: read
+jobs:
+  old:
+    name: 2020 to 2022
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { ALSO: ./spot_test.mjs, SPOT: spot.bin, SP: 'check' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: old.bin, key: "hist2020-${{ hashFiles('research/fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        id: spot
+        with: { path: spot.bin, key: "spot-old-${{ hashFiles('research/spot_fetch.mjs') }}" }
+      - name: Download
+        if: steps.spot.outputs.cache-hit != 'true'
+        run: node --max-old-space-size=10000 research/spot_fetch.mjs old.bin spot.bin
+      - uses: actions/cache/save@v4
+        if: steps.spot.outputs.cache-hit != 'true'
+        with: { path: spot.bin, key: "spot-old-${{ hashFiles('research/spot_fetch.mjs') }}" }
+      - name: Grade
+        run: node --max-old-space-size=10000 research/backtest.mjs old.bin none
+      - name: Count again
+        if: contains(env.SP, 'early')
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/upbit_recount.py old.bin - 2020-01-01 2023-01-02 5 'spot x5;spot x3;spot x10'
+          python3 research/upbit_recount.py old.bin - 2020-01-01 2023-01-02 5 'spot x5' alone
+  new:
+    name: 2023 to 2026
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { UPBIT: 'up-0.bin,up-1.bin,up-2.bin', UP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, SPOT: spot.bin, SP: 'check' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: "hist200-${{ hashFiles('research/fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: "upbit-0-${{ hashFiles('research/upbit_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: "upbit-1-${{ hashFiles('research/upbit_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: "upbit-2-${{ hashFiles('research/upbit_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        id: spot
+        with: { path: spot.bin, key: "spot-new-${{ hashFiles('research/spot_fetch.mjs') }}" }
+      - name: Download
+        if: steps.spot.outputs.cache-hit != 'true'
+        run: node --max-old-space-size=10000 research/spot_fetch.mjs hist.bin spot.bin
+      - uses: actions/cache/save@v4
+        if: steps.spot.outputs.cache-hit != 'true'
+        with: { path: spot.bin, key: "spot-new-${{ hashFiles('research/spot_fetch.mjs') }}" }
+      - name: Grade
+        run: node --max-old-space-size=10000 research/backtest.mjs hist.bin none
+      - name: Count again, 2023 and 2024
+        if: contains(env.SP, 'early')
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/upbit_recount.py hist.bin "$UPBIT" 2023-01-01 2025-01-01 5 'spot x5;spot x3;spot x10' 2>&1 | grep -v Warning
+          python3 research/upbit_recount.py hist.bin "$UPBIT" 2023-01-01 2025-01-01 5 'spot x5' alone 2>&1 | grep -v Warning
+      - name: Count again, 2025 and 2026
+        if: contains(env.SP, 'late')
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/upbit_recount.py hist.bin "$UPBIT" 2025-01-01 2026-12-02 5 'spot x5;spot x3;spot x10' 2>&1 | grep -v Warning
+          python3 research/upbit_recount.py hist.bin "$UPBIT" 2025-01-01 2026-12-02 5 'spot x5' alone 2>&1 | grep -v Warning
+          python3 research/upbit_recount.py hist.bin "$UPBIT" 2023-01-01 2026-12-02 5 'spot x5' alone 2>&1 | grep -v Warning
