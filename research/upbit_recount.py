@@ -1,6 +1,6 @@
-# Counts conditions of upbit_test.mjs, rush_test.mjs and hl_test.mjs again, written apart from them: how often each came up and how often it was right, against its twins and its peers.
+# Counts conditions of upbit_test.mjs, rush_test.mjs, hl_test.mjs and spot_test.mjs again, written apart from them: how often each came up and how often it was right, against its twins and its peers.
 # Usage: upbit_recount.py <hist.bin> <up-0.bin,up-1.bin,up-2.bin, or - without Upbit> <first day> <day after the last> <smallest daily volume on the list, $M> '<name;name;...>' [alone]
-#        alone: only while none of 급등, 개인 몰림 and 숏 쏠림 was on (their smallest volumes: 5, 20 and 5), for `HL x5` the rush on Upbit neither. `HL x5` needs HLV=<hl-0.json.gz,...>
+#        alone: only while none of 급등, 개인 몰림 and 숏 쏠림 was on (their smallest volumes: 5, 20 and 5), for `HL x5` and `spot x5` the rush on Upbit neither. `HL x5` needs HLV=<hl-0.json.gz,...>, `spot x5` SPOT=<spot.bin>
 import sys, os, gzip, json, calendar, numpy as np
 np.seterr(all='ignore')
 def table(f):
@@ -36,9 +36,9 @@ for g, x in heads:
         for (s, k), i in zip(m['on'], ix):
             e = held * k / (i * won) - 1; v = e[::6]; v = v[~np.isnan(v)]
             if not len(v) or abs(np.median(v)) >= .12 or (abs(v - np.median(v)) > .25).mean() > .1: continue
-            if s not in of or abs(np.median(v)) < of[s][0]: of[s] = (abs(np.median(v)), m, e, qv)
+            if s not in of or abs(np.median(v)) < of[s][0]: of[s] = (abs(np.median(v)), m, e, qv, day, g['D0'])
 U = {}; every = np.where(allwon > 0, allwon, np.nan)
-for s, (_, m, e, qv) in of.items():
+for s, (_, m, e, qv, _, _) in of.items():
     b = F(s, 'qv'); u, u0 = total(qv, 24) / won, total(qv, 744, 24) / 30 / won; q, q0 = total(b, 24), total(b, 744, 24) / 30
     U[s] = dict(m=m, e=e, u=u, u0=u0, part=u / (u + q), part0=u0 / (u0 + q0), cut=u * won / allwon, cut0=u0 * won / (total(every, 744, 24) / 720))
 if U: E = np.array([np.where(U[s]['u'] >= 1e6, U[s]['e'], np.nan) for s in U]); centre = np.where((~np.isnan(E)).sum(0) >= 10, np.nanmedian(E, 0), np.nan)
@@ -75,7 +75,19 @@ def own(k):   # Hyperliquid's own last 24 hours, seen every 4 hours, against the
                 if i < N and len(before) >= 162 and last >= 1e6 and last >= k * before.mean() * 6: o[i] = True
         return o
     return f
-EVERY = {'yesterday x5': yesterday(5), 'HL x5': own(5)}
+def usual(a):   # the average day of the 30 whole days (UTC) that ended before yesterday, from hours
+    e = (hours // 24 - 1) * 24; return np.where(e >= 720, total(a, 720)[np.maximum(e, 0)], np.nan) / 30
+def spot(k):   # Binance's spot market, the last 24 hours against the usual day there
+    if 'SPOT' not in os.environ: return None
+    g, x = table(os.environ['SPOT']); x = x.reshape(len(g['m']), 2, N); line = {m['j']: x[q, 1].astype('f8') for q, m in enumerate(g['m'])}
+    def f(s):
+        if s not in line: return np.zeros(N, bool)
+        v = total(line[s], 24); return (v >= 5e6) & (v / usual(line[s]) >= k)
+    return f
+EVERY = {'yesterday x5': yesterday(5), 'HL x5': own(5), 'spot x3': spot(3), 'spot x5': spot(5), 'spot x10': spot(10)}
+def rushed(s):   # the rush on Upbit the way the site knows it, with whole days there
+    _, m, _, qv, day, D0 = of[s]; first = round(((m['first'] or 0) - D0) / DAY); lo = np.floor((T0 + hours * H - D0) / DAY).astype(int) - 31; run = np.concatenate([[0.0], np.cumsum(day)])
+    v = total(qv, 24); return (v / won >= 5e6) & (v / np.where((lo >= 0) & (lo > first), (run[np.maximum(lo + 30, 0)] - run[np.maximum(lo, 0)]) / 30, np.nan) >= 5) & (vol[s] >= 5)
 
 def site(s):   # is 급등, 개인 몰림 or 숏 쏠림 on?
     px, fu, g, p = F(s, 'px'), F(s, 'fund'), F(s, 'gl'), F(s, 'tp'); f3 = np.where(total(np.where(np.isnan(fu), np.nan, 1.0), 72) >= 0, total(fu, 72) / 72, np.nan); g[~(g > 0)] = np.nan; p[~(p > 0)] = np.nan; days = N // 24; d = (hours - 8) // 24 - 1
@@ -97,13 +109,14 @@ for name in names:
     way = 1 if name.startswith('cheaper') or name == 'share halved' else -1; ev = []
     for s in range(S) if name in EVERY else sorted(U):
         was = -10**9
-        for i in np.flatnonzero((EVERY[name](s) if name in EVERY else C[name](U[s])) & on[s] & (hours >= A) & (hours < B)):
-            if i - was > 24: ev.append((s, int(i)))
+        for i in np.flatnonzero((EVERY[name](s) if name in EVERY else C[name](U[s])) & on[s] & (hours >= (at[3] if name.startswith('spot') else A)) & (hours < B)):   # spot: one that was on already when the period began is not new
+            if i - was > 24 and i >= A: ev.append((s, int(i)))
             was = i
     if alone:
         for s in {s for s, _ in ev}: known.setdefault(s, site(s))
         ev = [(s, i) for s, i in ev if not known[s][i]]
         if name.startswith('HL'): rush = {s: C['Upbit x5'](U[s]) for s in U}; ev = [(s, i) for s, i in ev if s not in rush or not rush[s][i]]
+        if name.startswith('spot'): rush = {s: rushed(s) for s in {s for s, _ in ev} if s in of}; ev = [(s, i) for s, i in ev if s not in rush or not rush[s][i]]
     for k in (24, 72, 168):
         out = []; n = 0; W = ([], []); t = ([], []); years = {}
         for s, i in ev:

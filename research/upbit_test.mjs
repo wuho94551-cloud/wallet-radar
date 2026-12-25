@@ -33,7 +33,8 @@ import fs from 'node:fs';
 const MONEY = new Set('USDT,USDC,USD1,USDE,USDS,USDG,RLUSD,PYUSD,EURC,JPYC,XAUT'.split(','));   // traded as money, not as a coin to bet on
 const RENAMED = new Set('A,POL,RENDER,KAIA,AWE,BTT,BEAM,SKY,G'.split(','));                      // their first day here can be the day of a new name
 
-export default async function ({ report, cost, T0, N, H, HZ, syms, D, uni, list, mStart, grade, row, collect, events, median, split, SPLIT, I0, P }) {
+export default async function (ctx) {
+  const { report, cost, T0, N, H, HZ, syms, D, uni, list, mStart, grade, row, collect, events, median, split, SPLIT, I0, P } = ctx;
   const PARTS = (process.env.UP || 'check,pick').split(','), DAY = 864e5, day = i => new Date(T0 + i * H).toISOString().slice(0, 10), nan = () => new Float32Array(N).fill(NaN);
   const M = []; let head; for (const f of process.env.UPBIT.split(',')) {
     const raw = fs.readFileSync(f), hl = raw.readUInt32LE(0), h = JSON.parse(raw.subarray(4, 4 + hl)); let p = raw.byteOffset + 4 + hl; const take = n => { const a = new Float32Array(raw.buffer.slice(p, p + n * 4)); p += n * 4; return a; };
@@ -125,9 +126,8 @@ export default async function ({ report, cost, T0, N, H, HZ, syms, D, uni, list,
     const three = events(false).any.filter(([s, i]) => F[s] && F[s].u[i] >= 0), se = g => g.z ? (g.hit - .5) / g.z : .5 / Math.sqrt(g.n);
     for (const k of NAMES) { console.log(`\n== the three with and without: ${k} ==`); const a = three.filter(e => C[k][2](...e)), b = three.filter(e => !C[k][2](...e)); show('with it', -1, a, N); show('without it', -1, b, N); for (const h of HZ) { const x = grade(a, -1, h)?.peer, y = grade(b, -1, h)?.peer; if (x && y) console.log(`${h}h against peers: ${pc(x.hit)} (${x.n}) with, ${pc(y.hit)} (${y.n}) without, ${((x.hit - y.hit) / Math.hypot(se(x), se(y))).toFixed(1)} standard errors apart`); } }
   }
-  if (PARTS.includes('page')) {   // the numbers for the page: all conditions together, with what the collector knows of Upbit
-    const isNew = m => !RENAMED.has(m.u) && m.first > D0 + 60 * DAY, seen = (s, i) => { if (!F[s]) return null; const { m } = of[s], u = F[s].u[i], b = B[s](i), k = i - m.born + 1; return { v: u, x: b > 0 ? u * won[i] / b : null, h: isNew(m) && k >= 1 && k <= 48 ? k : undefined }; };
-    const ev = events(false, null, seen); report(ev); cost(ev);
-  }
-  for (const f of (process.env.THEN || '').split(',').filter(Boolean)) await (await import(f)).default({ T0, N, H, syms, D, HZ, list, grade, row, collect, known: site(), C, F });
+  // what the collector knows of a coin on Upbit
+  const isNew = m => !RENAMED.has(m.u) && m.first > D0 + 60 * DAY, seen = (s, i) => { if (!F[s]) return null; const { m } = of[s], u = F[s].u[i], b = B[s](i), k = i - m.born + 1; return { v: u, x: b > 0 ? u * won[i] / b : null, h: isNew(m) && k >= 1 && k <= 48 ? k : undefined }; };
+  if (PARTS.includes('page')) { const ev = events(false, null, seen); report(ev); cost(ev); }   // the numbers for the page: all conditions together
+  for (const f of (process.env.THEN || '').split(',').filter(Boolean)) await (await import(f)).default({ ...ctx, known: site(), C, F, seen });
 }
