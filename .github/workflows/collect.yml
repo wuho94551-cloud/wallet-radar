@@ -33,4 +33,8 @@ jobs:
           git checkout -q --orphan next
           git add -A
           git commit -qm "data $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -fq "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" next:data
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push -fq "$url" next:data
+          # Copies in case something wrong gets published after all: the last run of each weekday, kept for a week, and the last one of each month.
+          # They are no branches, so they do not show on GitHub. To bring one back: git fetch origin refs/copies/day-3 && git push -f origin FETCH_HEAD:data
+          git push -fq "$url" "next:refs/copies/day-$(date -u +%u)" "next:refs/copies/$(date -u +%Y-%m)" || echo "::warning::the copies were not saved"

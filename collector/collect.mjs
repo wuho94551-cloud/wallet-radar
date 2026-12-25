@@ -43,6 +43,9 @@ const key = c => c.replace(/[^A-Za-z0-9]/g, '_');
 const n6 = v => (v == null || !isFinite(v)) ? null : +(+v).toPrecision(6);
 const ymd = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
 const isTrad = c => c.includes(':');   // stocks, indices, FX and commodities
+// A source that is down ends the run and what was published before stays. A source that answers with nonsense (an empty list, prices of zero) must not be
+// written over it either, so the run ends there as well. GitHub mails the owner about a failed run, and the page says when the data gets old
+const last = rd('index.json', null), must = (ok, what) => { if (!ok) { console.log('::error::nothing published: ' + what); process.exit(1); } };
 // The rules live in index.html, so what gets graded is always what the page showed. A broken block must not stop the scan, but it should show up in the run
 let R = null;
 try {
@@ -104,24 +107,31 @@ async function pool(items, n, fn) {
 }
 
 /* ---------- 1. who to watch ---------- */
-const [lbRaw, vaults] = await Promise.all([
-  getJSON(STATS + '/leaderboard', {}, 120000),
-  getJSON(STATS + '/vaults', {}, 120000).catch(() => []),
-]);
-const skip = new Set();
-for (const v of vaults) {
-  const s = v.summary || {};
-  if (s.vaultAddress) skip.add(s.vaultAddress.toLowerCase());
-  for (const c of s.relationship?.data?.childAddresses || []) skip.add(c.toLowerCase());
-}
-const lb = lbRaw.leaderboardRows.map(x => {
-  const w = Object.fromEntries(x.windowPerformances);
-  return { a: x.ethAddress.toLowerCase(), av: +x.accountValue, pnl: +w.allTime.pnl, n: x.displayName || null };
-}).filter(x => !skip.has(x.a));
-const smart = lb.filter(x => x.pnl >= 1e6 && x.av >= 1e5).sort((a, b) => b.pnl - a.pnl).slice(0, SMART_N).map(x => ({ ...x, g: 'S' }));
-const losers = lb.filter(x => x.pnl <= -1e5 && x.av >= 5e4).sort((a, b) => a.pnl - b.pnl).slice(0, LOSER_N).map(x => ({ ...x, g: 'L' }));
-const wallets = [...smart, ...losers];
-console.log(`leaderboard ${lb.length} rows, vaults skipped ${skip.size}, smart ${smart.length}, losers ${losers.length}`);
+// The list comes from two files of Hyperliquid's website that its documentation does not mention. When they are gone or hold nonsense, the run goes on with
+// the wallets of the last one, and the page says how old the list is
+const prev = rd('snap/now.json', { t: 0, w: {} });
+let wallets = Object.entries(prev.w).map(([a, x]) => ({ a, g: x.g, n: x.n, pnl: x.pnl })), listed = last?.wl || prev.t;
+const group = g => wallets.filter(w => w.g === g).length;
+try {
+  const [lbRaw, vaults] = await Promise.all(['leaderboard', 'vaults'].map(f => getJSON(`${STATS}/${f}`, {}, 120000)));
+  const skip = new Set();
+  for (const v of vaults) {
+    const s = v.summary || {};
+    if (s.vaultAddress) skip.add(s.vaultAddress.toLowerCase());
+    for (const c of s.relationship?.data?.childAddresses || []) skip.add(c.toLowerCase());
+  }
+  const lb = lbRaw.leaderboardRows.map(x => {
+    const w = Object.fromEntries(x.windowPerformances);
+    return { a: x.ethAddress.toLowerCase(), av: +x.accountValue, pnl: +w.allTime.pnl, n: x.displayName || null };
+  }).filter(x => !skip.has(x.a));
+  const smart = lb.filter(x => x.pnl >= 1e6 && x.av >= 1e5).sort((a, b) => b.pnl - a.pnl).slice(0, SMART_N).map(x => ({ ...x, g: 'S' }));
+  const losers = lb.filter(x => x.pnl <= -1e5 && x.av >= 5e4).sort((a, b) => a.pnl - b.pnl).slice(0, LOSER_N).map(x => ({ ...x, g: 'L' }));
+  const got = `leaderboard ${lb.length} rows, vaults skipped ${skip.size}, smart ${smart.length}, losers ${losers.length}`;
+  if (!skip.size || !smart.length || !losers.length || smart.length < group('S') / 2 || losers.length < group('L') / 2) throw new Error(got);
+  wallets = [...smart, ...losers]; listed = NOW;
+  console.log(got);
+} catch (e) { console.log(`::warning::no usable list of wallets (${e.message}), so this run follows the ${wallets.length} of ${new Date(listed).toISOString()}`); }
+must(wallets.length, 'no wallets to follow');
 
 /* ---------- 2. market context ---------- */
 const mkt = {};
@@ -132,6 +142,8 @@ for (const d of DEXES) {
     mkt[u.name] = { px: +(c.markPx || c.midPx || 0), oi: +c.openInterest, f: +c.funding, vol: +c.dayNtlVlm, p24: +c.prevDayPx };
   });
 }
+const priced = (last?.coins || []).filter(o => mkt[o.c]?.px > 0).length;
+must(priced >= (last?.coins.length || 0) / 2, `a price for only ${priced} of the ${last?.coins.length} coins`);
 const [smeta, sctx] = await info({ type: 'spotMetaAndAssetCtxs' }, 20);
 // the context list is longer than the universe and not in the same order, so match by pair name
 const sByName = Object.fromEntries(sctx.filter(c => c && c.coin).map(c => [c.coin, c]));
@@ -171,7 +183,6 @@ await pool(hypeShort, 4, async i => {
 });
 
 /* ---------- 4. snapshot (carry forward wallets whose request failed) ---------- */
-const prev = rd('snap/now.json', { t: 0, w: {} });
 let failed = 0, mmCount = 0;
 const W = {};
 wallets.forEach((w, i) => {
@@ -184,6 +195,10 @@ wallets.forEach((w, i) => {
 });
 const snap = { t: NOW, w: W };
 console.log(`positions fetched, failed ${failed}, market-maker-like excluded ${mmCount}, HYPE shorts checked for staking ${hypeShort.length}`);
+must(failed <= wallets.length / 4, `positions of ${failed} of ${wallets.length} wallets could not be read`);
+// what the wallets hold does not shrink to a third within an hour; after a day it may
+const held = w => Object.values(w).reduce((a, x) => a + x.p.reduce((b, p) => b + p[3], 0), 0), h0 = held(prev.w), h1 = held(W);
+must(h1 > 0 && (h1 >= h0 / 3 || NOW - prev.t > 864e5), `the wallets hold $${(h1 / 1e6).toFixed(0)}M, last time $${(h0 / 1e6).toFixed(0)}M`);
 
 // rolling snapshots: the last run of each UTC hour (24 files), and one per day for 8 days.
 // GitHub skips scheduled runs often, so pick whichever stored snapshot is closest to 6 h / 24 h ago.
@@ -395,7 +410,7 @@ function movers(c, old) {
 
 const index = [], hist = {};
 for (const c of tracked) {
-  const m = mkt[c]; if (!m) continue;
+  const m = mkt[c]; if (!(m?.px > 0)) continue;   // a price of zero would stay in the history and in the scorecard for good
   const A = agg[c] || { S: z(), L: z() };
   const f1 = flows(c, prev);
   const row = [HOUR, n6(m.px), n6(m.oi), n6(m.f), ...grp(A.S), ...grp(A.L), n6(A.S.spq), n6(A.S.hq), n6(A.L.hq), n6(A.L.spq), f1 ? f1[1] : null, f1 ? f1[6] : null];
@@ -428,8 +443,7 @@ for (const c of tracked) {
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
-const meta = rd('index.json', null);
-wr('index.json', { ver: 2, t: NOW, first: meta?.first || NOW, runs: (meta?.runs || 0) + 1, nS: smart.length, nL: losers.length, mm: mmCount, failed, cols: COLS, coins: index });
+wr('index.json', { ver: 2, t: NOW, wl: listed, first: last?.first || NOW, runs: (last?.runs || 0) + 1, nS: group('S'), nL: group('L'), mm: mmCount, failed, cols: COLS, coins: index });
 console.log(`wrote ${index.length} coins`);
 
 /* ---------- 9. scorecard ---------- */

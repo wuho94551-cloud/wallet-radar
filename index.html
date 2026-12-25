@@ -251,7 +251,7 @@ const pct=v=>(v>0?'+':'')+(v*100).toFixed(2)+'%';
 const keep=h=>h.replace(/([%)])(?=[가-힣])/g,'$1\u2060');
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),6000)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function fetchT(u,o={},ms=15000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal})}finally{clearTimeout(t)}}
+async function fetchT(u,o={},ms=15000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal})}catch(e){throw new Error(new URL(u).host+' 응답이 없어요')}finally{clearTimeout(t)}}
 
 /* ---------- rate-limited Hyperliquid client ---------- */
 /* Hyperliquid allows 1200 weight per minute per IP; most calls here weigh 2 or 20 */
@@ -550,7 +550,12 @@ document.addEventListener('change',e=>{const l=e.target.closest('[data-lbl]');if
 /* ---------- 매집·고점 신호 ---------- */
 const DATA='https://raw.githubusercontent.com/wuho94551-cloud/wallet-radar/data/';
 const dkey=c=>c.replace(/[^A-Za-z0-9]/g,'_');
-async function dget(f){const r=await fetchT(DATA+f+'?v='+Math.floor(Date.now()/6e4),{},20000);if(!r.ok)throw new Error('data '+r.status);return r.json()}
+// GitHub hands the files out in two ways. The second one, its API, allows only 60 an hour, so it steps in when the first gives no answer
+async function dget(f){
+  let r=await fetchT(DATA+f+'?v='+Math.floor(Date.now()/6e4),{},20000).catch(()=>null);
+  if(!r||!r.ok&&r.status!==404)r=await fetchT('https://api.github.com/repos/wuho94551-cloud/wallet-radar/contents/'+f+'?ref=data',{headers:{Accept:'application/vnd.github.raw'}},20000);
+  if(!r.ok)throw new Error('data '+r.status);return r.json();
+}
 const rowObj=r=>({t:r[0],px:r[1],oi:r[2],f:r[3],S:r.slice(4,11),L:r.slice(11,18),S_net:r[8],L_net:r[15],spotQ:r[18],S_hq:r[19],L_hq:r[20],S_d1:r[22],L_d1:r[23]});
 /* <signal-rules> collector/collect.mjs runs this block as it is, to log every signal for the scorecard.
    Keep it free of the DOM and of anything outside the block except usd and pct. */
@@ -682,9 +687,14 @@ async function sgRefresh(){
     renderSgList();
   }finally{sgBusy=false}
 }
-setInterval(sgRefresh,6e4);document.addEventListener('visibilitychange',sgRefresh);
+setInterval(()=>{if(sgLoaded&&!sgIdx&&!document.hidden)sgLoad();else sgRefresh()},6e4);document.addEventListener('visibilitychange',sgRefresh);
+// Data comes about once an hour, and the longest wait so far was 2 h 36 min. The list of wallets hardly changes from day to day, so that one may be older
+const stale=(live,trad,m)=>{const h=sgIdx?Math.floor((Date.now()-sgIdx.t)/36e5):0,d=sgIdx?.wl?Math.floor((sgIdx.t-sgIdx.wl)/864e5):0,a=[];
+  if(h>=3)a.push(`자동 수집이 ${h<48?h+'시간':Math.floor(h/24)+'일'}째 멈춰 있어요. ${!live?'숫자와 신호가 모두':trad?'지갑 숫자는':'지갑 숫자와, 급등을 뺀 신호는'} 그때 그대로예요.`);
+  if(d>=3)a.push(`수익·손실 상위 지갑 명단을 ${d}일째 새로 받지 못해서, 그때 명단으로 계속 따라가고 있어요.`);
+  return a.length?`<p class="small cost" style="margin:${m}">${a.join(' ')}</p>`:''};
 function renderSgList(){
-  if(!sgIdx){$('#sgMeta').textContent='';$('#sgList').innerHTML='<div class="empty">아직 자동 수집 데이터가 없어요. 위에서 코인을 찾으면 지금 시점 신호는 바로 볼 수 있어요.</div>';return}
+  if(!sgIdx){$('#sgMeta').textContent='';$('#sgList').innerHTML='<div class="empty">자동 수집 자료를 불러오지 못했어요. 1분마다 다시 해 볼게요. 그동안에도 위에서 코인을 찾으면 지금 시점 신호는 볼 수 있어요.</div>';return}
   const t=new Date(sgIdx.t),old=Date.now()-sgIdx.t>20*36e5,x=sgKind==='x';
   $('#sgMeta').textContent=`지갑은 ${t.toLocaleString('ko-KR',{...(old?{month:'numeric',day:'numeric'}:{}),hour:'numeric',minute:'2-digit'})} 기준${sgLiveAt?', 가격은 지금 값':''}`;
   const rows=sgIdx.coins.filter(c=>isTrad(c.c)===x).filter(listed).map(c=>{const s=sigs(c,optsOf(c)),n=s.down.length;
@@ -694,7 +704,7 @@ function renderSgList(){
   const names=f=>rows.filter(r=>f(r.s)).map(r=>r.c.c),onUp=sgIdx.coins.filter(c=>c.bv>=TESTED.ub&&c.ub).length;
   const lst=(t,a,n)=>`<span><b>${t}</b> ${!a.length?'<span class="mute">없음</span>':(n?`<span class="narrow">${a.length}개</span>`:'')+`<span${n?' class="wide"':''}>${a.slice(0,8).map(coinLink).join(', ')}${a.length>8?` 외 ${a.length-8}개`:''}</span>`}</span>`;
   const locCell=l=>l?`<span class="lbar" title="${esc(locTxt(l))}"><i style="left:${(l.p*100).toFixed(0)}%"></i></span><span class="small mute">${pct(l.dd).replace(/\.\d+%/,'%')}</span>`:'<span class="mute">–</span>';
-  $('#sgList').innerHTML=keep(`${x?'<p class="small mute" style="margin:0 0 6px">주식·지수·원자재·외환은 2026년 기록에서 맞는 신호가 없었어요. 그래서 신호 없이 지갑들이 뭘 들고 있는지만 보여드려요.</p>'
+  $('#sgList').innerHTML=keep(`${stale(sgLiveAt,x,'0 0 6px')}${x?'<p class="small mute" style="margin:0 0 6px">주식·지수·원자재·외환은 2026년 기록에서 맞는 신호가 없었어요. 그래서 신호 없이 지갑들이 뭘 들고 있는지만 보여드려요.</p>'
 :`<p class="sgsum">${lst('매집',names(s=>s.acc))}${lst('고점',names(s=>s.down.length&&s.high))}${lst('하락 주의',names(s=>s.down.length&&!s.high),1)}</p>
 <p class="small mute" style="margin:0 0 6px">${pastLine()} <a href="#score" style="white-space:nowrap">성적표 보기</a></p>`}
 ${rows.some(r=>r.s.flow!=null)?'':'<p class="small mute" style="margin:0 0 6px">7일 전 기록이 아직 없어서 순매수와 매집은 비어 있어요.</p>'}
@@ -792,9 +802,9 @@ $('#sgMode').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)retur
 const sgPick=e=>{const r=e.target.closest('[data-coin]');if(r&&!e.target.closest('a'))location.hash='#coin/'+encodeURIComponent(r.dataset.coin)};
 $('#sgList').addEventListener('click',sgPick);$('#sgScore').addEventListener('click',e=>{if(e.target.id==='scMore'){scAll=true;renderScore()}else sgPick(e)});
 
-/* live fallback when the collector has no data for a coin yet */
+/* live fallback when the collector has no data for a coin yet. Same wallets as the collector's; the leaderboard is a big file and not in Hyperliquid's documentation */
 async function liveCohorts(c,prog){
-  const lb=await leaderboard();
+  const lb=await dget('snap/now.json').then(j=>Object.entries(j.w).map(([addr,x])=>({addr,name:x.n,allTime:x.pnl,av:1e6}))).catch(leaderboard);
   const S=lb.filter(x=>x.allTime>=1e6&&x.av>=1e5).sort((a,b)=>b.allTime-a.allTime).slice(0,200).map(x=>({...x,g:'S'}));
   const L=lb.filter(x=>x.allTime<=-1e5&&x.av>=5e4).sort((a,b)=>a.allTime-b.allTime).slice(0,200).map(x=>({...x,g:'L'}));
   const all=S.concat(L),dex=dexOf(c),rows=[];let done=0;
@@ -903,6 +913,7 @@ ${n?meter(s.high?'top':'sell',downName(s.high),n>1?'강함':'떴어요',s.down.m
 <div class="card">
 <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:24px">${esc(c)} <span class="mono" style="font-size:20px">${px(ctx.px)}</span> <span class="small ${cls(ctx.px-ctx.p24)}">${ctx.p24?pct(ctx.px/ctx.p24-1):''}</span></h2>
 <span class="small mute"><span title="연 ${pct(ctx.f*8760)}">펀딩 하루 ${perDay(ctx.f)}</span>${atBase(ctx.f)?' (기본값)':fpct!=null?` (30일 중 ${rk(fpct)})`:''} · 미결제약정 ${usd(ctx.oi*ctx.px)} · 24시간 거래 ${usd(ctx.vol)}${ub?` · 업비트 거래 ${usd(ub.v)}${ub.x?` (평소의 ${ub.x>=10?Math.round(ub.x):ub.x.toFixed(1)}배)`:ub.h?` (상장 ${ub.h}시간째)`:''}`:''}</span></div>
+${D.live?'':stale(true,isTrad(c),'10px 0 0')}
 ${isTrad(c)?'<p class="small mute" style="margin:10px 0 0">주식·지수·원자재·외환은 2026년 기록에서 맞는 신호가 없어서 매집이나 고점을 판정하지 않고, 지갑들이 뭘 들고 있는지만 보여드려요. 장이 닫혀 있거나 막 열릴 때는 오라클과 가격이 벌어져 펀딩이 크게 튈 수 있어요.</p>':''}
 ${s.loc?`<div class="locrow"><span class="small mute">90일 저점</span><span class="lbar big"><i style="left:${(s.loc.p*100).toFixed(1)}%"></i></span><span class="small mute">90일 고점</span><span class="small">${esc(locTxt(s.loc))}</span></div>`:''}
 ${meters}
@@ -1015,7 +1026,7 @@ function drawSg(){
 const sgRO=new ResizeObserver(()=>{if(sgCur)drawSg()});
 
 /* ---------- 토큰 흐름 판정 ---------- */
-/* Transfers: Ethplorer (freekey) on Ethereum, Blockscout on Arbitrum/Optimism/Polygon, the chain's own event log on Base. Prices and symbol search: CoinGecko.
+/* Transfers: Ethplorer (freekey) on Ethereum, Blockscout on Arbitrum/Optimism/Polygon, the chain's own event log on Base and wherever Blockscout gives no answer. Prices and symbol search: CoinGecko.
    cg, ll, gt: what CoinGecko, DefiLlama and GeckoTerminal call the chain. gas: CoinGecko's name of its own coin */
 const FLC={eth:{name:'Ethereum',cg:'ethereum',ll:'ethereum',gt:'eth',ex:'https://etherscan.io',bs:'eth.blockscout.com',nat:'ETH',gas:'ethereum'},
   base:{name:'Base',cg:'base',ll:'base',gt:'base',ex:'https://basescan.org',nat:'ETH',gas:'ethereum'},
@@ -1052,13 +1063,15 @@ async function ep(path){
 }
 /* public JSON-RPC for balances, nonce, contract code: `size` calls in one request, `par` requests side by side */
 const RPC={eth:'https://ethereum-rpc.publicnode.com',base:'https://base-rpc.publicnode.com',arb:'https://arbitrum-one-rpc.publicnode.com',op:'https://optimism-rpc.publicnode.com',pol:'https://polygon-bor-rpc.publicnode.com'};
+// nodes that give old transfers without a key: how many blocks they take in one call, and how many calls in one request
+const LOGS={base:[RPC.base,5e4,26],arb:['https://arb1.arbitrum.io/rpc',5e6,2],op:['https://mainnet.optimism.io',1e4,10],pol:['https://polygon.gateway.tenderly.co',1e6,2]};
 const STB={eth:['0xdac17f958d2ee523a2206206994597c13d831ec7','0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'],base:['0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'],arb:['0xaf88d065e77c8cc2239327c5edb3a432268e5831','0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9'],op:['0x0b2c639c533813f4aa9d7837caf62653d097ff85','0x94b008aa00579c1307b0ef2c499ad98a8ce58e58'],pol:['0x3c499c542cef5e3811e1192ce70d8cc03d5c3359','0xc2132d05d31c914a87c6611c10748aeb04b58e8f']};
-async function rpcBatch(ck,calls,size=20,par=6){
+async function rpcBatch(ck,calls,size=20,par=6,url=RPC[ck]){
   const out=new Array(calls.length).fill(null),todo=[];for(let i=0;i<calls.length;i+=size)todo.push(i);
   const one=async i=>{
     const chunk=calls.slice(i,i+size).map((c,k)=>({jsonrpc:'2.0',id:i+k,method:c.method,params:c.params}));
     for(let tr=0;tr<3;tr++){let busy=false;
-      try{const r=await fetchT(RPC[ck],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(chunk)},15000);busy=r.status===429;const j=busy?null:await r.json();
+      try{const r=await fetchT(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(chunk)},15000);busy=r.status===429;const j=busy?null:await r.json();
         if(Array.isArray(j)){for(const x of j)if(x&&x.result!=null)out[x.id]=x.result;return}}catch(e){}
       await sleep((busy?3000:800)*(tr+1));
     }
@@ -1125,10 +1138,12 @@ async function flToken(ck,P,stat){
 }
 
 // all: the wallets that are asked for in one go where that saves calls
+const flLog=(ck,tok,a,all)=>cached('log'+ck+all.join()+tok.addr,()=>flFetchLog(ck,tok,all)).then(f=>({ops:f.ops.filter(o=>o.from===a||o.to===a),trunc:true,since:f.since[a],tags:{},src:FLC[ck].name+' 노드'}));
+const bsOff={};   // chain: until when Blockscout is not asked again
 function flFetch(ck,tok,a,all=[a]){
-  if(!FLC[ck].bs)return cached(ck+all.join()+tok.addr,()=>flFetchLog(ck,tok,all)).then(f=>({ops:f.ops.filter(o=>o.from===a||o.to===a),trunc:true,since:f.since[a],tags:{},src:FLC[ck].name+' 노드'}));
+  if(!FLC[ck].bs||Date.now()<bsOff[ck])return flLog(ck,tok,a,all);
   return cached(ck+a+tok.addr,async()=>{
-    if(ck!=='eth')return flFetchBs(ck,tok,a);
+    if(ck!=='eth')return flFetchBs(ck,tok,a).catch(e=>{bsOff[ck]=Date.now()+6e5;return flLog(ck,tok,a,all).catch(()=>{throw e})});
     try{const h=await ep(`/getAddressHistory/${a}?token=${tok.addr}&type=transfer&limit=100`);const raw=h.operations||[];
       return {ops:raw.map(o=>({t:o.timestamp*1e3,h:o.transactionHash,from:(o.from||'').toLowerCase(),to:(o.to||'').toLowerCase(),amt:Number(o.value)/10**tok.dec})).sort((x,y)=>y.t-x.t),trunc:raw.length>=100,tags:{},src:'Ethplorer'}}
     catch(e){try{return await flFetchBs(ck,tok,a)}catch(e2){throw e}}
@@ -1144,21 +1159,25 @@ async function flFetchBs(ck,tok,a){
   ops.sort((x,y)=>y.t-x.t);
   return {ops,trunc:!!q,tags,src:'Blockscout'};
 }
-/* Base: the token's own Transfer events to and from these wallets, newest first, all wallets in the same calls. The free node takes 50,000 blocks a call
-   and Base makes five blocks a second, so it goes back 14 days, or less for a wallet with 150 transfers (exchanges and pools have thousands an hour) */
+/* From the chain itself: the token's own Transfer events to and from these wallets, newest first, all wallets in the same calls. A call covers three hours on Base,
+   so it goes back 14 days, or less for a wallet with 150 transfers (exchanges and pools have thousands an hour) */
 const LOGDAYS=14,TRF='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 async function flFetchLog(ck,tok,addrs){
-  const no=()=>new Error(FLC[ck].name+' 노드가 지금 바빠요. 1~2분 뒤 다시 해 주세요.'),ask=async(calls,size)=>{const r=await rpcBatch(ck,calls,size,3);if(r.some(x=>!x))throw no();return r};
+  const no=()=>new Error(FLC[ck].name+' 노드가 지금 바빠요. 1~2분 뒤 다시 해 주세요.'),[node,span,most]=LOGS[ck],ask=async(calls,size)=>{const r=await rpcBatch(ck,calls,size,3,node);if(r.some(x=>!x))throw no();return r};
   const block=async n=>{const [b]=await ask([{method:'eth_getBlockByNumber',params:[n,false]}]);return {n:hexNum(b.number),t:hexNum(b.timestamp)}};
   const b1=await block('latest'),b0=await block('0x'+hex(b1.n-5e5)),per=(b1.t-b0.t)/5e5,got=new Map(),since={};let to=b1.n,left=addrs;
   for(const days of [.01,.1,1,LOGDAYS]){
     const lo=b1.n-Math.round(days*86400/per),H=left.map(a=>'0x'+word(a.slice(2))),calls=[];
-    for(;to>lo;to=Math.max(lo,to-5e4))for(const topics of [[TRF,H],[TRF,null,H]])calls.push({method:'eth_getLogs',params:[{address:tok.addr,fromBlock:'0x'+hex(Math.max(lo,to-5e4)+1),toBlock:'0x'+hex(to),topics}]});
-    for(const l of (await ask(calls,26)).flat())got.set(l.transactionHash+l.logIndex,{t:Math.round(l.blockTimestamp?hexNum(l.blockTimestamp):b1.t-(b1.n-hexNum(l.blockNumber))*per)*1e3,h:l.transactionHash,from:'0x'+l.topics[1].slice(26).toLowerCase(),to:'0x'+l.topics[2].slice(26).toLowerCase(),amt:hexNum(l.data)/10**tok.dec});
+    for(;to>lo;to=Math.max(lo,to-span))for(const topics of [[TRF,H],[TRF,null,H]])calls.push({method:'eth_getLogs',params:[{address:tok.addr,fromBlock:'0x'+hex(Math.max(lo,to-span)+1),toBlock:'0x'+hex(to),topics}]});
+    for(const l of (await ask(calls,most)).flat())got.set(l.transactionHash+l.logIndex,{n:hexNum(l.blockNumber),t:hexNum(l.blockTimestamp)*1e3,h:l.transactionHash,from:'0x'+l.topics[1].slice(26).toLowerCase(),to:'0x'+l.topics[2].slice(26).toLowerCase(),amt:hexNum(l.data)/10**tok.dec});
     left=left.filter(a=>{let n=0;for(const o of got.values())if(o.from===a||o.to===a)n++;return n<150});if(!left.length)break;
   }
   for(const a of left)since[a]=LOGDAYS;
-  return {ops:[...got.values()].sort((x,y)=>y.t-x.t),since};
+  // Arbitrum's node sends 0 as the time: ask for up to 130 of the blocks and place the others in between
+  const ops=[...got.values()].sort((x,y)=>y.n-x.n),bare=[...new Set(ops.filter(o=>!o.t).map(o=>o.n))],step=Math.ceil(bare.length/130),at=bare.filter((n,i)=>i%step===0||i===bare.length-1);
+  const tm=at.length?(await ask(at.map(n=>({method:'eth_getBlockByNumber',params:['0x'+hex(n),false]})),10)).map(b=>hexNum(b.timestamp)*1e3):[];
+  for(const o of ops)if(!o.t){const i=at.findIndex(n=>n<=o.n);o.t=at[i]===o.n?tm[i]:Math.round(tm[i]+(tm[i-1]-tm[i])*(o.n-at[i])/(at[i-1]-at[i]))}
+  return {ops,since};
 }
 async function flAccts(ck,tok,addrs){
   const S=STB[ck]||[],per=4+S.length,calls=[];
@@ -1168,9 +1187,10 @@ async function flAccts(ck,tok,addrs){
     m.set(a,{a,eth:hexNum(r[o])/1e18,nonce:hexNum(r[o+1]),contract:code!=='0x'&&!/^0xef0100/i.test(code),bal:r[o+3]!=null?hexNum(r[o+3])/10**tok.dec:null,stab:S.reduce((t,_,k)=>t+hexNum(r[o+4+k])/1e6,0)})});
   return m;
 }
-/* drop zero-value transfers and address-poisoning dust; flag small test transfers that precede a big one */
+/* drop zero-value transfers and address-poisoning dust; flag small test transfers that precede a big one.
+   The addresses go into the page as they are, so whatever is not an address stops here, no matter what the explorer sends */
 function flClean(ops,self){
-  const real=ops.filter(o=>o.amt>0),zero=ops.length-real.length,max=Math.max(0,...real.map(o=>o.amt));
+  const real=ops.filter(o=>o.amt>0&&isAddr(o.from)&&isAddr(o.to)),zero=ops.length-real.length,max=Math.max(0,...real.map(o=>o.amt));
   const cp=o=>o.from===self?o.to:o.from;
   const sub=[...new Set(real.filter(o=>o.amt>=max*1e-3).map(cp))];
   const look=(x,y)=>x!==y&&x.slice(2,6)===y.slice(2,6)&&x.slice(-4)===y.slice(-4);

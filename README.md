@@ -21,4 +21,17 @@
 - **지갑 조회**: 총 자산, 포지션(레버리지·진입가·청산가·PnL·펀딩), 손익 추이, 자산 구성
 - **워치리스트 · 알림**: 저장한 지갑의 신규 진입, 방향 전환, 증액·감액, 청산가 근접, 손익 급변 감지
 
-API 키가 필요 없고, 모든 데이터는 브라우저에서 공개 API(Hyperliquid, Binance, Blockscout, Ethplorer, CoinGecko, DefiLlama, GeckoTerminal, PublicNode)로 직접 불러옵니다. 워치리스트와 신호 기록은 각자의 브라우저에만 저장됩니다.
+API 키가 필요 없고, 모든 데이터는 브라우저에서 공개 API(Hyperliquid, Binance, Blockscout, Ethplorer, CoinGecko, DefiLlama, GeckoTerminal, PublicNode, Arbitrum·Optimism·Tenderly 공개 노드)로 직접 불러옵니다. 워치리스트와 신호 기록은 각자의 브라우저에만 저장됩니다.
+
+## 자료가 막히거나 이상할 때
+
+- **수집이 멈추면**: 마지막 자료가 3시간 넘게 지나면 목록과 코인 페이지에 노란 글로 알림. 수집이 실패하면 GitHub이 저장소 주인에게 메일을 보냄
+- **수집한 파일이 안 열리면**: `raw.githubusercontent.com` 대신 GitHub API로 받음 (한 시간에 60개까지)
+- **지갑 명단을 못 받으면**: 명단은 Hyperliquid 문서에 없는 파일에서 오므로 언젠가 없어질 수 있음. 그때는 지난번 명단으로 계속 수집하고, 사흘이 넘으면 화면에 알림
+- **이상한 자료가 들어오면**: 가격이 있는 코인이 지난번의 절반 밑이거나, 지갑 넷 중 하나 넘게 읽지 못했거나, 지갑들이 든 금액의 합이 3분의 1 밑으로 줄면 올리지 않고 그 회차를 실패로 끝냄. 앞서 올린 자료는 그대로 남음 (`collector/collect.mjs`의 `must`)
+- **Blockscout이 답하지 않으면**: 토큰 흐름은 체인의 공개 노드에서 최근 14일 전송 기록을 직접 읽음
+- **그래도 잘못된 자료가 올라갔으면**: 요일마다 그날의 마지막 자료(`refs/copies/day-1` 월요일 ~ `day-7` 일요일, UTC 기준)와 달마다 마지막 자료(`refs/copies/2026-12`)를 남겨 둠. 예를 들어 수요일 것으로 되돌리려면
+
+  ```
+  git fetch origin refs/copies/day-3 && git push -f origin FETCH_HEAD:data
+  ```
