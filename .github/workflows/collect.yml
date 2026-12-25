@@ -1,18 +1,20 @@
 # Every hour: snapshot what the top-profit and top-loss Hyperliquid wallets hold,
 # and publish it to the `data` branch for the 매집·고점 tab.
 # Two slots an hour because GitHub drops many scheduled runs; the data keeps one row per hour either way.
+# Sometimes it drops all of them for hours, so every run also makes sure that another one follows (job `next`).
 name: collect
 on:
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:
-permissions:
-  contents: write
-concurrency:
-  group: collect
-  cancel-in-progress: false
+permissions: {}
 jobs:
   collect:
+    permissions:
+      contents: write
+    concurrency:
+      group: collect
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -38,3 +40,29 @@ jobs:
           # Copies in case something wrong gets published after all: the last run of each weekday, kept for a week, and the last one of each month.
           # They are no branches, so they do not show on GitHub. To bring one back: git fetch origin refs/copies/day-3 && git push -f origin FETCH_HEAD:data
           git push -fq "$url" "next:refs/copies/day-$(date -u +%u)" "next:refs/copies/$(date -u +%Y-%m)" || echo "::warning::the copies were not saved"
+  # Held back for 70 minutes by the wait timer of the environment `pause` (Settings > Environments); no machine runs meanwhile.
+  next:
+    needs: collect
+    if: ${{ !cancelled() }}
+    permissions:
+      actions: write
+    environment:
+      name: pause
+      deployment: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Start a collection if none has come since
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flow="repos/${GITHUB_REPOSITORY}/actions/workflows/collect.yml"
+          ask() { local out; for i in 1 2 3 4; do out=$(gh api "$@") && { echo "$out"; return; }; sleep $((i * 20)); done; return 1; }
+          last=$(ask "$flow/runs?per_page=1" --jq '.workflow_runs[0] | "\(.id) \((now - (.run_started_at | fromdate)) / 60 | floor)"') || last=
+          read -r id minutes <<< "$last"
+          if [ -z "$id" ]; then echo "::warning::GitHub did not say which run was the last one, so nothing was started"
+          elif [ "$id" != "$GITHUB_RUN_ID" ]; then echo "run $id has come since, nothing to do"
+          elif [ "$minutes" -lt 30 ]; then echo "::warning::the environment \`pause\` has no wait timer, so nothing was started"
+          elif ask -X POST "$flow/dispatches" -f ref=main; then echo "no run for $minutes minutes, started one"
+          else echo "::warning::GitHub did not start a collection"
+          fi

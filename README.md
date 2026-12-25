@@ -26,7 +26,8 @@ API 키가 필요 없고, 모든 데이터는 브라우저에서 공개 API(Hype
 
 ## 자료가 막히거나 이상할 때
 
-- **수집이 멈추면**: 마지막 자료가 3시간 넘게 지나면 목록과 코인 페이지에 노란 글로 알림. 수집이 실패하면 GitHub이 저장소 주인에게 메일을 보냄
+- **GitHub이 예약 실행을 빠뜨리면**: 예약은 한 시간에 두 번인데 절반쯤 빠지고, 몇 시간씩 통째로 빠질 때도 있음. 그래서 수집이 끝나고 70분 동안 새 수집이 없으면 하나를 스스로 시작함 (`.github/workflows/collect.yml`의 `next`). 기다리는 시간은 저장소의 Settings > Environments > `pause` > Wait timer에 넣은 70이고, 이 값이 없으면 예약에만 기댐
+- **수집이 멈추면**: 마지막 자료가 3시간 넘게 지나면 목록과 코인 페이지에 노란 글로 알림. [collect](https://github.com/wuho94551-cloud/wallet-radar/actions/workflows/collect.yml)의 Run workflow로 직접 시작할 수도 있음. 수집이 실패하면 GitHub이 저장소 주인에게 메일을 보냄
 - **수집한 파일이 안 열리면**: `raw.githubusercontent.com` 대신 GitHub API로 받음 (한 시간에 60개까지)
 - **지갑 명단을 못 받으면**: 명단은 Hyperliquid 문서에 없는 파일에서 오므로 언젠가 없어질 수 있음. 그때는 지난번 명단으로 계속 수집하고, 사흘이 넘으면 화면에 알림
 - **이상한 자료가 들어오면**: 가격이 있는 코인이 지난번의 절반 밑이거나, 지갑 넷 중 하나 넘게 읽지 못했거나, 지갑들이 든 금액의 합이 3분의 1 밑으로 줄면 올리지 않고 그 회차를 실패로 끝냄. 앞서 올린 자료는 그대로 남음 (`collector/collect.mjs`의 `must`)
