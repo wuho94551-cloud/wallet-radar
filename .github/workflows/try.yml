@@ -1,59 +1,16 @@
-# One-off: tries the job `next` of the branch keep-collecting. Starts one normal collection at most.
-name: try-next
+# One-off: shows the waiting time set on the environment `pause`. Changes nothing.
+name: try-look
 on:
   push:
     branches: [try-collector]
-permissions: {}
+permissions:
+  actions: read
 jobs:
-  collect:
-    permissions:
-      contents: write
-    concurrency:
-      group: try-next
-      cancel-in-progress: false
+  look:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 3
     steps:
-      - name: Publishing still works with the permission on the job
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          git init -q x && cd x && git config user.name try && git config user.email try@invalid && git commit -q --allow-empty -m try
-          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push -q "$url" HEAD:refs/copies/try && git ls-remote "$url" 'refs/copies/*' && git push -q "$url" :refs/copies/try && echo removed && git ls-remote "$url" 'refs/copies/try'
-  next:
-    needs: collect
-    if: ${{ !cancelled() }}
-    permissions:
-      actions: write
-    environment:
-      name: pause
-      deployment: false
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Get the script
-        run: |
-          curl -sfL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/keep-collecting/.github/workflows/collect.yml" -o collect.yml
-          yq '.jobs.next.steps[0].run' collect.yml > next.sh; sed 's/-lt 30/-lt 1/' next.sh > hurry.sh; cat next.sh; diff next.sh hurry.sh || true
       - name: Environments
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/${GITHUB_REPOSITORY}/environments" --jq '.environments[] | [.name, .created_at, ([.protection_rules[] | "\(.type) \(.wait_timer)"] | join(","))] | @tsv' || true
-      - name: A newer run is there
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash --noprofile --norc -eo pipefail next.sh
-      - name: No newer run, too early
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/collect.yml/runs?per_page=1" --jq '.workflow_runs[0] | [.id, .run_started_at, .event] | @tsv'); echo "last run: $id"; date -u +%FT%TZ
-          GITHUB_RUN_ID=${id%%$'\t'*} bash --noprofile --norc -eo pipefail next.sh
-      - name: No newer run after the wait
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/collect.yml/runs?per_page=1" --jq '.workflow_runs[0].id')
-          GITHUB_RUN_ID=$id bash --noprofile --norc -eo pipefail hurry.sh; sleep 5
-          gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/collect.yml/runs?per_page=3" --jq '.workflow_runs[] | [.id, .created_at, .event, .status, .actor.login, .head_branch] | @tsv'
+        run: gh api "repos/${GITHUB_REPOSITORY}/environments" --jq '.environments[] | [.name, .updated_at, ([.protection_rules[] | "\(.type) \(.wait_timer)"] | join(",")), (.deployment_branch_policy | tostring)] | @tsv'
