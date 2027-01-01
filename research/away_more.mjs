@@ -13,6 +13,11 @@
 //    after 3 days with z >= 2 and not less often than without one. If not, the page says next to it that it adds nothing there.
 // 4. The coins themselves. Of all seen coins, once a day at 00:00 UTC whatever was on: how many were behind the middle of the list 3 days later, how many no higher than before, how many 20% higher. If more than 52 of 100 were behind without any
 //    signal, the page says so next to the record, because then a part of it belongs to the coins and not to the signal.
+//
+// RESULT (run 53125935513, results/43; away_more_recount.py counts the same). 1: two things tell a little about the top, 하락 주의 (10% down came first 52.4 times out of 100, similar coins 49.2, t 3.7) and 새 상장 (58.3 of only 60, similar coins 44.9).
+//   고점 does not (52.4, similar coins 51.7), so the page goes on saying that it means no top. 2: a signal is worth the same for a day (61.2 in its first hour, 60.5 after 12 h, 61.1 after a day; no condition wears off). Gone for 1, 6 and 12 hours it
+//   was still right 58.4, 57.5 and 56.8 times out of 100, and 강함 that had gone off 64.4, 63.0 and 63.2, which meets rule 5 (on the coins of Hyperliquid it did not). 3: with a rush on the spot market 67.7 of 987, without 60.7: it goes on making
+//   them 강함. 4: without any signal these coins are behind 51.1 times out of 100 (52.9 since July 2025, no more than 52 was the limit over all years): nothing that has to be said, but the page says it all the same.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { read as readBithumb } from './bithumb_test.mjs';
