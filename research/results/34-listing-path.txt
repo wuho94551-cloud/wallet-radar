@@ -1,0 +1,91 @@
+# path_listing.mjs, 2027-01-01. The hours around a coin's first trade on Bithumb. Hour 0 is the start of the hour with the first trade. Only a description: the listing times had been used up by listing_test.mjs (results/25).
+# Run 53093928557. Counted again with path_recount.py: the same but for three numbers that round the other way at exactly half (31.3 and 31.2, 6.3 and 6.2, 31.3 and 31.2).
+# PATH: how far the coin moved between two hours, the same against the middle of the other coins on the list, and how often it was ahead of it.
+# TOP: in which part of the 75 hours from three before until 72 after the start the highest price came, and the same for the other coins at the same time.
+
+== Bithumb, since 2023: 91 first trades ==
+PATH since 2023, hour -24 to 0: middle 6.9%, against the middle of the others 7.0%, ahead 84.6%
+PATH since 2023, hour -12 to 0: middle 5.7%, against the middle of the others 5.4%, ahead 91.2%
+PATH since 2023, hour -6 to 0: middle 4.8%, against the middle of the others 4.8%, ahead 82.4%
+PATH since 2023, hour -3 to 0: middle 1.1%, against the middle of the others 1.2%, ahead 61.5%
+PATH since 2023, hour -2 to 0: middle 0.3%, against the middle of the others 0.6%, ahead 58.2%
+PATH since 2023, hour -1 to 0: middle 0.1%, against the middle of the others 0.1%, ahead 52.7%
+PATH since 2023, hour 0 to 1: middle -0.7%, against the middle of the others -0.7%, ahead 31.9%
+PATH since 2023, hour 0 to 2: middle -1.3%, against the middle of the others -1.2%, ahead 29.7%
+PATH since 2023, hour 0 to 3: middle -1.2%, against the middle of the others -1.2%, ahead 31.9%
+PATH since 2023, hour 0 to 6: middle -2.4%, against the middle of the others -2.0%, ahead 25.3%
+PATH since 2023, hour 0 to 12: middle -3.4%, against the middle of the others -3.3%, ahead 23.1%
+PATH since 2023, hour 0 to 24: middle -3.3%, against the middle of the others -2.9%, ahead 27.5%
+PATH since 2023, hour 0 to 72: middle -5.3%, against the middle of the others -4.2%, ahead 28.6%
+PATH since 2023, hour 0 to 168: middle -7.8%, against the middle of the others -3.8%, ahead 26.4%
+PATH since 2023, hour -2 to 1: middle -0.4%, against the middle of the others -0.3%, ahead 44.0%
+PATH since 2023, hour -2 to 24: middle -2.8%, against the middle of the others -2.3%, ahead 38.5%
+PATH since 2023, hour -2 to 72: middle -5.7%, against the middle of the others -3.9%, ahead 33.0%
+PATH since 2023, hour -2 to 168: middle -6.7%, against the middle of the others -3.3%, ahead 33.0%
+PATH since 2023, hour 1 to 25: middle -2.7%, against the middle of the others -2.5%, ahead 29.7%
+PATH since 2023, hour 1 to 73: middle -3.4%, against the middle of the others -2.9%, ahead 33.0%
+PATH since 2023, hour 1 to 169: middle -6.6%, against the middle of the others -3.4%, ahead 31.9%
+TOP since 2023, the 3 h before: 38.5%, other coins 14.7%
+TOP since 2023, hour 1: 6.6%, other coins 2.1%
+TOP since 2023, hours 2 and 3: 6.6%, other coins 3.1%
+TOP since 2023, hours 4 to 12: 13.2%, other coins 16.3%
+TOP since 2023, hours 13 to 24: 7.7%, other coins 10.9%
+TOP since 2023, hours 25 to 72: 27.5%, other coins 53.0%
+
+== Bithumb, until June 2025: 64 first trades ==
+PATH until June 2025, hour -24 to 0: middle 6.4%, against the middle of the others 6.4%, ahead 85.9%
+PATH until June 2025, hour -12 to 0: middle 5.8%, against the middle of the others 5.8%, ahead 95.3%
+PATH until June 2025, hour -6 to 0: middle 4.9%, against the middle of the others 4.9%, ahead 85.9%
+PATH until June 2025, hour -3 to 0: middle 0.8%, against the middle of the others 1.1%, ahead 59.4%
+PATH until June 2025, hour -2 to 0: middle 0.5%, against the middle of the others 0.5%, ahead 60.9%
+PATH until June 2025, hour -1 to 0: middle 0.2%, against the middle of the others 0.1%, ahead 54.7%
+PATH until June 2025, hour 0 to 1: middle -0.6%, against the middle of the others -0.5%, ahead 29.7%
+PATH until June 2025, hour 0 to 2: middle -1.4%, against the middle of the others -1.2%, ahead 25.0%
+PATH until June 2025, hour 0 to 3: middle -1.6%, against the middle of the others -1.5%, ahead 26.6%
+PATH until June 2025, hour 0 to 6: middle -2.4%, against the middle of the others -2.0%, ahead 21.9%
+PATH until June 2025, hour 0 to 12: middle -3.7%, against the middle of the others -3.5%, ahead 20.3%
+PATH until June 2025, hour 0 to 24: middle -3.0%, against the middle of the others -2.9%, ahead 26.6%
+PATH until June 2025, hour 0 to 72: middle -4.1%, against the middle of the others -3.5%, ahead 29.7%
+PATH until June 2025, hour 0 to 168: middle -5.7%, against the middle of the others -3.2%, ahead 28.1%
+PATH until June 2025, hour -2 to 1: middle -0.3%, against the middle of the others -0.5%, ahead 45.3%
+PATH until June 2025, hour -2 to 24: middle -2.8%, against the middle of the others -2.8%, ahead 37.5%
+PATH until June 2025, hour -2 to 72: middle -3.3%, against the middle of the others -3.4%, ahead 35.9%
+PATH until June 2025, hour -2 to 168: middle -5.5%, against the middle of the others -2.9%, ahead 34.4%
+PATH until June 2025, hour 1 to 25: middle -2.4%, against the middle of the others -2.5%, ahead 29.7%
+PATH until June 2025, hour 1 to 73: middle -2.2%, against the middle of the others -2.5%, ahead 35.9%
+PATH until June 2025, hour 1 to 169: middle -5.9%, against the middle of the others -2.9%, ahead 31.3%
+TOP until June 2025, the 3 h before: 39.1%, other coins 14.2%
+TOP until June 2025, hour 1: 6.3%, other coins 1.7%
+TOP until June 2025, hours 2 and 3: 3.1%, other coins 2.8%
+TOP until June 2025, hours 4 to 12: 12.5%, other coins 15.1%
+TOP until June 2025, hours 13 to 24: 7.8%, other coins 11.7%
+TOP until June 2025, hours 25 to 72: 31.3%, other coins 54.5%
+
+== Bithumb, since July 2025: 27 first trades ==
+PATH since July 2025, hour -24 to 0: middle 8.1%, against the middle of the others 8.1%, ahead 81.5%
+PATH since July 2025, hour -12 to 0: middle 4.9%, against the middle of the others 4.5%, ahead 81.5%
+PATH since July 2025, hour -6 to 0: middle 4.3%, against the middle of the others 4.5%, ahead 74.1%
+PATH since July 2025, hour -3 to 0: middle 1.5%, against the middle of the others 2.0%, ahead 66.7%
+PATH since July 2025, hour -2 to 0: middle 0.0%, against the middle of the others 0.7%, ahead 51.9%
+PATH since July 2025, hour -1 to 0: middle -0.2%, against the middle of the others -0.1%, ahead 48.1%
+PATH since July 2025, hour 0 to 1: middle -0.8%, against the middle of the others -1.0%, ahead 37.0%
+PATH since July 2025, hour 0 to 2: middle -0.5%, against the middle of the others -0.5%, ahead 40.7%
+PATH since July 2025, hour 0 to 3: middle 0.2%, against the middle of the others -0.6%, ahead 44.4%
+PATH since July 2025, hour 0 to 6: middle -2.2%, against the middle of the others -2.2%, ahead 33.3%
+PATH since July 2025, hour 0 to 12: middle -3.1%, against the middle of the others -2.7%, ahead 29.6%
+PATH since July 2025, hour 0 to 24: middle -4.0%, against the middle of the others -2.3%, ahead 29.6%
+PATH since July 2025, hour 0 to 72: middle -6.3%, against the middle of the others -7.7%, ahead 25.9%
+PATH since July 2025, hour 0 to 168: middle -10.3%, against the middle of the others -9.4%, ahead 22.2%
+PATH since July 2025, hour -2 to 1: middle -1.5%, against the middle of the others -0.2%, ahead 40.7%
+PATH since July 2025, hour -2 to 24: middle -1.6%, against the middle of the others -1.2%, ahead 40.7%
+PATH since July 2025, hour -2 to 72: middle -6.4%, against the middle of the others -4.9%, ahead 25.9%
+PATH since July 2025, hour -2 to 168: middle -11.5%, against the middle of the others -6.3%, ahead 29.6%
+PATH since July 2025, hour 1 to 25: middle -3.7%, against the middle of the others -2.0%, ahead 29.6%
+PATH since July 2025, hour 1 to 73: middle -5.3%, against the middle of the others -3.5%, ahead 25.9%
+PATH since July 2025, hour 1 to 169: middle -11.1%, against the middle of the others -4.8%, ahead 33.3%
+TOP since July 2025, the 3 h before: 37.0%, other coins 15.8%
+TOP since July 2025, hour 1: 7.4%, other coins 3.1%
+TOP since July 2025, hours 2 and 3: 14.8%, other coins 3.8%
+TOP since July 2025, hours 4 to 12: 14.8%, other coins 19.1%
+TOP since July 2025, hours 13 to 24: 7.4%, other coins 8.9%
+TOP since July 2025, hours 25 to 72: 18.5%, other coins 49.3%
