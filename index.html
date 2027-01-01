@@ -643,7 +643,7 @@ const keysOf=s=>[s.acc&&'A',...s.down.map(r=>r[1]).filter(k=>k in TESTED),s.down
 /* </signal-rules> */
 /* How the signals did on past data (branch "backtest", research/): how many times out of 100 a signal was right after 24 h, 3 days and 7 days.
    Right means that the coin did better (매집, A) or worse (the conditions) than the middle one of the other coins, so a random pick gets 50. real: how often the price itself went that way.
-   A comes from a year of the wallets' positions (2026-01-01 to 2026-12-14, wallets_test.mjs), the rest from four years of Binance, Upbit and Bithumb data (2023-01 to 2026-11, coins
+   A comes from two years of the wallets' positions (2025-01-01 to 2026-12-14, wallets_test.mjs; by: 2025 and 2026 apart. The rule was picked on 2026, nothing was taken from 2025, buying_year.mjs), the rest from four years of Binance, Upbit and Bithumb data (2023-01 to 2026-11, coins
    from TESTED up, at most 200 a month, bithumb_test.mjs, part "page"), counted only on coins that were on Hyperliquid at that time, as the page shows no others (here_cut.mjs, research/results/40). On the
    coins that Binance has and Hyperliquid has not the conditions were right about five times out of 100 more often: until January 2027 the page counted them too and said up to 4 more. hi: only when the price was in the upper third of its 90-day range, lo: only below it. bs: a rush on Binance's spot
    market while up, cx or sp was on. net: what a short made in 3 days after funding, %, on average; jump: how many times out of 100 the price was 20% or more higher by then */
@@ -651,7 +651,7 @@ const keysOf=s=>[s.acc&&'A',...s.down.map(r=>r[1]).filter(k=>k in TESTED),s.down
 // same four years). hi: all conditions in the upper third of the range (고점), lo: all of them below. Only nl, and sp a little, were different from those coins
 const DOWN1={hi:[51.1,51.9],lo:[51,50.2],up:[50.9,52],cx:[53.8,52.2],sp:[51.4,49.7],ub:[49.1,48.2],nl:[64.4,52.3],two:[51,50.7]};
 const PAST={
-  A:{n:253,hit:[51,55.3,57.7],real:[42.3,45.1,45.1]},
+  A:{n:644,hit:[51.4,53.6,55],real:[45.3,48.4,47],by:[53.2,57.7]},
   up:{n:5480,hit:[56.1,56.8,55.5],hi:[55.3,55.8,53.5],lo:[57.1,57.8,57.5],real:[58.2,58.5,58.8]},
   cx:{n:1749,hit:[55.2,54.6,55.3],hi:[55.8,54.6,55.1],lo:[54.6,54.3,55.3],real:[53.1,54.9,60.2]},
   sp:{n:4061,hit:[53.4,53.9,52.7],hi:[58,53.8,52.2],lo:[52.9,53.7,52.8],real:[54.6,56.8,56.3]},
@@ -659,8 +659,8 @@ const PAST={
   nl:{n:136,hit:[73.5,72.8,70.6],hi:[83.3,69,69],lo:[68.5,72.2,72.2],real:[69.1,69.1,73.5],net:3,jump:3},
   two:{n:1973,hit:[59.9,58.7,58],hi:[58.4,57.9,54.6],lo:[62.4,59.9,61.7],real:[59.1,58.3,59]},
   bs:{n:1023,hit:[58.8,58.8,58.7],hi:[56.9,56.9,55.6],lo:[63.7,62.3,64]}};
-// how often any coin on any day had risen 7 days later (the year of A), and how often it had fallen 3 days later (the four years)
-const ANY_UP=39.1,ANY_DOWN=53.7;
+// how often any coin on any day had risen 7 days later (the two years of A), and how often it had fallen 3 days later (the four years)
+const ANY_UP=39.4,ANY_DOWN=53.7;
 // The two lists of what was tried and left out keep all coins that trade enough on Binance's futures, on Hyperliquid or not. First
 // what the page used before, graded the same way: the wallets' part until 2026-12-24 (the same year), the rest until 2026-12-23 (four years, the 80 coins that traded most).
 // The two after them were never used, and were tried on the same coins and years as the rush on Upbit: how much dearer a coin is there (right 50% of the time in 2025, 61% in 2026),
@@ -826,7 +826,7 @@ ${rows.slice(0,80).map(({c,s})=>{const lN=c.L[4]*c.px,h=(c.hq?.[0]||0)*c.px,cost
 </tbody></table></div>
 <details class="out"><summary>${x?'이 표를 읽는 방법':'신호를 정하는 방법'}</summary><ul class="why">
 ${x?`<li><b>스마트 그룹</b>은 누적 수익 상위 ${sgIdx.nS}개, <b>손실 그룹</b>은 누적 손실 상위 ${sgIdx.nL}개 지갑이에요. 둘 중 하나가 $1M 이상 들고 있는 마켓이 나와요. 지금은 ${rows.length}개예요.</li>`
-:`<li><b>매집</b>은 누적 수익 상위 지갑들(스마트 그룹)이 일주일 동안 들고 있는 양의 5% 넘게 사들였는데 값은 2% 넘게 오르지 않은 코인이에요. 산 지갑이 여럿이고, 숏을 닫은 게 아니라 새 롱이어야 해요. 일주일에 다섯 번쯤 새로 뜨고, 하나도 없는 날이 절반쯤이에요.</li>
+:`<li><b>매집</b>은 누적 수익 상위 지갑들(스마트 그룹)이 일주일 동안 들고 있는 양의 5% 넘게 사들였는데 값은 2% 넘게 오르지 않은 코인이에요. 산 지갑이 여럿이고, 숏을 닫은 게 아니라 새 롱이어야 해요. 일주일에 여섯 번쯤 새로 뜨고, 하나도 없는 날이 절반쯤이에요.</li>
 <li><b>하락 주의</b>는 지난 4년 기록에서 맞았던 다섯 조건 중 하나에 걸린 코인이에요. 급등은 하루 15% 이상 오른 것, 개인 몰림은 바이낸스에서 개인이 롱으로 몰리는 사이 상위 트레이더는 롱을 줄인 것, 숏 쏠림은 숏이 사흘째 돈을 내는데 가격은 제자리인 것, 업비트·빗썸 급증은 업비트나 빗썸의 하루 거래대금이 지난 한 달 평균의 5배가 넘은 것(업비트 $5M, 빗썸 $2M 이상), 새 상장은 업비트·빗썸·코인베이스·바이낸스 현물에서 거래가 시작된 지 1~12시간 된 것이에요. 둘 이상 겹치거나 새 상장이면 강함이고, 가격이 90일 범위의 위쪽 3분의 1에 있으면 <b>고점</b>이라고 적는데, 지금이 꼭대기라는 뜻은 아니에요.</li>
 <li>신호 옆의 시간은 처음 뜬 때부터예요. 숏 쏠림은 뜬 지 하루가 지나면 힘이 빠져서 거의 반반이 되고, 나머지는 하루가 지나도 비슷했어요.</li>
 <li><b>곧 상장</b>은 빗썸이 공지로 예고했고 아직 거래가 시작되지 않은 코인이에요. 공지는 보통 시작 2~5시간 전에 나오고, 거래가 시작된 지 1시간이 지나면 새 상장으로 바뀌어요. 공지가 나온 때부터 채점해 본 것은 아니라서 신호로 치지는 않아요. 업비트는 공지를 프로그램에 공개하지 않아서 미리 알려 드리지 못해요.</li>
@@ -884,9 +884,9 @@ function pastTable(){
   const tb=(rows,last)=>`<div class="scroll"><table class="sct fix">${scCols}<thead><tr><th>신호</th><th>뜬 횟수</th><th class="st">맞은 비율 (선은 50%)</th>${H.map(x=>`<th>${SC_H[x]}</th>`).join('')}<th>${last}</th></tr></thead><tbody>${rows.map(r=>
     `<tr><td class="nm">${r.nm}</td><td class="ct">${r.n.toLocaleString()}번</td><td class="st">${bar(r.hit[r.m],r.plain)}<span class="small mute nt">${SC_H[H[r.m]]} 100번 중 ${p0(r.hit[r.m])}번</span></td>${H.map((x,i)=>`<td data-h="${SC_H[x]}">${p0(r.hit[i])}%</td>`).join('')}<td class="vd" data-h="${last}">${r.end}</td></tr>`).join('')}</tbody></table></div>`;
   const row=k=>{const p=PAST[k],m=H.indexOf(SC[k][3]);return {nm:scName(k),m,...p,end:`${p0(p.real[m])}%<span class="small mute nt">${SC[k][1]>0?'오름':'내림'}</span>`}};
-  return `<h3 style="margin:16px 0 2px">지난 기록으로 채점한 성적</h3><p class="small mute" style="margin:0 0 4px">매집은 2026년 한 해 동안 지갑들이 들고 있던 양을 날마다 되살려서, 나머지는 바이낸스, 업비트, 빗썸(새 상장은 코인베이스도)의 2023~2026년 기록으로 같은 규칙을 돌려 봤어요. 이 사이트에는 하이퍼리퀴드에 있는 코인만 나와서, 그때 하이퍼리퀴드에 있던 코인만 셌어요. 매집은 다른 코인들의 중간보다 앞서면, 나머지는 뒤처지면 맞은 걸로 셌으니 아무렇게나 골라도 50%는 나와요.</p>
+  return `<h3 style="margin:16px 0 2px">지난 기록으로 채점한 성적</h3><p class="small mute" style="margin:0 0 4px">매집은 2025년과 2026년에 지갑들이 들고 있던 양을 날마다 되살려서, 나머지는 바이낸스, 업비트, 빗썸(새 상장은 코인베이스도)의 2023~2026년 기록으로 같은 규칙을 돌려 봤어요. 이 사이트에는 하이퍼리퀴드에 있는 코인만 나와서, 그때 하이퍼리퀴드에 있던 코인만 셌어요. 매집은 다른 코인들의 중간보다 앞서면, 나머지는 뒤처지면 맞은 걸로 셌으니 아무렇게나 골라도 50%는 나와요.</p>
 ${tb(Object.keys(SC).map(row),'값이 실제로')}
-<ul class="why small mute"><li>매집이 떴다고 오르는 건 아니에요. 2026년은 내리는 장이라 아무 코인이나 고르면 7일 뒤 ${p0(ANY_UP)}%만 올라 있었고, 매집이 뜬 코인은 ${p0(PAST.A.real[2])}%였어요.</li>
+<ul class="why small mute"><li>매집이 떴다고 오르는 건 아니에요. 아무 코인이나 고르면 7일 뒤 ${p0(ANY_UP)}%만 올라 있었고, 매집이 뜬 코인은 ${p0(PAST.A.real[2])}%였어요. 다른 코인들보다 나은 정도도 작아요. 규칙을 고른 2026년에는 100번 중 ${p0(PAST.A.by[1])}번이었는데, 고르는 데 쓰지 않은 2025년에는 ${p0(PAST.A.by[0])}번이었어요. 두 해를 합쳐야 우연으로 보기 어려운 정도예요.</li>
 <li><b>고점은 꼭대기라는 뜻이 아니에요.</b> 신호가 뜬 값에서 10% 내린 것과 10% 오른 것 중 무엇이 먼저 왔는지 30일까지 세어 보면, 고점은 내린 쪽이 먼저인 적이 100번 중 ${p0(DOWN1.hi[0])}번이었어요. 비슷하게 출렁이는 다른 코인도 ${p0(DOWN1.hi[1])}번이라 반반이에요. 며칠 뒤에는 내려 있을 때가 더 많지만 가끔 크게 올라서 그래요. 새 상장만 ${p0(DOWN1.nl[0])}번(비슷한 코인 ${p0(DOWN1.nl[1])}번)으로 뚜렷했어요.</li>
 <li>고점은 2025년부터 조금 덜 맞았어요. 2023~2024년에는 100번 중 56번(둘 이상 겹치면 59번) 뒤처졌는데 2025~2026년에는 54번(겹치면 56번)이었어요. 하락 주의는 54번(59번)에서 55번(60번)으로 비슷했어요.</li>
 <li>이 성적은 신호가 처음 뜬 때부터 잰 거예요. 늦게 봐도 비슷한지 4년 기록으로 다시 세어 보면, 숏 쏠림만 뜬 지 하루가 지나면 100번 중 ${p0(AGE.sp)}번으로 거의 반반이 됐고 나머지는 비슷했어요. 신호가 꺼진 뒤에도 12시간까지는 ${p0(AGE.gone)}번 뒤처졌고, 이틀이 지나면 반반이었어요.</li>
