@@ -11,7 +11,7 @@
 //   ub.json             from Upbit: what each coin trades there on a usual day
 //   bs.json             from Binance's spot market: the same
 //   nl.json             when each coin began to trade on Bithumb and on Coinbase
-//   kr.json             what Upbit and Bithumb put a mark on (투자유의, 입금량 급등, ...), since when, and every mark that has ended
+//   kr.json             what Upbit and Bithumb put a mark on (투자유의, 입금량 급등, ...), since when, every mark that has ended, and what Bithumb said it is going to list
 //   score.json          every signal from the moment it first showed, and how the coin did afterwards
 //   snap/...            position snapshots used to compute changes (rolling)
 //
@@ -455,7 +455,7 @@ console.log('listed within a day: ' + (Object.entries(newOn).map(([c, o]) => c +
 // Both tell which coins are under review there and may be taken down (투자유의), and where something is out of the ordinary: far more coins paid in than usual, a few accounts doing most of
 // the trading, and so on. Neither gives the past, so nobody can say yet how a coin does after such a mark. It is shown as a fact, is no signal, and is written down here with its hours,
 // so that it can be graded once there is enough of it.
-// kr.json: { t: { u, b: when each of them last answered }, on: { coin: { mark: since when, 0 when it was there before anyone looked } }, log: [[coin, mark, from, to]] }
+// kr.json: { t: { u, b: when each of them last answered }, on: { coin: { mark: since when, 0 when it was there before anyone looked } }, log: [[coin, mark, from, to]], so: see 7h }
 // mark: u (Upbit) or b (Bithumb), then W under review, D coins paid in, V trading, P price, G price against other countries, S few accounts, X few exchanges
 const MARK = { PRICE_FLUCTUATIONS: 'P', TRADING_VOLUME_SOARING: 'V', DEPOSIT_AMOUNT_SOARING: 'D', GLOBAL_PRICE_DIFFERENCES: 'G', CONCENTRATION_OF_SMALL_ACCOUNTS: 'S', PRICE_SUDDEN_FLUCTUATION: 'P',
   TRADING_VOLUME_SUDDEN_FLUCTUATION: 'V', DEPOSIT_AMOUNT_SUDDEN_FLUCTUATION: 'D', PRICE_DIFFERENCE_HIGH: 'G', SPECIFIC_ACCOUNT_HIGH_TRANSACTION: 'S', EXCHANGE_TRADING_CONCENTRATION: 'X' };
@@ -478,7 +478,32 @@ async function readMarks(x) {
   kr.t[x] = NOW; console.log(`${X.name}: marks on ${Object.keys(got).length} markets, ${Object.keys(now).length} of our coins: ${Object.keys(now).map(c => c + ' ' + [...now[c]].join('')).join(', ') || 'none'}`);
 }
 for (const x in MARKS) try { await readMarks(x); } catch (e) { console.log(`::warning::marks of ${MARKS[x].name}: ${e.message}`); }
-kr.log = kr.log.filter(r => r[3] >= NOW - 400 * DAY); wr('kr.json', kr);
+kr.log = kr.log.filter(r => r[3] >= NOW - 400 * DAY);
+
+/* ---------- 7h. what Bithumb is going to list ---------- */
+// Bithumb gives its last 20 notices to programs as well, and the title of one about a new market tells when the trading begins: 디아(DIA) 원화 마켓 추가 (거래 오픈 오후 7시 예정). It comes two to five hours
+// ahead, so the coin can be named before 새 상장 is on. Upbit has no such list. Before the first trade there is no price that could tell another coin of the same name, so the page links to the notice.
+// kr.so: { coin: [when the notice came out, when the trading is to begin (0 when the title does not tell), the number of the notice] }, kept for 400 days: nobody else keeps when something was announced
+kr.so ??= {};
+// The hour in what follows 마켓 추가: that of the coin where coins are named there, else the one for all of them. An hour without a day is the next one after the notice came out
+function opens(rest, n, names, t) {
+  const has = (p, q) => new RegExp(`(^|[^A-Z0-9])${q}([^A-Z0-9]|$)`).test(p), P = rest.split(/[,·]/).filter(p => /오[전후]\s*\d/.test(p)), p = P.find(p => has(p, n)) || P.find(p => !names.some(q => has(p, q)));
+  const m = p?.match(/(?:(?<![\d.])(?:20\d\d\s*[.년/]\s*)?(\d{1,2})\s*[/.월]\s*(\d{1,2})(?!\d)[^오]*)?(오전|오후)\s*(\d{1,2})(?:\s*시(?:\s*(\d{1,2})\s*분)?|:(\d{2}))/); if (!m) return 0;
+  const k = new Date(t + 9 * 36e5), at = y => Date.UTC(y, m[1] ? m[1] - 1 : k.getUTCMonth(), m[2] || k.getUTCDate(), m[4] % 12 + (m[3] === '오후' ? 12 : 0) - 9, +(m[5] || m[6] || 0)), y = k.getUTCFullYear(), d = at(y);
+  return !m[1] ? d < t ? d + DAY : d : d < t - 180 * DAY ? at(y + 1) : d;
+}
+async function readSoon() {
+  const mine = Object.fromEntries(tested(R.TESTED.nl).map(c => [c.replace(/^k(?=[A-Z])/, ''), c])), all = await bitGet('notices?count=20'); if (!all.length) throw new Error('no notices in the answer');
+  for (const n of all.reverse()) {   // the newest last, so that it stays
+    const [, names, rest] = n.categories?.includes('마켓 추가') && /^(.+?)원화\s*마켓\s*추가(.*)$/.exec(n.title) || [], id = +/\/notice\/(\d+)$/.exec(n.pc_url)?.[1], t = Date.parse(String(n.published_at).replace(' ', 'T') + '+09:00'); if (!names || !id || !(t > 0)) continue;
+    const S = [...names.matchAll(/\(([A-Z0-9]+)\)/g)].map(m => m[1]); for (const s of S) if (mine[s]) { if (/취소|철회/.test(rest)) delete kr.so[mine[s]]; else kr.so[mine[s]] = [t, opens(rest, s, S, t), id]; }
+  }
+}
+if (R) try { await readSoon(); } catch (e) { console.log('::warning::notices of Bithumb: ' + e.message); }
+kr.so = Object.fromEntries(Object.entries(kr.so).filter(([, s]) => s[0] >= NOW - 400 * DAY)); wr('kr.json', kr);
+// what a row says: [when it begins, the notice], until the first hour of trading is over and 새 상장 takes its place. A start that was put off is in the title soon; three hours after it nothing is told any more
+const soonOf = c => { const s = kr.so[c], f = nl.bit?.[c]; return s && (f === undefined || f > 0 && NOW - f < 36e5) && NOW < (s[1] || s[0] + 36 * 36e5) + 3 * 36e5 ? [s[1], s[2]] : null; };
+console.log('about to be listed on Bithumb: ' + ([...tracked].filter(c => soonOf(c)).map(c => c + ' ' + (soonOf(c)[0] ? new Date(soonOf(c)[0]).toISOString() : 'no hour')).join(', ') || 'none'));
 // what a row says: only marks of an exchange that answered within the last hours
 const marksOf = c => { const m = Object.entries(kr.on[c] || {}).filter(([k]) => NOW - kr.t[k[0]] <= 6 * 36e5); return m.length ? Object.fromEntries(m) : null; };
 
@@ -534,7 +559,7 @@ for (const c of tracked) {
     hq: [n6(A.S.hq), n6(A.L.hq)],
     spot: A.S.sph ? { h: A.S.sph, q: n6(A.S.spq), v: Math.round(A.S.spq * m.px) } : null,
     lspot: A.L.sph ? { h: A.L.sph, q: n6(A.L.spq) } : null,
-    fw, av: rng[c]?.v ?? Math.round(m.vol), r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), ub: onUpbit[c] || null, bs: onSpot[c] || null, nl: newOn[c] || null, kr: marksOf(c), bv: traded(c) || null,
+    fw, av: rng[c]?.v ?? Math.round(m.vol), r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), ub: onUpbit[c] || null, bs: onSpot[c] || null, nl: newOn[c] || null, kr: marksOf(c), so: soonOf(c), bv: traded(c) || null,
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));

@@ -702,6 +702,13 @@ const KR={u:'업비트',b:'빗썸'},KM={W:['유의 종목','거래소가 문제�
   G:['해외와 가격 차이','해외 시세와 많이 벌어져 있어요.'],P:['가격 급등락','하루 사이 값이 크게 움직였어요.'],V:['거래량 급등','거래량이 평소보다 크게 늘었어요.'],X:['거래소 쏠림','거래가 몇몇 거래소에 몰려 있어요.']};
 const krBy=(o,k)=>Object.keys(KR).filter(x=>o?.[x+k]!=null),krFor=(o,k)=>{const t=Math.min(...krBy(o,k).map(x=>o[x+k])),h=Math.floor((Date.now()-t)/36e5);return !t?'':h<1?'방금 떴어요. ':h<48?h+'시간째예요. ':Math.floor(h/24)+'일째예요. '};
 const krLines=o=>Object.keys(KM).filter(k=>krBy(o,k).length).map(k=>`<li><b>${krBy(o,k).map(x=>KR[x]).join('·')} ${KM[k][0]}</b> <span class="mute">${krFor(o,k)}${KM[k][1]}</span></li>`).join('');
+/* What Bithumb has said it is going to list (kr.so in the collector). o.so: [when the trading is to begin, 0 when the title does not tell, the number of the notice]. No signal: when the notices of the past came
+   out is not known. Counted on the first trades there since 2023 (research/results/34): n, back: behind the middle of the other coins three days after the start, top: times out of 100 the highest price from 3 h
+   before until 3 days after came within 3 h of the start, with that coin and with the others at the same time */
+const SOON={n:91,back:65,top:[51.6,19.9]},soonOn=o=>!isTrad(o.c)&&!!o.so&&Date.now()<(o.so[0]||sgIdx.t+864e5)+3*36e5;
+const clock=t=>{const d=new Date(t),k=Math.round((new Date(t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return (k===1?'내일 ':k?d.toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+' ':'')+d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})};
+const soonTxt=o=>!o.so[0]?'빗썸이 상장을 예고했어요.':Date.now()<o.so[0]?`빗썸에서 ${clock(o.so[0])}에 거래가 시작될 예정이에요.`:`빗썸이 ${clock(o.so[0])}에 거래를 시작한다고 예고했어요.`,soonRec=`지난 4년 동안 빗썸에 상장한 ${SOON.n}번 중 ${SOON.back}번은 거래가 시작되고 3일 뒤 다른 코인들보다 뒤처졌어요.`;
+const soonTop=`거래 시작 3시간 전부터 사흘 뒤까지의 가장 높은 값이 시작 앞뒤 3시간 안에 나온 적은 100번 중 ${p0(SOON.top[0])}번이었어요(같은 때 다른 코인은 ${p0(SOON.top[1])}번).`;
 const BESIDE={bs:'현물 급증'};   // only counts next to a condition
 const whys=ks=>ks.map(k=>BESIDE[k]||SC[k]?.[0]).filter(Boolean).map(t=>`<span class="nw">${t}</span>`).join(' · ');
 const accChip='<span class="chip acc">매집</span>',downName=hi=>hi?'고점':'하락 주의',downChip=(hi,strong)=>`<span class="chip${hi?' top':''}">${downName(hi)}${strong?' 강함':''}</span>`;
@@ -748,10 +755,11 @@ const bellOn=()=>!!store.get('bell')?.on&&window.Notification?.permission==='gra
 const bellSay=(title,body,tag,to)=>{try{const n=new Notification(title,{body,tag});n.onclick=()=>{focus();location.hash=to;n.close()};return true}catch(e){return false}};
 function bellLook(quiet){
   const b=store.get('bell');if(!b?.on||!sgIdx||b.t===sgIdx.t)return;
-  const t=sgIdx.t,on=b.s||{},fresh=[];
-  for(const c of sgIdx.coins){if(isTrad(c.c)||!listed(c))continue;const s=sigs(c,optsOf(c));let n=0;for(const k of keysOf(s)){const id=c.c+'|'+k;if(!(t-on[id]<=864e5))n++;on[id]=t}if(n)fresh.push([c.c,s])}
+  const t=sgIdx.t,on=b.s||{},fresh=[],soon=[];
+  for(const c of sgIdx.coins){if(soonOn(c)){const id=c.c+'|so';if(!(t-on[id]<=864e5))soon.push(c);on[id]=t}if(isTrad(c.c)||!listed(c))continue;const s=sigs(c,optsOf(c));let n=0;for(const k of keysOf(s)){const id=c.c+'|'+k;if(!(t-on[id]<=864e5))n++;on[id]=t}if(n)fresh.push([c.c,s])}
   for(const id in on)if(t-on[id]>864e5)delete on[id];
-  store.set('bell',{on:1,t,s:on});if(quiet||t-b.t>864e5||!fresh.length||!bellOn())return;   // after a day of not looking nobody knows what is new
+  store.set('bell',{on:1,t,s:on});if(quiet||t-b.t>864e5||!bellOn())return;   // after a day of not looking nobody knows what is new
+  soon.forEach(c=>bellSay(`${c.c} · 곧 상장`,`${soonTxt(c)} ${soonRec}`,'wr-so-'+c.c,'#coin/'+encodeURIComponent(c.c)));if(!fresh.length)return;
   const kind=s=>[s.acc&&'매집',s.down.length&&downName(s.high)+(s.strong?' 강함':'')].filter(Boolean).join(', '),at=new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})+' 수집에서 새로 떴어요.';
   const why=s=>{const ks=s.down.map(r=>r[1]),q=ks.includes('nl')?'nl':s.strong?'two':ks[0];
     return [s.acc&&`매집은 지난 기록에서 7일 뒤 100번 중 ${p0(PAST.A.hit[2])}번 다른 코인들보다 나았어요.`,q&&`${ks.map(k=>BESIDE[k]||SC[k]?.[0]).filter(Boolean).join(', ')}: 지난 기록에서 3일 뒤 100번 중 ${p0(PAST[q].hit[1])}번 다른 코인들보다 뒤처졌어요.`,at].filter(Boolean).join(' ')};
@@ -782,12 +790,13 @@ function renderSgList(){
   const sN=c=>(c.S[4]+(c.hq?.[0]||0))*c.px;
   const names=f=>rows.filter(r=>f(r.s)).map(r=>r.c.c),onUp=sgIdx.coins.filter(c=>c.bv>=TESTED.ub&&c.ub).length;
   const lst=(t,a,n)=>`<span><b>${t}</b> ${!a.length?'<span class="mute">없음</span>':(n?`<span class="narrow">${a.length}개</span>`:'')+`<span${n?' class="wide"':''}>${a.slice(0,8).map(coinLink).join(', ')}${a.length>8?` 외 ${a.length-8}개`:''}</span>`}</span>`;
+  const soon=sgIdx.coins.filter(soonOn).sort((a,b)=>(a.so[0]||9e15)-(b.so[0]||9e15));
   // what Upbit and Bithumb warn of, every coin of it: eight names, three where there is little room, the rest on a click
   const marked=['W','D','S'].map(k=>{const a=sgIdx.coins.filter(c=>!isTrad(c.c)&&krBy(c.kr,k).length).map(c=>c.c),lim=q=>krAll||a.length<q+2?a.length:q,n=lim(8),m=lim(3),rest=(q,cl)=>a.length>q?` <button class="more ${cl}">외 ${a.length-q}개</button>`:'';
     return a.length?`<span><b>${KM[k][0]}</b> ${a.slice(0,n).map((c,i)=>i<m?(i?', ':'')+coinLink(c):`<span class="wide">, ${coinLink(c)}</span>`).join('')}${rest(n,'wide')}${rest(m,'narrow')}</span>`:''}).join('');
   const locCell=l=>l?`<span class="lbar" title="${esc(locTxt(l))}"><i style="left:${(l.p*100).toFixed(0)}%"></i></span><span class="small mute">${pct(l.dd).replace(/\.\d+%/,'%')}</span>`:'<span class="mute">–</span>';
   $('#sgList').innerHTML=keep(`${stale(sgLiveAt,x,'0 0 6px')}${x?'<p class="small mute" style="margin:0 0 6px">주식·지수·원자재·외환은 2026년 기록에서 맞는 신호가 없었어요. 그래서 신호 없이 지갑들이 뭘 들고 있는지만 보여드려요.</p>'
-:`<p class="sgsum">${lst('매집',names(s=>s.acc))}${lst('고점',names(s=>s.down.length&&s.high))}${lst('하락 주의',names(s=>s.down.length&&!s.high),1)}</p>
+:`<p class="sgsum">${lst('매집',names(s=>s.acc))}${lst('고점',names(s=>s.down.length&&s.high))}${lst('하락 주의',names(s=>s.down.length&&!s.high),1)}${soon.length?`<span><b>곧 상장</b> ${soon.map(c=>`<span class="nw">${coinLink(c.c)} <span class="mute">빗썸${c.so[0]?' '+clock(c.so[0]):''}</span></span>`).join(', ')}</span>`:''}</p>
 ${marked?`<p class="sgsum krs"><span class="mute">업비트·빗썸 표시</span>${marked}</p>
 `:''}<p class="small mute" style="margin:0 0 6px">${pastLine()} <a href="#score" style="white-space:nowrap">성적표 보기</a></p>`}
 ${rows.some(r=>r.s.flow!=null)?'':'<p class="small mute" style="margin:0 0 6px">7일 전 기록이 아직 없어서 순매수와 매집은 비어 있어요.</p>'}
@@ -798,6 +807,7 @@ ${rows.slice(0,80).map(({c,s})=>{const lN=c.L[4]*c.px,h=(c.hq?.[0]||0)*c.px,cost
 ${x?`<li><b>스마트 그룹</b>은 누적 수익 상위 ${sgIdx.nS}개, <b>손실 그룹</b>은 누적 손실 상위 ${sgIdx.nL}개 지갑이에요. 둘 중 하나가 $1M 이상 들고 있는 마켓이 나와요. 지금은 ${rows.length}개예요.</li>`
 :`<li><b>매집</b>은 누적 수익 상위 지갑들(스마트 그룹)이 일주일 동안 들고 있는 양의 5% 넘게 사들였는데 값은 2% 넘게 오르지 않은 코인이에요. 산 지갑이 여럿이고, 숏을 닫은 게 아니라 새 롱이어야 해요. 일주일에 다섯 번쯤 새로 뜨고, 하나도 없는 날이 절반쯤이에요.</li>
 <li><b>하락 주의</b>는 지난 4년 기록에서 맞았던 다섯 조건 중 하나에 걸린 코인이에요. 급등은 하루 15% 이상 오른 것, 개인 몰림은 바이낸스에서 개인이 롱으로 몰리는 사이 상위 트레이더는 롱을 줄인 것, 숏 쏠림은 숏이 사흘째 돈을 내는데 가격은 제자리인 것, 업비트 급증은 업비트 하루 거래대금이 지난 한 달 평균의 5배가 넘은 것($5M 이상), 새 상장은 업비트·빗썸·코인베이스·바이낸스 현물에서 거래가 시작된 지 1~12시간 된 것이에요. 둘 이상 겹치거나 새 상장이면 강함이고, 가격이 90일 범위의 위쪽 3분의 1에 있으면 <b>고점</b>이라고 적는데, 지금이 꼭대기라는 뜻은 아니에요.</li>
+<li><b>곧 상장</b>은 빗썸이 공지로 예고했고 아직 거래가 시작되지 않은 코인이에요. 공지는 보통 시작 2~5시간 전에 나오고, 거래가 시작된 지 1시간이 지나면 새 상장으로 바뀌어요. 공지가 나온 때부터 채점해 본 것은 아니라서 신호로 치지는 않아요. 업비트는 공지를 프로그램에 공개하지 않아서 미리 알려 드리지 못해요.</li>
 <li>다섯 조건 모두 바이낸스 선물에서 지난달 하루 $${TESTED.up}M 넘게(개인 몰림은 $${TESTED.cx}M 넘게) 거래된 코인 ${sgIdx.coins.filter(c=>c.bv>=TESTED.up).length}개에서 찾아요.${onUp?` 업비트 급증은 그중 업비트에도 있는 ${onUp}개에서 봐요.`:''}</li>
 <li>급등, 개인 몰림, 숏 쏠림은 바이낸스 현물의 하루 거래대금도 평소의 5배가 넘으면($5M 이상) 하나만 떠도 강함으로 쳐요.</li>
 ${sgIdx.coins.some(c=>c.kr)?`<li><b>업비트·빗썸 표시</b>는 두 거래소가 공개하는 그대로예요. 유의 종목은 거래 지원이 끝날 수도 있어서 거래소가 살피는 코인, 입금량 급등은 평소보다 많은 코인이 거래소로 들어온 것, 소수 계정 집중은 몇몇 계정이 거래를 거의 다 하는 것이에요. 지난 기록을 주지 않아서 아직 채점하지 못했고, 신호로 치지 않아요.</li>
@@ -858,7 +868,7 @@ ${tb(Object.keys(SC).map(row),'값이 실제로')}
 <li><b>고점은 꼭대기라는 뜻이 아니에요.</b> 신호가 뜬 값에서 10% 내린 것과 10% 오른 것 중 무엇이 먼저 왔는지 30일까지 세어 보면, 고점은 내린 쪽이 먼저인 적이 100번 중 ${p0(DOWN1.hi[0])}번이었어요. 비슷하게 출렁이는 다른 코인도 ${p0(DOWN1.hi[1])}번이라 반반이에요. 며칠 뒤에는 내려 있을 때가 더 많지만 가끔 크게 올라서 그래요. 새 상장만 ${p0(DOWN1.nl[0])}번(비슷한 코인 ${p0(DOWN1.nl[1])}번)으로 뚜렷했고, 숏 쏠림이 ${p0(DOWN1.sp[0])}번(${p0(DOWN1.sp[1])}번)으로 조금 나았어요.</li>
 <li>고점은 2025년부터 덜 맞아요. 2023~2024년에는 조건마다 100번 중 58~62번(둘 이상 겹치면 63번) 뒤처졌는데 2025~2026년에는 52~55번(겹치면 56번)이었어요. 하락 주의는 2025~2026년에도 55~61번(겹치면 62번)이에요. 새 상장은 고점권에서도 줄지 않았어요.</li>
 <li>하락 쪽 신호로 숏을 걸어도 남는 건 거의 없었어요. 3일 동안 숏이 낸 펀딩까지 셈하면 조건마다 평균 -0.2~+0.2%(둘 이상 겹치면 -0.2%)이고, 여기서 수수료가 더 빠져요. 아무 때나 골라도 3일 뒤 ${p0(ANY_DOWN)}%는 내려 있어요.</li>
-<li>새 상장만은 평균 ${PAST.nl.net}%가 남았어요. 다만 4년 동안 ${PAST.nl.n}번뿐이고, 100번 중 ${PAST.nl.jump}번은 3일 뒤 오히려 20% 넘게 올라 있었어요. 이 사이트의 코인으로는 한 달에 두세 번 떠요.</li></ul>
+<li>새 상장만은 평균 ${PAST.nl.net}%가 남았어요. 다만 4년 동안 ${PAST.nl.n}번뿐이고, 100번 중 ${PAST.nl.jump}번은 3일 뒤 오히려 20% 넘게 올라 있었어요. 이 사이트의 코인으로는 한 달에 두세 번 떠요. 상장 무렵이 곧 꼭대기인 때도 많았어요. 빗썸에 상장한 ${SOON.n}번을 보면 ${soonTop}</li></ul>
 <details class="out"><summary>시험해 보고 뺀 것</summary>${[[1,'매집으로 본 것','다른 코인보다 앞서면 맞음'],[-1,'고점·하락으로 본 것','다른 코인보다 뒤처지면 맞음']].map(([g,t,how])=>`<h4>${t}<span class="small mute">${how}</span></h4>${tb(PAST_OUT.filter(x=>x[1]===g).map(([nm,,n,hit,res])=>({nm:`<span class="wl">${nm}</span>`,m:1,n,hit,plain:!!res,end:res?`<span class="mute">${res}</span>`:off(hit[1])?'<span class="dn">반대로 감</span>':'<span class="mute">우연 범위</span>'})),'결과')}`).join('')}
 <ul class="why small mute"><li>'스마트 그룹' 셋은 2026년 지갑 기록, 나머지는 2023~2026년 바이낸스와 업비트 기록으로 채점했어요.</li>
 <li><b>지갑</b>: 지켜볼 지갑을 고르는 방법을 11가지로 바꿔 봐도 더 맞지 않았고, 주식·원자재에서는 일주일 순매수도 우연 범위였어요.</li>
@@ -1071,6 +1081,7 @@ ${D.live?'':stale(true,isTrad(c),'10px 0 0')}
 ${isTrad(c)?'<p class="small mute" style="margin:10px 0 0">주식·지수·원자재·외환은 2026년 기록에서 맞는 신호가 없어서 매집이나 고점을 판정하지 않고, 지갑들이 뭘 들고 있는지만 보여드려요. 장이 닫혀 있거나 막 열릴 때는 오라클과 가격이 벌어져 펀딩이 크게 튈 수 있어요.</p>':''}
 ${s.loc?`<div class="locrow"><span class="small mute">90일 저점</span><span class="lbar big"><i style="left:${(s.loc.p*100).toFixed(1)}%"></i></span><span class="small mute">90일 고점</span><span class="small">${esc(locTxt(s.loc))}</span></div>`:''}
 ${meters}
+${ir&&soonOn(ir)?`<ul class="krl small"><li><b>곧 상장</b> ${soonTxt(ir)} <span class="mute">${soonRec} ${soonTop} 이름만 같은 다른 코인일 수도 있으니 <a href="https://feed.bithumb.com/notice/${+ir.so[1]}" target="_blank" rel="noopener">공지</a>를 확인하세요.</span></li></ul>`:''}
 ${ir?.kr?`<ul class="krl small">${krLines(ir.kr)}<li class="mute">거래소가 알리는 그대로이고, 아직 채점하지 못해서 신호로 치지는 않아요.</li></ul>`:''}
 <div class="kpis" style="margin-top:12px">
 <div class="kpi"><div class="l">스마트 그룹 (${S[0]+S[1]}명)${hU>=1e4?' · 헤지 제외':''}</div><div class="v ${cls(sAdj)}">${usd(sAdj,1)}</div><div class="small mute">롱 ${S[0]}명 ${usd(S[2])} · 숏 ${S[1]}명 ${usd(S[3])}${hU>=1e4?` (현물 헤지 ${usd(hU)})`:''}</div>${ts&&ts.v>=.5?`<div class="small" style="color:#f2c94c;margin-top:4px">지갑 하나(${esc(short(ts.w))})가 이 그룹 포지션의 ${Math.round(ts.v*100)}%예요</div>`:''}</div>
