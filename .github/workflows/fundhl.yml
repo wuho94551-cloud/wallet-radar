@@ -29,8 +29,8 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      # the first run (53130396430) had [test, again test]
-      matrix: { what: [strength, again strength] }
+      # the first run (53130396430) had [test, again test], the second (53135609247) [strength, again strength]
+      matrix: { what: [page, before, half, top, age, any, again, again more, again top, again age] }
     env:
       BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin'
       UPBIT: 'up-0.bin,up-1.bin,up-2.bin'
@@ -97,7 +97,8 @@ jobs:
       - name: ${{ matrix.what }}
         env: { WHAT: '${{ matrix.what }}' }
         run: |
-          go() { env PAGE=research/rules_next.txt "$@" node --max-old-space-size=13000 research/backtest.mjs hl.bin none; }
+          export SHORTS=.2   # the stronger funding, in the recounts
+          go() { env PAGE=research/rules_strong.txt "$@" node --max-old-space-size=13000 research/backtest.mjs hl.bin none; }
           none() { printf '%s' '{"m":[],"cols":["px","qv","tb","cnt"]}  ' > none.json; python3 -c 'import struct; b=open("none.json","rb").read(); b+=b" "*(-(4+len(b))%4); open("none.bin","wb").write(struct.pack("<I",len(b))+b)'; }
           case "$WHAT" in
             test) go ALSO=./fund_hl_test.mjs THEN=;;
@@ -107,6 +108,7 @@ jobs:
               for w in away here; do f=hl.bin; [ $w = away ] && f=hist.bin; env PAGE=research/rules_next.txt ALSO=./fund_strength_test.mjs THEN= WHERE=$w CASES=js.json node --max-old-space-size=13000 research/backtest.mjs $f none > /dev/null; echo "== $w"; python3 research/fund_strength_recount.py $f "$HLD" $w py.json js.json
                 CASES=py.json python3 research/taker_recount.py $f none.bin 2023-01-01 2026-12-02 "$N"; CASES=py.json python3 research/taker_recount.py $f none.bin 2025-07-01 2026-12-02 "$N"; done;;
             page) go BT=page LAST=./bithumb_test.mjs;;
+            before) go PAGE=research/rules_next.txt BT=page LAST=./bithumb_test.mjs; SHORTS=.1 JOIN=1 python3 research/bithumb_recount.py hl.bin 5,20,5,5,5 "$UPBIT" spot.bin;;
             half) go BT=page SPLIT=2025-01-01 LAST=./bithumb_test.mjs;;
             top) go LAST=./top_test.mjs;;
             age) go LAST=./age_test.mjs;;
