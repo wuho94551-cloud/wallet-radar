@@ -45,6 +45,7 @@ jobs:
         run: SERIES=1 CASES=cases.json node --max-old-space-size=10000 research/backtest.mjs hist.bin none
       - name: Cases
         run: echo CASES; gzip -9c cases.json | base64 -w 400; echo END
+  # tried on November on 1 January, and once more the same afternoon because the grading code had been extended for other tests since
   days:
     name: gathered by the day
     runs-on: ubuntu-latest
