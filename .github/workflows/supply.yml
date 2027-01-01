@@ -114,4 +114,4 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: month-record, path: page }
       - name: Ask for every coin on the list
-        run: node research/supply_page.mjs page/index.html
+        run: DUMP=1 node research/supply_page.mjs page/index.html
