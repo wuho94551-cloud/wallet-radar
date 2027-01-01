@@ -581,7 +581,8 @@ console.log(`wrote ${index.length} coins`);
 // Logs a signal when it first shows on a coin, then how the coin did 24 h, 3 days and 7 days later next to the middle
 // (median) one of the other coins on the list. The median, because a few coins that shoot up pull the average above most of the list.
 // score.json: { v, t, live, ev: [{ t, c, k: key from keysOf(), y: the conditions that were on, hi: was the price in the upper third of its 90-day range (neither for 매집),
-//               px, r24, r72, r168: [coin, middle], now: [coin, middle] }] }
+//               px, r24, r72, r168: [coin, middle], now: [coin, middle] }],
+//               on: { coin|key: [since when, 0 when nobody saw it come on, when it was on last] }, of the last 24 hours }
 const RULES = 7;   // raise it when the signal rules change, and say below what happens to the events of the old ones
 const AFTER = [24, 72, 168], QUIET = 24 * 36e5, SCORE_KEEP = 365 * DAY;
 function scorecard() {
@@ -598,17 +599,19 @@ function scorecard() {
   const watched = (x, k, s) => old && NOW - old.t <= QUIET && !(krBack && (k === 'ub' || k === 'two')) && !(bsBack && k === 'two') && !(NOW - x.first < looks(k, s) * DAY);
 
   // a signal that stays on, or flickers, counts once: it is new only after a day without it
-  let added = 0;
+  let added = 0; const since = {};
   for (const x of index) {
     if (!R.listed(x)) continue;
     const s = R.sigs(x, R.optsOf(x));
     for (const k of R.keysOf(s)) {
       const id = `${x.c}|${k}`;
-      if (!(on[id] >= NOW - QUIET) && watched(x, k, s)) { S.ev.push({ t: NOW, c: x.c, k, ...(k !== 'A' && { y: s.down.map(r => r[1]), hi: s.high }), px: x.px }); added++; }
+      if (!(on[id] >= NOW - QUIET)) { const sure = watched(x, k, s); since[id] = sure ? NOW : 0; if (sure) { S.ev.push({ t: NOW, c: x.c, k, ...(k !== 'A' && { y: s.down.map(r => r[1]), hi: s.high }), px: x.px }); added++; } }
       on[id] = NOW;
     }
   }
   for (const id in on) if (!(on[id] >= NOW - QUIET)) delete on[id];
+  // for the page: how long each of them has been on, or when it went off. This is kept since version 7; what was on before then began with its last entry in the log
+  const was = S.on || {}; S.on = Object.fromEntries(Object.keys(on).map(id => [id, [since[id] ?? was[id]?.[0] ?? S.ev.reduce((a, e) => `${e.c}|${e.k}` === id ? Math.max(a, e.t) : a, 0), on[id]]]));
 
   // results
   const row = (c, t) => { let b = null, d = 3 * 36e5 + 1; for (const r of hist[c] || []) { const e = Math.abs(r[0] - t); if (e < d) { d = e; b = r; } } return b; };   // closest run, at most 3 h away
