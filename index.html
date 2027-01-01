@@ -651,13 +651,15 @@ const ANY_UP=39.1,ANY_DOWN=53.7;
 // what the page used before, graded the same way: the wallets' part until 2026-12-24 (the same year), the rest until 2026-12-23 (four years, the 80 coins that traded most).
 // The two after them were never used, and were tried on the same coins and years as the rush on Upbit: how much dearer a coin is there (right 50% of the time in 2025, 61% in 2026),
 // and a rush on Binance's spot market with none of the conditions on (right 57% of the time in 2023-2024, 53% since)
-// The three at the end: what 18 exchanges held of each coin, day by day (research/holdings_test.mjs). Coins that leave them do not get ahead, coins that come to them do not fall behind
-const EX_OUT=[43.6,45.3,45.1],EX_IN=[51.8,49.6,51.8];
+// The next three: what 18 exchanges held of each coin, day by day (research/holdings_test.mjs). Coins that leave them do not get ahead, coins that come to them do not fall behind.
+// The last two: unlocks, seen by the number of coins in circulation (research/supply_test.mjs). Only that coins whose number keeps growing fall behind slowly was the same in both stretches
+const EX_OUT=[43.6,45.3,45.1],EX_IN=[51.8,49.6,51.8],UNLOCK=[51.9,52.4,53.1];
 const PAST_OUT=[['스마트 그룹이 24시간 동안 삼',1,245,[49.8,52.2,51.8]],['스마트 그룹이 24시간 동안 팖',-1,432,[51.2,48.8,45.5]],['스마트 그룹이 7일 동안 팖',-1,454,[48.9,47.7,50.4]],
   ['펀딩이 숏 쪽으로 쏠림',1,5000,[45.5,46.1,45.9]],['가격과 미결제약정이 같이 하락',1,21463,[49.5,49.3,48.5]],['고점권에서 가격과 미결제약정이 같이 상승',-1,5293,[51.7,51.1,49.6]],
   ['고점권에서 숏 청산으로 상승',-1,3729,[53.2,52.4,50.4]],['고점권에서 펀딩 과열',-1,1257,[52.3,50.7,51.5]],
   ['하루 사이 김치 프리미엄이 1%p 벌어짐',-1,501,[52.7,57.4,56.6],'해마다 다름'],['다른 조건 없이 바이낸스 현물 거래만 급증',-1,1100,[59.2,55.7,56.3],'최근 약해짐'],
-  ['거래소 보유량의 10%가 일주일에 빠져나감',1,1076,EX_OUT],['거래대금의 10%가 하루에 거래소를 빠져나감',1,688,[54.8,53.4,57.3],'기준 미달'],['거래소 보유량의 10%만큼 일주일에 들어옴',-1,1555,EX_IN]];
+  ['거래소 보유량의 10%가 일주일에 빠져나감',1,1076,EX_OUT],['거래대금의 10%가 하루에 거래소를 빠져나감',1,688,[54.8,53.4,57.3],'기준 미달'],['거래소 보유량의 10%만큼 일주일에 들어옴',-1,1555,EX_IN],
+  ['유통량이 하루에 1% 넘게 뜀 (언락)',-1,1629,UNLOCK,'기준 미달'],['2주 안에 언락이 올 차례',-1,471,[48.3,50.6,53.9],'기준 미달']];
 /* The down signals month by month (research/month_test.mjs): how many were right after 3 days, and how many there were, counting those whose 3 days were over by the end of the month.
    Until `last` the months were used to choose and confirm the rules. Every month after it is graded once, by criteria written down before, and goes in here whatever comes out.
    after: z of all of them together against a coin flip, and the conditions that fell 2 standard errors or more below their record */
@@ -798,7 +800,7 @@ ${tb(Object.keys(SC).map(row),'값이 실제로')}
 <li>고점은 2025년부터 덜 맞아요. 2023~2024년에는 조건마다 100번 중 58~62번(강함은 63번) 뒤처졌는데 2025~2026년에는 52~55번(강함은 56번)이었어요. 하락 주의는 2025~2026년에도 55~61번(강함은 62번)이에요.</li>
 <li>하락 쪽 신호로 숏을 걸어도 남는 건 거의 없었어요. 3일 동안 숏이 낸 펀딩까지 셈하면 조건마다 평균 -0.2~+0.2%(강함은 -0.2%)이고, 여기서 수수료가 더 빠져요. 아무 때나 골라도 3일 뒤 ${p0(ANY_DOWN)}%는 내려 있어요.</li></ul>
 <details class="out"><summary>시험해 보고 뺀 것</summary>${tb(PAST_OUT.map(([nm,d,n,hit,res])=>({nm:`<span class="wl">${nm}</span><span class="small mute nt">${d>0?'앞서면':'뒤처지면'} 맞음</span>`,m:1,n,hit,plain:!!res,end:res?`<span class="mute">${res}</span>`:off(hit[1])?'<span class="dn">반대로 감</span>':'<span class="mute">우연 범위</span>'})),'결과')}
-<p class="small mute" style="margin:8px 0 0">위의 셋은 2026년 지갑 기록, 나머지는 2023~2026년 바이낸스와 업비트 기록으로 채점했어요. 지켜볼 지갑을 고르는 방법을 11가지로 바꿔 봐도 더 맞지 않았고, 주식·원자재에서는 일주일 순매수도 우연 범위였어요. 지갑 없이 매집을 찾는 조건 22개도 통과한 게 없었어요. 김치 프리미엄은 2025년에 절반만 맞았고, 시장 전체의 김치 프리미엄이나 원화 거래대금이 높은 날도 2018년부터 보면 그 뒤 한 달이 다른 날보다 나쁘지 않았어요. 거래 급증은 업비트에서만 혼자서도 맞았어요. 바이낸스 현물은 2025년부터 100번 중 53번으로 떨어져서 다른 조건을 거들 때만 쓰고, 바이낸스 선물(하루 늦게 나오는 자료)과 하이퍼리퀴드에서는 통과하지 못했어요. 거래소가 들고 있는 양은 거래소 18곳이 공개한 지갑을 날마다 더한 기록(DefiLlama)으로 봤어요. 하루에 크게 빠져나간 코인은 7일 뒤 조금 더 자주 앞섰지만, 미리 정한 기준에 못 미쳤고 평균으로는 더 오르지도 않았어요.</p></details>`;
+<p class="small mute" style="margin:8px 0 0">위의 셋은 2026년 지갑 기록, 나머지는 2023~2026년 바이낸스와 업비트 기록으로 채점했어요. 지켜볼 지갑을 고르는 방법을 11가지로 바꿔 봐도 더 맞지 않았고, 주식·원자재에서는 일주일 순매수도 우연 범위였어요. 지갑 없이 매집을 찾는 조건 22개도 통과한 게 없었어요. 김치 프리미엄은 2025년에 절반만 맞았고, 시장 전체의 김치 프리미엄이나 원화 거래대금이 높은 날도 2018년부터 보면 그 뒤 한 달이 다른 날보다 나쁘지 않았어요. 거래 급증은 업비트에서만 혼자서도 맞았어요. 바이낸스 현물은 2025년부터 100번 중 53번으로 떨어져서 다른 조건을 거들 때만 쓰고, 바이낸스 선물(하루 늦게 나오는 자료)과 하이퍼리퀴드에서는 통과하지 못했어요. 거래소가 들고 있는 양은 거래소 18곳이 공개한 지갑을 날마다 더한 기록(DefiLlama)으로 봤어요. 하루에 크게 빠져나간 코인은 7일 뒤 조금 더 자주 앞섰지만, 미리 정한 기준에 못 미쳤고 평균으로는 더 오르지도 않았어요. 언락은 코인 436개의 유통량(Coin Metrics)이 뛴 날로 봤어요. 언제 떨어질지는 맞히지 못했고, 유통량이 꾸준히 많이 느는 코인이 천천히 뒤처지는 것만 두 기간 모두 같았어요.</p></details>`;
 }
 // month by month: is a signal right all the time or only now and then, and does it still hold in months the rules have not seen?
 function monthsView(){
@@ -877,6 +879,40 @@ function bnCtx(B){
   const dif=a=>{const l=last(a),p=l&&before(a,l[0]-864e5);return p?l[1]-p[1]:null},G=new Map(B.gl),T=new Map(B.tp);
   return {cx:crowdShift(t=>G.has(t)&&T.has(t)?{g:G.get(t),p:T.get(t)}:null,B.gl.slice(-24).map(p=>p[0])),dgl:dif(B.gl),dtp:dif(B.tp),oi24:chg(24),oi7:chg(168),oiv:last(B.oiv)?.[1],gl:gl?.[1],glP:rank(B.gl),tp:tp?.[1],tpP:rank(B.tp),days:Math.max(1,Math.round((B.gl.length||B.oi.length)/24))};
 }
+/* How many coins are in circulation, day by day: Coin Metrics Community Data (CC BY-NC 4.0, no key), read only when somebody looks at a coin. It is the market cap given there divided by the price.
+   Nothing here is a signal: an unlock did not tell when a coin falls behind (research/supply_test.mjs). Two coins of one name carry a second name there and are told apart by the price */
+const CMX='ace_fusionist ai_gensyn bob_buildonbitcoin data_datanetwork edge_edgex flow_evm fun_sportfun hot_holo inx_infinex kat_katana lit_lighter met_meteora mon_monad mtl_metal nex_nexus nom_nomina one_harmony open_openledger pros_pharos sky_sky tao_bittensor u_unitedstables velo_velodromefinance win_wink'.split(' '),DAY=864e5;
+async function supplyOf(sym,priceAt){   // priceAt(t): what one coin cost at that time
+  const n=String(sym).toLowerCase(),by={};if(!/^[a-z0-9]{1,16}$/.test(n))return null;
+  const r=await fetchT(`https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=${[n,...CMX.filter(x=>x.split('_')[0]===n)].join(',')}&metrics=CapMrktEstUSD,PriceUSD&frequency=1d&start_time=${new Date(Date.now()-201*DAY).toISOString().slice(0,10)}&page_size=1000&ignore_unsupported_errors=true&ignore_forbidden_errors=true`,{},12000).then(r=>r.ok?r.json():null).catch(()=>null);
+  for(const d of Array.isArray(r?.data)?r.data:[]){const t=Date.parse(String(d.time).slice(0,10)+'T00:00Z'),p=+d.PriceUSD,m=+d.CapMrktEstUSD;if(t&&p>0&&m>0)(by[d.asset]??=[]).push([t,m/p,p])}
+  // how far its price is from this coin's, over the last ten days. The price of a day is that of its end
+  const off=v=>{const e=v.slice(-10).map(([t,,p])=>{const q=priceAt(t+DAY);return q>0?Math.abs(p/q-1):null}).filter(x=>x!=null).sort((a,b)=>a-b);return e.length>2?e[e.length>>1]:9};
+  const best=Object.values(by).filter(v=>v.length>34).map(v=>[off(v),v]).sort((a,b)=>a[0]-b[0])[0];
+  return best?.[0]<.1?supplyFacts(best[1].sort((a,b)=>a[0]-b[0])):null;
+}
+function supplyFacts(v){   // v: [day, coins] in order
+  const end=v[v.length-1],ago=n=>{const q=v.find(x=>x[0]===end[0]-n*DAY);return q?end[1]/q[1]-1:null},G=new Map();
+  for(let i=1;i<v.length;i++)if(v[i][0]-v[i-1][0]===DAY)G.set(v[i][0],v[i][1]/v[i-1][1]-1);
+  const near=t=>Math.max(...[-2,-1,0,1,2].map(k=>G.get(t+k*DAY)??-1)),month=(t,n)=>{const d=new Date(t),y=d.getUTCFullYear(),m=d.getUTCMonth()+n;return Date.UTC(y,m,Math.min(d.getUTCDate(),new Date(Date.UTC(y,m+1,0)).getUTCDate()))};
+  // jumps of half a percent or more in a day. Three months in a row on the same day, two days around: a month later it is due again, by the smallest of the three
+  const jumps=[...G].filter(x=>x[1]>=.005),due=jumps.map(([t,x])=>[month(t,1),Math.min(x,near(month(t,-1)),near(month(t,-2)))]).filter(([e,x])=>x>=.005&&e>end[0]-2*DAY&&!jumps.some(j=>Math.abs(j[0]-e)<=2*DAY)).sort((a,b)=>a[0]-b[0])[0]||null;
+  return {v:v.map(x=>x.slice(0,2)),now:end[1],day:end[0],d30:ago(30),d90:ago(90),jumps,due};
+}
+const CMA='<a href="https://docs.coinmetrics.io/packages/coin-metrics-community-data" target="_blank" rel="noopener">Coin Metrics</a>',upct=v=>Math.abs(v)<5e-4?'0.0%':(v>0?'+':'')+(v*100).toFixed(Math.abs(v)>=.1?0:1)+'%',coins=v=>v>=1e9?(v/1e9).toFixed(2)+'B':qty(v),utcDay=t=>{const d=new Date(t);return `${d.getUTCMonth()+1}월 ${d.getUTCDate()}일`};
+// the card on a coin's page; empty until the count is here, and when there is none
+function supCard(s){
+  if(!s)return '';const j=s.jumps[s.jumps.length-1],flat=!j&&Math.abs(s.d90??s.d30??0)<.005,k=(l,v,t)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="small mute">${t}</div></div>`;
+  const src=`자료는 ${CMA}(CC BY-NC 4.0)이고 실제보다 하루에서 사흘 늦어요.`;
+  if(flat)return `<div class="card"><h2>유통량</h2><p style="margin:0">90일 동안 거의 그대로예요(${upct(s.d90??s.d30)}).</p><p class="small mute" style="margin:6px 0 0">앞으로 잡혀 있는 언락이 있는지는 이 자료로 알 수 없어요. ${src}</p></div>`;
+  return `<div class="card"><h2>유통량</h2><div class="kpis">
+${k('90일 변화',s.d90==null?'–':upct(s.d90),`30일 ${s.d30==null?'–':upct(s.d30)}`)}
+${j?k('마지막으로 뛴 날',utcDay(j[0]),`하루에 ${upct(j[1])}`):''}
+${s.due?k('다음에 뛸 차례',utcDay(s.due[0])+'쯤',`${upct(s.due[1])} · ${s.due[0]<Date.now()-DAY?'아직 자료에 안 보여요':'석 달 내리 이맘때 늘었어요'}`):''}
+</div>
+<svg id="sgSup" width="100%" height="130" style="display:block;margin-top:12px"></svg>
+<p class="small mute" style="margin:10px 0 0">언락으로 물량이 풀리면 계단처럼 뛰어요. ${s.due?'이렇게 짐작한 날은 지난 4년 동안 100번 중 83번 맞았어요. ':''}언락만 보고는 언제 떨어질지 맞히지 못했어요(뛴 뒤 3일 동안 100번 중 ${p0(UNLOCK[1])}번 뒤처짐). 다만 유통량이 꾸준히 많이 느는 코인은 천천히 뒤처지는 편이에요. ${src}</p></div>`;
+}
 const sgBack='<div class="row sgback"><a class="btn" href="#signals" data-back>← 목록</a></div>';
 async function sgOpen(c,quiet){
   const seq=++sgSeq,wait=t=>{if(!quiet)$('#sgDetail').innerHTML=sgBack+`<div class="card empty">${esc(c)} ${t}</div>`};
@@ -904,6 +940,7 @@ async function sgOpen(c,quiet){
     if(ir)sgNow(ir,ctx);
     sgCur={c,at:now,h,mv,cand,fund,bn,r90,av,rows:holders.rows||[],live:!!holders.live,ctx:{px:+ctx.markPx,oi:+ctx.openInterest,f:+ctx.funding,p24:+ctx.prevDayPx,vol:+ctx.dayNtlVlm}};
     renderSgDetail();
+    if(!isTrad(c)){const k=/^k[A-Z]/.test(c),P=new Map((day||[]).map(x=>[x.t+DAY,+x.c/(k?1e3:1)]));supplyOf(k?c.slice(1):c,t=>P.get(t)).then(s=>{if(s&&seq===sgSeq&&sgCur?.c===c){sgCur.sup=s;$('#sgSupC').innerHTML=keep(supCard(s));drawSg()}})}
   }catch(e){if(seq===sgSeq&&!quiet)$('#sgDetail').innerHTML=sgBack+`<div class="card err">${esc(e.message)}</div>`}
 }
 // a coin page that was left open is read again when somebody looks at it after ten minutes
@@ -975,6 +1012,7 @@ ${sgMvK!=='now'?mvRows.length?`<div class="scroll" style="margin-top:10px"><tabl
 <h3 style="margin-top:14px">${hist.some(r=>r.S_d1!=null)?'같은 지갑 기준 누적 순매수':'그룹별 순포지션'} (${esc(sym)} 개수)<span class="lg"><i style="background:#338ced"></i>스마트 그룹<i style="background:#e76624"></i>손실 그룹</span></h3><svg id="sgNet" width="100%" height="190" style="display:block"></svg>
 <h3 style="margin-top:14px">펀딩 (하루)</h3><svg id="sgFund" width="100%" height="130" style="display:block"></svg>
 </div>
+<div id="sgSupC">${supCard(D.sup)}</div>
 <div${isTrad(c)?'':' class="grid2"'}>
 ${isTrad(c)?'':`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">바이낸스 선물 (거래소 전체)</h2>${bn?`<span class="small mute">${esc(D.bn.sym)} · 최근 ${bn.days}일 기준</span>`:''}</div>
 ${bn?`<div class="kpis" style="margin-top:10px">
@@ -1061,6 +1099,7 @@ function drawSg(){
   const day={};for(const r of D.fund||[]){if(r.time<t0)continue;const d=Math.floor(r.time/864e5)*864e5;(day[d]??=[]).push(+r.fundingRate)}
   barChart($('#sgFund'),Object.entries(day).map(([d,a])=>[+d,a.reduce((s,v)=>s+v,0)/a.length*24]).sort((a,b)=>a[0]-b[0]),{fmt:v=>(v*100).toFixed(2)+'%',tip:v=>'하루 '+pct(v),empty:'펀딩 기록이 없어요'});
   liqChart($('#sgLiq'),D.rows,D.ctx.px);
+  if($('#sgSup')&&D.sup)lineChart($('#sgSup'),[{name:'유통량',color:'#d5d9de',pts:D.sup.v.flatMap((p,i,a)=>i?[[p[0]-1,a[i-1][1]],p]:[p])}],{t0:D.sup.v[0][0],t1:D.sup.day,fmt:coins,tip:v=>coins(v)+'개',empty:''});
 }
 const sgRO=new ResizeObserver(()=>{if(sgCur)drawSg()});
 
@@ -1425,7 +1464,8 @@ async function flRun(){
     const who=a=>{const k=K(a),t=kindTxt(k);return `<a class="mono" href="${C.ex}/address/${a}" target="_blank" rel="noopener">${short(a)}</a>${t?`<span class="mute"> (${esc(t)})</span>`:''}`};
     const X={tok,ck,K,ACC,hops,prices,who};
     for(const x of AN)x.V=flVerdict(x.w,x.A,X);
-    flCur={X,AN,O:flOverall(AN,X,notes)};flRender();
+    const cur=flCur={X,AN,O:flOverall(AN,X,notes)};flRender();
+    supplyOf(X.tok.sym,t=>pAt(X.prices,t)).then(s=>{if(s&&flCur===cur){cur.sup=s;$('#flSup').innerHTML=keep(flSupply())}});
     stat(new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준',1);
   }catch(e){if(seq===flSeq){$('#flOut').innerHTML=`<div class="card err">${esc(e.message||String(e))}</div>`;stat('',0)}}
   finally{if(seq===flSeq)btn.disabled=false}
@@ -1464,6 +1504,12 @@ function flDraw(){
   flChart($('#flPx'),flCur.X.prices.filter(p=>p[0]>=t0),ev);
 }
 const flRO=new ResizeObserver(()=>{if(flCur)flDraw()});
+// how the number of coins in circulation moved lately, and whether the largest transfer came with a jump of it. The count is one to three days late, so the jump is noted after the transfer
+function flSupply(){
+  const {AN,sup:s}=flCur;if(!s)return '';const big=AN.flatMap(x=>x.A.asc).filter(o=>!o.test&&o.t>=s.v[0][0]).sort((a,b)=>b.amt-a.amt)[0],j=s.jumps[s.jumps.length-1];
+  const hit=big&&s.jumps.filter(x=>x[0]>=big.t-2*DAY&&x[0]<=big.t+4*DAY).sort((a,b)=>b[1]-a[1])[0];
+  return `<p class="small" style="margin:8px 0 0"><b>유통량 변화</b> ${[s.d30!=null&&`30일 ${upct(s.d30)}`,s.d90!=null&&`90일 ${upct(s.d90)}`].filter(Boolean).join(', ')}. ${hit?`가장 큰 이동이 유통량이 뛴 날(${utcDay(hit[0])}, ${upct(hit[1])})과 겹쳐서, 새로 풀린 물량일 수 있어요.`:j?`마지막으로 뛴 날은 ${utcDay(j[0])}(${upct(j[1])})이고, 가장 큰 이동과는 겹치지 않아요.`:'최근 200일 동안 크게 뛴 날은 없어요.'}${s.due?` 다음에 뛸 차례는 ${utcDay(s.due[0])}쯤이에요.`:''} <span class="mute">자료: ${CMA}</span></p>`;
+}
 function flRender(){
   const {X,AN,O}=flCur,T=X.tok,C=FLC[X.ck],S=esc(T.sym);
   const kp=(l,v)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`;
@@ -1496,6 +1542,7 @@ ${A.asc.length>rows.length?`<p class="small mute">최근 ${rows.length}건만 �
 ${O.size?`<p class="num" style="margin:0 0 6px">${O.size.txt}</p>`:''}
 <ul class="why">${O.why.map(s=>`<li>${s}</li>`).join('')}</ul>
 ${[...new Set(AN.map(x=>flPast(x.V)))].filter(Boolean).map(t=>`<p class="small" style="margin:8px 0 0"><b>지난 기록</b> ${t}</p>`).join('')}
+<div id="flSup">${flSupply()}</div>
 <p class="small mute" style="margin:10px 0 0">투자 조언이 아니라 온체인 기록을 규칙으로 해석한 결과예요.</p>
 </div>
 <div class="kpis" style="margin-bottom:14px">${kp('가격',px(T.price)+(T.chg!=null?` <span class="small ${cls(T.chg)}">${T.chg>0?'+':''}${(+T.chg).toFixed(1)}%</span>`:''))}${kp('유통 시총',usd(T.mcap))}${kp('24시간 거래대금',usd(T.vol))}${T.holders?kp('보유 지갑 수',(+T.holders).toLocaleString('en-US')):''}</div>
