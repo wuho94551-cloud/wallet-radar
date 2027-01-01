@@ -7,9 +7,37 @@ on:
     paths: ['research/okx_*', '.github/workflows/okx.yml']
 permissions:
   contents: read
+env: { LISTINGS: research/listings.json, MORE: research/more.json, PAGE: research/rules_next.txt, TOP: 200, SPLIT: 2025-07-01, UP: none, SP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, LAST: ./okx_test.mjs, SPOT: spot.bin, UPBIT: 'up-0.bin,up-1.bin,up-2.bin' }
 jobs:
+  grade:
+    name: graded, and counted again with other code
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { OK: 'check,pick', FROM: 2023-01-01, TILL: 2025-07-01, WHAT: '@single okx;@single kraken;@single either' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - name: Grade
+        run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+      - name: Count again   # the shares of the same cases, from code written apart; of these three conditions only, in the stretch that is open
+        if: always()
+        run: |
+          python3 -m pip install -q --break-system-packages numpy pandas
+          printf '%s' '{"m":[],"cols":["px","qv","tb","cnt"]}  ' > none.json; python3 -c 'import struct; b=open("none.json","rb").read(); b+=b" "*(-(4+len(b))%4); open("none.bin","wb").write(struct.pack("<I",len(b))+b)'
+          CASES=cases.json python3 research/recount_rules.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin > /dev/null
+          CASES=cases.json python3 research/taker_recount.py hist.bin none.bin "$FROM" "$TILL" "$WHAT"
   times:
     name: listing times
+    if: false   # gathered on 1 January, run 53087881227, kept in research/more.json
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

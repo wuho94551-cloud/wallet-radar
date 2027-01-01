@@ -4,6 +4,7 @@
 # of up, cx and sp was on by itself, with it and without it (taker_old.mjs), for taker_recount.py to grade against the other yardsticks. An empty name, '', stands for no file.
 # With LISTINGS=<listings.json> (listing_fetch.mjs) CASES also gets the first trades on other exchanges: listed <exchange>, listed any, next to one condition in the first 12 h, and with none on (listing_test.mjs).
 # A fifth number after the volumes, e.g. 5,20,5,5,5, makes a new listing on any of the four exchanges a condition of its own in the first 12 h (the rules of the page from January 2027 on).
+# With MORE=<more.json> (okx_fetch.mjs) as well, CASES also gets the first trades on OKX and Kraken that no other exchange had within 48 hours before, all of them and those with none of the conditions on (okx_test.mjs).
 # With MONTH=2026-12 in the environment only the cases that came up in that month, and only what was over by its end (month_test.mjs).
 import os, sys, json, calendar, numpy as np
 np.seterr(all='ignore')
@@ -56,6 +57,7 @@ if len(sys.argv) > 5:
         low = (k >= 64.8) & (K >= 720) & ((A / (A + B)) / (a / (a + b)) >= 1.3); row = (hours - 10) // 24 * 24; much = (last(q, 720) >= 30e6) & (last(q >= 0, 720) >= 648) & (hours >= 720); thin[m['j']] = (np.where(row >= 0, low[np.maximum(row, 0)], False), much)
 beside = [q for q in os.environ.get('BESIDE', '').split(',') if q]; listed = {}
 if os.environ.get('LISTINGS'): listed = {x: {o['j']: round((o['first'] - h['T0']) / 36e5) + 1 for o in v} for x, v in json.load(open(os.environ['LISTINGS'])).items() if x in ('bithumb', 'coinbase', 'binance')}
+more = {x: {o['j']: round((o['first'] - h['T0']) / 36e5) + 1 for o in v} for x, v in json.load(open(os.environ['MORE'])).items() if x in ('okx', 'kraken')} if os.environ.get('MORE') else {}
 P = np.empty((S, N)); on = np.zeros((S, N), bool); ev = {}
 for s in range(S):
     px = get(s, 'px'); ok = px > 0; last = np.maximum.accumulate(np.where(ok, hours, -1)); P[s] = np.where(last >= 0, px[np.maximum(last, 0)], np.nan)
@@ -85,6 +87,15 @@ for s in range(S):
         for x in new: c['single listed ' + x] = new[x]
         some = np.any(list(new.values()), 0); c['single listed any'] = some; c['single listed beside'] = (many == 1) & ~known & np.any([(a >= 1) & (a <= 12) for a in age.values()], 0)
         c['single listed alone'] = (many == 0) & (some | ((upbit[s][3] == 1) if s in upbit else False))
+    if more:
+        known = np.zeros(N, bool); start = {x: np.zeros(N, bool) for x in more}
+        for v in listed.values():
+            if s in v: known |= (hours >= v[s]) & (hours < v[s] + 48)
+        if s in upbit: known |= (upbit[s][3] >= 1) & (upbit[s][3] <= 48)
+        for x, v in more.items():
+            if s in v and v[s] < N: start[x][v[s]] = True
+        start['either'] = start['okx'] | start['kraken']
+        for x in start: c['single ' + x] = start[x] & ~known; c['single ' + x + ' alone'] = start[x] & ~known & (many == 0)
     c['two'] = many >= 2; c['any'] = many >= 1
     top, low = np.fmax(window(get(s, 'hi'), 2160, np.fmax), px), np.fmin(window(get(s, 'lo'), 2160, np.fmin), px); high = ((px - low) / (top - low) >= 2 / 3) & (hours - born >= 720)
     for q in [q for q in c if not q.startswith('single')]: c[q + ' high'] = c[q] & high; c[q + ' below'] = c[q] & ~high
