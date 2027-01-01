@@ -1,5 +1,7 @@
 # Counts the numbers shown on the page (PAST and DOWN of `backtest.mjs <hist.bin> rules`, with Upbit those of upbit_test.mjs, with Binance's spot market too those of spot_test.mjs, part "page") again, written apart from it.
-# Usage: recount_rules.py <hist.bin> <smallest daily volume in $M for: a jump, the crowd against the top traders, shorts paying, a rush on Upbit>, e.g. 5,20,5,5 [up-0.bin,up-1.bin,up-2.bin [spot.bin]]
+# Usage: recount_rules.py <hist.bin> <smallest daily volume in $M for: a jump, the crowd against the top traders, shorts paying, a rush on Upbit>, e.g. 5,20,5,5 [up-0.bin,up-1.bin,up-2.bin [spot.bin [taker.bin]]]
+# With taker.bin a rise that spot did not follow (`late` of taker_site.mjs) is known too: BESIDE=up,cx,sp names the conditions next to which it counts, and CASES=<file> writes down when one
+# of up, cx and sp was on by itself, with it and without it (taker_old.mjs), for taker_recount.py to grade against the other yardsticks. An empty name, '', stands for no file.
 # With MONTH=2026-12 in the environment only the cases that came up in that month, and only what was over by its end (month_test.mjs).
 import os, sys, json, calendar, numpy as np
 np.seterr(all='ignore')
@@ -15,7 +17,7 @@ def window(a, k, best):   # highest or lowest of the last k hours, by doubling
 
 # Upbit: for every contract the dollars of the last 24 hours, how many times the usual day (the 30 whole days that ended before yesterday) that is, and the hours since its first trade there
 upbit = {}
-if len(sys.argv) > 3:
+if len(sys.argv) > 3 and sys.argv[3]:
     when = lambda d: calendar.timegm((*map(int, d.split('-')), 15, 0, 0)) * 1000; H = 36e5; best = {}
     for f in sys.argv[3].split(','):
         raw2 = open(f, 'rb').read(); n2 = int.from_bytes(raw2[:4], 'little'); g = json.loads(raw2[4:4 + n2]); x = np.frombuffer(raw2, dtype='<f4', offset=4 + n2); p = 0
@@ -36,12 +38,21 @@ if len(sys.argv) > 3:
                 upbit[s] = (d24 / won, d24 / usual, (age >= 1) & (age <= 12) & fresh)
 # Binance's spot market: where the last 24 hours had at least $5M and five times the average of the 30 whole days (UTC) that ended before yesterday
 spot = {}
-if len(sys.argv) > 4:
+if len(sys.argv) > 4 and sys.argv[4]:
     raw3 = open(sys.argv[4], 'rb').read(); n3 = int.from_bytes(raw3[:4], 'little'); g = json.loads(raw3[4:4 + n3]); x = np.frombuffer(raw3, dtype='<f4', offset=4 + n3).reshape(len(g['m']), 2, N)
     for m, (_, q) in zip(g['m'], x):
         ok = ~np.isnan(q); t, k = (np.concatenate([[0.0], np.cumsum(v, dtype='f8')]) for v in (np.where(ok, q, 0), ok)); e = hours // 24 * 24 - 23; a = e - 720   # rows a .. e-1: the 30 days
         with24 = hours >= 23; d = np.where(with24 & (k[hours + 1] - k[np.maximum(hours - 23, 0)] >= 21.6), (t[hours + 1] - t[np.maximum(hours - 23, 0)]) / (k[hours + 1] - k[np.maximum(hours - 23, 0)]) * 24, np.nan)
         z = a >= 1; n30 = np.where(z, k[np.maximum(e, 0)] - k[np.maximum(a, 0)], 0); usual = np.where(n30 >= 648, (t[np.maximum(e, 0)] - t[np.maximum(a, 0)]) / n30 * 24, np.nan); spot[m['j']] = (d >= 5e6) & (d / usual >= 5)
+# Binance's spot market against its futures: where spot had at most 1/1.3 of its usual part of the trading in the last three whole days whose files are out (10:00 UTC of the day after)
+thin = {}
+if len(sys.argv) > 5:
+    raw4 = open(sys.argv[5], 'rb').read(); n4 = int.from_bytes(raw4[:4], 'little'); g = json.loads(raw4[4:4 + n4]); x = np.frombuffer(raw4, dtype='<f4', offset=4 + n4).reshape(len(g['m']), len(g['cols']), N)
+    def last(v, k): c = np.concatenate([[0.0], np.cumsum(np.nan_to_num(v), dtype='f8')]); o = np.full(N, np.nan); o[k - 1:] = c[k:] - c[:-k]; return o
+    for m, t in zip(g['m'], x):
+        q, Q = t[g['cols'].index('qv')].astype('f8'), get(m['j'], 'qv'); two = (q >= 0) & (Q >= 0); a, b, k = last(np.where(two, q, 0), 72), last(np.where(two, Q, 0), 72), last(two, 72); A, B, K = (back(last(v, 2160), 72) for v in (np.where(two, q, 0), np.where(two, Q, 0), two))
+        low = (k >= 64.8) & (K >= 720) & ((A / (A + B)) / (a / (a + b)) >= 1.3); row = (hours - 10) // 24 * 24; much = (last(q, 720) >= 30e6) & (last(q >= 0, 720) >= 648) & (hours >= 720); thin[m['j']] = (np.where(row >= 0, low[np.maximum(row, 0)], False), much)
+beside = [q for q in os.environ.get('BESIDE', '').split(',') if q]; cases = {}
 P = np.empty((S, N)); on = np.zeros((S, N), bool); ev = {}
 for s in range(S):
     px = get(s, 'px'); ok = px > 0; last = np.maximum.accumulate(np.where(ok, hours, -1)); P[s] = np.where(last >= 0, px[np.maximum(last, 0)], np.nan)
@@ -62,9 +73,12 @@ for s in range(S):
     if s in upbit: c['nl'] = (many > 0) & upbit[s][2]
     if s in spot: c['bs'] = (c['up'] | c['cx'] | c['sp']) & spot[s]
     for q in ('nl', 'bs'): many = many + c.get(q, 0)
+    if s in thin:
+        late = thin[s][0] & thin[s][1] & (P[s] / back(P[s], 72) - 1 >= .1); single = (many == 1) & (c['up'] | c['cx'] | c['sp']); c['single with'] = single & late; c['single without'] = single & thin[s][1] & ~late
+        if beside: c['fo'] = np.any([c[q] for q in beside if q in c], 0) & late; many = many + c['fo']
     c['two'] = many >= 2; c['any'] = many >= 1
     top, low = np.fmax(window(get(s, 'hi'), 2160, np.fmax), px), np.fmin(window(get(s, 'lo'), 2160, np.fmin), px); high = ((px - low) / (top - low) >= 2 / 3) & (hours - born >= 720)
-    for q in list(c): c[q + ' high'] = c[q] & high; c[q + ' below'] = c[q] & ~high
+    for q in [q for q in c if not q.startswith('single')]: c[q + ' high'] = c[q] & high; c[q + ' below'] = c[q] & ~high
     for q in c:
         was = -10**9
         for i in np.flatnonzero(c[q] & on[s] & (hours >= at[3])):
@@ -80,5 +94,6 @@ def grade(E, k):
         if len(L) < 6: continue
         r = P[L, i + k] / P[L, i] - 1; me = r[L == s][0]; m = np.median(r[L != s]); cnt += 1; hit += 1 if me < m else .5 if me == m else 0; low += not me > 0
     return (hit / cnt * 100, low / cnt * 100) if cnt else (np.nan, np.nan)
+if os.environ.get('CASES'): json.dump({q: [[int(s), int(i)] for s, i in ev[q]] for q in ev if q.startswith('single')}, open(os.environ['CASES'], 'w'))
 R = {q: [grade(ev[q], k) for k in (24, 72, 168)] for q in sorted(ev)}
 for name, j in (('PAST', 0), ('DOWN', 1)): print(name, json.dumps({q: [round(x[j], 1) for x in R[q]] + [len(ev[q])] for q in R}))

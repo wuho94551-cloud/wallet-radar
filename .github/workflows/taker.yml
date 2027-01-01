@@ -97,6 +97,7 @@ jobs:
         run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
   old:
     name: 2020 to 2022, once
+    if: false   # done on 1 January: next to another condition it changes nothing in those years (52.9% with it, 54.2% without), so it stays off the site
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env: { SP: none, ALSO: ./spot_test.mjs, LAST: ./taker_old.mjs, SPOT: spot.bin }
@@ -134,6 +135,7 @@ jobs:
         run: node --max-old-space-size=10000 research/backtest.mjs old.bin none
   beside:
     name: next to each of the four, 2023 to 2026
+    if: false   # done on 1 January
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env: { UP: none, SP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, LAST: ./taker_old.mjs, SPOT: spot.bin, UPBIT: 'up-0.bin,up-1.bin,up-2.bin' }
@@ -153,3 +155,38 @@ jobs:
         with: { path: taker.bin, key: "taker-${{ hashFiles('research/taker_fetch.mjs') }}", fail-on-cache-miss: true }
       - name: Grade
         run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+  twice:
+    name: next to another one, counted again
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { UPBIT: 'up-0.bin,up-1.bin,up-2.bin', WHAT: '@single with;@single without' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: old.bin, key: hist2020-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-old-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: taker.bin, key: "taker-old-${{ hashFiles('research/taker_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Count 2020 to 2022
+        run: |
+          python3 -m pip install -q --break-system-packages numpy pandas
+          CASES=old.json python3 research/recount_rules.py old.bin 5,20,5,5 '' spot.bin taker.bin | tail -c 3000
+          CASES=old.json python3 research/taker_recount.py old.bin taker.bin 2020-04-01 2023-01-02 "$WHAT"
+          rm old.bin spot.bin taker.bin
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: taker.bin, key: "taker-${{ hashFiles('research/taker_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Count 2023 to 2026
+        run: |
+          CASES=new.json python3 research/recount_rules.py hist.bin 5,20,5,5 "$UPBIT" spot.bin taker.bin | tail -c 3000
+          CASES=new.json python3 research/taker_recount.py hist.bin taker.bin 2023-01-01 2026-12-02 "$WHAT"

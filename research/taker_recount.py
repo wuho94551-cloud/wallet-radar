@@ -1,6 +1,7 @@
 # Counts conditions of taker_test.mjs again, written apart from it: how often each came up and how often it was right, against the middle of the list, its twins and its peers.
 # Usage: taker_recount.py <hist.bin> <taker.bin> <first day> <day after the last> '<name;name;...>'        names as in taker_test.mjs, `OBV high, price low 1` and so on
-import sys, json, calendar, numpy as np, pandas as pd
+# A name that begins with @ is taken from the file CASES (recount_rules.py), e.g. '@single with;@single without'
+import os, sys, json, calendar, numpy as np, pandas as pd
 np.seterr(all='ignore')
 def table(f):
     raw = open(f, 'rb').read(); n = int.from_bytes(raw[:4], 'little'); return json.loads(raw[4:4 + n]), np.frombuffer(raw, dtype='<f4', offset=4 + n)
@@ -57,8 +58,8 @@ def z(w, t): b = {}; [b.__setitem__(q, b.get(q, 0) + x - .5) for x, q in zip(w, 
 
 print(f'{len(C)} coins; {sys.argv[3]} to {sys.argv[4]}'); mates = {}
 for name in sys.argv[5].split(';'):
-    way = -1 if name.startswith(('high', 'up ')) else 1; ev = []
-    for s in sorted(C):
+    way = -1 if name.startswith(('high', 'up ', '@')) else 1; ev = [(s, i) for s, i in json.load(open(os.environ['CASES'])).get(name[1:], []) if A <= i < B] if name[0] == '@' else []
+    for s in sorted(C) if name[0] != '@' else []:
         yes = state(s, name); was_ = -10 ** 9
         for i in np.flatnonzero(yes & on[s] & (hours >= A) & (hours < B)):
             if i - was_ > 24: ev.append((s, int(i)))
