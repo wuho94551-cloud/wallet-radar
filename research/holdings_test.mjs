@@ -21,6 +21,13 @@
 //    while none of 급등, 개인 몰림, 숏 쏠림 and 업비트 급증 is on, a "leaves" also more often than 95 of 100 random draws of coins with a record on the same days.
 //    A "comes" that holds up but fails this may only support the others, and only if they are right more often with it by 2 standard errors.
 // 6. If nothing holds up, nothing goes on the site. December 2026 is not in the table and stays closed.
+//
+// PICKED (2027-01-01, after the months until June 2025 had been graded and before the later ones were opened)
+//   By rule 3 only `leaves 1d, 0.1 of a day` goes on: in one day coins worth 10% or more of a usual day of trading left the exchanges. After 7 days it was right
+//   59.8% of 249 times against its twins (z 2.9), and the lower thresholds next to it less often, in order: 55.7% at 0.05, 52.6% at 0.02. Measured in % of what
+//   the exchanges held, leaving says nothing (46 to 49% for 3 to 10% in a day or 5 to 20% in a week). `leaves 30d 20%` has z 2.8 too, but 40% is right only 47%
+//   of the time. Coins that come in say nothing about what follows: 45 to 51% after 3 days, all three families.
+//   One is tried, rule 4 stays as strict as for five. 0.05 and 0.02 are shown next to it and not used to decide.
 import fs from 'node:fs';
 
 export default async function (ctx) {
@@ -81,5 +88,19 @@ export default async function (ctx) {
     console.log('\n== rule 3 =='); const F = {}; for (const k in C) (F[C[k][0]] ??= []).push(k);
     for (const [f, ks] of Object.entries(F)) { const h = C[ks[0]][1] > 0 ? 168 : 72, z = k => R[k][h]?.twin?.z ?? -9, best = ks.filter(k => R[k][h]?.twin && R[k][h].n >= 50).sort((a, b) => z(b) - z(a))[0]; if (!best) { console.log(`${f}: too few cases`); continue; }
       const fine = HZ.every(x => R[best][x]?.twin?.hit > .5 && R[best][x]?.peer?.hit > .5), near = C[best][3].every(k => R[k][h]?.twin?.hit > .5); console.log(`${f}: ${best}, z ${z(best).toFixed(2)}, ${R[best][h].n} times, right ${pc(R[best][h].twin.hit)} against twins and ${pc(R[best][h].peer.hit)} against peers | all horizons more than half: ${fine ? 'yes' : 'no'}, the thresholds next to it too: ${near ? 'yes' : 'no'} | ${z(best) >= 1 && fine && near ? 'GOES ON' : 'stops here'}`); }
+  }
+  const nx = Math.round((Date.UTC(2026, 3, 1) - T0) / H);
+  if (PARTS.includes('confirm')) for (const k of NAMES) {
+    console.log(`\n== tried once, ${SPLIT} to the end: ${k} ==`); const e = collect(C[k][2], split, N), dir = C[k][1], h = dir > 0 ? 168 : 72, g = show(k, dir, e, N), a = show(k + ', until 2026-03', dir, e.filter(x => x[1] < nx), N), b = show(k + ', since 2026-04', dir, e.filter(x => x[1] >= nx), N), o = HZ.filter(x => x !== h);
+    console.log(`>> rule 4, ${k}: ${g[h] && g[h].twin.z >= 2.33 && o.every(x => g[x].twin.hit > .5) && a[h]?.twin?.hit > .5 && b[h]?.twin?.hit > .5 ? 'HELD UP' : 'did not hold up'}: ${g[h] ? `right ${pc(g[h].twin.hit)} of ${g[h].n}, z ${g[h].twin.z.toFixed(2)}; at the other horizons ${o.map(x => pc(g[x].twin.hit)).join(' and ')}; before and since April 2026 ${pc(a[h]?.twin?.hit)} and ${pc(b[h]?.twin?.hit)}` : 'no cases'}`);
+    for (const q of C[k][3]) show('(' + q + ')', dir, collect(C[q][2], split, N), N);
+  }
+  if (PARTS.includes('new')) for (const k of NAMES) {   // rule 5
+    const dir = C[k][1], h = dir > 0 ? 168 : 72, e = collect(C[k][2]), g = show(k + ', all years', dir, e, N);
+    if (dir > 0) {   // any coin with a record at the same hour, drawn a thousand times
+      const win = (s, i) => { const w = peers(s, i), r = ret(s, i, h); return w ? +(r > median(w.map(q => ret(q, i, h)))) : NaN; }, by = new Map(), E = e.filter(([, i]) => i + h < N), all = []; for (const [, i] of E) if (!by.has(i)) { const v = list[i].filter(s => prs[1](s, i) === prs[1](s, i) && !C[k][2](s, i)).map(s => win(s, i)).filter(v => v === v); by.set(i, v); all.push(...v); }
+      let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, T = []; for (let t = 0; t < 1000; t++) { let n = 0, w = 0; for (const [, i] of E) { const v = by.get(i); if (!v.length) continue; n++; w += v[Math.floor(rnd() * v.length)]; } T.push(w / n); }
+      const own = g[h].peer.hit; console.log(`>> rule 5, ${k}: right ${pc(own)} against coins of similar volatility, z ${g[h].peer.z.toFixed(2)}; the other coins with a record at those hours ${pc(all.reduce((a, b) => a + b, 0) / all.length)}, as good in ${pc(T.filter(x => x >= own).length / T.length)} of the draws`);
+    }
   }
 }

@@ -30,6 +30,7 @@ jobs:
         run: node research/holdings_look.mjs hist.bin hold.bin
   pick:
     name: until June 2025
+    if: false   # done on 1 January: one condition goes on, see PICKED in research/holdings_test.mjs
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -40,3 +41,15 @@ jobs:
         with: { path: hold.bin, key: "hold-${{ hashFiles('research/holdings_fetch.mjs') }}", fail-on-cache-miss: true }
       - name: Pick
         run: HOLD=hold.bin ALSO=./holdings_test.mjs HO=check,factor,pick SPLIT=2025-07-01 node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+  confirm:
+    name: since July 2025, once
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hold.bin, key: "hold-${{ hashFiles('research/holdings_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Confirm
+        run: HOLD=hold.bin ALSO=./holdings_test.mjs HO=confirm,new NAMES='leaves 1d, 0.1 of a day' SPLIT=2025-07-01 node --max-old-space-size=12000 research/backtest.mjs hist.bin none
