@@ -96,6 +96,7 @@ jobs:
         run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
   due:
     name: how often what is due comes
+    if: false   # done on 1 January: 83 of 100 came within two days
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -104,3 +105,13 @@ jobs:
         with: { path: supply.bin, key: "supply-${{ hashFiles('research/supply_fetch.mjs') }}", fail-on-cache-miss: true }
       - name: Count
         run: node research/supply_due.mjs supply.bin
+  page:
+    name: does the page find it
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: month-record, path: page }
+      - name: Ask for every coin on the list
+        run: node research/supply_page.mjs page/index.html
