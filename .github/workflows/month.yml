@@ -50,7 +50,7 @@ jobs:
     name: gathered by the day
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env: { FROM: 2026-07, TO: 2026-11, DAILY: 2026-11, MONTH: 2026-11, UPBIT: up.bin }
+    env: { FROM: 2026-08, TO: 2026-12, DAILY: 2026-12, MONTH: '2026-11,2026-12', UPBIT: up.bin }
     steps:
       - uses: actions/checkout@v4
       - name: Futures
