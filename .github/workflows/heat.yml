@@ -1,0 +1,28 @@
+# One-off research job: does anything say that the whole market stands near a top or a bottom? Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: heat
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/heat_*', '.github/workflows/heat.yml']
+permissions:
+  contents: read
+jobs:
+  heat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: market.json.gz, key: "market-${{ hashFiles('research/market_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: old.bin, key: hist2020-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - name: Gather
+        run: node --max-old-space-size=8000 research/heat_fetch.mjs heat.json old.bin hist.bin
+      - name: Look   # the measures by themselves
+        env: { SHOW: check }
+        run: node --max-old-space-size=6000 research/heat_test.mjs market.json.gz heat.json
+      - name: Kept   # small enough to keep next to the code
+        run: echo HEAT; gzip -9c heat.json | base64 -w 400; echo END
