@@ -6,7 +6,8 @@ on:
 permissions:
   contents: read
 jobs:
-  away:   # the coins that are not on Hyperliquid, twice in a row. Run 53126600728 found none: last month's files were not out yet. Again with that mended
+  away:   # the coins that are not on Hyperliquid, twice in a row. Run 53126600728 found none: last month's files were not out yet. With that mended, run 53127979964: 70 followed, SHELL among them, EDGE told apart
+    if: false   # done on 1 January
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
