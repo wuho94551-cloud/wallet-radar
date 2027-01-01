@@ -87,11 +87,11 @@ for (const s in need) {
   for (const m of need[s]) {
     for (let t = mStart[m]; t < mStart[m + 1]; t += 864e5) { const d = new Date(t).toISOString().slice(0, 10); jobs.push(async () => {
       const b = await get(`${BASE}${UM}daily/metrics/${s}/${s}-metrics-${d}.zip`); if (!b) return;
-      const c = C[s], best = {}, share = r => r > 0 ? r / (1 + r) : NaN;
+      const c = C[s], best = c.off ??= new Float32Array(N).fill(1e9), share = r => r > 0 ? r / (1 + r) : NaN;   // the reading closest to the hour. Midnight is in the files of two days, so what is there already counts too
       for (const l of unzip(b).split('\n')) {
         const mm = l.slice(14, 16); if (mm !== '00' && mm !== '05' && mm !== '10' && mm !== '50' && mm !== '55') continue;
         const v = l.split(','), ms = Date.parse(v[0].replace(' ', 'T') + 'Z'), i = idx(ms), off = Math.abs(ms - T0 - i * H);
-        if (!(i >= 0 && i < N) || off >= (best[i] ?? 1e9) || !(+v[2] > 0)) continue;
+        if (!(i >= 0 && i < N) || off >= best[i] || !(+v[2] > 0)) continue;
         best[i] = off; c.oi[i] = +v[2]; c.tp[i] = share(+v[5]); c.ta[i] = share(+v[4]); c.gl[i] = share(+v[6]);
       }
     }); }

@@ -79,6 +79,6 @@ def grade(E, k):
         if L is None: L = members[i] = np.flatnonzero(on[:, i])
         if len(L) < 6: continue
         r = P[L, i + k] / P[L, i] - 1; me = r[L == s][0]; m = np.median(r[L != s]); cnt += 1; hit += 1 if me < m else .5 if me == m else 0; low += not me > 0
-    return hit / cnt * 100, low / cnt * 100
+    return (hit / cnt * 100, low / cnt * 100) if cnt else (np.nan, np.nan)
 R = {q: [grade(ev[q], k) for k in (24, 72, 168)] for q in sorted(ev)}
 for name, j in (('PAST', 0), ('DOWN', 1)): print(name, json.dumps({q: [round(x[j], 1) for x in R[q]] + [len(ev[q])] for q in R}))

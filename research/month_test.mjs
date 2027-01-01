@@ -23,7 +23,7 @@
 //    Nothing is decided by that.
 import fs from 'node:fs';
 
-export default function ({ T0, N, H, HZ, syms, list, mStart, mid, ret, grade, events, collect, seen, spot, times, B, I0 }) {
+export default function ({ T0, N, H, HZ, syms, D, list, mStart, mid, ret, grade, events, collect, seen, spot, times, B, I0 }) {
   const PAGE = { any: 56.7, up: 59, cx: 55.4, sp: 55.2, ub: 59.7, two: 61.7, bs: 63.1, nl: 72.5 };   // right after 3 days, 2023-01 to 2026-11
   const pc = v => (v * 100).toFixed(1) + '%', sum = v => v.reduce((a, b) => a + b, 0), at = m => Math.round((mStart[m] - T0) / H), name = m => new Date(mStart[m]).toISOString().slice(0, 7), M = mStart.slice(0, -1).map((_, m) => m).filter(m => at(m) >= I0);
   const on = {}, ev = events(false, (s, i, q) => { for (const [, k] of q.down) { const o = (on[k] ??= {})[s] ??= []; if (o.length && o.at(-1)[1] === i - 1) o.at(-1)[1] = i; else o.push([i, i]); } }, seen, spot);
@@ -39,6 +39,7 @@ export default function ({ T0, N, H, HZ, syms, list, mStart, mid, ret, grade, ev
   for (const m of M.filter(m => want.includes(name(m)))) {
     const a = at(m), b = at(m + 1), days = []; for (let i = a; i + 72 <= b; i += 24) days.push(list[i].map(s => ret(s, i, 72)).sort((x, y) => x - y)); const any = days.flat(), btc = syms.indexOf('BTCUSDT');
     console.log(`\n== ${name(m)}: ${(sum(list.slice(a, b).map(l => l.length)) / (b - a)).toFixed(1)} coins an hour; cases whose time was over by ${new Date(T0 + b * H).toISOString().slice(0, 16)} UTC ==`);
+    { const L = list[a], miss = f => { let n = 0, end = 0; for (const s of L) { for (let i = a; i < b; i++) n += !(D[f][s][i] === D[f][s][i]); end += D[f][s][b - 1] === D[f][s][b - 1]; } return `${f} ${pc(1 - n / L.length / (b - a))}, ${end} at the end`; }; console.log(`how much of it is there, for the ${L.length} coins on the list when it began: ${['px', 'oi', 'gl', 'tp', 'fund'].map(miss).join('; ')}`); }
     console.log(`any coin, looked at once a day: no higher after 3 days in ${pc(any.filter(v => !(v > 0)).length / any.length)} of ${any.length}, the middle coin made ${pc(sum(days.map(v => v[v.length >> 1])) / days.length)} in 3 days; BTC over the month ${btc < 0 ? '-' : pc(ret(btc, a, b - a))}`);
     console.log('right after 24 h / 3 days / 7 days | after 3 days: on the page, how many standard errors apart, z against a coin flip | against coins that swing alike, against twins | how far behind: the middle case, on average | the price itself no higher');
     const R = {}; for (const k of ALL) {
@@ -56,10 +57,11 @@ export default function ({ T0, N, H, HZ, syms, list, mStart, mid, ret, grade, ev
     console.log('SERIES ' + JSON.stringify({ from: name(M[0]), ...S }));
   }
 
-  // every case and every hour a condition was on, to lay next to what the site has logged
+  // every case and every hour a condition was on, to lay next to what the site has logged: one line for each month
   if (process.env.CASES) {
-    const coin = s => syms[s].slice(0, -4), t = i => T0 + i * H, [m] = M.filter(m => name(m) === want.at(-1)), a = at(m), b = at(m + 1), f = v => +v.toFixed(4);
-    fs.writeFileSync(process.env.CASES, JSON.stringify({ from: t(a), to: t(b), list: list[a].map(coin), ev: Object.fromEntries([...K, 'bs', 'nl'].filter(k => ev[k]).map(k => [k, ev[k].filter(([, i]) => i >= a && i < b).map(([s, i]) => [coin(s), t(i), ...HZ.map(h => i + h < N ? [f(ret(s, i, h)), f(mid(s, i, h))] : null)])])),
-      on: Object.fromEntries(Object.entries(on).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([s, v]) => [coin(s), v.filter(x => x[1] >= a).map(x => x.map(t))]).filter(x => x[1].length))])) }));
+    const coin = s => syms[s].slice(0, -4), t = i => T0 + i * H, f = v => +v.toFixed(4);
+    fs.writeFileSync(process.env.CASES, M.filter(m => want.includes(name(m))).map(m => { const a = at(m), b = at(m + 1); return JSON.stringify({ month: name(m), from: t(a), to: t(b), list: list[a].map(coin),
+      ev: Object.fromEntries([...K, 'bs', 'nl'].filter(k => ev[k]).map(k => [k, ev[k].filter(([, i]) => i >= a && i < b).map(([s, i]) => [coin(s), t(i), ...HZ.map(h => i + h < N ? [f(ret(s, i, h)), f(mid(s, i, h))] : null)])])),
+      on: Object.fromEntries(Object.entries(on).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([s, v]) => [coin(s), v.filter(x => x[1] >= a && x[0] < b).map(x => x.map(t))]).filter(x => x[1].length))])) }); }).join('\n') + '\n');
   }
 }

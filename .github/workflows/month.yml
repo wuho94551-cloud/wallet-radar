@@ -11,6 +11,7 @@ env: { UP: none, SP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, LAST: 
 jobs:
   same:
     name: days against the month
+    if: false   # done on 1 January: prices, volumes, funding and spot are the same value for value, the readings of open interest and ratios were not always the same one at midnight (fixed in fetch.mjs)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env: { FROM: 2026-10, TO: 2026-11 }
@@ -23,6 +24,7 @@ jobs:
           node research/spot_fetch.mjs a.bin c.bin; DAILY=2026-11 node research/spot_fetch.mjs a.bin d.bin; echo 'spot'; python3 research/month_same.py c.bin d.bin
   long:
     name: November, from the long table
+    if: false   # done on 1 January, research/results/21
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env: { UPBIT: 'up-0.bin,up-1.bin,up-2.bin', MONTH: 2026-11 }
@@ -43,8 +45,8 @@ jobs:
         run: SERIES=1 CASES=cases.json node --max-old-space-size=10000 research/backtest.mjs hist.bin none
       - name: Cases
         run: echo CASES; gzip -9c cases.json | base64 -w 400; echo END
-  short:
-    name: November, gathered by the day
+  days:
+    name: gathered by the day
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env: { FROM: 2026-07, TO: 2026-11, DAILY: 2026-11, MONTH: 2026-11, UPBIT: up.bin }
@@ -54,13 +56,15 @@ jobs:
         run: node research/fetch.mjs hist.bin
       - name: Spot
         run: node research/spot_fetch.mjs hist.bin spot.bin
+      - name: Is everything out yet?
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/month_ready.py hist.bin spot.bin
       - name: Upbit
         run: env -u UPBIT node research/upbit_fetch.mjs hist.bin up.bin
       - name: Grade
-        run: CASES=cases.json node --max-old-space-size=8000 research/backtest.mjs hist.bin none
+        run: CASES=cases.txt node --max-old-space-size=8000 research/backtest.mjs hist.bin none
       - name: Count again
-        run: |
-          python3 -m pip install -q --break-system-packages numpy
-          python3 research/recount_rules.py hist.bin 5,20,5,5 up.bin spot.bin
+        run: for m in ${MONTH//,/ }; do echo "== $m"; MONTH=$m python3 research/recount_rules.py hist.bin 5,20,5,5 up.bin spot.bin; done
       - name: Cases
-        run: echo CASES; gzip -9c cases.json | base64 -w 400; echo END
+        run: echo CASES; gzip -9c cases.txt | base64 -w 400; echo END
