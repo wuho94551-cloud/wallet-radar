@@ -95,6 +95,9 @@ label.f input,label.f select{min-width:0;width:100%}
 [hidden]{display:none!important}
 .lgseg button{font-size:15px;font-weight:600;min-height:38px;padding:4px 14px}
 .sct .nt,.meter .nt,.sgt .why{display:block}.sgt .why,.sgt td:nth-child(8){white-space:normal;word-break:keep-all}details.out{margin-top:10px}details.out summary{cursor:pointer;font-size:14px;color:var(--mute);padding:6px 0}.sct td.nm{white-space:normal}.sct .wl{font-weight:500}.sct .tag{margin-left:2px}
+.mc{padding-left:34px}.mcp{position:relative;display:flex;gap:2px;height:116px}.mcp i{flex:1;position:relative;min-width:0}.mcp i:hover{background:#1f2226}.mcp b{position:absolute;inset-inline:0;max-width:11px;margin:auto;border-radius:2px}.mcp .u{background:var(--up);border-radius:3px 3px 0 0}.mcp .d{background:var(--dn);border-radius:0 0 3px 3px}.mcp .past{opacity:.45}
+.mcp .gl{position:absolute;inset-inline:0;border-top:1px solid var(--line);pointer-events:none}.mcp .gl.z{border-color:#5a6169;z-index:1}.mcp em{position:absolute;right:100%;top:-9px;margin-right:6px;font:12px/18px "Space Grotesk",sans-serif;color:var(--mute)}.mcp .now{position:absolute;right:0;top:-4px;font-size:13px;font-weight:600}.mcx{position:relative;height:20px;font:12px/20px "Space Grotesk",sans-serif;color:var(--mute)}.mcx span{position:absolute}
+.mt{margin-top:8px;max-width:640px}.mt th,.mt td{white-space:normal;word-break:keep-all}.mt .nt{display:block;white-space:nowrap}.mt td:first-child{font-weight:500}
 .sct.fix{table-layout:fixed}.sct .st{text-align:center}.strip{display:block;width:min(100%,210px);margin:auto}
 .tag.g1{background:#13263d;color:#7db8f5}.tag.g2{background:#3a2112;color:#f29a63}
 .lg{font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin:0 5px 0 10px}
@@ -115,7 +118,7 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 .sgt td:nth-child(4),.sgt td:nth-child(6),.sgt td:nth-child(7),.sgt .nosig,.sgt .nil{display:none}.sgt.nosg td:nth-child(4){display:block;order:3;white-space:normal}.sgt .why:not(.cost){display:inline}
 #sgDetail .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}#sgDetail .kpi{padding:10px 12px}#sgDetail .kpi .v{font-size:20px}.meter.none{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:8px 14px}.meter.none .mv{font-size:16px}.meter.none p{flex-basis:100%}}
 /* phones and half-width windows: a wallet's address line, then its numbers three (or two) in a row */
-@media(max-width:860px){.hold thead,.moves thead{display:none}.hold tr,.moves tr{display:grid;gap:6px 8px;padding-block:10px;border-bottom:1px solid var(--line)}.hold tr{grid-template-columns:repeat(3,minmax(0,1fr))}.moves tr{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:920px){.hold thead,.moves thead{display:none}.hold tr,.moves tr{display:grid;gap:6px 8px;padding-block:10px;border-bottom:1px solid var(--line)}.hold tr{grid-template-columns:repeat(3,minmax(0,1fr))}.moves tr{grid-template-columns:minmax(0,1fr) auto}
 .hold td,.moves td{display:block;border:0;padding:0;text-align:start;white-space:normal}.hold td::before{content:attr(data-l);float:none;display:block;width:auto;margin:0;font-size:12px;color:var(--mute)}.hold td:first-child,.moves td:first-child{grid-column:1/-1}.hold td:first-child::before,.hold td:last-child::before{content:none}.hold td:last-child{align-self:end}.hold .tag:first-child{margin-left:0}}
 /* phones: scorecard rows become a name and verdict line, the dots, and three result cells side by side */
 @media(max-width:700px){.sct,.sct tbody{display:block}.sct thead,.sct colgroup{display:none}.sct tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding-block:12px;border-bottom:1px solid var(--line)}
@@ -646,12 +649,26 @@ const PAST={
 // how often any coin on any day had risen 7 days later (the year of A), and how often it had fallen 3 days later (the four years)
 const ANY_UP=39.1,ANY_DOWN=53.7;
 // what the page used before, graded the same way: the wallets' part until 2026-12-24 (the same year), the rest until 2026-12-23 (four years, the 80 coins that traded most).
-// The last two were never used, and were tried on the same coins and years as the rush on Upbit: how much dearer a coin is there (right 50% of the time in 2025, 61% in 2026),
+// The two after them were never used, and were tried on the same coins and years as the rush on Upbit: how much dearer a coin is there (right 50% of the time in 2025, 61% in 2026),
 // and a rush on Binance's spot market with none of the conditions on (right 57% of the time in 2023-2024, 53% since)
+// The three at the end: what 18 exchanges held of each coin, day by day (research/holdings_test.mjs). Coins that leave them do not get ahead, coins that come to them do not fall behind
+const EX_OUT=[43.6,45.3,45.1],EX_IN=[51.8,49.6,51.8];
 const PAST_OUT=[['스마트 그룹이 24시간 동안 삼',1,245,[49.8,52.2,51.8]],['스마트 그룹이 24시간 동안 팖',-1,432,[51.2,48.8,45.5]],['스마트 그룹이 7일 동안 팖',-1,454,[48.9,47.7,50.4]],
   ['펀딩이 숏 쪽으로 쏠림',1,5000,[45.5,46.1,45.9]],['가격과 미결제약정이 같이 하락',1,21463,[49.5,49.3,48.5]],['고점권에서 가격과 미결제약정이 같이 상승',-1,5293,[51.7,51.1,49.6]],
   ['고점권에서 숏 청산으로 상승',-1,3729,[53.2,52.4,50.4]],['고점권에서 펀딩 과열',-1,1257,[52.3,50.7,51.5]],
-  ['하루 사이 김치 프리미엄이 1%p 벌어짐',-1,501,[52.7,57.4,56.6],'해마다 다름'],['다른 조건 없이 바이낸스 현물 거래만 급증',-1,1100,[59.2,55.7,56.3],'최근 약해짐']];
+  ['하루 사이 김치 프리미엄이 1%p 벌어짐',-1,501,[52.7,57.4,56.6],'해마다 다름'],['다른 조건 없이 바이낸스 현물 거래만 급증',-1,1100,[59.2,55.7,56.3],'최근 약해짐'],
+  ['거래소 보유량의 10%가 일주일에 빠져나감',1,1076,EX_OUT],['거래대금의 10%가 하루에 거래소를 빠져나감',1,688,[54.8,53.4,57.3],'기준 미달'],['거래소 보유량의 10%만큼 일주일에 들어옴',-1,1555,EX_IN]];
+/* The down signals month by month (research/month_test.mjs): how many were right after 3 days, and how many there were, counting those whose 3 days were over by the end of the month.
+   Until `last` the months were used to choose and confirm the rules. Every month after it is graded once, by criteria written down before, and goes in here whatever comes out.
+   after: z of all of them together against a coin flip, and the conditions that fell 2 standard errors or more below their record */
+const MONTHS={from:'2023-01',last:'2026-11',
+  any:[[150,269],[140,220],[138,256],[89,140],[83,132],[138,223],[102,177],[76,155],[108,198],[108,194],[156,272],[182,314],[210,366],[131,214],[317,544],[175,315],[162,308],[121,208],[162,296],[245,442],[150,268],[158,260],[322,559],[361,626],[146,261],[269,516],[257,438],[266,507],[308,547],[257,440],[271,439],[238,382],[159,280],[288,516],[291,532],[273,473],[218,397],[271,504],[196,404],[244,437],[184,347],[266,469],[220,339],[231,396],[220,371],[159,283],[153,274]],
+  up:[[106,181],[111,165],[75,149],[45,70],[27,42],[42,72],[58,81],[20,42],[45,68],[42,82],[105,179],[143,251],[173,285],[92,155],[276,475],[115,206],[98,194],[69,121],[100,182],[174,302],[94,162],[88,142],[285,496],[334,571],[92,152],[191,353],[149,248],[155,324],[244,412],[127,214],[189,288],[123,189],[96,159],[215,344],[209,335],[161,246],[151,254],[168,293],[111,198],[179,307],[128,228],[214,350],[175,253],[203,328],[185,311],[107,185],[99,176]],
+  cx:[[10,16],[15,27],[33,54],[14,22],[20,39],[23,37],[16,32],[12,23],[11,18],[17,27],[37,69],[35,62],[29,57],[18,28],[65,112],[40,65],[26,53],[29,46],[20,47],[29,53],[12,29],[22,41],[39,66],[52,91],[39,73],[46,88],[56,105],[26,53],[42,79],[48,83],[28,53],[64,107],[37,66],[86,155],[85,149],[48,86],[32,67],[39,77],[33,58],[29,48],[24,63],[40,71],[30,43],[28,48],[34,54],[39,77],[32,50]],
+  sp:[[32,72],[20,33],[62,108],[40,61],[50,78],[77,119],[45,88],[54,114],[68,141],[45,76],[14,27],[12,17],[35,60],[15,25],[3,8],[52,83],[59,96],[32,53],[57,107],[79,141],[58,109],[58,100],[16,33],[28,53],[36,74],[101,189],[99,175],[125,229],[105,183],[133,228],[82,137],[109,176],[61,123],[129,234],[127,249],[157,285],[99,196],[142,274],[112,238],[87,157],[56,114],[95,172],[61,103],[52,91],[36,61],[58,97],[68,112]],
+  ub:[[40,76],[16,25],[9,13],[15,18],[11,13],[27,46],[27,43],[10,12],[18,30],[30,49],[38,52],[29,40],[19,27],[19,32],[37,60],[9,18],[12,23],[5,9],[14,21],[15,26],[19,34],[16,23],[64,113],[17,35],[13,24],[8,23],[13,25],[23,35],[23,40],[7,18],[34,60],[11,28],[13,20],[17,31],[23,33],[19,27],[28,46],[27,43],[20,36],[25,43],[17,38],[20,28],[17,20],[16,46],[34,64],[26,39],[6,12]],
+  two:[[58,102],[50,65],[27,43],[32,42],[21,26],[35,50],[44,64],[21,45],[45,58],[35,66],[61,88],[60,86],[46,63],[46,81],[78,132],[22,32],[30,67],[20,33],[22,46],[36,48],[29,48],[28,44],[105,156],[48,78],[19,39],[30,72],[40,69],[38,73],[70,109],[31,54],[61,91],[35,66],[34,59],[79,123],[70,116],[59,86],[51,86],[55,88],[47,77],[48,83],[33,73],[58,86],[39,50],[49,90],[43,83],[42,61],[33,46]],
+  after:[]};
 const p0=v=>Math.ceil(v-.5);   // halves go down: nothing should look better than it was
 // k: [name, 1 when the coin should do better than the others or -1 when worse, what it is, hours after which it is judged]
 const SC={A:['매집',1,'스마트 그룹이 일주일 동안 사들였는데 값은 아직 안 오름',168],up:['급등',-1,'하루 만에 15% 이상 오름',72],cx:['개인 몰림',-1,'개인은 롱으로 몰리고 상위 트레이더는 줄임',72],
@@ -781,11 +798,24 @@ ${tb(Object.keys(SC).map(row),'값이 실제로')}
 <li>고점은 2025년부터 덜 맞아요. 2023~2024년에는 조건마다 100번 중 58~62번(강함은 63번) 뒤처졌는데 2025~2026년에는 52~55번(강함은 56번)이었어요. 하락 주의는 2025~2026년에도 55~61번(강함은 62번)이에요.</li>
 <li>하락 쪽 신호로 숏을 걸어도 남는 건 거의 없었어요. 3일 동안 숏이 낸 펀딩까지 셈하면 조건마다 평균 -0.2~+0.2%(강함은 -0.2%)이고, 여기서 수수료가 더 빠져요. 아무 때나 골라도 3일 뒤 ${p0(ANY_DOWN)}%는 내려 있어요.</li></ul>
 <details class="out"><summary>시험해 보고 뺀 것</summary>${tb(PAST_OUT.map(([nm,d,n,hit,res])=>({nm:`<span class="wl">${nm}</span><span class="small mute nt">${d>0?'앞서면':'뒤처지면'} 맞음</span>`,m:1,n,hit,plain:!!res,end:res?`<span class="mute">${res}</span>`:off(hit[1])?'<span class="dn">반대로 감</span>':'<span class="mute">우연 범위</span>'})),'결과')}
-<p class="small mute" style="margin:8px 0 0">위의 셋은 2026년 지갑 기록, 나머지는 2023~2026년 바이낸스와 업비트 기록으로 채점했어요. 지켜볼 지갑을 고르는 방법을 11가지로 바꿔 봐도 더 맞지 않았고, 주식·원자재에서는 일주일 순매수도 우연 범위였어요. 지갑 없이 매집을 찾는 조건 22개도 통과한 게 없었어요. 김치 프리미엄은 2025년에 절반만 맞았고, 시장 전체의 김치 프리미엄이나 원화 거래대금이 높은 날도 2018년부터 보면 그 뒤 한 달이 다른 날보다 나쁘지 않았어요. 거래 급증은 업비트에서만 혼자서도 맞았어요. 바이낸스 현물은 2025년부터 100번 중 53번으로 떨어져서 다른 조건을 거들 때만 쓰고, 바이낸스 선물(하루 늦게 나오는 자료)과 하이퍼리퀴드에서는 통과하지 못했어요.</p></details>`;
+<p class="small mute" style="margin:8px 0 0">위의 셋은 2026년 지갑 기록, 나머지는 2023~2026년 바이낸스와 업비트 기록으로 채점했어요. 지켜볼 지갑을 고르는 방법을 11가지로 바꿔 봐도 더 맞지 않았고, 주식·원자재에서는 일주일 순매수도 우연 범위였어요. 지갑 없이 매집을 찾는 조건 22개도 통과한 게 없었어요. 김치 프리미엄은 2025년에 절반만 맞았고, 시장 전체의 김치 프리미엄이나 원화 거래대금이 높은 날도 2018년부터 보면 그 뒤 한 달이 다른 날보다 나쁘지 않았어요. 거래 급증은 업비트에서만 혼자서도 맞았어요. 바이낸스 현물은 2025년부터 100번 중 53번으로 떨어져서 다른 조건을 거들 때만 쓰고, 바이낸스 선물(하루 늦게 나오는 자료)과 하이퍼리퀴드에서는 통과하지 못했어요. 거래소가 들고 있는 양은 거래소 18곳이 공개한 지갑을 날마다 더한 기록(DefiLlama)으로 봤어요. 하루에 크게 빠져나간 코인은 7일 뒤 조금 더 자주 앞섰지만, 미리 정한 기준에 못 미쳤고 평균으로는 더 오르지도 않았어요.</p></details>`;
+}
+// month by month: is a signal right all the time or only now and then, and does it still hold in months the rules have not seen?
+function monthsView(){
+  const num=t=>{const [y,m]=t.split('-');return y*12+ +m-1},t0=num(MONTHS.from),n=MONTHS.any.length,old=num(MONTHS.last)-t0+1,mon=i=>(t0+i)%12+1+'월',at=i=>`${Math.floor((t0+i)/12)}년 ${mon(i)}`,sh=x=>x[0]/x[1]*100,of=x=>`${x[1]}번 중 ${x[0]}번`;
+  const won=k=>MONTHS[k].slice(0,old).filter(x=>x[0]*2>x[1]).length,since=k=>MONTHS[k].slice(old).reduce((a,x)=>[a[0]+x[0],a[1]+x[1]],[0,0]),aft=MONTHS.after.at(-1),span=aft?`<span class="nw">${n-old>1?mon(old)+'~':''}${mon(n-1)}</span>`:'',now=since('any');
+  const V=MONTHS.any.map(sh),B=Math.min(45,Math.floor(Math.min(...V))-2),T=Math.max(66,Math.ceil(Math.max(...V))+4),y=v=>(v-B)/(T-B)*100,line=(v,c='')=>`<span class="gl${c}" style="bottom:${y(v).toFixed(1)}%"><em>${v}%</em></span>`;
+  const bars=MONTHS.any.map((x,i)=>{const a=y(Math.min(50,V[i])),b=y(Math.max(50,V[i]));return `<i title="${at(i)} · ${of(x)} 맞음 (${p0(V[i])}%)"><b class="${V[i]>50?'u':'d'}${i<old?' past':''}" style="bottom:${a.toFixed(1)}%;height:${(b-a).toFixed(1)}%"></b></i>`}).join('');
+  const years=MONTHS.any.map((_,i)=>(t0+i)%12?'':`<span style="${i/n>.94?'right:0':`left:${(i/n*100).toFixed(2)}%`}">${Math.floor((t0+i)/12)}</span>`).join('');
+  const row=k=>{const x=since(k);return `<tr><td>${SC[k][0]}</td><td>${old}달 중 ${won(k)}달</td>${aft?`<td>${x[1]<20?`<span class="mute">${x[1]?of(x):'없음'}</span>`:`${p0(sh(x))}%<span class="small mute nt">${of(x)}</span>`}</td>`:''}<td class="mute">${p0(PAST[k].hit[1])}%</td></tr>`},bad=(aft?.bad||[]).map(k=>SC[k][0]).join('·');
+  return `<h3 style="margin:20px 0 2px">달마다 본 성적</h3><p class="small mute" style="margin:0 0 10px">하락 쪽 신호(급등, 개인 몰림, 숏 쏠림, 업비트 급증)를 달마다 나누면 ${at(old-1)}까지 ${old}달 중 ${won('any')}달에서 절반 넘게 맞았어요.${aft?` ${span}은 규칙을 다 정한 뒤에 온 자료라 따로 채점했는데, ${of(now)}(${p0(sh(now))}%) 맞았어요. ${aft.z>=1.64?'우연으로 보기 어려운 차이예요.':'이것만으로는 우연과 구별되지 않아요.'}${bad?` ${neun(bad)} 지난 기록보다 뚜렷이 덜 맞아서, 다음 달에도 그러면 빼요.`:''}`:''}</p>
+<div class="mc" role="img" aria-label="달마다 3일 뒤에 맞은 비율, ${at(0)}부터 ${at(n-1)}까지"><div class="mcp">${line(60)}${line(50,' z')}${bars}${aft?`<span class="now">${mon(n-1)} ${p0(V[n-1])}%</span>`:''}</div><div class="mcx">${years}</div></div>
+${aft?'<p class="small mute" style="margin:4px 0 0">흐린 막대는 규칙을 고르고 확인하는 데 쓴 달, 진한 막대는 그 뒤에 온 달이에요.</p>':''}
+<table class="mt"><thead><tr><th>신호</th><th>절반 넘게 맞은 달</th>${aft?`<th>${span}</th>`:''}<th>4년 기록</th></tr></thead><tbody>${['up','cx','sp','ub','two'].map(row).join('')}</tbody></table>`;
 }
 function renderScore(){
   const el=$('#sgScore');if(!scLoaded){el.innerHTML='<div class="empty">불러오는 중…</div>';return}
-  const top=`<p class="sgsum">${pastLine()}</p>${pastTable()}<h3 style="margin:24px 0 2px">사이트에 뜬 뒤의 성적</h3>`;
+  const top=`<p class="sgsum">${pastLine()}</p>${pastTable()}${monthsView()}<h3 style="margin:24px 0 2px">사이트에 뜬 뒤의 성적</h3>`;
   if(!(sgSc?.v>=4)){el.innerHTML=top+'<div class="empty">아직 기록이 없어요. 다음 자동 수집이 끝나면 나와요.</div>';return}
   const ev=sgSc.ev.filter(e=>SC[e.k]),rows=Object.keys(SC).map(k=>({k,h:SC[k][3],cnt:ev.filter(e=>e.k===k).length,m:scStat(ev,k,SC[k][3]),all:[24,72,168].map(x=>[x,scStat(ev,k,x)])}));
   const M=Math.min(.2,Math.max(.03,...rows.flatMap(r=>r.m.pts.map(p=>Math.abs(p.v)))));
@@ -1313,7 +1343,7 @@ function flVerdict(w,A,X){
     const c=since(A.cexIn.at(-1).t);if(c!=null)V.why.push(`출금 뒤 가격 변화는 ${pct(c)}예요.`);
     V.why.push('그날 산 물량인지, 원래 거래소에 두던 물량을 옮긴 건지는 온체인으로 구분되지 않아요.');
     if(!A.holding)V.why.push(`출금 뒤 다시 옮겼어요. 보낸 곳(누적): ${dstLine()}.`);
-    V.next.push('비슷한 출금이 이어지면 신호가 강해지고, 이 지갑에 가스비가 들어와 거래소로 되돌아가면 해석을 거둬야 해요.');return V}
+    V.next.push('이 지갑에 가스비가 들어와 거래소로 되돌아가면 해석을 거둬야 해요.');return V}
   if(A.pass){
     V.role='pass';V.amt=A.rInAmt;V.title='경유 지갑 (받자마자 넘김)';
     V.why.push(`받은 물량을 보통 ${hrs(medOf(A.fwdH))} 안에 다시 내보내요. 보낸 곳(누적): ${dstLine()}.`);
@@ -1400,6 +1430,9 @@ async function flRun(){
   }catch(e){if(seq===flSeq){$('#flOut').innerHTML=`<div class="card err">${esc(e.message||String(e))}</div>`;stat('',0)}}
   finally{if(seq===flSeq)btn.disabled=false}
 }
+// what such moves were worth in the past, whoever made them (research/holdings_test.mjs, 2023-2026, all exchanges together)
+const flPast=V=>V.role==='wd'&&V.dir==='acc'?`거래소에서 빠져나갔다는 것만으로는 매집이라고 하기 어려워요. 2023~2026년에 거래소들이 들고 있는 양이 일주일 동안 10% 넘게 준 코인은, 7일 뒤 100번 중 ${p0(EX_OUT[2])}번만 다른 코인들보다 나았어요.`
+  :V.role==='dep'?`거래소로 많이 들어왔다고 그 뒤에 더 떨어지지는 않았어요. 2023~2026년에 거래소들이 들고 있는 양이 일주일 동안 10% 넘게 는 코인은, 3일 뒤 100번 중 ${p0(EX_IN[1])}번 다른 코인들보다 뒤처졌어요. 아무렇게나 골라도 50번이에요.`:'';
 const flDir=d=>d==='acc'?'<span class="chip acc">매집 쪽</span>':d==='sup'?'<span class="chip top">매도 압력 쪽</span>':d==='mix'?'<span class="chip">엇갈림</span>':'<span class="chip">중립</span>';
 function flEvents(){
   const {X,AN}=flCur,ev=[];
@@ -1462,6 +1495,7 @@ ${A.asc.length>rows.length?`<p class="small mute">최근 ${rows.length}건만 �
 <div class="vl">${flDir(O.dir)}${O.size?`<span class="chip">${O.size.label}</span>`:''}</div>
 ${O.size?`<p class="num" style="margin:0 0 6px">${O.size.txt}</p>`:''}
 <ul class="why">${O.why.map(s=>`<li>${s}</li>`).join('')}</ul>
+${[...new Set(AN.map(x=>flPast(x.V)))].filter(Boolean).map(t=>`<p class="small" style="margin:8px 0 0"><b>지난 기록</b> ${t}</p>`).join('')}
 <p class="small mute" style="margin:10px 0 0">투자 조언이 아니라 온체인 기록을 규칙으로 해석한 결과예요.</p>
 </div>
 <div class="kpis" style="margin-bottom:14px">${kp('가격',px(T.price)+(T.chg!=null?` <span class="small ${cls(T.chg)}">${T.chg>0?'+':''}${(+T.chg).toFixed(1)}%</span>`:''))}${kp('유통 시총',usd(T.mcap))}${kp('24시간 거래대금',usd(T.vol))}${T.holders?kp('보유 지갑 수',(+T.holders).toLocaleString('en-US')):''}</div>
