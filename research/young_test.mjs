@@ -21,11 +21,16 @@
 //    since July 2025. If it holds up but misses that, the coin's page only says what the record says. If nothing holds up, nothing changes on the site but the list of what was tried.
 // 7. Printed next to it and not used for any decision: 24 h and 3 days, against the whole list, by year, what a short had left after funding, only coins that are on Hyperliquid now, only coins without an older
 //    pair on Binance's spot market.
+//
+// The record (2027-01-01, gathered before anything was graded): 519 contracts that began since December 2022, each for its first half year. 12 of them took the place of another one within two weeks, at the same price
+// or at a round share of it (RENDER for RNDR, POL for MATIC, S for FTM, A for EOS, FORM for BNX, GRAM for TON, NOM for OMNI, SKY for MKR, COMBO for COCOS, FRAX for FXS, DATAIP for IP, MANTRA for OM). Five more only
+// changed their name too, with a longer pause between (G, KAIA, HEI, D, AWE), and are left out as well. That was settled here, before any of them was graded. In the first month a coin had $5M a day almost always
+// (1,316 of 1,342 looks before July 2025, 712 of 734 since), later less often (from the fourth month on 2,871 of 3,298 and 1,884 of 3,333).
 import fs from 'node:fs';
 
 const [,, HIST, YOUNG, PART = 'check'] = process.argv, H = 36e5, DAY = 24, SPLIT = process.env.SPLIT || '2025-07-01', NAMES = (process.env.NAMES || '').split(';').filter(Boolean);
 // contracts that took the place of another one, found by `check` before anything was graded
-const SWAPPED = new Set([]);
+const SWAPPED = new Set('RENDER,POL,S,A,FORM,GRAM,NOM,SKY,COMBO,FRAX,DATAIP,MANTRA,G,KAIA,HEI,D,AWE'.split(',').map(s => s + 'USDT'));
 const read = (fd, at, n) => { const b = Buffer.alloc(n); let g = 0; while (g < n) { const r = fs.readSync(fd, b, g, n - g, at + g); if (!r) throw new Error('short file'); g += r; } return b; };
 
 /* the coins of each month's list, from the same table as all other tests: price and volume only */
