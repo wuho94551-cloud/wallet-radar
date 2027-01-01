@@ -27,6 +27,11 @@
 //    of the time since July 2025. What says "ahead" goes on the site if over all years it is right at least 53% of the time against peers at its horizon with z >= 2. What says "behind" in b is held to the rule of a.
 //    Anything that goes on the site is counted again with other code first.
 // 5. If nothing holds up, nothing changes on the site but the record of what was tried. December 2026 is not in the table and stays closed.
+//
+// PICKED (2027-01-01, run 53102760065, before July 2025 and later were opened): of the 23 conditions one goes on, `cheaper 24h 1` (24 hours 0.033% cheaper than on Binance or more, next to the middle coin): behind its twins
+//    52.8% of 6,584 times after 3 days (z 3.9), behind its peers 51.8%. A rush on Coinbase says something for a day only (57 and 58% after 24 h, 51 and 53% after 3 days, 50% after 7). Dearer on Coinbase says nothing (48.7 to
+//    52% after 7 days), nor does a larger part of the trading there (50 to 53%), nor a rise that Coinbase takes part in (43 to 50%). So rule 3 asks for z >= 1.96.
+//    Coin by coin the premium is tiny: on nine of ten coin days the mean of 24 hours is less than 0.04% above the middle coin's.
 import fs from 'node:fs';
 import { read as readBithumb } from './bithumb_test.mjs';
 

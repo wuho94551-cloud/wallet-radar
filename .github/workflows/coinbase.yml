@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   fetch:
+    if: false   # gathered on 1 January, kept in the cache
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -28,7 +29,7 @@ jobs:
         if: steps.cb.outputs.cache-hit != 'true'
         with: { path: 'cb-${{ matrix.part }}.bin', key: "coinbase-${{ matrix.part }}-${{ hashFiles('research/coinbase_fetch.mjs') }}" }
   grade:
-    needs: fetch
+    name: graded, and counted again with other code
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -46,7 +47,8 @@ jobs:
       ALSO: ./upbit_test.mjs
       THEN: ./spot_test.mjs
       LAST: ./coinbase_test.mjs
-      CQ: 'check,pick'
+      CQ: 'confirm,site,all'   # check and pick: run 53102760065
+      NAMES: 'cheaper 24h 1'   # the only one that went on by rule 2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -79,3 +81,11 @@ jobs:
         with: { path: cb-3.bin, key: "coinbase-3-${{ hashFiles('research/coinbase_fetch.mjs') }}", fail-on-cache-miss: true }
       - name: Grade
         run: node --max-old-space-size=13000 research/backtest.mjs hist.bin none
+      - name: Count again
+        if: always()
+        run: |
+          python3 -m pip install -q --break-system-packages numpy pandas
+          printf '%s' '{"m":[],"cols":["px","qv","tb","cnt"]}  ' > none.json; python3 -c 'import struct; b=open("none.json","rb").read(); b+=b" "*(-(4+len(b))%4); open("none.bin","wb").write(struct.pack("<I",len(b))+b)'
+          CASES=cases.json python3 research/coinbase_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin | grep -v '^PAST\|^DOWN'
+          F='dearer 24h;dearer 7d;dearer 7d, flat;cheaper 24h;cheaper 7d;part up 7d, flat;up with Coinbase 3d'; names() { IFS=';'; for f in $F; do for k in 1 2 3; do printf '@%s|%s %s;' "$1" "$f" $k; done; done; printf '@%s|급증 x5, $5M;@%s|급증 x5, $2M' "$1" "$1"; }
+          export CASES=cases.json; python3 research/taker_recount.py hist.bin none.bin 2023-01-01 2025-07-01 "$(names B)" > first.txt & python3 research/taker_recount.py hist.bin none.bin 2025-07-01 2026-12-02 '@S|cheaper 24h 1' > since.txt & python3 research/taker_recount.py hist.bin none.bin 2023-01-01 2026-12-02 "$(names A)" > all.txt & wait; cat first.txt since.txt all.txt
