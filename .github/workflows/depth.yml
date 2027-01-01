@@ -11,6 +11,7 @@ env: { DEPTH: 'dp-0.bin,dp-1.bin,dp-2.bin,dp-3.bin,dp-4.bin,dp-5.bin', ALSO: ./d
 jobs:
   look:
     name: since July 2025, once
+    if: false   # done on 1 January, runs 53091748963 and 53092061673, research/results/32
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env: { DP: confirm, NAMES: 'bids only 0.51;bids -0.063;high, bids leaving 0.33;thinner 0.45;thin book 0.012' }
@@ -34,6 +35,7 @@ jobs:
         run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
   again:
     name: counted again   # with code written apart
+    if: false   # done on 1 January, runs 53091748963 and 53092061673, research/results/32
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:

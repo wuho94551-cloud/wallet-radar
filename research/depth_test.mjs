@@ -33,7 +33,10 @@
 //    (average of 30 days); up, a book that is deep for it. Up to six go on now, and with more than five rule 5 asks z >= 2.5 of each.
 // A FLAW IN THE FILES, FOUND BEFORE ANY LATER MONTH WAS OPENED (run 53091043184): for more than thirty days in April and May 2025 every coin has the very same reading each day. The files repeat one state of the book. So a
 //    reading that is exactly the last one is no reading. Counted once more with that (run 53091748963: 18 April to 19 May 2025, all coins, no other day), the same five go on: `bids only 0.51` (51.4%, z 1.7), `bids -0.063`
-//    (52.2%, z 3.3), `high, bids leaving 0.33` (53.9%, z 2.2), `thinner 0.45` (52.3%, z 3.2) and `thin book 0.012` (55.5%, z 3.7). Five, so rule 5 asks z >= 2.33 of each. Nothing since July 2025 has been looked at yet.
+//    (52.2%, z 3.3), `high, bids leaving 0.33` (53.9%, z 2.2), `thinner 0.45` (52.3%, z 3.2) and `thin book 0.012` (55.5%, z 3.7). Five, so rule 5 asks z >= 2.33 of each.
+//
+// RESULT (run 53092061673, research/results/32): none of the five held up on July 2025 to November 2026. 50.9%, 51.6% (z 2.27), 49.7%, 50.3% and 52.0% (z 1.5) against twins after 3 days. So rule 6 was not needed, no signal
+//    is made of the book, and nothing since July 2025 is left to try anything else of it on.
 import fs from 'node:fs';
 
 export default async function (ctx) {
