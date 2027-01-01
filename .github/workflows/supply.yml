@@ -96,6 +96,7 @@ jobs:
         run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
   due:
     name: how often what is due comes
+    if: false   # done on 1 January: 85 of 100 came within two days, counted like the page does
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -106,6 +107,7 @@ jobs:
         run: node research/supply_due.mjs supply.bin; STAY=1 node research/supply_due.mjs supply.bin
   page:
     name: does the page find it
+    if: false   # done on 1 January: 117 of 124 coins found, counts up to the day before
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

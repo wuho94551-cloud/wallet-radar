@@ -428,3 +428,20 @@ two, all                 168h n=  3585 | list hit 62.3% z   9.2 mean  +1.31 t   
 >> a: does not hold, right 56.6% of 3832 against the whole list, 58.7% asked for
 >> b: does not hold, against coins of similar volatility 54.8% (3832) against 53.9% (9248), 0.8 standard errors apart
 >> c: holds, since 2025-07-01 right 56.5% of 1570 against the whole list, 55% asked for
+
+######## supply_due.mjs: how often what is due comes
+
+== every jump as it stands in the record ==
+grew by 0.5% or more three months in a row, due again: 1382 times on 108 coins; within two days it grew by at least half as much 82.9%, by 0.5% or more 79.9% | 2023 83.6% of 220, 2024 81.0% of 378, 2025 84.9% of 378, 2026 82.5% of 406 | what came against what was due: a quarter under 0.94, half 0.97, three quarters 1.27
+grew by 1.0% or more three months in a row, due again: 787 times on 79 coins; within two days it grew by at least half as much 85.0%, by 0.5% or more 86.7% | 2023 80.5% of 77, 2024 71.9% of 128, 2025 89.7% of 263, 2026 87.5% of 319 | what came against what was due: a quarter under 0.95, half 0.97, three quarters 0.99
+grew by 2.0% or more three months in a row, due again: 534 times on 59 coins; within two days it grew by at least half as much 89.1%, by 0.5% or more 90.4% | 2023 88.2% of 34, 2024 79.5% of 83, 2025 94.8% of 174, 2026 88.5% of 243 | what came against what was due: a quarter under 0.94, half 0.96, three quarters 0.98
+
+== counted like the page does (STAY=1): without jumps that are half gone within two weeks, and without coins whose number keeps falling ==
+grew by 0.5% or more three months in a row, due again: 1229 times on 101 coins; within two days it grew by at least half as much 85.3%, by 0.5% or more 81.8% | 2023 87.8% of 188, 2024 83.6% of 329, 2025 86.5% of 333, 2026 84.4% of 379 | what came against what was due: a quarter under 0.94, half 0.97, three quarters 1.24
+grew by 1.0% or more three months in a row, due again: 714 times on 75 coins; within two days it grew by at least half as much 87.1%, by 0.5% or more 88.5% | 2023 88.1% of 59, 2024 77.3% of 110, 2025 89.8% of 236, 2026 88.3% of 309 | what came against what was due: a quarter under 0.95, half 0.97, three quarters 0.98
+grew by 2.0% or more three months in a row, due again: 500 times on 57 coins; within two days it grew by at least half as much 90.0%, by 0.5% or more 91.2% | 2023 96.4% of 28, 2024 82.9% of 76, 2025 93.2% of 161, 2026 89.4% of 235 | what came against what was due: a quarter under 0.94, half 0.96, three quarters 0.97
+
+######## supply_page.mjs, 2027-01-01 11:40 KST: the page's own code against the real source
+124 coins, 117 found, none for 7: PURR XTEN CASHCAT STBL ACE HEMI kLUNC
+newest day in the record: 2026-12-31 ×117
+a request took 32 ms, the slowest 865 ms
