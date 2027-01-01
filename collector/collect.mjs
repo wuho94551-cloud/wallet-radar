@@ -288,20 +288,22 @@ const coin = c => !isTrad(c) && c !== 'PAXG';   // PAXG follows the gold price, 
 const FLOOR = R ? Math.min(...Object.values(R.TESTED)) : Infinity;
 const traded = c => bn.v?.c[c] ?? bn.v?.old[c] ?? 0, tested = (min = FLOOR) => Object.keys(mkt).filter(c => traded(c) >= min);   // without those not on Hyperliquid until 6b has found out which they are
 async function readVolumes() {
-  const d = new Date(NOW), m = iso(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).slice(0, 7), days = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 0)).getUTCDate();
-  const file = c => `monthly/klines/${bnSym(c)}/1d/${bnSym(c)}-1d-${m}.zip`, neu = bn.v?.m !== m;
-  if (neu) { if (!await csv(file('BTC'))) return; bn.v = { m, c: {}, old: bn.v?.c || {} }; }   // BTC's file tells whether last month is out
+  const d = new Date(NOW), before = n => iso(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - n, 1)).slice(0, 7), file = (c, m) => `monthly/klines/${bnSym(c)}/1d/${bnSym(c)}-1d-${m}.zip`;
+  // BTC's file tells whether last month is out, which takes a few days. Until then the month before goes on, and a coin that is new here is still looked up in that one
+  const out = bn.v?.m === before(1) || !!await csv(file('BTC', before(1))), m = before(out ? 1 : 2), neu = bn.v?.m !== m, days = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate();
+  if (neu) bn.v = { m, c: {}, old: bn.v?.c || {} };
   const v = bn.v, names = [...Object.keys(mkt).filter(coin), ...Object.keys(others)], big = () => Object.keys({ ...v.old, ...v.c }).filter(c => traded(c) >= R.TESTED.cx), had = new Set(big());
   const until = Date.now() + 9e4;   // a slow archive must not hold up the scan; the next run goes on with the rest
-  await pool(names.filter(c => v.c[c] == null), 16, async c => {   // some 1,600 small files when a month is over, most of them not there
+  const need = names.filter(c => v.c[c] == null);
+  await pool(need, 16, async c => {   // some 1,600 small files when a month is over, most of them not there
     if (Date.now() > until) return;
-    const f = await csv(file(c)), q = (f || []).filter(l => +l[0] > 0).map(l => +l[7]);
+    const f = await csv(file(c, m)), q = (f || []).filter(l => +l[0] > 0).map(l => +l[7]);
     if (!f && v.old[c] > 0 && d.getUTCDate() <= 10) return;   // it had one a month ago: probably not out yet
     v.c[c] = q.length >= days * .95 ? +(q.reduce((a, b) => a + b, 0) / days / 1e6).toPrecision(4) : 0;
   });
   if (names.every(c => v.c[c] != null)) v.old = {};
   bn.late = [...new Set([...bn.late, ...big().filter(c => !had.has(c))])];   // new among those whose ratios count: the day's are still to be read
-  if (neu) console.log(`Binance ${m}: volume of ${Object.keys(v.c).length} coins, ${tested().length} trade enough`);
+  if (neu || need.length > 20) console.log(`Binance ${m}: volume of ${Object.keys(v.c).length} coins, ${Object.values(v.c).filter(x => x >= FLOOR).length} trade enough`);
   wr('bn.json', bn);
 }
 if (R) try { await readVolumes(); } catch (e) { console.log('::warning::Binance volumes: ' + e.message); }
