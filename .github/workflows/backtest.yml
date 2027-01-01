@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   backtest:
+    if: false   # done, the results are in research/results/1 to 8. The files it starts with are read by month.yml too
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:

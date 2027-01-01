@@ -1,10 +1,12 @@
 # Counts the numbers shown on the page (PAST and DOWN of `backtest.mjs <hist.bin> rules`, with Upbit those of upbit_test.mjs, with Binance's spot market too those of spot_test.mjs, part "page") again, written apart from it.
 # Usage: recount_rules.py <hist.bin> <smallest daily volume in $M for: a jump, the crowd against the top traders, shorts paying, a rush on Upbit>, e.g. 5,20,5,5 [up-0.bin,up-1.bin,up-2.bin [spot.bin]]
-import sys, json, calendar, numpy as np
+# With MONTH=2026-12 in the environment only the cases that came up in that month, and only what was over by its end (month_test.mjs).
+import os, sys, json, calendar, numpy as np
 np.seterr(all='ignore')
 raw = open(sys.argv[1], 'rb').read(); n = int.from_bytes(raw[:4], 'little'); h = json.loads(raw[4:4 + n]); N, S = h['N'], len(h['syms'])
 D = np.frombuffer(raw, dtype='<f4', offset=4 + n).reshape(S, len(h['F']), N); get = lambda s, f: D[s, h['F'].index(f)].astype('f8')
 lim = dict(zip(('up', 'cx', 'sp', 'ub'), map(float, sys.argv[2].split(',')))); at = [round((t - h['T0']) / 36e5) for t in h['mStart']]; hours = np.arange(N)
+month = os.environ.get('MONTH'); began, over = [at[h['months'].index(month) + d] for d in (0, 1)] if month else (at[3], N)   # the month's rows; its last price is in row `over`
 def back(a, k): o = np.full(N, np.nan); o[k:] = a[:-k]; return o
 def window(a, k, best):   # highest or lowest of the last k hours, by doubling
     o = np.where(a > 0, a, np.nan); w = 1
@@ -66,13 +68,13 @@ for s in range(S):
     for q in c:
         was = -10**9
         for i in np.flatnonzero(c[q] & on[s] & (hours >= at[3])):
-            if i - was > 24: ev.setdefault(q, []).append((s, i))
+            if i - was > 24 and began <= i < over: ev.setdefault(q, []).append((s, i))
             was = i
 members = {}
 def grade(E, k):
     hit = low = cnt = 0
     for s, i in E:
-        if i + k >= N: continue
+        if i + k >= N or i + k > over: continue
         L = members.get(i)
         if L is None: L = members[i] = np.flatnonzero(on[:, i])
         if len(L) < 6: continue

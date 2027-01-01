@@ -4,19 +4,20 @@
 // Each month keeps the coins that traded most in the month before, delisted ones included, so the list is what could be
 // seen at that time and not today's survivors. Row i of a series is the state at T0 + i hours: px is the close of the hour
 // that just ended, open interest and ratios are the reading at that moment, fund is the last rate that was paid (per year).
+// A month's file of prices comes out days after its end. DAILY=2026-12 reads the files of that month's days instead, and END=2026-12-31 stops before that day.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 
 const BASE = process.env.BASE || 'https://data.binance.vision/', LIST = process.env.LIST || 'https://s3-ap-northeast-1.amazonaws.com/data.binance.vision';
 const FROM = process.env.FROM || '2022-10', TO = process.env.TO || '2026-11', TOP = +(process.env.TOP || 80), POOL = +(process.env.POOL || 80);
-const OUT = process.argv[2] || 'hist.bin', H = 36e5, UM = 'data/futures/um/';
+const DAILY = (process.env.DAILY || '').split(',').filter(Boolean), OUT = process.argv[2] || 'hist.bin', H = 36e5, UM = 'data/futures/um/';
 // not coins: stocks, commodities, FX and indices (from exchangeInfo, 2026-12-23), plus stablecoins and gold tokens
 const SKIP = new Set(('DEFI,BTCDOM,ALL,FOOTBALL,BLUEBIRD,USDC,FDUSD,TUSD,USDE,USD1,USDP,BUSD,EUR,PAXG,XAUT,' +
   'XAU,XAG,XPT,XPD,COPPER,CL,BZ,NATGAS,TSLA,INTC,HOOD,MSTR,AMZN,CRCL,COIN,PLTR,EWY,EWJ,PAYP,META,NVDA,GOOGL,QQQ,SPY,AAPL,TSM,MU,SNDK,MSFT,AVGO,BABA,AMD,QCOM,USAR,LITE,ORCL,DIS,UBER,CSCO,HD,SOXL,MRVL,CRWV,WMT,JPM,V,BRKB,FLNC,DRAM,RKLB,CBRS,SPCX,NBIS,WDC,ARM,BE,COHR,QNTX,LLY,NVO,BBX,NOK,EWT,ASTS,DELL,IBM,NOW,CRM,IREN,ONDS,BX,HPE,AMAT,CRWD,CRDO,AAOI,IWM,AXTI,NFLX,COST,URNM,HIMS,EBAY,ZM,DKNG,RIVN,GME,XLE,EWZ,BMNR,UVXY,ADBE,GLW,STXX,ASML,LRCX,KLAC,ALAB,SMCI,CIEN,KORU,SONY,MVLL,TQQQ,SQQQ,STRC,CAT,TXN,FLEX,TER,TTWO,KSTR,BSP,BOT,WEN,INTW,SNXX,XBI,BNC,FWDI,GEV,VRT,SNOW,APP,SKHY,MUU,SOXS,TZA,SHAZ,SOFI,PANW,PENG,TMF,TBT,BITO,PYPL,GS,SMH,KO,RDDT,GDX,NET,VST,SHOP,LYTE,SKUU,SKDD,RAM,DJT,MRNA,TEM,MRK,IONQ,MARA,PDD,NVDL,TSLL,DDOG,TEAM,MDB,ZS,GTLB,GPRO,PATH,AMC,CYPH,ANET,HUT,APLD,AGPU,OKLO,TWST,CVNA,RUM,XOM,CRML,BWET,ACN,MP,SECZ,UNH,NKE,USDEX,VKTX,MCD,AKAM,ZCSH,MSTU,SNPS,RDW,CEG,BAC,IBKR,MDT,EIDO,EQT,STM,ABBV,EWZS,SMR,OXY,AMGN,PFE,MELI,NU,FRHC,ANT,SOXX,IGV,ARTY,IBIT,CCJ,ETN,JNJ,AMDL,NIO,DAMD,NVDU,ANDD,ANUU,RBLX,FTNT,IVV,' +
   'OPENAI,ANTHROPIC,MOONSHOT,OURA,SKHYNIX,SAMSUNG,HYUNDAI,SAMSUNGEM,HANMI,LGELECTRONICS,NAVER,KODEX200,MINIMAX,ZHIPU,HK0700,HK1810,TENCENT,POPMART,GIGADEV,KUAISHOU,MEITUAN,CSOPSKHYNIX2L,CSOPSAMSUNG2L,ZHONGJI,HK0625,BYD,HK0992,XIAOMI,HK1888,JD,CXMT,UNITREE,USDBRL,MEDIATEK,FOXCONN,ASE,TSMC').split(',').map(s => s + 'USDT'));
 
 const months = []; for (let [y, m] = FROM.split('-').map(Number); `${y}-${String(m).padStart(2, '0')}` <= TO; m === 12 ? (y++, m = 1) : m++) months.push(`${y}-${String(m).padStart(2, '0')}`);
-const mStart = months.map(s => Date.parse(s + '-01T00:00Z')), T0 = mStart[0], [ly, lm] = TO.split('-').map(Number), T1 = Date.UTC(ly, lm, 1), N = (T1 - T0) / H + 1;
+const mStart = months.map(s => Date.parse(s + '-01T00:00Z')), T0 = mStart[0], [ly, lm] = TO.split('-').map(Number), T1 = process.env.END ? Date.parse(process.env.END + 'T00:00Z') : Date.UTC(ly, lm, 1), N = (T1 - T0) / H + 1;
 mStart.push(T1);
 const idx = t => Math.round((t - T0) / H), nan = () => new Float32Array(N).fill(NaN);
 
@@ -56,7 +57,7 @@ async function ls(prefix, tag) {
 const all = (await ls(UM + 'monthly/klines/', 'dir')).map(p => p.split('/').at(-2)).filter(s => /^[^_]+USDT$/.test(s) && !SKIP.has(s));
 console.log(`${all.length} coins ever listed, ${months.length} months, ${N} hours`);
 const C = {}, files = [];
-await pool(all.map(s => async () => { for (const k of await ls(`${UM}monthly/klines/${s}/1h/`)) { const m = k.match(/-1h-(\d{4}-\d{2})\.zip$/)?.[1]; if (m && m >= FROM && m <= TO) files.push([s, k]); } }), 'price lists');
+await pool(all.map(s => async () => { for (const k of await ls(`${UM}monthly/klines/${s}/1h/`)) { const m = k.match(/-1h-(\d{4}-\d{2})\.zip$/)?.[1]; if (m && m >= FROM && m <= TO && !DAILY.includes(m)) files.push([s, k]); } for (const m of DAILY) for (const k of await ls(`${UM}daily/klines/${s}/1h/${s}-1h-${m}-`)) if (k.endsWith('.zip')) files.push([s, k]); }), 'price lists');
 await pool(files.map(([s, k]) => async () => {
   const b = await get(BASE + k); if (!b) return;
   const c = C[s] ??= { px: nan(), hi: nan(), lo: nan(), qv: nan(), tb: nan() };

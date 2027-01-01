@@ -1,0 +1,66 @@
+# One-off research job: do the rules still hold in a month that came after them? November 2026 tries out the code, December is the month to grade.
+# Runs only when its files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
+name: month
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/month_*', '.github/workflows/month.yml']
+permissions:
+  contents: read
+env: { UP: none, SP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, LAST: ./month_test.mjs, SPOT: spot.bin, TOP: 200 }
+jobs:
+  same:
+    name: days against the month
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { FROM: 2026-10, TO: 2026-11 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: November from the month's files and from those of its days
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          node research/fetch.mjs a.bin; DAILY=2026-11 node research/fetch.mjs b.bin; echo 'futures'; python3 research/month_same.py a.bin b.bin
+          node research/spot_fetch.mjs a.bin c.bin; DAILY=2026-11 node research/spot_fetch.mjs a.bin d.bin; echo 'spot'; python3 research/month_same.py c.bin d.bin
+  long:
+    name: November, from the long table
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { UPBIT: 'up-0.bin,up-1.bin,up-2.bin', MONTH: 2026-11 }
+    steps:
+      - uses: actions/checkout@v4
+      # the tables behind the numbers on the page, kept since 25 December. The keys are those of the files that made them
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - name: Grade
+        run: SERIES=1 CASES=cases.json node --max-old-space-size=10000 research/backtest.mjs hist.bin none
+      - name: Cases
+        run: echo CASES; gzip -9c cases.json | base64 -w 400; echo END
+  short:
+    name: November, gathered by the day
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { FROM: 2026-07, TO: 2026-11, DAILY: 2026-11, MONTH: 2026-11, UPBIT: up.bin }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Futures
+        run: node research/fetch.mjs hist.bin
+      - name: Spot
+        run: node research/spot_fetch.mjs hist.bin spot.bin
+      - name: Upbit
+        run: env -u UPBIT node research/upbit_fetch.mjs hist.bin up.bin
+      - name: Grade
+        run: CASES=cases.json node --max-old-space-size=8000 research/backtest.mjs hist.bin none
+      - name: Count again
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/recount_rules.py hist.bin 5,20,5,5 up.bin spot.bin
+      - name: Cases
+        run: echo CASES; gzip -9c cases.json | base64 -w 400; echo END

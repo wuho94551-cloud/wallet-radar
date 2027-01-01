@@ -292,4 +292,4 @@ if (PARTS.includes('live')) {
 }
 
 /* Questions on other data live in files of their own and get the same yardsticks: ALSO=./upbit_test.mjs */
-if (process.env.ALSO) await (await import(new URL(process.env.ALSO, import.meta.url))).default({ T0, N, H, HZ, syms, D, uni, list, mon, mStart, fill, grade, row, collect, events, FX, median, mean, ratio, ret, twins, peers, split, SPLIT, I0, year, P, report, cost });
+if (process.env.ALSO) await (await import(new URL(process.env.ALSO, import.meta.url))).default({ T0, N, H, HZ, syms, D, uni, list, mon, mStart, fill, mid, grade, row, collect, events, FX, median, mean, ratio, ret, twins, peers, split, SPLIT, I0, year, P, report, cost });

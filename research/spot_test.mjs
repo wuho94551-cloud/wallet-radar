@@ -40,7 +40,8 @@
 // All three hold: 63.0% of 1,515 cases against 61.5% for 강함 now; 62.1% against 54.0% for the single ones without it, 4.9 standard errors apart; 61.3% since 2025.
 import fs from 'node:fs';
 
-export default function ({ report, cost, T0, N, H, HZ, syms, D, uni, list, mStart, grade, row, collect, events, median, I0, seen }) {
+export default async function (ctx) {
+  const { report, cost, T0, N, H, HZ, syms, D, uni, list, mStart, grade, row, collect, events, median, I0, seen } = ctx;
   const PARTS = (process.env.SP || 'check').split(','), at = d => Math.round((Date.parse(d + 'T00:00Z') - T0) / H), day = i => new Date(T0 + i * H).toISOString().slice(0, 10), pc = v => (v * 100).toFixed(1) + '%';
   const raw = fs.readFileSync(process.env.SPOT), hl = raw.readUInt32LE(0), head = JSON.parse(raw.subarray(4, 4 + hl)); if (head.T0 !== T0 || head.N !== N) throw new Error('the spot table has other hours than the price table');
   const part = k => { const p = raw.byteOffset + 4 + hl + k * N * 4; return new Float32Array(raw.buffer.slice(p, p + N * 4)); };
@@ -53,7 +54,7 @@ export default function ({ report, cost, T0, N, H, HZ, syms, D, uni, list, mStar
     return { v, x };
   };
   const S = {}; head.m.forEach((m, k) => { const qv = part(2 * k + 1); S[m.j] = { ...m, px: part(2 * k), qv, ...rush(qv) }; });
-  const times = k => (s, i) => !!S[s] && S[s].v[i] >= 5e6 && S[s].x[i] >= k, X5 = times(5), all = collect(X5), paired = (s, i) => !!S[s] && S[s].v[i] >= 0;
+  const times = k => (s, i) => !!S[s] && S[s].v[i] >= 5e6 && S[s].x[i] >= k, X5 = times(5), all = collect(X5), paired = (s, i) => !!S[s] && S[s].v[i] >= 0, spot = (s, i) => paired(s, i) ? { v: S[s].v[i], x: S[s].x[i] } : null;
 
   /* what the site says at each hour. 1: a condition is on, 2: upper third of the 90-day range, 4: the rush on Upbit, 8: one of 급등, 개인 몰림, 숏 쏠림, 16: 강함, two at once */
   const B = syms.map(() => new Uint8Array(N)), was = events(false, (s, i, q) => { let b = (q.high ? 2 : 0) | (q.down.length > 1 ? 16 : 0); for (const [, k] of q.down) b |= k === 'ub' ? 5 : k === 'nl' ? 0 : 9; B[s][i] = b; }, seen), alone = ([s, i]) => !(B[s][i] & 1);
@@ -103,7 +104,7 @@ export default function ({ report, cost, T0, N, H, HZ, syms, D, uni, list, mStar
   }
 
   // the numbers for the page: the site's rules with it
-  if (PARTS.includes('page')) { const ev = events(false, null, seen, (s, i) => paired(s, i) ? { v: S[s].v[i], x: S[s].x[i] } : null); report(ev); cost(ev); }
+  if (PARTS.includes('page')) { const ev = events(false, null, seen, spot); report(ev); cost(ev); }
 
   if (PARTS.includes('strong')) {   // what it adds to 강함
     const one = (s, i) => (B[s][i] & 24) === 8 && !(B[s][i] & 4), now = collect((s, i) => B[s][i] & 16), add = collect((s, i) => one(s, i) && X5(s, i)), plain = collect((s, i) => one(s, i) && paired(s, i) && !X5(s, i)), all3 = collect((s, i) => (B[s][i] & 16) || (one(s, i) && X5(s, i)));
@@ -111,4 +112,5 @@ export default function ({ report, cost, T0, N, H, HZ, syms, D, uni, list, mStar
     const g = G(add, 72), g0 = G(now, 72), g5 = G(add.filter(after), 72), d = apart(add, plain); says('a', g.all.hit >= g0.all.hit - .03, `added ${num(g, 'all')}; 강함 now ${num(g0, 'all')}`); says('b', d.d >= 2, `${d.t}, ${d.d.toFixed(1)} standard errors apart`); says('c', g5.all.hit >= .55, `since 2025 ${num(g5, 'all')}`);
     const hi = ([s, i]) => !!(B[s][i] & 2); for (const [k, f] of [['upper third', hi], ['below', x => !hi(x)]]) { show('added, ' + k, add.filter(f)); show('added, ' + k + ', 25-26', add.filter(x => f(x) && after(x))); }
   }
+  for (const f of (process.env.LAST || '').split(',').filter(Boolean)) await (await import(f)).default({ ...ctx, B, times, spot });
 }
