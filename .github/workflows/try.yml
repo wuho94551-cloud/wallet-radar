@@ -6,6 +6,24 @@ on:
 permissions:
   contents: read
 jobs:
+  short:   # 숏 쏠림 from 20% a year on: what it does to the live log, and twice in a row
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get collector and previous data
+        run: |
+          git clone -q --depth 1 --branch stronger-shorts "https://github.com/${GITHUB_REPOSITORY}.git" src
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          cp -r data before; git -C src log -1 --format='collector of %H'; git -C before log -1 --format='data before: %H %s'
+      - name: Collect
+        run: time node src/collector/collect.mjs data
+      - name: What came of it
+        run: node try/short.mjs before data && cp -r data first
+      - name: Once more
+        run: time node src/collector/collect.mjs data
+      - name: What came of it the second time
+        run: node try/short.mjs first data
   away:   # the coins that are not on Hyperliquid, twice in a row. Run 53126600728 found none: last month's files were not out yet. With that mended, run 53127979964: 70 followed, SHELL among them, EDGE told apart
     if: false   # done on 1 January
     runs-on: ubuntu-latest
