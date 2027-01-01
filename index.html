@@ -30,7 +30,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,nav a:focus-visibl
 input.addr{flex:1 1 320px;font-family:"Space Grotesk",monospace}
 button{cursor:pointer;background:#1d2024}button:hover{border-color:#3a4047}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-button.sm{min-height:34px;padding:4px 10px;font-size:13px}
+button.sm{min-height:34px;padding:4px 10px;font-size:13px}#sgBell.on{border-color:#2f6b4f}
 button:disabled{opacity:.5;cursor:default}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
@@ -162,7 +162,7 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 <div class="row sgbar"><div class="seg lgseg" id="sgMode"><button type="button" data-m="now" class="on">지금 신호</button><button type="button" data-m="score">신호 성적표</button></div>
 <form class="row sgfind" id="sgForm"><input id="sgCoin" list="coinList" placeholder="코인 찾기" aria-label="코인 찾기" autocomplete="off"><button>보기</button></form></div>
 <div class="row sgbar" id="sgBar"><div class="seg" id="sgKind"><button type="button" data-k="c" class="on">코인</button><button type="button" data-k="x">주식<span class="wide">·원자재</span></button></div>
-<span class="small mute" id="sgMeta"></span></div>
+<span class="small mute" id="sgMeta"></span><button type="button" class="sm wide" id="sgBell" hidden></button></div>
 <div id="sgList"></div>
 <div id="sgScore" hidden></div>
 </div>
@@ -713,7 +713,7 @@ const coinLink=c=>`<a href="#coin/${encodeURIComponent(c)}">${esc(c)}</a>`;
 let sgReady=null;
 async function sgLoad(){
   sgLoaded=true;$('#sgList').innerHTML='<div class="empty">불러오는 중…</div>';renderScore();
-  const sc=dget('score.json').catch(()=>null);await(sgReady=dget('index.json').catch(()=>null).then(i=>{sgIdx=i;sgAt=Date.now()}));
+  const sc=dget('score.json').catch(()=>null);await(sgReady=dget('index.json').catch(()=>null).then(i=>{sgIdx=i;sgAt=Date.now();bellLook(true)}));
   renderSgList();sgSc=await sc;scLoaded=true;renderSgList();renderScore();sgRefresh();if(sgCur)renderSgDetail();
 }
 // The wallets are read once an hour. Prices, funding and open interest are taken as of now, so a coin says the same in the list and on its own page
@@ -727,16 +727,42 @@ async function sgLive(){
 }
 let sgBusy=false;
 async function sgRefresh(){
-  if(sgBusy||!sgIdx||document.hidden||!$('#v-signals').classList.contains('on')||$('#sgTop').hidden)return;
+  const seen=!document.hidden&&$('#v-signals').classList.contains('on')&&!$('#sgTop').hidden;if(sgBusy||!sgIdx||!seen&&!bellOn())return;
   sgBusy=true;
   try{
     // a new collection comes about once an hour
-    if(Date.now()-sgIdx.t>50*6e4&&Date.now()-sgAt>5*6e4){sgAt=Date.now();const [i,c]=await Promise.all(['index.json','score.json'].map(f=>dget(f).catch(()=>null)));if(i&&i.t>sgIdx.t){sgIdx=i;sgLiveAt=0;if(c)sgSc=c;renderScore()}}
+    if(Date.now()-sgIdx.t>50*6e4&&Date.now()-sgAt>5*6e4){sgAt=Date.now();const [i,c]=await Promise.all(['index.json','score.json'].map(f=>dget(f).catch(()=>null)));if(i&&i.t>sgIdx.t){sgIdx=i;sgLiveAt=0;bellLook();if(c)sgSc=c;renderScore();renderSgList()}}
+    if(!seen)return;
     if(Date.now()-sgLiveAt>5e4)await sgLive();
     renderSgList();
   }finally{sgBusy=false}
 }
-setInterval(()=>{if(sgLoaded&&!sgIdx&&!document.hidden)sgLoad();else sgRefresh()},6e4);document.addEventListener('visibilitychange',sgRefresh);
+setInterval(()=>{if(sgLoaded&&!sgIdx&&(!document.hidden||bellOn()))sgLoad();else sgRefresh()},6e4);document.addEventListener('visibilitychange',sgRefresh);
+/* New signals as notifications of the desktop, while the page is open in some tab. A signal is new when it was not on for a day, as on the scorecard, and is told from the values of the collection.
+   bell, kept in this browser only: { on, t: the collection looked at last, s: { coin|signal: when it was on last } }. What is there when the page opens is not told, one is looking at it then */
+const bellOn=()=>!!store.get('bell')?.on&&window.Notification?.permission==='granted';
+const bellSay=(title,body,tag,to)=>{try{const n=new Notification(title,{body,tag});n.onclick=()=>{focus();location.hash=to;n.close()};return true}catch(e){return false}};
+function bellLook(quiet){
+  const b=store.get('bell');if(!b?.on||!sgIdx||b.t===sgIdx.t)return;
+  const t=sgIdx.t,on=b.s||{},fresh=[];
+  for(const c of sgIdx.coins){if(isTrad(c.c)||!listed(c))continue;const s=sigs(c,optsOf(c));let n=0;for(const k of keysOf(s)){const id=c.c+'|'+k;if(!(t-on[id]<=864e5))n++;on[id]=t}if(n)fresh.push([c.c,s])}
+  for(const id in on)if(t-on[id]>864e5)delete on[id];
+  store.set('bell',{on:1,t,s:on});if(quiet||t-b.t>864e5||!fresh.length||!bellOn())return;   // after a day of not looking nobody knows what is new
+  const kind=s=>[s.acc&&'매집',s.down.length&&downName(s.high)+(s.strong?' 강함':'')].filter(Boolean).join(', '),at=new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})+' 수집에서 새로 떴어요.';
+  const why=s=>{const ks=s.down.map(r=>r[1]),q=ks.includes('nl')?'nl':s.strong?'two':ks[0];
+    return [s.acc&&`매집은 지난 기록에서 7일 뒤 100번 중 ${p0(PAST.A.hit[2])}번 다른 코인들보다 나았어요.`,q&&`${ks.map(k=>BESIDE[k]||SC[k]?.[0]).filter(Boolean).join(', ')}: 지난 기록에서 3일 뒤 100번 중 ${p0(PAST[q].hit[1])}번 다른 코인들보다 뒤처졌어요.`,at].filter(Boolean).join(' ')};
+  if(fresh.length>3)bellSay(`새 신호 ${fresh.length}개`,fresh.map(([c,s])=>`${c} ${kind(s)}`).join(' · ')+`. ${at}`,'wr-new','#signals');
+  else fresh.forEach(([c,s])=>bellSay(`${c} · ${kind(s)}`,why(s),'wr-'+c,'#coin/'+encodeURIComponent(c)));
+}
+function bellShow(){const b=$('#sgBell'),on=bellOn();b.hidden=!('Notification' in window);b.textContent='새 신호 알림 '+(on?'켜짐':'켜기');b.title=on?'누르면 꺼져요':'이 사이트를 탭에 열어 둔 동안, 새 신호가 뜨면 알려 드려요';b.classList.toggle('on',on)}
+$('#sgBell').addEventListener('click',async()=>{
+  if(bellOn()){store.set('bell',{on:0});bellShow();return toast('새 신호 알림을 껐어요')}
+  let r=null;try{r=await Notification.requestPermission()}catch(e){}
+  if(r!=='granted')return toast('브라우저가 이 사이트의 알림을 막고 있어요. 주소창 옆 사이트 설정에서 알림을 허용해 주세요');
+  store.set('bell',{on:1,t:0,s:{}});bellLook(true);bellShow();
+  if(!bellSay('새 신호 알림을 켰어요','이 사이트를 탭에 열어 둔 동안, 새 신호가 뜨면 이렇게 알려 드려요.','wr-new','#signals')){store.set('bell',{on:0});bellShow();toast('이 브라우저에서는 알림을 쓸 수 없어요')}
+});
+bellShow();
 // Data comes about once an hour, and the longest wait so far was 2 h 36 min. The list of wallets hardly changes from day to day, so that one may be older
 const stale=(live,trad,m)=>{const h=sgIdx?Math.floor((Date.now()-sgIdx.t)/36e5):0,d=sgIdx?.wl?Math.floor((sgIdx.t-sgIdx.wl)/864e5):0,a=[];
   if(h>=3)a.push(`자동 수집이 ${h<48?h+'시간':Math.floor(h/24)+'일'}째 멈춰 있어요. ${!live?'숫자와 신호가 모두':trad?'지갑 숫자는':'지갑 숫자와, 급등을 뺀 신호는'} 그때 그대로예요.`);
@@ -1605,7 +1631,7 @@ $('#v-flow').addEventListener('click',e=>{
 function flOpen(){if(flInit)return;flInit=true;const s=store.get('flow',null);if(s&&!$('#flIn').value){$('#flIn').value=s.txt||'';$('#flChain').value=FLC[s.ck]||s.ck==='auto'?s.ck:'auto'}}
 
 /* ---------- start ---------- */
-const coinsReady=loadCoins();$('#lkAddr').value=store.get('last','');route();setTimer();
+const coinsReady=loadCoins();$('#lkAddr').value=store.get('last','');route();setTimer();if(bellOn()&&!sgLoaded)sgLoad();
 }
 </script>
 </body>
