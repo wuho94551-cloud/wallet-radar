@@ -13,7 +13,7 @@ jobs:
     name: for the page
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env: { LI: page, PAGE: research/rules_next.txt }
+    env: { LI: 'page,tail', PAGE: research/rules_next.txt }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -30,6 +30,7 @@ jobs:
         run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
   again:
     name: counted again
+    if: false   # done on 1 January
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env: { WHAT: '@single listed bithumb;@single listed coinbase;@single listed any;@single listed beside;@single listed alone', CASES: cases.json }

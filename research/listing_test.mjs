@@ -58,7 +58,12 @@ export default function (ctx) {
   }
   if (PARTS.includes('page')) {   // the numbers for the page, with the rules it gets (PAGE): `nl` is a fifth condition there, in the first 12 h on any of the four exchanges
     const key = { bit: 'bithumb', cb: 'coinbase', bn: 'binance' }, where = (s, i) => { const o = {}, u = seen(s, i)?.h; if (u) o.up = u; for (const k in key) { const a = age(key[k], s, i); if (a >= 1) o[k] = a; } return o; };
-    const ev = events(false, null, seen, spot, where); report(ev); cost(ev);
+    const ev = events(false, null, seen, spot, where); if (!PARTS.includes('tail')) { report(ev); cost(ev); }
+    if (PARTS.includes('tail')) {   // only to describe it: how far the price itself went, and which cases there were lately
+      const q = (v, p) => v[Math.min(v.length - 1, Math.floor(p * v.length))], back = (s, i, h) => fill[s][i + h] / fill[s][i] - 1; console.log('\n== how far did the price go after 새 상장? ==');
+      for (const h of HZ) { const v = ev.nl.filter(e => e[1] + h < N).map(([s, i]) => back(s, i, h)).sort((a, b) => a - b), part = f => pc(v.filter(f).length / v.length); console.log(`${h} h, ${v.length}: lowest ${pc(v[0])}, tenth ${pc(q(v, .1))}, quarter ${pc(q(v, .25))}, middle ${pc(q(v, .5))}, three quarters ${pc(q(v, .75))}, nine tenths ${pc(q(v, .9))}, highest ${pc(v.at(-1))} | up 10% or more ${part(x => x >= .1)}, up 20% or more ${part(x => x >= .2)}, down 10% or more ${part(x => x <= -.1)}, down 20% or more ${part(x => x <= -.2)}`); }
+      for (const [s, i] of ev.nl) console.log(`CASE ${syms[s]} ${new Date(T0 + i * H).toISOString().slice(0, 13)} ${Object.entries(where(s, i)).map(a => a.join(':')).join(',')} ${HZ.map(h => i + h < N ? pc(back(s, i, h)) : '-').join(' ')}`);
+    }
   }
   if (PARTS.includes('all')) { console.log('\n== all years, for the page =='); for (const k in C) show(k, collect(C[k])); }
 }
