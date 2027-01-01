@@ -22,7 +22,7 @@
 //      up without spot  up 10% or more in 3 days while less of the trading than usual is spot
 //      up on futures    up 10% or more in 3 days with more net buying on futures than on spot
 // 3. Every condition has three thresholds, set from the spread of the measurement alone (part check): about the top 10, 4 and 1.5% of the coins that could show it;
-//    for 매집봉 a rise of 10, 15 and 25%, for OBV 90, 95 and 100% of the 90 days, for bought 90d none, 2 and 4% of the trading.
+//    for 매집봉 a rise of 10, 12 and 15%, for OBV 90, 95 and 100% of the 90 days. They were written in below before anything was graded.
 //    A signal counts when it is new (not on for 24 h). Compared from 2023-01 to 2025-06 only. From each family the threshold with the highest z against its twins at
 //    its horizon goes on, if that z is at least 1, it came up at least 50 times, it is right more than half of the time after 24 h, 3 days and 7 days against twins
 //    and against the 20 coins of similar volatility, and so are the thresholds next to it at its horizon.
@@ -58,7 +58,9 @@ export default async function (ctx) {
     ['more than futures 7d', 1, 168, flat(168, .05), (s, i) => xS(s, i, 168) - xF(s, i, 168)], ['spot share up 7d', 1, 168, flat(168, .05), (s, i) => rS(s, i, 168)], ['bigger trades 7d', 1, 168, (s, i) => flat(168, .05)(s, i) && xS(s, i, 168) > 0, (s, i) => T(s, i, 168)],
     ['매집봉', 1, 168, (s, i) => flat(24, .03)(s, i) && rush(s, i) >= 3, wick], ['OBV high, price low', 1, 168, low, obv],
     ['high, sold 7d', -1, 72, (s, i) => high(s, i) && up(168, .05)(s, i), (s, i) => -xS(s, i, 168)], ['up without spot 3d', -1, 72, up(72, .1), (s, i) => 1 / rS(s, i, 72)], ['up on futures 3d', -1, 72, up(72, .1), (s, i) => xF(s, i, 72) - xS(s, i, 72)]];
-  const X = JSON.parse(process.env.X || '{}');   // thresholds while they are being set; written in below before anything is graded
+  // the top 10, 4 and 1.5% of the coin days before July 2025, rounded
+  const X = { 'bought 3d, flat': [.04, .06, .09], 'bought 7d, flat': [.03, .045, .065], 'bought 30d, flat': [.02, .03, .045], 'bought 90d': [0, .01, .02], 'bought 7d, falling': [.02, .035, .05], 'sold 7d, holds': [.04, .06, .08], 'more than futures 7d': [.035, .05, .07], 'spot share up 7d': [1.4, 1.6, 1.9],
+    'bigger trades 7d': [1.2, 1.35, 1.5], '매집봉': [.1, .12, .15], 'OBV high, price low': [.9, .95, 1], 'high, sold 7d': [.015, .03, .045], 'up without spot 3d': [1.3, 1.6, 1.9], 'up on futures 3d': [.03, .045, .065] };
   const C = {}; for (const [f, dir, h, when, what] of A) { const xs = X[f] || []; xs.forEach((x, k) => { C[`${f} ${x}`] = [f, dir, (s, i) => ok(s, i) && when(s, i) && what(s, i) >= x, [xs[k - 1], xs[k + 1]].filter(v => v != null).map(y => `${f} ${y}`), h]; }); }
 
   if (PARTS.includes('check')) {   // the record only, nothing of what the price did afterwards

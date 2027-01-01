@@ -11,6 +11,7 @@ env: { TAKER: taker.bin, ALSO: ./taker_test.mjs, TOP: 200, SPLIT: 2025-07-01 }
 jobs:
   look:
     name: is the record good enough
+    if: false   # done on 1 January: 458 coins with a spot pair, 130 to 190 a day with $1M or more, the hours of both markets fit together
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -28,3 +29,15 @@ jobs:
         with: { path: taker.bin, key: "taker-${{ hashFiles('research/taker_fetch.mjs') }}" }
       - name: Look
         run: TK=check node --max-old-space-size=10000 research/backtest.mjs hist.bin none
+  pick:
+    name: until June 2025
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: taker.bin, key: "taker-${{ hashFiles('research/taker_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Pick
+        run: TK=pick node --max-old-space-size=10000 research/backtest.mjs hist.bin none
