@@ -137,6 +137,7 @@ jobs:
           sed "s/for q in ('any', 'up', 'cx', 'sp', 'ub', 'nl', 'two'):/for q in ('single HL wk', 'single BN wk'):/" research/top_recount.py > research/chart_top.py; grep -q "single HL wk" research/chart_top.py; CASES_FROM=chart_site_recount.py python3 research/chart_top.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin | grep "down first"
   here:
     name: the record of the coins that are on Hyperliquid, and counted again
+    if: false   # done on 1 January, run 53109736988, research/results/39
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
