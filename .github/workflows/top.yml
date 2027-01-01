@@ -1,0 +1,34 @@
+# One-off research job: after one of the site's conditions, does the coin first go 10% down or 10% up? Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: top
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/top_*', '.github/workflows/top.yml']
+permissions:
+  contents: read
+env: { LISTINGS: research/listings.json, PAGE: research/rules_next.txt, TOP: 200, SPLIT: 2025-07-01, UP: none, SP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, LAST: ./top_test.mjs, SPOT: spot.bin, UPBIT: 'up-0.bin,up-1.bin,up-2.bin' }
+jobs:
+  first:
+    name: what came first
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - name: Grade
+        run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+      - name: Count again
+        if: always()
+        run: |
+          python3 -c 'import numpy' 2>/dev/null || python3 -m pip install -q --break-system-packages numpy
+          python3 research/top_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin
