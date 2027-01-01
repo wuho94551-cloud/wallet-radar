@@ -1,0 +1,29 @@
+# One-off research job: the hours around a coin's first trade on Bithumb, and what Bithumb's list of notices looks like. Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: path
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/path_*', '.github/workflows/path.yml']
+permissions:
+  contents: read
+jobs:
+  notices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The last notices   # documented: https://apidocs.bithumb.com/reference/공지사항-조회
+        run: curl -sS --fail-with-body --max-time 20 'https://api.bithumb.com/v1/notices?count=20' | jq -c '.[]' | cut -c1-900
+  path:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - name: Describe and count again
+        env: { TOP: 200, SPLIT: 2025-07-01, ALSO: ./path_listing.mjs }
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          node --max-old-space-size=12000 research/backtest.mjs hist.bin none > a.txt & python3 research/path_recount.py hist.bin research/listings.json > b.txt & wait
+          grep -E '^(PATH|TOP|==)' a.txt; echo; grep -E '^(PATH|TOP|==)' a.txt > a1; grep -E '^(PATH|TOP|==)' b.txt > b1; wc -l a1 b1; diff a1 b1 && echo 'both counts are the same' || true; tail -3 b.txt
