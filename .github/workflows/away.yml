@@ -18,7 +18,6 @@ jobs:
       - run: MONTH=2026-11 node research/away_reach.mjs
   away:
     name: ${{ matrix.what }}
-    if: false   # done on 1 January, run 53122872499, research/results/42
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -68,6 +67,7 @@ jobs:
         env: { WHAT: '${{ matrix.what }}' }
         run: |
           case "$WHAT" in
-            count) PAGE=research/rules_next.txt LAST=./away_test.mjs node --max-old-space-size=13000 research/backtest.mjs hist.bin none;;
-            again) python3 -m pip install -q --break-system-packages numpy pandas; python3 research/away_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin;;
+            # the record itself (run 53122872499, research/results/42): LAST=./away_test.mjs, and away_recount.py with the same arguments
+            count) PAGE=research/rules_next.txt LAST=./away_more.mjs node --max-old-space-size=13000 research/backtest.mjs hist.bin none;;
+            again) python3 -m pip install -q --break-system-packages numpy pandas; CASES_FROM=away_more_recount.py python3 research/top_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin;;
           esac
