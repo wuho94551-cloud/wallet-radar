@@ -1,0 +1,29 @@
+# One-off research job: does it mean anything when coins leave the exchanges (매집) or come to them? Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository. The record of what exchanges hold comes from DefiLlama's free API and stays in the cache of this job.
+name: holdings
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/holdings_*', '.github/workflows/holdings.yml']
+permissions:
+  contents: read
+jobs:
+  look:
+    name: is the record good enough
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        id: hold
+        with: { path: hold.bin, key: "hold-${{ hashFiles('research/holdings_fetch.mjs') }}" }
+      - name: Gather
+        if: steps.hold.outputs.cache-hit != 'true'
+        run: node --max-old-space-size=12000 research/holdings_fetch.mjs hist.bin hold.bin
+      - uses: actions/cache/save@v4
+        if: steps.hold.outputs.cache-hit != 'true'
+        with: { path: hold.bin, key: "hold-${{ hashFiles('research/holdings_fetch.mjs') }}" }
+      - name: Look
+        run: node research/holdings_look.mjs hist.bin hold.bin

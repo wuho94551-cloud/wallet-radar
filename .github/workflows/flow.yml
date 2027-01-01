@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   probe:
+    if: false   # done: DefiLlama has it, see holdings.yml
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
