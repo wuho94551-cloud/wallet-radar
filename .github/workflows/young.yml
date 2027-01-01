@@ -1,0 +1,61 @@
+# One-off research job: does a coin keep falling behind while it is new on Binance's futures market? Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: young
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/young_*', '.github/workflows/young.yml']
+permissions:
+  contents: read
+env: { SPLIT: 2025-07-01 }
+jobs:
+  look:
+    name: is the record good enough
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        id: young
+        with: { path: young.bin, key: "young-${{ hashFiles('research/young_fetch.mjs') }}" }
+      - name: Gather
+        if: steps.young.outputs.cache-hit != 'true'
+        run: node --max-old-space-size=8000 research/young_fetch.mjs hist.bin young.bin
+      - uses: actions/cache/save@v4
+        if: steps.young.outputs.cache-hit != 'true'
+        with: { path: young.bin, key: "young-${{ hashFiles('research/young_fetch.mjs') }}" }
+      - name: Look
+        run: node --max-old-space-size=8000 research/young_test.mjs hist.bin young.bin check
+  pick:
+    name: until June 2025
+    if: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: young.bin, key: "young-${{ hashFiles('research/young_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Grade
+        run: node --max-old-space-size=8000 research/young_test.mjs hist.bin young.bin pick
+  confirm:
+    name: opened once
+    if: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { NAMES: '' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: young.bin, key: "young-${{ hashFiles('research/young_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Grade
+        run: node --max-old-space-size=8000 research/young_test.mjs hist.bin young.bin confirm
+      - name: All years
+        run: |
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          HL=data/index.json node --max-old-space-size=8000 research/young_test.mjs hist.bin young.bin all
