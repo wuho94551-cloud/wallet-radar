@@ -14,7 +14,7 @@
 //   nl.json             when each coin began to trade on Bithumb and on Coinbase
 //   kr.json             what Upbit and Bithumb put a mark on (투자유의, 입금량 급등, ...), since when, every mark that has ended, and what Bithumb said it is going to list
 //   score.json          every signal from the moment it first showed, and how the coin did afterwards
-//   snap/...            position snapshots used to compute changes (rolling), and hourly prices of the coins that are not on Hyperliquid
+//   snap/...            position snapshots used to compute changes (rolling), and of the coins that are not on Hyperliquid hourly prices and what shorts paid on Binance's futures
 //
 // Flows compare each wallet with itself: wallets that joined or left a cohort since the older snapshot are
 // left out, so leaderboard churn never reads as buying or selling. A short that the same wallet covers with
@@ -182,8 +182,8 @@ for (const t of smeta.tokens) {
 
 /* ---------- 2b. coins that are not on Hyperliquid ---------- */
 // The conditions that need no wallets were right more often on them, 61 times out of 100 against 55 (research/away_test.mjs on the branch "backtest"). Hyperliquid has no price for them, and Binance's futures, which have them all, turn
-// this machine away. So those are followed whose price is told somewhere else: by their USDT pair on Binance's spot market, or else by Upbit, or else by Bithumb. Nothing is known about wallets on them, and there is no 숏 쏠림, which needs the
-// funding of the futures. What stands under a name here need not be the coin that the futures trade under it: that is settled below (6b), once it is known which of them trade enough.
+// this machine away. So those are followed whose price is told somewhere else: by their USDT pair on Binance's spot market, or else by Upbit, or else by Bithumb. Nothing is known about wallets on them, and what
+// shorts pay there is only known a day late (7c). What stands under a name here need not be the coin that the futures trade under it: that is settled below (6b), once it is known which of them trade enough.
 const PEGGED = /^USD|USD$|^A?EUR|^(DAI|PAXG|XAUT|U)$/;   // dollars, euros and gold
 const korea = (name, get, all) => ({ name, list: async () => (await all()).map(t => [t.market, t.market.slice(4), t.trade_price, t.acc_trade_price_24h]),
   bars: async (id, n, unit) => (await get(`candles/${unit === 'h' ? 'minutes/60' : 'days'}?market=${id}&count=${n}`)).filter(k => k.candle_acc_trade_volume > 0).reverse().map(k => [Date.parse(k.candle_date_time_utc + 'Z'), k.opening_price, k.high_price, k.low_price, k.trade_price]) });
@@ -429,6 +429,33 @@ async function readBinance() {
 if (R) try { await readBinance(); } catch (e) { console.log('::warning::Binance archive: ' + e.message); }
 // a day counts until the next one is out, and never longer than 36 hours
 const bnOf = c => NOW <= Date.parse(bn.d + 'T00:00Z') + 2.5 * DAY ? bn.c[c] || null : null;
+// What shorts paid on Binance's futures, for 숏 쏠림 on the coins that are not on Hyperliquid. The archive has the funding itself only once a month, but for every day, out between 08:40 and 11:10 UTC of the next one, the premium it is made of.
+// By Binance's own description the rate for eight hours is P + clamp(0.01% - P, -0.05%, 0.05%), P being the average premium since the last payment, in which every reading weighs more than the one before it. Taken every four hours for all of
+// them, it gave the same answer to the question of this condition as the funding that was paid on 99 of 100 days of coins (research/late_same.mjs), and a day late the condition was still right 59 times out of 100 there (late_test.mjs).
+// snap/paid.json: { d: the last day that is out, c: { coin: { f: { day: [what longs paid, per year, from how many of its six payments], or null when there is no file }, oi: [day, $ of open interest at its end],
+//                   r: what the row says: [when the last of three whole days ended, the average of the three, that open interest], ok: when all of it was known last } } }
+const paid = rd('snap/paid.json', { d: '', c: {} }), paidOf = c => { const r = paid.c[c]?.r; return r && NOW <= r[0] + 1.5 * DAY ? r : null; };
+const knew = Object.fromEntries(Object.entries(paid.c).map(([c, m]) => [c, m.ok >= NOW - DAY]));   // whether the last runs could see it, for the scorecard
+async function dayPaid(c, day) {
+  const f = await csv(`daily/premiumIndexKlines/${bnSym(c)}/1m/${bnSym(c)}-1m-${day}.zip`), t0 = Date.parse(day + 'T00:00Z'), a = Array.from({ length: 6 }, () => [0, 0, 0]); if (!f) return null;
+  for (const l of f) { const m = (+l[0] - t0) / 6e4, p = (+l[1] + +l[4]) / 2, w = m % 240 + .5; if (!(m >= 0 && m < 1440) || !isFinite(p)) continue; const q = a[Math.floor(m / 240)]; q[0] += p * w; q[1] += w; q[2]++; }   // start, open, high, low, close
+  const r = a.filter(q => q[2] >= 216).map(q => q[0] / q[1]).map(P => (P + Math.max(-5e-4, Math.min(5e-4, 1e-4 - P))) * 1095);
+  return [r.length ? n6(r.reduce((x, y) => x + y, 0) / r.length) : 0, r.length];
+}
+async function readPaid() {
+  const until = Date.now() + 6e4, ago = n => iso(NOW - n * DAY); let n = 0;
+  for (let k = 1; k <= 3 && paid.d !== ago(k); k++) if (await csv(`daily/premiumIndexKlines/BTCUSDT/1m/BTCUSDT-1m-${ago(k)}.zip`)) { paid.d = ago(k); break; }   // one that is out is out for most coins
+  const D0 = Date.parse(paid.d + 'T00:00Z'), day = k => iso(D0 - k * DAY);
+  for (const c in paid.c) { const m = paid.c[c]; for (const d in m.f) if (d < day(3)) delete m.f[d]; if (!Object.keys(m.f).length) delete paid.c[c]; }
+  const all = await pool(outs.filter(c => traded(c) >= R.TESTED.sp), 6, async c => {
+    const m = paid.c[c] ??= { f: {} }, get = async k => { if (m.f[day(k)] !== undefined || Date.now() > until) return; const v = await dayPaid(c, day(k)); if (v || k || NOW > D0 + 1.5 * DAY) m.f[day(k)] = v; n++; };   // by noon every coin has its file
+    await get(0); const k0 = m.f[day(0)] === undefined ? 1 : 0; for (let k = k0; k < k0 + 3; k++) await get(k);
+    if (m.oi?.[0] !== day(k0) && Date.now() < until) { const v = (await csv(`daily/metrics/${bnSym(c)}/${bnSym(c)}-metrics-${day(k0)}.zip`) || []).filter(l => +l[3] >= 0).sort((a, b) => a[0] < b[0] ? -1 : 1).at(-1); if (v) m.oi = [day(k0), Math.round(+v[3])]; }
+    const v = [0, 1, 2].map(k => m.f[day(k0 + k)]), w = v.reduce((a, x) => a + (x?.[1] || 0), 0); if (w >= 17 && m.oi?.[0] === day(k0)) m.r = [D0 - k0 * DAY + DAY, n6(v.reduce((a, x) => a + x[0] * x[1], 0) / w), m.oi[1]];
+  }), no = all.filter(x => x === null).length;   // those that did not answer are asked again by the next run
+  const on = outs.filter(c => paidOf(c)); console.log(`Binance's premium until ${paid.d}: ${n} files read${no ? `, no answer for ${no} coins` : ''}, known for ${on.length} of ${outs.length} coins, shorts paid 20% a year or more on ${on.filter(c => paidOf(c)[1] <= -.2).join(' ') || 'none'}`);
+}
+if (R && outs.length) try { await readPaid(); } catch (e) { console.log('::warning::premium of Binance: ' + e.message); }
 
 /* ---------- 7d. trading on Upbit and Bithumb ---------- */
 // One call gives what every coin traded there in won in the last 24 hours. The usual day is the average of the 30 whole days that ended before yesterday, so that a
@@ -638,8 +665,15 @@ for (const c of tracked) {
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
-// those not on Hyperliquid; out: where the price is from
-const out = outs.map(c => { const m = mkt[c], s = away.c[c]; return { c, k: key(c), px: n6(m.px), p24: n6(m.p24), vol: Math.round(m.vol), r90: [s.hi, s.lo, s.n], ...extra(c), out: m.out }; });
+// those not on Hyperliquid; out: where the price is from. d3 and oi are for 숏 쏠림 alone: what shorts paid on Binance's futures in the three whole days until d3.t, and the open interest at that moment (7c). The price of three days ago is the one
+// that was written down here, or, while the coin has been followed for less than that, the one in the exchange's candles
+const then = {}; if (R) await pool(outs.filter(c => paidOf(c)), 4, async c => {
+  const t = HOUR - 3 * DAY, b = at(Object.keys(away.h).filter(h => away.h[h][c] > 0).map(h => [+h, away.h[h][c]]), t), o = others[c]; if (b) { then[c] = b[1]; return; }
+  const k = (await HOME[o.src].bars(o.id, 74, 'h')).filter(k => k[0] <= t).at(-1); if (k) then[c] = (k[0] === t ? k[1] : k[4]) * o.k;
+});
+const short = c => { const r = then[c] > 0 && paidOf(c); if (!r) return null; paid.c[c].ok = NOW; return { d3: { px: n6(then[c]), f: r[1], t: r[0] }, oi: n6(r[2] / mkt[c].px) }; };
+const out = outs.map(c => { const m = mkt[c], s = away.c[c]; return { c, k: key(c), px: n6(m.px), p24: n6(m.p24), vol: Math.round(m.vol), r90: [s.hi, s.lo, s.n], ...short(c), ...extra(c), out: m.out }; });
+if (R) wr('snap/paid.json', paid);
 const here = new Set(index.map(x => x.c)); for (const t of Object.keys(away.h).sort((a, b) => a - b)) for (const c in away.h[t]) if (!here.has(c)) (hist[c] ??= []).push([+t, away.h[t][c]]);
 wr('index.json', { ver: 2, t: NOW, wl: listed, first: last?.first || NOW, runs: (last?.runs || 0) + 1, nS: group('S'), nL: group('L'), mm: mmCount, failed, cols: COLS, coins: index, out });
 console.log(`wrote ${index.length} coins and ${out.length} that are not on Hyperliquid`);
@@ -650,7 +684,7 @@ console.log(`wrote ${index.length} coins and ${out.length} that are not on Hyper
 // score.json: { v, t, live, ev: [{ t, c, k: key from keysOf(), y: the conditions that were on, hi: was the price in the upper third of its 90-day range (neither for 매집),
 //               px, r24, r72, r168: [coin, middle], now: [coin, middle], o: 1 when the coin was not on Hyperliquid }],
 //               on: { coin|key: [since when, 0 when nobody saw it come on, when it was on last] }, of the last 24 hours }
-const RULES = 8;   // raise it when the signal rules change, and say below what happens to the events of the old ones
+const RULES = 9;   // raise it when the signal rules change, and say below what happens to the events of the old ones
 const AFTER = [24, 72, 168], QUIET = 24 * 36e5, SCORE_KEEP = 365 * DAY;
 function scorecard() {
   const old = rd('score.json', null), S = old || { live: NOW, ev: [] }, on = rd('snap/on.json', {});
@@ -683,13 +717,14 @@ function scorecard() {
       if (NOW - last <= QUIET) { on[id] = last; since[id] = first - rows[0][0] > 4 * DAY ? first : 0; } else delete on[id];
     }
   }
+  // 9 (2027-01-01): 숏 쏠림 on coins that are not on Hyperliquid too, by what shorts paid on Binance's futures until the last midnight that is out (late_test.mjs). Nothing in the log changes: none of it could come up there before
   S.v = RULES;
   // When nobody was watching (the first run, a day without runs, or without an answer from Upbit, Bithumb or Binance's spot market for what they are part of, a signal that looks
-  // back three or seven days on a coin that is new here), a signal that is on began at an unknown time, so it is noted but not logged
-  const LOOKS = { A: 8, sp: 4 }, looks = (k, s) => LOOKS[k === 'two' && !twice(s.down.map(r => r[1])) ? 'sp' : k] || 0;
+  // back three or seven days on a coin that is new here, 숏 쏠림 on a coin whose funding was not known here within the last day), a signal that is on began at an unknown time, so it is noted but not logged
+  const LOOKS = { A: 8, sp: 4 }, part = (k, s) => k === 'two' && !twice(s.down.map(r => r[1])) ? 'sp' : k, looks = (k, s) => LOOKS[part(k, s)] || 0;   // part: 둘 이상 겹침 that is two only because of 숏 쏠림 began when that did
   // A coin that is not on Hyperliquid comes here when its name is found somewhere, or again after its price could not be read for a day. Only 새 상장 tells by itself since when it is on
   const unseen = (x, k) => x.out && !hist[x.c].some(r => r[0] < HOUR && r[0] >= HOUR - QUIET) && !(k === 'nl' && Object.values(x.nl).some(h => h >= 1 && h <= 3));
-  const watched = (x, k, s) => old && NOW - old.t <= QUIET && !(krBack && (k === 'ub' || k === 'two')) && !(bsBack && k === 'two') && !(NOW - x.first < looks(k, s) * DAY) && !unseen(x, k);
+  const watched = (x, k, s) => old && NOW - old.t <= QUIET && !(krBack && (k === 'ub' || k === 'two')) && !(bsBack && k === 'two') && !(NOW - x.first < looks(k, s) * DAY) && !unseen(x, k) && !(x.out && part(k, s) === 'sp' && !knew[x.c]);
 
   // a signal that stays on, or flickers, counts once: it is new only after a day without it
   let added = 0;
