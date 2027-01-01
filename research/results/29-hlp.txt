@@ -1,0 +1,224 @@
+# hlp_test.mjs, 2027-01-01. HLP, the vault that takes the other side on Hyperliquid: does its position in a coin tell what comes next? Files from hlp_fetch.mjs (run 53083497541), January 2024 to November 2026.
+# `crowd long`: HLP is short. Thresholds in usual days of trading on Hyperliquid. `list hit` is how often the coin went the way asked (long and bought: behind, short and sold: ahead) against the middle of the list, `peers` against
+# the 20 that swung most like it, `twins` against the 12 closest in volatility, 24 h and 7 day return.
+
+######## the record by itself (run 53085639210)
+
+== check: HLP Strategy A 168234, HLP Liquidator 88, HLP Liquidator 4 1, HLP Strategy B 168323, HLP Strategy X 1, HLP Liquidator 3 4, HLP Liquidator 2 17 days of a coin; 214 coins used; no contract on Binance's lists: REQ MNT CANTO BLAST PURR JELLY PAXG LAUNCHCOIN YZY APEX CASHCAT FRIEND UNIBOT RLB HPOS OX; price does not fit: FTT (974 days, -0.10) ==
+2023a: on the list 153 coins a day, with HLP's size 0 | HLP long in NaN% | size, the middle $NaNK, NaN% of a usual day
+2023b: on the list 184 coins a day, with HLP's size 0 | HLP long in 67% | size, the middle $2K, 0.2% of a usual day
+2024a: on the list 200 coins a day, with HLP's size 92 | HLP long in 36% | size, the middle $38K, 1.6% of a usual day
+2024b: on the list 200 coins a day, with HLP's size 115 | HLP long in 32% | size, the middle $27K, 2.2% of a usual day
+2025a: on the list 200 coins a day, with HLP's size 123 | HLP long in 46% | size, the middle $10K, 0.5% of a usual day
+2025b: on the list 200 coins a day, with HLP's size 119 | HLP long in 35% | size, the middle $8K, 0.3% of a usual day
+2026a: on the list 200 coins a day, with HLP's size 106 | HLP long in 42% | size, the middle $5K, 0.3% of a usual day
+2026b: on the list 200 coins a day, with HLP's size 100 | HLP long in 29% | size, the middle $1K, 0.0% of a usual day
+
+how it is spread among the coins of the list, once a day, before 2025-07-01
+size                  60425 days of a coin | 1%: -0.189  2%: -0.144  5%: -0.090  10%: -0.055  25%: -0.020  50%: -0.002  75%: 0.006  90%: 0.029  95%: 0.054  98%: 0.097  99%: 0.129
+change over 1d        60320 days of a coin | 1%: -0.090  2%: -0.064  5%: -0.036  10%: -0.021  25%: -0.006  50%: 0.000  75%: 0.006  90%: 0.021  95%: 0.036  98%: 0.061  99%: 0.087
+change over 3d        60131 days of a coin | 1%: -0.134  2%: -0.095  5%: -0.055  10%: -0.032  25%: -0.009  50%: 0.000  75%: 0.009  90%: 0.031  95%: 0.053  98%: 0.091  99%: 0.126
+change over 7d        59751 days of a coin | 1%: -0.166  2%: -0.118  5%: -0.069  10%: -0.040  25%: -0.012  50%: 0.000  75%: 0.011  90%: 0.038  95%: 0.066  98%: 0.110  99%: 0.154
+never as far short in 30 days: 4.2%, never as far long: 4.8%
+never as far short in 60 days: 2.0%, never as far long: 2.3%
+never as far short in 120 days: 0.7%, never as far long: 0.9%
+change of a day against the return of 2 day(s) before: rank correlation 0.015 (543 days)
+change of a day against the return of 1 day(s) before: rank correlation 0.045 (543 days)
+change of a day against the return of the same day: rank correlation -0.073 (543 days)
+
+######## until June 2025 (run 53085723367). Nothing goes on, so the months since July 2025 were not graded
+
+how often each condition came up before 2025-07-01 and since
+crowd long 0.055                        1649   219
+crowd long 0.09                          910    87
+crowd long 0.14                          464    28
+crowd short 0.029                       1754   594
+crowd short 0.054                        923   269
+crowd short 0.097                        427    87
+crowd bought 0.032 in 3d                3236   636
+crowd bought 0.055 in 3d                1763   280
+crowd bought 0.095 in 3d                 763    99
+crowd sold 0.031 in 3d                  3214   633
+crowd sold 0.053 in 3d                  1742   279
+crowd sold 0.091 in 3d                   733    92
+crowd long as never in 30d              1862  1902
+crowd long as never in 60d               917   982
+crowd long as never in 120d              339   532
+crowd short as never in 30d             1928  1827
+crowd short as never in 60d             1067  1116
+crowd short as never in 120d             438   537
+crowd bought 0.04 in 7d, price flat     1825   394
+crowd bought 0.069 in 7d, price flat     915   164
+crowd bought 0.12 in 7d, price flat      363    38
+crowd sold 0.038 in 7d, price held      1886   337
+crowd sold 0.066 in 7d, price held       991   119
+crowd sold 0.11 in 7d, price held        415    39
+
+== HLP's size against what came next, before 2025-07-01: average daily rank correlation, t from whole stretches ==
+size           24h -0.008 t -1.7 | 72h -0.014 t -2.5 | 168h -0.012 t -1.5
+change 1d      24h -0.002 t -0.5 | 72h -0.008 t -1.7 | 168h -0.004 t -1.1
+change 3d      24h -0.008 t -1.7 | 72h -0.005 t -1.0 | 168h -0.003 t -0.5
+change 7d      24h -0.003 t -0.7 | 72h -0.003 t -0.6 | 168h +0.002 t 0.4
+
+== 24 conditions, before 2025-07-01 ==
+crowd long 0.055          24h n=  1649 | list hit 49.7% z  -0.2 mean  -0.19 t  -1.5 | peers hit 49.7% z  -0.3 mean  -0.20 t  -1.6 med  -0.02 | twins hit 49.5% z  -0.4 mean  -0.22 t  -1.9 | coin +0.46 up 49% | 24: 50% -0.2 (1463)  25: 51% -0.4 (186)
+crowd long 0.055          72h n=  1647 | list hit 52.1% z   1.5 mean  -0.01 t  -0.0 | peers hit 51.4% z   1.0 mean  -0.11 t  -0.5 med  +0.12 | twins hit 52.1% z   1.6 mean  -0.08 t  -0.4 | coin +0.21 up 48% | 24: 51% -0.1 (1463)  25: 54% -0.5 (184)
+crowd long 0.055         168h n=  1647 | list hit 51.5% z   1.0 mean  +0.13 t   0.4 | peers hit 51.1% z   0.9 mean  +0.04 t   0.1 med  +0.23 | twins hit 52.3% z   1.6 mean  +0.15 t   0.5 | coin +0.27 up 46% | 24: 51% +0.1 (1463)  25: 56% -0.4 (184)
+crowd long 0.09           24h n=   910 | list hit 48.0% z  -1.1 mean  -0.04 t  -0.2 | peers hit 49.6% z  -0.2 mean  +0.00 t   0.0 med  -0.03 | twins hit 49.3% z  -0.4 mean  -0.05 t  -0.3 | coin +0.23 up 50% | 24: 49% +0.0 (832)  25: 51% -0.4 (78)
+crowd long 0.09           72h n=   910 | list hit 51.5% z   0.8 mean  -0.12 t  -0.4 | peers hit 52.1% z   1.1 mean  -0.03 t  -0.1 med  +0.12 | twins hit 52.0% z   1.0 mean  -0.07 t  -0.3 | coin +0.36 up 49% | 24: 52% +0.0 (832)  25: 53% -0.7 (78)
+crowd long 0.09          168h n=   910 | list hit 48.1% z  -1.0 mean  -0.56 t  -1.2 | peers hit 49.9% z  -0.1 mean  -0.35 t  -0.9 med  -0.03 | twins hit 49.5% z  -0.3 mean  -0.31 t  -0.7 | coin +0.87 up 49% | 24: 49% -0.3 (832)  25: 59% -0.5 (78)
+crowd long 0.14           24h n=   464 | list hit 52.4% z   0.9 mean  +0.26 t   1.3 | peers hit 53.2% z   1.3 mean  +0.27 t   1.4 med  +0.12 | twins hit 52.2% z   0.9 mean  +0.19 t   1.0 | coin +0.03 up 46% | 24: 52% +0.3 (427)  25: 65% +0.4 (37)
+crowd long 0.14           72h n=   464 | list hit 48.5% z  -0.6 mean  +0.08 t   0.3 | peers hit 48.9% z  -0.4 mean  +0.12 t   0.4 med  -0.20 | twins hit 48.5% z  -0.6 mean  +0.07 t   0.2 | coin +0.35 up 50% | 24: 47% +0.0 (427)  25: 68% +1.1 (37)
+crowd long 0.14          168h n=   464 | list hit 45.9% z  -1.8 mean  -0.51 t  -0.9 | peers hit 48.1% z  -0.8 mean  -0.02 t  -0.0 med  -0.36 | twins hit 50.0% z   0.0 mean  -0.20 t  -0.4 | coin +0.93 up 49% | 24: 46% -0.1 (427)  25: 70% +0.6 (37)
+crowd short 0.029         24h n=  1753 | list hit 48.4% z  -1.2 mean  -0.18 t  -1.9 | peers hit 48.3% z  -1.4 mean  -0.14 t  -1.5 med  -0.10 | twins hit 47.7% z  -1.9 mean  -0.15 t  -1.7 | coin -0.27 up 48% | 24: 49% -0.1 (1275)  25: 46% -0.3 (478)
+crowd short 0.029         72h n=  1751 | list hit 49.9% z  -0.1 mean  -0.23 t  -1.2 | peers hit 50.0% z   0.0 mean  -0.19 t  -1.1 med  +0.01 | twins hit 48.5% z  -1.1 mean  -0.18 t  -1.0 | coin -0.44 up 48% | 24: 50% -0.1 (1275)  25: 49% -0.4 (476)
+crowd short 0.029        168h n=  1744 | list hit 47.4% z  -1.8 mean  -0.77 t  -2.6 | peers hit 47.3% z  -1.9 mean  -0.74 t  -2.8 med  -0.43 | twins hit 47.4% z  -2.0 mean  -0.78 t  -3.2 | coin -0.31 up 45% | 24: 48% -0.5 (1275)  25: 46% -1.3 (469)
+crowd short 0.054         24h n=   923 | list hit 52.1% z   1.2 mean  -0.08 t  -0.6 | peers hit 51.2% z   0.7 mean  -0.14 t  -1.1 med  +0.07 | twins hit 50.7% z   0.4 mean  -0.13 t  -1.0 | coin -0.25 up 49% | 24: 51% -0.1 (719)  25: 51% -0.2 (204)
+crowd short 0.054         72h n=   921 | list hit 50.8% z   0.5 mean  -0.16 t  -0.6 | peers hit 51.5% z   0.9 mean  -0.29 t  -1.1 med  +0.07 | twins hit 49.6% z  -0.2 mean  -0.24 t  -0.9 | coin -0.50 up 47% | 24: 51% -0.2 (719)  25: 53% -0.5 (202)
+crowd short 0.054        168h n=   916 | list hit 49.1% z  -0.5 mean  -0.46 t  -1.2 | peers hit 48.8% z  -0.7 mean  -0.77 t  -2.1 med  -0.23 | twins hit 46.8% z  -1.9 mean  -0.81 t  -2.3 | coin +0.37 up 48% | 24: 49% -0.7 (719)  25: 49% -1.1 (197)
+crowd short 0.097         24h n=   426 | list hit 49.1% z  -0.3 mean  -0.04 t  -0.2 | peers hit 49.1% z  -0.4 mean  -0.09 t  -0.5 med  -0.04 | twins hit 46.0% z  -1.6 mean  -0.17 t  -1.0 | coin -0.38 up 45% | 24: 48% -0.1 (358)  25: 54% -0.2 (68)
+crowd short 0.097         72h n=   426 | list hit 49.1% z  -0.3 mean  -0.24 t  -0.6 | peers hit 49.8% z  -0.1 mean  -0.09 t  -0.2 med  -0.02 | twins hit 46.7% z  -1.3 mean  -0.33 t  -1.0 | coin -0.60 up 46% | 24: 49% -0.1 (358)  25: 54% -0.0 (68)
+crowd short 0.097        168h n=   425 | list hit 48.5% z  -0.6 mean  -0.16 t  -0.3 | peers hit 50.1% z   0.0 mean  +0.04 t   0.1 med  +0.04 | twins hit 48.2% z  -0.7 mean  +0.05 t   0.1 | coin +0.45 up 49% | 24: 49% -0.6 (358)  25: 55% +3.6 (67)
+crowd bought 0.032 in 3d  24h n=  3234 | list hit 49.8% z  -0.2 mean  -0.04 t  -0.5 | peers hit 49.9% z  -0.1 mean  -0.02 t  -0.3 med  -0.00 | twins hit 50.1% z   0.1 mean  -0.08 t  -1.0 | coin +0.23 up 48% | 24: 50% -0.0 (2718)  25: 49% -0.1 (516)
+crowd bought 0.032 in 3d  72h n=  3230 | list hit 51.2% z   1.3 mean  -0.01 t  -0.1 | peers hit 51.5% z   1.6 mean  +0.00 t   0.0 med  +0.15 | twins hit 51.3% z   1.3 mean  -0.09 t  -0.6 | coin -0.07 up 48% | 24: 51% -0.0 (2718)  25: 52% +0.1 (512)
+crowd bought 0.032 in 3d 168h n=  3225 | list hit 51.0% z   1.2 mean  +0.02 t   0.1 | peers hit 51.9% z   2.1 mean  +0.06 t   0.2 med  +0.25 | twins hit 51.8% z   2.0 mean  +0.07 t   0.3 | coin +0.28 up 46% | 24: 52% -0.0 (2718)  25: 53% +0.5 (507)
+crowd bought 0.055 in 3d  24h n=  1762 | list hit 49.1% z  -0.7 mean  +0.02 t   0.2 | peers hit 49.5% z  -0.4 mean  +0.03 t   0.3 med  -0.02 | twins hit 49.4% z  -0.5 mean  +0.02 t   0.2 | coin +0.04 up 47% | 24: 50% +0.0 (1526)  25: 47% -0.0 (236)
+crowd bought 0.055 in 3d  72h n=  1761 | list hit 50.0% z  -0.0 mean  -0.07 t  -0.3 | peers hit 50.3% z   0.2 mean  -0.05 t  -0.3 med  +0.05 | twins hit 49.7% z  -0.3 mean  -0.08 t  -0.4 | coin +0.29 up 50% | 24: 50% -0.1 (1526)  25: 52% +0.1 (235)
+crowd bought 0.055 in 3d 168h n=  1760 | list hit 50.6% z   0.5 mean  +0.02 t   0.1 | peers hit 51.4% z   1.1 mean  +0.11 t   0.4 med  +0.19 | twins hit 51.6% z   1.3 mean  +0.26 t   0.7 | coin +0.36 up 47% | 24: 51% -0.0 (1526)  25: 53% +0.9 (234)
+crowd bought 0.095 in 3d  24h n=   763 | list hit 50.2% z   0.1 mean  +0.02 t   0.1 | peers hit 50.2% z   0.1 mean  +0.01 t   0.1 med  +0.01 | twins hit 48.9% z  -0.6 mean  -0.04 t  -0.3 | coin +0.27 up 47% | 24: 50% +0.0 (695)  25: 56% -0.1 (68)
+crowd bought 0.095 in 3d  72h n=   763 | list hit 52.6% z   1.3 mean  -0.07 t  -0.2 | peers hit 52.7% z   1.2 mean  -0.10 t  -0.3 med  +0.24 | twins hit 51.8% z   0.9 mean  -0.16 t  -0.5 | coin +0.82 up 52% | 24: 52% -0.1 (695)  25: 57% -0.6 (68)
+crowd bought 0.095 in 3d 168h n=   762 | list hit 49.9% z  -0.1 mean  +0.30 t   0.9 | peers hit 50.9% z   0.5 mean  +0.37 t   1.1 med  +0.17 | twins hit 50.8% z   0.4 mean  +0.38 t   0.9 | coin +0.56 up 50% | 24: 51% +0.3 (695)  25: 54% +0.9 (67)
+crowd sold 0.031 in 3d    24h n=  3213 | list hit 49.1% z  -1.0 mean  -0.09 t  -1.1 | peers hit 49.0% z  -1.1 mean  -0.09 t  -1.2 med  -0.06 | twins hit 49.1% z  -1.0 mean  -0.07 t  -1.0 | coin -0.11 up 47% | 24: 49% -0.1 (2700)  25: 48% -0.2 (513)
+crowd sold 0.031 in 3d    72h n=  3212 | list hit 49.3% z  -0.6 mean  -0.20 t  -1.4 | peers hit 48.0% z  -2.0 mean  -0.24 t  -1.7 med  -0.16 | twins hit 48.4% z  -1.7 mean  -0.24 t  -1.8 | coin -0.25 up 48% | 24: 48% -0.2 (2700)  25: 47% -0.4 (512)
+crowd sold 0.031 in 3d   168h n=  3210 | list hit 48.3% z  -1.6 mean  -0.33 t  -1.4 | peers hit 48.2% z  -1.7 mean  -0.48 t  -2.2 med  -0.25 | twins hit 47.2% z  -2.6 mean  -0.49 t  -2.7 | coin -0.13 up 45% | 24: 49% -0.4 (2700)  25: 46% -0.7 (510)
+crowd sold 0.053 in 3d    24h n=  1741 | list hit 48.2% z  -1.3 mean  -0.16 t  -1.5 | peers hit 48.4% z  -1.3 mean  -0.16 t  -1.6 med  -0.10 | twins hit 48.5% z  -1.2 mean  -0.16 t  -1.7 | coin -0.26 up 46% | 24: 48% -0.1 (1532)  25: 48% -0.4 (209)
+crowd sold 0.053 in 3d    72h n=  1740 | list hit 49.8% z  -0.1 mean  -0.22 t  -1.2 | peers hit 48.9% z  -0.8 mean  -0.29 t  -1.6 med  -0.08 | twins hit 48.5% z  -1.2 mean  -0.32 t  -1.9 | coin -0.19 up 47% | 24: 49% -0.2 (1532)  25: 48% -0.8 (208)
+crowd sold 0.053 in 3d   168h n=  1739 | list hit 49.1% z  -0.7 mean  -0.45 t  -1.7 | peers hit 49.1% z  -0.7 mean  -0.63 t  -2.6 med  -0.15 | twins hit 47.4% z  -1.8 mean  -0.62 t  -2.9 | coin +0.04 up 46% | 24: 50% -0.5 (1532)  25: 45% -1.5 (207)
+crowd sold 0.091 in 3d    24h n=   733 | list hit 48.7% z  -0.6 mean  -0.16 t  -1.1 | peers hit 48.6% z  -0.7 mean  -0.19 t  -1.2 med  -0.08 | twins hit 49.0% z  -0.6 mean  -0.23 t  -1.5 | coin -0.12 up 47% | 24: 48% -0.1 (660)  25: 55% -0.6 (73)
+crowd sold 0.091 in 3d    72h n=   733 | list hit 51.4% z   0.8 mean  -0.01 t  -0.0 | peers hit 50.8% z   0.4 mean  -0.02 t  -0.1 med  +0.07 | twins hit 48.7% z  -0.7 mean  -0.07 t  -0.3 | coin +0.35 up 50% | 24: 51% +0.0 (660)  25: 48% -0.6 (73)
+crowd sold 0.091 in 3d   168h n=   733 | list hit 52.3% z   1.2 mean  +0.06 t   0.2 | peers hit 53.5% z   1.9 mean  -0.10 t  -0.4 med  +0.44 | twins hit 50.1% z   0.0 mean  -0.10 t  -0.4 | coin +0.74 up 50% | 24: 54% -0.0 (660)  25: 49% -0.9 (73)
+crowd long as never in 30d  24h n=  1862 | list hit 50.2% z   0.2 mean  -0.05 t  -0.4 | peers hit 49.5% z  -0.4 mean  -0.08 t  -0.7 med  -0.02 | twins hit 50.2% z   0.1 mean  -0.11 t  -0.9 | coin +0.21 up 50% | 24: 49% -0.2 (1234)  25: 50% +0.1 (628)
+crowd long as never in 30d  72h n=  1862 | list hit 50.6% z   0.5 mean  -0.21 t  -0.8 | peers hit 49.9% z  -0.1 mean  -0.29 t  -1.2 med  -0.02 | twins hit 50.8% z   0.6 mean  -0.21 t  -0.8 | coin -0.17 up 47% | 24: 49% -0.1 (1234)  25: 51% -0.6 (628)
+crowd long as never in 30d 168h n=  1862 | list hit 50.0% z   0.0 mean  +0.02 t   0.1 | peers hit 50.9% z   0.6 mean  -0.08 t  -0.2 med  +0.12 | twins hit 51.3% z   1.0 mean  +0.27 t   0.7 | coin -0.94 up 42% | 24: 50% +0.1 (1234)  25: 52% -0.5 (628)
+crowd long as never in 60d  24h n=   917 | list hit 49.5% z  -0.3 mean  -0.33 t  -1.7 | peers hit 49.2% z  -0.5 mean  -0.35 t  -1.8 med  -0.02 | twins hit 49.6% z  -0.2 mean  -0.33 t  -1.8 | coin +0.70 up 51% | 24: 50% -0.3 (606)  25: 47% -0.4 (311)
+crowd long as never in 60d  72h n=   917 | list hit 50.6% z   0.3 mean  -0.42 t  -1.3 | peers hit 49.9% z  -0.0 mean  -0.51 t  -1.5 med  -0.01 | twins hit 49.9% z  -0.0 mean  -0.43 t  -1.4 | coin +0.42 up 49% | 24: 50% -0.4 (606)  25: 50% -0.7 (311)
+crowd long as never in 60d 168h n=   917 | list hit 52.3% z   1.2 mean  -0.20 t  -0.4 | peers hit 51.3% z   0.7 mean  -0.22 t  -0.4 med  +0.25 | twins hit 51.1% z   0.7 mean  -0.13 t  -0.3 | coin -1.06 up 42% | 24: 51% -0.1 (606)  25: 52% -0.4 (311)
+crowd long as never in 120d  24h n=   339 | list hit 48.1% z  -0.7 mean  -0.34 t  -1.3 | peers hit 47.5% z  -0.9 mean  -0.26 t  -1.1 med  -0.18 | twins hit 48.1% z  -0.7 mean  -0.37 t  -1.5 | coin +0.27 up 49% | 24: 46% -0.3 (243)  25: 52% -0.0 (96)
+crowd long as never in 120d  72h n=   339 | list hit 50.1% z   0.0 mean  -0.65 t  -1.1 | peers hit 48.1% z  -0.7 mean  -0.77 t  -1.3 med  -0.16 | twins hit 51.3% z   0.5 mean  -0.60 t  -1.2 | coin +0.25 up 49% | 24: 45% -0.6 (243)  25: 55% -1.2 (96)
+crowd long as never in 120d 168h n=   339 | list hit 48.7% z  -0.5 mean  -0.77 t  -1.4 | peers hit 47.5% z  -0.9 mean  -1.06 t  -1.8 med  -0.30 | twins hit 48.1% z  -0.7 mean  -1.07 t  -2.1 | coin -0.61 up 43% | 24: 46% -0.7 (243)  25: 51% -2.1 (96)
+crowd short as never in 30d  24h n=  1927 | list hit 47.1% z  -2.4 mean  -0.28 t  -3.0 | peers hit 47.6% z  -2.0 mean  -0.30 t  -3.2 med  -0.15 | twins hit 48.1% z  -1.7 mean  -0.28 t  -3.2 | coin -0.38 up 46% | 24: 47% -0.3 (1117)  25: 48% -0.3 (810)
+crowd short as never in 30d  72h n=  1922 | list hit 48.1% z  -1.6 mean  -0.45 t  -2.8 | peers hit 48.5% z  -1.3 mean  -0.43 t  -2.9 med  -0.15 | twins hit 47.8% z  -2.0 mean  -0.46 t  -3.0 | coin -0.05 up 49% | 24: 49% -0.3 (1117)  25: 48% -0.6 (805)
+crowd short as never in 30d 168h n=  1879 | list hit 46.9% z  -2.0 mean  -0.94 t  -2.8 | peers hit 46.9% z  -2.1 mean  -0.94 t  -2.9 med  -0.57 | twins hit 45.8% z  -2.6 mean  -0.87 t  -2.8 | coin -0.28 up 44% | 24: 49% -0.7 (1117)  25: 44% -1.3 (762)
+crowd short as never in 60d  24h n=  1067 | list hit 46.5% z  -2.2 mean  -0.30 t  -2.2 | peers hit 47.8% z  -1.3 mean  -0.24 t  -1.8 med  -0.14 | twins hit 47.7% z  -1.5 mean  -0.23 t  -1.8 | coin -0.30 up 46% | 24: 48% -0.2 (577)  25: 48% -0.3 (490)
+crowd short as never in 60d  72h n=  1062 | list hit 46.7% z  -1.8 mean  -0.56 t  -2.5 | peers hit 48.6% z  -0.8 mean  -0.57 t  -2.4 med  -0.14 | twins hit 47.5% z  -1.6 mean  -0.48 t  -2.2 | coin -0.24 up 48% | 24: 50% -0.5 (577)  25: 47% -0.7 (485)
+crowd short as never in 60d 168h n=  1035 | list hit 45.9% z  -1.5 mean  -1.39 t  -2.5 | peers hit 46.1% z  -1.6 mean  -1.40 t  -2.5 med  -0.74 | twins hit 46.3% z  -1.5 mean  -1.15 t  -2.3 | coin -0.70 up 45% | 24: 47% -1.4 (577)  25: 44% -1.4 (458)
+crowd short as never in 120d  24h n=   438 | list hit 45.7% z  -1.8 mean  -0.29 t  -1.5 | peers hit 48.6% z  -0.6 mean  -0.27 t  -1.3 med  -0.12 | twins hit 48.4% z  -0.7 mean  -0.26 t  -1.3 | coin -0.73 up 46% | 24: 49% -0.2 (199)  25: 49% -0.3 (239)
+crowd short as never in 120d  72h n=   437 | list hit 45.1% z  -1.9 mean  -0.56 t  -1.6 | peers hit 46.7% z  -1.3 mean  -0.55 t  -1.7 med  -0.31 | twins hit 45.8% z  -1.8 mean  -0.48 t  -1.6 | coin -1.41 up 44% | 24: 48% -0.6 (199)  25: 46% -0.5 (238)
+crowd short as never in 120d 168h n=   436 | list hit 45.2% z  -1.3 mean  -0.58 t  -0.8 | peers hit 44.3% z  -1.8 mean  -0.57 t  -0.8 med  -0.73 | twins hit 46.0% z  -1.2 mean  -0.43 t  -0.7 | coin -1.68 up 42% | 24: 46% -0.4 (199)  25: 43% -0.7 (237)
+crowd bought 0.04 in 7d, price flat  24h n=  1821 | list hit 49.4% z  -0.5 mean  +0.07 t   0.8 | peers hit 48.7% z  -1.1 mean  +0.11 t   1.3 med  -0.06 | twins hit 49.2% z  -0.7 mean  +0.07 t   0.8 | coin +0.13 up 49% | 24: 49% +0.1 (1536)  25: 47% -0.0 (285)
+crowd bought 0.04 in 7d, price flat  72h n=  1819 | list hit 50.2% z   0.2 mean  +0.06 t   0.3 | peers hit 50.1% z   0.0 mean  +0.08 t   0.5 med  +0.02 | twins hit 49.0% z  -0.7 mean  +0.04 t   0.2 | coin -0.12 up 48% | 24: 50% +0.0 (1536)  25: 50% +0.5 (283)
+crowd bought 0.04 in 7d, price flat 168h n=  1818 | list hit 51.0% z   0.7 mean  +0.20 t   0.7 | peers hit 48.7% z  -1.0 mean  +0.14 t   0.5 med  -0.14 | twins hit 49.6% z  -0.3 mean  +0.17 t   0.6 | coin +0.13 up 46% | 24: 49% +0.0 (1536)  25: 50% +0.8 (282)
+crowd bought 0.069 in 7d, price flat  24h n=   914 | list hit 49.1% z  -0.5 mean  +0.02 t   0.2 | peers hit 49.2% z  -0.5 mean  +0.12 t   1.0 med  -0.04 | twins hit 49.2% z  -0.4 mean  +0.07 t   0.6 | coin +0.23 up 51% | 24: 50% +0.1 (814)  25: 45% +0.1 (100)
+crowd bought 0.069 in 7d, price flat  72h n=   914 | list hit 51.6% z   0.9 mean  +0.08 t   0.3 | peers hit 52.7% z   1.5 mean  +0.21 t   0.8 med  +0.20 | twins hit 49.8% z  -0.1 mean  +0.18 t   0.8 | coin +0.24 up 50% | 24: 52% +0.1 (814)  25: 56% +0.9 (100)
+crowd bought 0.069 in 7d, price flat 168h n=   914 | list hit 52.5% z   1.3 mean  +0.30 t   0.7 | peers hit 51.3% z   0.8 mean  +0.22 t   0.5 med  +0.14 | twins hit 50.5% z   0.3 mean  +0.34 t   0.8 | coin +0.71 up 49% | 24: 51% +0.2 (814)  25: 50% +0.2 (100)
+crowd bought 0.12 in 7d, price flat  24h n=   362 | list hit 51.7% z   0.6 mean  -0.02 t  -0.1 | peers hit 51.1% z   0.4 mean  +0.05 t   0.3 med  +0.08 | twins hit 51.7% z   0.6 mean  +0.04 t   0.3 | coin -0.35 up 48% | 24: 50% +0.0 (334)  25: 61% +0.4 (28)
+crowd bought 0.12 in 7d, price flat  72h n=   362 | list hit 53.3% z   1.2 mean  +0.23 t   0.7 | peers hit 53.6% z   1.1 mean  +0.35 t   1.0 med  +0.20 | twins hit 49.7% z  -0.1 mean  +0.38 t   1.2 | coin +0.04 up 50% | 24: 54% +0.2 (334)  25: 46% +1.8 (28)
+crowd bought 0.12 in 7d, price flat 168h n=   362 | list hit 54.1% z   1.4 mean  +0.18 t   0.4 | peers hit 52.5% z   0.7 mean  +0.05 t   0.1 med  +0.44 | twins hit 51.1% z   0.4 mean  +0.19 t   0.4 | coin -0.26 up 46% | 24: 53% -0.1 (334)  25: 46% +1.5 (28)
+crowd sold 0.038 in 7d, price held  24h n=  1885 | list hit 48.3% z  -1.3 mean  -0.07 t  -0.6 | peers hit 49.2% z  -0.7 mean  -0.06 t  -0.5 med  -0.07 | twins hit 49.0% z  -0.8 mean  -0.02 t  -0.2 | coin -0.26 up 45% | 24: 49% -0.1 (1649)  25: 50% +0.1 (236)
+crowd sold 0.038 in 7d, price held  72h n=  1885 | list hit 50.7% z   0.6 mean  -0.14 t  -0.8 | peers hit 49.9% z  -0.0 mean  -0.19 t  -1.0 med  -0.01 | twins hit 49.7% z  -0.3 mean  -0.19 t  -1.1 | coin -0.28 up 48% | 24: 50% -0.2 (1649)  25: 50% -0.1 (236)
+crowd sold 0.038 in 7d, price held 168h n=  1875 | list hit 48.5% z  -1.3 mean  -0.34 t  -1.1 | peers hit 48.7% z  -1.1 mean  -0.38 t  -1.2 med  -0.22 | twins hit 48.5% z  -1.3 mean  -0.46 t  -1.7 | coin -0.05 up 47% | 24: 49% -0.4 (1649)  25: 47% -0.3 (226)
+crowd sold 0.066 in 7d, price held  24h n=   991 | list hit 45.7% z  -2.6 mean  -0.31 t  -2.3 | peers hit 46.9% z  -1.9 mean  -0.29 t  -2.3 med  -0.21 | twins hit 46.0% z  -2.5 mean  -0.28 t  -2.3 | coin -0.58 up 44% | 24: 47% -0.3 (897)  25: 48% -0.6 (94)
+crowd sold 0.066 in 7d, price held  72h n=   991 | list hit 49.3% z  -0.4 mean  -0.26 t  -1.2 | peers hit 49.5% z  -0.3 mean  -0.34 t  -1.6 med  -0.03 | twins hit 47.9% z  -1.3 mean  -0.28 t  -1.4 | coin -0.43 up 49% | 24: 50% -0.3 (897)  25: 48% -0.4 (94)
+crowd sold 0.066 in 7d, price held 168h n=   986 | list hit 47.0% z  -1.8 mean  -0.51 t  -1.5 | peers hit 47.1% z  -1.7 mean  -0.65 t  -2.0 med  -0.42 | twins hit 47.5% z  -1.6 mean  -0.69 t  -2.4 | coin -0.23 up 46% | 24: 46% -0.7 (897)  25: 55% -0.1 (89)
+crowd sold 0.11 in 7d, price held  24h n=   415 | list hit 50.4% z   0.1 mean  -0.06 t  -0.3 | peers hit 52.0% z   0.8 mean  -0.05 t  -0.3 med  +0.14 | twins hit 49.2% z  -0.3 mean  -0.05 t  -0.3 | coin -0.37 up 45% | 24: 51% -0.1 (388)  25: 63% -0.1 (27)
+crowd sold 0.11 in 7d, price held  72h n=   415 | list hit 54.5% z   1.7 mean  -0.07 t  -0.2 | peers hit 53.7% z   1.5 mean  -0.06 t  -0.2 med  +0.24 | twins hit 51.8% z   0.7 mean  +0.02 t   0.0 | coin -0.29 up 50% | 24: 54% -0.1 (388)  25: 56% +0.6 (27)
+crowd sold 0.11 in 7d, price held 168h n=   414 | list hit 50.0% z   0.0 mean  -0.03 t  -0.0 | peers hit 51.9% z   0.7 mean  +0.02 t   0.0 med  +0.33 | twins hit 48.8% z  -0.5 mean  +0.04 t   0.1 | coin +0.34 up 49% | 24: 52% -0.0 (388)  25: 54% +0.7 (26)
+any coin with a record, once a day  24h n= 60305 | list hit 49.9% z  -0.4 mean  +0.01 t   0.5 | peers hit 50.0% z  -0.2 mean  +0.01 t   0.6 med  -0.00 | twins hit 49.6% z  -1.7 mean  +0.02 t   1.1 | coin +0.01 up 48% | 23: 78% +1.6 (9)  24: 50% +0.0 (38069)  25: 50% +0.0 (22227)
+any coin with a record, once a day  72h n= 60065 | list hit 50.2% z   0.6 mean  +0.02 t   0.3 | peers hit 50.3% z   1.0 mean  +0.04 t   0.7 med  +0.02 | twins hit 49.8% z  -0.5 mean  +0.02 t   0.4 | coin -0.04 up 48% | 23: 67% +2.5 (9)  24: 50% +0.0 (38069)  25: 51% +0.1 (21987)
+any coin with a record, once a day 168h n= 59585 | list hit 50.3% z   0.7 mean  +0.03 t   0.2 | peers hit 50.4% z   0.9 mean  +0.11 t   0.8 med  +0.07 | twins hit 49.8% z  -0.5 mean  +0.03 t   0.2 | coin -0.10 up 45% | 23: 56% +4.8 (9)  24: 50% +0.1 (38069)  25: 51% +0.2 (21507)
+
+== rule 4 ==
+crowd long: crowd long 0.055, z 1.56, 1647 times, right 52.1% against twins and 51.4% against peers | all horizons more than half: no, the thresholds next to it too: yes | stops here
+crowd short: crowd short 0.097, z -0.68, 425 times, right 48.2% against twins and 50.1% against peers | all horizons more than half: no, the thresholds next to it too: no | stops here
+crowd bought: crowd bought 0.032 in 3d, z 1.32, 3230 times, right 51.3% against twins and 51.5% against peers | all horizons more than half: no, the thresholds next to it too: no | stops here
+crowd sold: crowd sold 0.091 in 3d, z 0.04, 733 times, right 50.1% against twins and 53.5% against peers | all horizons more than half: no, the thresholds next to it too: no | stops here
+crowd long as never: crowd long as never in 30d, z 0.65, 1862 times, right 50.8% against twins and 49.9% against peers | all horizons more than half: no, the thresholds next to it too: no | stops here
+crowd short as never: crowd short as never in 120d, z -1.24, 436 times, right 46.0% against twins and 44.3% against peers | all horizons more than half: no, the thresholds next to it too: no | stops here
+bought, price flat: crowd bought 0.12 in 7d, price flat, z 0.37, 362 times, right 51.1% against twins and 52.5% against peers | all horizons more than half: no, the thresholds next to it too: yes | stops here
+sold, price held: crowd sold 0.11 in 7d, price held, z -0.49, 414 times, right 48.8% against twins and 51.9% against peers | all horizons more than half: no, the thresholds next to it too: no | stops here
+
+######## counted again with hlp_recount.py (run 53086102468). Where it is not the same, two coins were equally close and another one of them was taken as the twelfth twin
+
+214 coins; 2023-07-01 to 2025-07-01
+crowd long 0.055                      24h n= 1649 | list 49.7% z -0.2 | twins 49.5% z -0.4 | peers 49.7% z -0.3
+crowd long 0.055                      72h n= 1647 | list 52.1% z 1.5 | twins 52.1% z 1.6 | peers 51.4% z 1.0
+crowd long 0.055                     168h n= 1647 | list 51.5% z 1.0 | twins 52.3% z 1.6 | peers 51.1% z 0.9
+crowd long 0.09                       24h n=  910 | list 48.0% z -1.1 | twins 49.5% z -0.3 | peers 49.6% z -0.2
+crowd long 0.09                       72h n=  910 | list 51.5% z 0.8 | twins 51.9% z 1.0 | peers 52.1% z 1.1
+crowd long 0.09                      168h n=  910 | list 48.1% z -1.0 | twins 49.5% z -0.3 | peers 49.9% z -0.1
+crowd long 0.14                       24h n=  464 | list 52.4% z 0.9 | twins 52.2% z 0.9 | peers 53.2% z 1.3
+crowd long 0.14                       72h n=  464 | list 48.5% z -0.6 | twins 48.5% z -0.6 | peers 48.9% z -0.4
+crowd long 0.14                      168h n=  464 | list 45.9% z -1.8 | twins 50.0% z 0.0 | peers 48.1% z -0.8
+crowd short 0.029                     24h n= 1753 | list 48.4% z -1.2 | twins 47.7% z -1.9 | peers 48.3% z -1.4
+crowd short 0.029                     72h n= 1751 | list 49.9% z -0.1 | twins 48.5% z -1.1 | peers 50.0% z 0.0
+crowd short 0.029                    168h n= 1744 | list 47.4% z -1.8 | twins 47.4% z -2.0 | peers 47.3% z -1.9
+crowd short 0.054                     24h n=  923 | list 52.1% z 1.2 | twins 50.7% z 0.4 | peers 51.2% z 0.7
+crowd short 0.054                     72h n=  921 | list 50.8% z 0.5 | twins 49.6% z -0.2 | peers 51.5% z 0.9
+crowd short 0.054                    168h n=  916 | list 49.1% z -0.5 | twins 46.8% z -1.9 | peers 48.8% z -0.7
+crowd short 0.097                     24h n=  426 | list 49.1% z -0.3 | twins 46.0% z -1.6 | peers 49.1% z -0.4
+crowd short 0.097                     72h n=  426 | list 49.1% z -0.3 | twins 46.7% z -1.3 | peers 49.8% z -0.1
+crowd short 0.097                    168h n=  425 | list 48.5% z -0.6 | twins 48.2% z -0.7 | peers 50.1% z 0.0
+crowd bought 0.032 in 3d              24h n= 3234 | list 49.8% z -0.2 | twins 50.1% z 0.1 | peers 49.9% z -0.1
+crowd bought 0.032 in 3d              72h n= 3230 | list 51.2% z 1.3 | twins 51.3% z 1.3 | peers 51.5% z 1.6
+crowd bought 0.032 in 3d             168h n= 3225 | list 51.0% z 1.2 | twins 51.8% z 2.0 | peers 51.9% z 2.1
+crowd bought 0.055 in 3d              24h n= 1762 | list 49.1% z -0.7 | twins 49.4% z -0.5 | peers 49.5% z -0.4
+crowd bought 0.055 in 3d              72h n= 1761 | list 50.0% z -0.0 | twins 49.7% z -0.3 | peers 50.3% z 0.2
+crowd bought 0.055 in 3d             168h n= 1760 | list 50.6% z 0.5 | twins 51.6% z 1.3 | peers 51.4% z 1.1
+crowd bought 0.095 in 3d              24h n=  763 | list 50.2% z 0.1 | twins 48.9% z -0.6 | peers 50.2% z 0.1
+crowd bought 0.095 in 3d              72h n=  763 | list 52.6% z 1.3 | twins 51.8% z 0.9 | peers 52.7% z 1.2
+crowd bought 0.095 in 3d             168h n=  762 | list 49.9% z -0.1 | twins 50.8% z 0.4 | peers 50.9% z 0.5
+crowd sold 0.031 in 3d                24h n= 3213 | list 49.1% z -1.0 | twins 49.0% z -1.0 | peers 49.0% z -1.1
+crowd sold 0.031 in 3d                72h n= 3212 | list 49.3% z -0.6 | twins 48.4% z -1.7 | peers 48.0% z -2.0
+crowd sold 0.031 in 3d               168h n= 3210 | list 48.3% z -1.6 | twins 47.2% z -2.6 | peers 48.2% z -1.7
+crowd sold 0.053 in 3d                24h n= 1741 | list 48.2% z -1.3 | twins 48.5% z -1.2 | peers 48.4% z -1.3
+crowd sold 0.053 in 3d                72h n= 1740 | list 49.8% z -0.1 | twins 48.5% z -1.2 | peers 48.9% z -0.8
+crowd sold 0.053 in 3d               168h n= 1739 | list 49.1% z -0.7 | twins 47.4% z -1.8 | peers 49.1% z -0.7
+crowd sold 0.091 in 3d                24h n=  733 | list 48.7% z -0.6 | twins 49.0% z -0.6 | peers 48.6% z -0.7
+crowd sold 0.091 in 3d                72h n=  733 | list 51.4% z 0.8 | twins 48.7% z -0.7 | peers 50.8% z 0.4
+crowd sold 0.091 in 3d               168h n=  733 | list 52.3% z 1.2 | twins 50.1% z 0.0 | peers 53.5% z 1.9
+crowd long as never in 30d            24h n= 1862 | list 50.2% z 0.2 | twins 50.1% z 0.1 | peers 49.5% z -0.4
+crowd long as never in 30d            72h n= 1862 | list 50.6% z 0.5 | twins 50.8% z 0.6 | peers 49.9% z -0.1
+crowd long as never in 30d           168h n= 1862 | list 50.0% z 0.0 | twins 51.3% z 1.0 | peers 50.9% z 0.6
+crowd long as never in 60d            24h n=  917 | list 49.5% z -0.3 | twins 49.5% z -0.3 | peers 49.2% z -0.5
+crowd long as never in 60d            72h n=  917 | list 50.6% z 0.3 | twins 49.9% z -0.0 | peers 49.9% z -0.0
+crowd long as never in 60d           168h n=  917 | list 52.3% z 1.2 | twins 51.0% z 0.6 | peers 51.3% z 0.7
+crowd long as never in 120d           24h n=  339 | list 48.1% z -0.7 | twins 48.1% z -0.7 | peers 47.5% z -0.9
+crowd long as never in 120d           72h n=  339 | list 50.1% z 0.0 | twins 51.3% z 0.5 | peers 48.1% z -0.7
+crowd long as never in 120d          168h n=  339 | list 48.7% z -0.5 | twins 47.8% z -0.8 | peers 47.5% z -0.9
+crowd short as never in 30d           24h n= 1927 | list 47.1% z -2.4 | twins 48.1% z -1.7 | peers 47.6% z -2.0
+crowd short as never in 30d           72h n= 1922 | list 48.1% z -1.6 | twins 47.8% z -2.0 | peers 48.5% z -1.3
+crowd short as never in 30d          168h n= 1879 | list 46.9% z -2.0 | twins 45.8% z -2.6 | peers 46.9% z -2.1
+crowd short as never in 60d           24h n= 1067 | list 46.5% z -2.2 | twins 47.7% z -1.5 | peers 47.8% z -1.3
+crowd short as never in 60d           72h n= 1062 | list 46.7% z -1.8 | twins 47.5% z -1.6 | peers 48.6% z -0.8
+crowd short as never in 60d          168h n= 1035 | list 45.9% z -1.5 | twins 46.3% z -1.5 | peers 46.1% z -1.6
+crowd short as never in 120d          24h n=  438 | list 45.7% z -1.8 | twins 48.4% z -0.7 | peers 48.6% z -0.6
+crowd short as never in 120d          72h n=  437 | list 45.1% z -1.9 | twins 45.8% z -1.8 | peers 46.7% z -1.3
+crowd short as never in 120d         168h n=  436 | list 45.2% z -1.3 | twins 46.0% z -1.2 | peers 44.3% z -1.8
+crowd bought 0.04 in 7d, price flat   24h n= 1821 | list 49.4% z -0.5 | twins 49.2% z -0.7 | peers 48.7% z -1.1
+crowd bought 0.04 in 7d, price flat   72h n= 1819 | list 50.2% z 0.2 | twins 49.0% z -0.7 | peers 50.1% z 0.0
+crowd bought 0.04 in 7d, price flat  168h n= 1818 | list 51.0% z 0.7 | twins 49.6% z -0.3 | peers 48.7% z -1.0
+crowd bought 0.069 in 7d, price flat  24h n=  914 | list 49.1% z -0.5 | twins 49.2% z -0.4 | peers 49.2% z -0.5
+crowd bought 0.069 in 7d, price flat  72h n=  914 | list 51.6% z 0.9 | twins 49.8% z -0.1 | peers 52.7% z 1.5
+crowd bought 0.069 in 7d, price flat 168h n=  914 | list 52.5% z 1.3 | twins 50.5% z 0.3 | peers 51.3% z 0.8
+crowd bought 0.12 in 7d, price flat   24h n=  362 | list 51.7% z 0.6 | twins 51.7% z 0.6 | peers 51.1% z 0.4
+crowd bought 0.12 in 7d, price flat   72h n=  362 | list 53.3% z 1.2 | twins 49.7% z -0.1 | peers 53.6% z 1.1
+crowd bought 0.12 in 7d, price flat  168h n=  362 | list 54.1% z 1.4 | twins 51.1% z 0.4 | peers 52.5% z 0.7
+crowd sold 0.038 in 7d, price held    24h n= 1885 | list 48.3% z -1.3 | twins 49.0% z -0.8 | peers 49.2% z -0.7
+crowd sold 0.038 in 7d, price held    72h n= 1885 | list 50.7% z 0.6 | twins 49.7% z -0.3 | peers 49.9% z -0.0
+crowd sold 0.038 in 7d, price held   168h n= 1875 | list 48.5% z -1.3 | twins 48.5% z -1.3 | peers 48.7% z -1.1
+crowd sold 0.066 in 7d, price held    24h n=  991 | list 45.7% z -2.6 | twins 46.0% z -2.5 | peers 46.9% z -1.9
+crowd sold 0.066 in 7d, price held    72h n=  991 | list 49.3% z -0.4 | twins 47.9% z -1.3 | peers 49.5% z -0.3
+crowd sold 0.066 in 7d, price held   168h n=  986 | list 47.0% z -1.8 | twins 47.5% z -1.6 | peers 47.1% z -1.7
+crowd sold 0.11 in 7d, price held     24h n=  415 | list 50.4% z 0.1 | twins 49.2% z -0.3 | peers 52.0% z 0.8
+crowd sold 0.11 in 7d, price held     72h n=  415 | list 54.5% z 1.7 | twins 51.8% z 0.7 | peers 53.7% z 1.5
+crowd sold 0.11 in 7d, price held    168h n=  414 | list 50.0% z 0.0 | twins 48.8% z -0.5 | peers 51.9% z 0.7

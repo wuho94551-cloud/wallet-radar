@@ -46,6 +46,7 @@ jobs:
         run: ls -l hlp; node --max-old-space-size=12000 research/backtest.mjs hist.bin none
   recount:
     name: count again
+    if: false   # done on 1 January, run 53086102468: the same
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

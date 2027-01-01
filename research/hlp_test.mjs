@@ -25,6 +25,11 @@
 //
 // SEEN BEFORE THE THRESHOLDS WERE SET (part `check`): the record begins in January 2024, so rule 4 has 18 months instead of 24. Nearly all of it is HLP's Strategy A and B. What HLP holds has shrunk: in the
 //    middle coin $38K in early 2024, $10K in early 2025, about $1K in late 2026, which is 1.6%, 0.5% and less than 0.1% of a usual day. It is far from being the other side of everybody any more.
+//
+// RESULT (2027-01-01): nothing. Until June 2025 none of the eight families met rule 4, so July 2025 to November 2026 was not opened for this question. Best of each, right against its twins at its horizon: crowd long 52.1%
+//    of 1,647 (z 1.6), bought in 3 days 51.3%, as long as never 50.8%; crowd short 48.2%, sold in 3 days 50.1%, as short as never 46.0%, bought with a flat price 51.1%, sold with a price that held 48.8%. HLP's size and its
+//    changes had a daily rank correlation between -0.014 and 0.002 with what came next. Counted again with hlp_recount.py: the same number of cases on all 72 lines, the same shares on 65, within 0.3 points on the other 7.
+//    Coins the crowd was short in as never in 30 days fell behind their twins in 54.2% of 1,879 cases over 7 days (z 2.6). That is the other way round than asked and may only be asked on months from December 2026 on.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 

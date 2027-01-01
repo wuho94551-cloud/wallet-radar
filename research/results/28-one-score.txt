@@ -1,0 +1,67 @@
+# score_test.mjs, 2027-01-01. Everything that is known about a coin in one score: does it tell whether the price goes 10% down before it goes 10% up? January 2023 to June 2025 only, later months were not opened.
+# points: how much more often (in percentage points) these coins went down first than the 20 that swung most like them; for the lowest tenth the other way round, so that above 0 is right on both sides.
+# run 53084960573
+
+== learning: 882 days from 2023-01-01 to 2025-05-31, 164884 days of a coin, 36 measurements ==
+
+one by one: the tenth with the highest and the tenth with the lowest value of the day
+r6       highest   0.0 points t  0.0 | lowest   0.5 points t  1.4
+r24      highest   0.3 points t  0.5 | lowest   1.0 points t  2.8
+r72      highest   0.6 points t  1.1 | lowest   0.9 points t  1.7
+r168     highest   0.8 points t  1.4 | lowest   0.7 points t  1.4
+r720     highest   0.4 points t  0.6 | lowest   0.6 points t  0.8
+loc90    highest   0.8 points t  0.8 | lowest   0.1 points t  0.2
+rng30    highest  -0.2 points t -0.3 | lowest  -1.0 points t -1.6
+up30     highest   0.5 points t  0.6 | lowest   0.9 points t  1.1
+vol7     highest   0.1 points t  0.6 | lowest  -0.7 points t -2.5
+volP     highest   0.2 points t  0.4 | lowest   1.0 points t  1.2
+fund     highest   0.3 points t  0.4 | lowest   1.7 points t  2.6
+fund3d   highest   0.0 points t  0.0 | lowest   1.4 points t  2.1
+fund7d   highest   0.3 points t  0.3 | lowest   1.7 points t  2.3
+doi24    highest   0.2 points t  0.6 | lowest  -0.4 points t -1.1
+doi72    highest   0.6 points t  1.6 | lowest   0.5 points t  1.0
+doi168   highest   0.3 points t  0.7 | lowest   1.0 points t  2.6
+oiv      highest   0.2 points t  0.4 | lowest   0.6 points t  1.5
+oiP      highest   0.4 points t  0.9 | lowest  -0.1 points t -0.2
+gl       highest   0.5 points t  0.7 | lowest  -0.3 points t -0.4
+glP      highest   0.5 points t  1.2 | lowest  -0.7 points t -1.6
+dgl24    highest   0.4 points t  1.0 | lowest   0.0 points t  0.1
+dgl168   highest   1.1 points t  2.8 | lowest  -0.6 points t -1.3
+tp       highest   0.4 points t  0.9 | lowest   0.8 points t  1.4
+tpP      highest   0.1 points t  0.1 | lowest  -0.2 points t -0.5
+dtp24    highest   0.3 points t  0.9 | lowest   0.0 points t  0.1
+dtp168   highest   0.8 points t  1.6 | lowest   0.1 points t  0.2
+tpgl     highest  -0.6 points t -1.0 | lowest   0.8 points t  1.2
+ta       highest   0.6 points t  0.7 | lowest  -0.7 points t -1.1
+dta24    highest   0.1 points t  0.2 | lowest  -0.2 points t -0.6
+tb24     highest  -0.9 points t -1.7 | lowest   0.2 points t  0.4
+tb168    highest  -1.1 points t -1.7 | lowest  -0.2 points t -0.3
+tbP      highest  -0.0 points t -0.1 | lowest  -0.1 points t -0.4
+tbP7     highest  -0.4 points t -0.8 | lowest   0.2 points t  0.3
+vsurge   highest   0.3 points t  0.7 | lowest   0.9 points t  1.1
+size     highest  -0.5 points t -0.5 | lowest  -1.2 points t -2.0
+age      highest  -0.6 points t -1.0 | lowest   0.6 points t  0.8
+
+held back how strongly? Each quarter scored with weights from the others
+ 0.1: daily rank correlation 0.0038 | highest tenth 0.9 points t 1.6 | lowest tenth 0.6 points t 1.1
+ 0.3: daily rank correlation 0.0028 | highest tenth 0.7 points t 1.4 | lowest tenth 0.8 points t 1.5
+   1: daily rank correlation 0.0014 | highest tenth 0.5 points t 1.1 | lowest tenth 0.5 points t 1.0
+   3: daily rank correlation -0.0003 | highest tenth 0.3 points t 0.8 | lowest tenth 0.6 points t 1.3
+  10: daily rank correlation -0.0013 | highest tenth 0.3 points t 0.8 | lowest tenth 0.8 points t 1.7
+  30: daily rank correlation -0.0016 | highest tenth 0.3 points t 0.7 | lowest tenth 0.8 points t 1.8
+ 100: daily rank correlation -0.0017 | highest tenth 0.3 points t 0.8 | lowest tenth 0.8 points t 1.9
+
+taken: 0.1. By tenths of the score, each quarter scored with weights from the others
+tenth 1                n= 16521 | down first 49.5%, up first 47.2% | against similar coins +0.6 points, t 1.1
+tenth 2                n= 16459 | down first 49.3%, up first 48.4% | against similar coins -0.3 points, t -1.1
+tenth 3                n= 16530 | down first 49.3%, up first 48.9% | against similar coins -0.4 points, t -1.4
+tenth 4                n= 16490 | down first 49.5%, up first 48.8% | against similar coins -0.7 points, t -2.6
+tenth 5                n= 16557 | down first 49.8%, up first 48.6% | against similar coins -0.1 points, t -0.3
+tenth 6                n= 16327 | down first 50.0%, up first 48.6% | against similar coins -0.4 points, t -1.0
+tenth 7                n= 16583 | down first 50.2%, up first 48.5% | against similar coins -0.0 points, t -0.1
+tenth 8                n= 16437 | down first 49.7%, up first 49.0% | against similar coins -0.7 points, t -1.7
+tenth 9                n= 16552 | down first 50.5%, up first 47.9% | against similar coins +0.4 points, t 1.0
+tenth 10               n= 16428 | down first 51.4%, up first 47.5% | against similar coins +0.9 points, t 1.6
+
+weights, all of these years: tpgl -0.026, loc90 +0.023, glP +0.022, vol7 +0.014, oiP +0.013, volP -0.013, age -0.012, dtp168 +0.010, r24 -0.009, tp +0.009, tbP +0.009, doi168 -0.009, tb24 -0.008, dta24 -0.007, r168 +0.007, up30 +0.006, vsurge -0.005, r720 +0.005, dgl168 -0.005, size +0.005, fund -0.005, fund7d -0.005, tb168 -0.004, tpP +0.003, dgl24 +0.003, r6 +0.002, ta +0.002, doi24 +0.002, oiv +0.002, tbP7 +0.001, gl -0.001, fund3d -0.001, dtp24 -0.000, doi72 +0.000, rng30 -0.000, r72 +0.000
+MODEL {"lam":0.1,"w":{"r6":0.0023412,"r24":-0.0093147,"r72":0.00012024,"r168":0.0068417,"r720":0.004789,"loc90":0.023272,"rng30":-0.00030788,"up30":0.0063508,"vol7":0.013559,"volP":-0.012591,"fund":-0.004687,"fund3d":-0.00082317,"fund7d":-0.0046191,"doi24":0.0019274,"doi72":0.00034548,"doi168":-0.0087434,"oiv":0.0018705,"oiP":0.012723,"gl":-0.0010494,"glP":0.021972,"dgl24":0.0025595,"dgl168":-0.0047714,"tp":0.0091931,"tpP":0.0030144,"dtp24":-0.00036364,"dtp168":0.0099149,"tpgl":-0.025664,"ta":0.0022953,"dta24":-0.006952,"tb24":-0.0080598,"tb168":-0.0035408,"tbP":0.0090266,"tbP7":0.0011252,"vsurge":-0.0052711,"size":0.0047646,"age":-0.011886}}

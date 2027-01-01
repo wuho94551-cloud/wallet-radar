@@ -1,0 +1,214 @@
+# top_test.mjs, 2027-01-01. After one of the five conditions of the site (rules_next.txt, 2023-01 to 2026-11): does the price first go 10% down or 10% up within 30 days?
+# `down first` and `up first` are how often each came first, `similar coins` the same for the 20 coins that swung most like it at that hour, `ahead` how much more often the coin of the signal went down first
+# (a tie or neither being half), t from whole stretches of 30 days. `any high` is 고점 whatever the condition, `any below` 하락 주의.
+
+######## run 53085339421
+
+== which came first within 30 days, 10% down or 10% up ==
+any coin, once a day: 268687, down first 50.3%, up first 47.7%
+any                            n=17589 | down first 51.4%, up first 47.8%, neither 0.8% | similar coins 50.3%, 48.8%, 0.9% | ahead 1.0 points, t 2.2 | after 35 h
+  until 2025-07-01             n=10447 | down first 51.1%, up first 48.2%, neither 0.7% | similar coins 50.2%, 49.2%, 0.7% | ahead 1.0 points, t 1.9 | after 39 h
+  since                        n= 7142 | down first 51.8%, up first 47.3%, neither 0.9% | similar coins 50.5%, 48.3%, 1.2% | ahead 1.1 points, t 1.2 | after 29 h
+  upper third, 고점              n= 5714 | down first 51.1%, up first 48.1%, neither 0.8% | similar coins 51.7%, 47.7%, 0.6% | ahead -0.5 points, t -0.6 | after 24 h
+  below, 하락 주의                 n=13888 | down first 51.3%, up first 47.8%, neither 0.9% | similar coins 49.6%, 49.4%, 1.0% | ahead 1.7 points, t 2.8 | after 39 h
+  >> rule 3, any: TELLS SOMETHING; 고점 and 하락 주의 are 2.2 standard errors apart
+any high                       n= 5714 | down first 51.1%, up first 48.1%, neither 0.8% | similar coins 51.7%, 47.7%, 0.6% | ahead -0.5 points, t -0.6 | after 24 h
+  until 2025-07-01             n= 3925 | down first 51.8%, up first 47.6%, neither 0.6% | similar coins 51.2%, 48.4%, 0.4% | ahead 0.7 points, t 0.8 | after 29 h
+  since                        n= 1789 | down first 49.6%, up first 49.1%, neither 1.3% | similar coins 52.7%, 46.2%, 1.1% | ahead -3.0 points, t -2.7 | after 16 h
+  upper third, 고점              none
+  below, 하락 주의                 none
+  >> rule 3, any high: no different from similar coins; 고점 and 하락 주의 are 0.0 standard errors apart
+any below                      n=13888 | down first 51.3%, up first 47.8%, neither 0.9% | similar coins 49.6%, 49.4%, 1.0% | ahead 1.7 points, t 2.8 | after 39 h
+  until 2025-07-01             n= 7674 | down first 50.5%, up first 48.7%, neither 0.8% | similar coins 49.2%, 50.0%, 0.8% | ahead 1.3 points, t 2.5 | after 45 h
+  since                        n= 6214 | down first 52.2%, up first 46.7%, neither 1.1% | similar coins 50.1%, 48.7%, 1.2% | ahead 2.1 points, t 1.8 | after 32 h
+  upper third, 고점              none
+  below, 하락 주의                 none
+  >> rule 3, any below: TELLS SOMETHING; 고점 and 하락 주의 are 0.0 standard errors apart
+up                             n=11344 | down first 51.1%, up first 48.4%, neither 0.4% | similar coins 51.1%, 48.4%, 0.5% | ahead 0.0 points, t 0.0 | after 20 h
+  until 2025-07-01             n= 6794 | down first 51.1%, up first 48.7%, neither 0.2% | similar coins 51.1%, 48.6%, 0.2% | ahead -0.0 points, t -0.1 | after 26 h
+  since                        n= 4550 | down first 51.2%, up first 48.0%, neither 0.8% | similar coins 51.1%, 48.1%, 0.8% | ahead 0.1 points, t 0.1 | after 13 h
+  upper third, 고점              n= 4613 | down first 50.3%, up first 49.3%, neither 0.4% | similar coins 51.6%, 48.0%, 0.4% | ahead -1.4 points, t -1.5 | after 18 h
+  below, 하락 주의                 n= 7655 | down first 51.8%, up first 47.6%, neither 0.6% | similar coins 50.8%, 48.7%, 0.5% | ahead 1.1 points, t 1.1 | after 20 h
+  >> rule 3, up: no different from similar coins; 고점 and 하락 주의 are 1.8 standard errors apart
+cx                             n= 3053 | down first 53.0%, up first 46.2%, neither 0.9% | similar coins 51.1%, 47.9%, 1.0% | ahead 1.8 points, t 1.9 | after 42 h
+  until 2025-07-01             n= 1738 | down first 54.4%, up first 44.6%, neither 0.9% | similar coins 51.9%, 47.2%, 0.9% | ahead 2.5 points, t 2.3 | after 50.5 h
+  since                        n= 1315 | down first 51.0%, up first 48.2%, neither 0.8% | similar coins 50.1%, 48.7%, 1.2% | ahead 0.7 points, t 0.5 | after 33 h
+  upper third, 고점              n=  876 | down first 53.2%, up first 45.9%, neither 0.9% | similar coins 52.6%, 46.5%, 0.9% | ahead 0.6 points, t 0.4 | after 37 h
+  below, 하락 주의                 n= 2580 | down first 52.6%, up first 46.6%, neither 0.9% | similar coins 50.4%, 48.6%, 1.0% | ahead 2.1 points, t 2.2 | after 43 h
+  >> rule 3, cx: no different from similar coins; 고점 and 하락 주의 are 0.8 standard errors apart
+sp                             n= 6124 | down first 52.1%, up first 46.7%, neither 1.2% | similar coins 48.9%, 49.6%, 1.4% | ahead 3.1 points, t 5.1 | after 62 h
+  until 2025-07-01             n= 3143 | down first 49.4%, up first 49.1%, neither 1.5% | similar coins 46.6%, 52.1%, 1.3% | ahead 2.9 points, t 4.5 | after 65 h
+  since                        n= 2981 | down first 55.0%, up first 44.1%, neither 0.9% | similar coins 51.4%, 47.0%, 1.6% | ahead 3.3 points, t 3.1 | after 59 h
+  upper third, 고점              n=  858 | down first 52.9%, up first 44.5%, neither 2.6% | similar coins 51.1%, 47.6%, 1.2% | ahead 2.5 points, t 1.4 | after 44 h
+  below, 하락 주의                 n= 5689 | down first 51.8%, up first 47.0%, neither 1.2% | similar coins 48.7%, 49.8%, 1.5% | ahead 3.0 points, t 4.8 | after 65 h
+  >> rule 3, sp: TELLS SOMETHING; 고점 and 하락 주의 are 0.3 standard errors apart
+ub                             n= 1777 | down first 49.2%, up first 50.1%, neither 0.7% | similar coins 47.9%, 51.1%, 0.9% | ahead 1.1 points, t 1.0 | after 35 h
+  until 2025-07-01             n= 1113 | down first 48.2%, up first 51.1%, neither 0.6% | similar coins 46.9%, 52.2%, 0.9% | ahead 1.2 points, t 0.7 | after 39 h
+  since                        n=  664 | down first 50.8%, up first 48.5%, neither 0.8% | similar coins 49.7%, 49.4%, 0.9% | ahead 1.0 points, t 0.7 | after 25 h
+  upper third, 고점              n=  855 | down first 48.5%, up first 51.0%, neither 0.5% | similar coins 49.0%, 50.4%, 0.5% | ahead -0.5 points, t -0.3 | after 27.5 h
+  below, 하락 주의                 n= 1252 | down first 48.4%, up first 50.9%, neither 0.7% | similar coins 46.5%, 52.4%, 1.1% | ahead 1.7 points, t 1.3 | after 37 h
+  >> rule 3, ub: no different from similar coins; 고점 and 하락 주의 are 1.0 standard errors apart
+nl                             n=  210 | down first 62.9%, up first 36.2%, neither 1.0% | similar coins 50.3%, 48.8%, 0.9% | ahead 12.6 points, t 4.8 | after 23 h
+  until 2025-07-01             n=  131 | down first 62.6%, up first 37.4%, neither -0.0% | similar coins 50.6%, 48.7%, 0.6% | ahead 11.6 points, t 4.3 | after 30 h
+  since                        n=   79 | down first 63.3%, up first 34.2%, neither 2.5% | similar coins 49.7%, 49.1%, 1.3% | ahead 14.2 points, t 2.7 | after 10 h
+  upper third, 고점              n=   67 | down first 59.7%, up first 38.8%, neither 1.5% | similar coins 52.9%, 46.4%, 0.7% | ahead 7.2 points, t 1.4 | after 15 h
+  below, 하락 주의                 n=  169 | down first 63.3%, up first 36.1%, neither 0.6% | similar coins 49.2%, 49.7%, 1.1% | ahead 13.8 points, t 4.6 | after 24 h
+  >> rule 3, nl: TELLS SOMETHING; 고점 and 하락 주의 are 1.1 standard errors apart
+two                            n= 3586 | down first 52.2%, up first 47.3%, neither 0.5% | similar coins 50.8%, 48.5%, 0.6% | ahead 1.3 points, t 1.4 | after 18 h
+  until 2025-07-01             n= 2167 | down first 52.0%, up first 47.5%, neither 0.5% | similar coins 50.4%, 49.2%, 0.4% | ahead 1.6 points, t 1.4 | after 21 h
+  since                        n= 1419 | down first 52.5%, up first 46.9%, neither 0.6% | similar coins 51.6%, 47.5%, 0.9% | ahead 0.8 points, t 0.5 | after 14 h
+  upper third, 고점              n= 1710 | down first 51.2%, up first 48.4%, neither 0.5% | similar coins 51.9%, 47.6%, 0.5% | ahead -0.7 points, t -0.6 | after 14 h
+  below, 하락 주의                 n= 2290 | down first 53.9%, up first 45.4%, neither 0.7% | similar coins 50.4%, 48.8%, 0.8% | ahead 3.5 points, t 2.9 | after 20 h
+  >> rule 3, two: no different from similar coins; 고점 and 하락 주의 are 2.6 standard errors apart
+
+== which came first within 30 days, 5% down or 5% up ==
+any coin, once a day: 268687, down first 51.7%, up first 47.5%
+any                            n=17589 | down first 51.9%, up first 46.8%, neither 1.3% | similar coins 51.4%, 48.1%, 0.5% | ahead 0.8 points, t 1.9 | after 8 h
+  until 2025-07-01             n=10447 | down first 53.0%, up first 46.5%, neither 0.5% | similar coins 52.1%, 47.6%, 0.3% | ahead 1.0 points, t 1.5 | after 8 h
+  since                        n= 7142 | down first 50.3%, up first 47.3%, neither 2.4% | similar coins 50.4%, 48.7%, 0.9% | ahead 0.7 points, t 1.2 | after 6 h
+  upper third, 고점              n= 5714 | down first 51.6%, up first 46.8%, neither 1.6% | similar coins 52.5%, 47.0%, 0.5% | ahead -0.3 points, t -0.4 | after 5 h
+  below, 하락 주의                 n=13888 | down first 51.6%, up first 46.9%, neither 1.5% | similar coins 50.7%, 48.7%, 0.6% | ahead 1.3 points, t 3.0 | after 8 h
+any high                       n= 5714 | down first 51.6%, up first 46.8%, neither 1.6% | similar coins 52.5%, 47.0%, 0.5% | ahead -0.3 points, t -0.4 | after 5 h
+  until 2025-07-01             n= 3925 | down first 53.1%, up first 46.1%, neither 0.7% | similar coins 52.9%, 46.8%, 0.3% | ahead 0.4 points, t 0.4 | after 6 h
+  since                        n= 1789 | down first 48.3%, up first 48.2%, neither 3.5% | similar coins 51.5%, 47.4%, 1.1% | ahead -2.0 points, t -1.7 | after 3 h
+  upper third, 고점              none
+  below, 하락 주의                 none
+any below                      n=13888 | down first 51.6%, up first 46.9%, neither 1.5% | similar coins 50.7%, 48.7%, 0.6% | ahead 1.3 points, t 3.0 | after 8 h
+  until 2025-07-01             n= 7674 | down first 52.4%, up first 47.1%, neither 0.4% | similar coins 51.2%, 48.5%, 0.3% | ahead 1.3 points, t 2.2 | after 10 h
+  since                        n= 6214 | down first 50.5%, up first 46.7%, neither 2.8% | similar coins 50.1%, 48.9%, 0.9% | ahead 1.3 points, t 2.0 | after 7 h
+  upper third, 고점              none
+  below, 하락 주의                 none
+up                             n=11344 | down first 51.1%, up first 46.8%, neither 2.1% | similar coins 52.0%, 47.5%, 0.6% | ahead -0.1 points, t -0.1 | after 4 h
+  until 2025-07-01             n= 6794 | down first 52.9%, up first 46.2%, neither 0.8% | similar coins 53.3%, 46.4%, 0.3% | ahead -0.1 points, t -0.1 | after 5 h
+  since                        n= 4550 | down first 48.4%, up first 47.6%, neither 4.0% | similar coins 49.9%, 49.0%, 1.0% | ahead -0.1 points, t -0.1 | after 3 h
+  upper third, 고점              n= 4613 | down first 50.2%, up first 47.8%, neither 2.0% | similar coins 52.5%, 47.0%, 0.5% | ahead -1.5 points, t -1.4 | after 3 h
+  below, 하락 주의                 n= 7655 | down first 51.7%, up first 45.6%, neither 2.7% | similar coins 51.6%, 47.7%, 0.7% | ahead 1.0 points, t 1.5 | after 4 h
+cx                             n= 3053 | down first 51.7%, up first 47.5%, neither 0.8% | similar coins 50.6%, 48.7%, 0.7% | ahead 1.2 points, t 1.4 | after 10 h
+  until 2025-07-01             n= 1738 | down first 53.0%, up first 46.6%, neither 0.4% | similar coins 51.3%, 48.2%, 0.4% | ahead 1.6 points, t 1.3 | after 12 h
+  since                        n= 1315 | down first 50.0%, up first 48.6%, neither 1.4% | similar coins 49.5%, 49.3%, 1.1% | ahead 0.6 points, t 0.5 | after 8 h
+  upper third, 고점              n=  876 | down first 54.7%, up first 44.5%, neither 0.8% | similar coins 52.4%, 46.8%, 0.8% | ahead 2.3 points, t 1.5 | after 9 h
+  below, 하락 주의                 n= 2580 | down first 50.1%, up first 48.9%, neither 1.0% | similar coins 49.9%, 49.4%, 0.8% | ahead 0.4 points, t 0.4 | after 11 h
+sp                             n= 6124 | down first 53.0%, up first 46.6%, neither 0.4% | similar coins 50.3%, 49.1%, 0.6% | ahead 2.6 points, t 4.3 | after 17 h
+  until 2025-07-01             n= 3143 | down first 51.6%, up first 48.3%, neither 0.1% | similar coins 49.0%, 50.7%, 0.3% | ahead 2.5 points, t 3.4 | after 18 h
+  since                        n= 2981 | down first 54.5%, up first 44.8%, neither 0.7% | similar coins 51.8%, 47.4%, 0.9% | ahead 2.7 points, t 2.8 | after 15 h
+  upper third, 고점              n=  858 | down first 54.0%, up first 45.5%, neither 0.6% | similar coins 51.6%, 47.7%, 0.8% | ahead 2.3 points, t 1.8 | after 12 h
+  below, 하락 주의                 n= 5689 | down first 52.7%, up first 46.9%, neither 0.4% | similar coins 50.1%, 49.3%, 0.6% | ahead 2.5 points, t 3.9 | after 17 h
+ub                             n= 1777 | down first 50.5%, up first 48.8%, neither 0.7% | similar coins 51.4%, 48.2%, 0.4% | ahead -0.8 points, t -0.7 | after 7 h
+  until 2025-07-01             n= 1113 | down first 51.0%, up first 48.5%, neither 0.4% | similar coins 51.6%, 48.1%, 0.2% | ahead -0.5 points, t -0.3 | after 8 h
+  since                        n=  664 | down first 49.5%, up first 49.4%, neither 1.1% | similar coins 51.1%, 48.2%, 0.7% | ahead -1.3 points, t -0.6 | after 5 h
+  upper third, 고점              n=  855 | down first 51.0%, up first 48.4%, neither 0.6% | similar coins 51.6%, 48.0%, 0.4% | ahead -0.5 points, t -0.3 | after 6 h
+  below, 하락 주의                 n= 1252 | down first 48.0%, up first 51.3%, neither 0.7% | similar coins 50.0%, 49.5%, 0.5% | ahead -1.9 points, t -1.5 | after 7 h
+nl                             n=  210 | down first 59.0%, up first 38.6%, neither 2.4% | similar coins 51.0%, 48.3%, 0.7% | ahead 8.9 points, t 2.9 | after 4 h
+  until 2025-07-01             n=  131 | down first 61.8%, up first 37.4%, neither 0.8% | similar coins 52.5%, 47.3%, 0.2% | ahead 9.6 points, t 2.3 | after 7 h
+  since                        n=   79 | down first 54.4%, up first 40.5%, neither 5.1% | similar coins 48.5%, 50.1%, 1.4% | ahead 7.8 points, t 1.8 | after 2 h
+  upper third, 고점              n=   67 | down first 67.2%, up first 31.3%, neither 1.5% | similar coins 53.2%, 46.0%, 0.7% | ahead 14.3 points, t 2.9 | after 4 h
+  below, 하락 주의                 n=  169 | down first 55.6%, up first 41.4%, neither 3.0% | similar coins 50.0%, 49.1%, 0.9% | ahead 6.7 points, t 2.1 | after 4 h
+two                            n= 3586 | down first 51.0%, up first 46.9%, neither 2.1% | similar coins 51.2%, 48.2%, 0.6% | ahead 0.6 points, t 0.7 | after 4 h
+  until 2025-07-01             n= 2167 | down first 50.8%, up first 47.8%, neither 1.4% | similar coins 51.5%, 48.2%, 0.3% | ahead -0.2 points, t -0.2 | after 4 h
+  since                        n= 1419 | down first 51.3%, up first 45.5%, neither 3.2% | similar coins 50.6%, 48.3%, 1.1% | ahead 1.8 points, t 1.3 | after 3 h
+  upper third, 고점              n= 1710 | down first 50.4%, up first 47.3%, neither 2.3% | similar coins 52.3%, 47.1%, 0.6% | ahead -1.1 points, t -1.0 | after 3 h
+  below, 하락 주의                 n= 2290 | down first 51.4%, up first 46.3%, neither 2.4% | similar coins 50.4%, 48.9%, 0.7% | ahead 1.8 points, t 1.6 | after 4 h
+
+== which came first within 30 days, 20% down or 20% up ==
+any coin, once a day: 268687, down first 42.1%, up first 40.9%
+any                            n=17589 | down first 46.0%, up first 43.8%, neither 10.2% | similar coins 44.3%, 44.2%, 11.5% | ahead 1.1 points, t 2.3 | after 148 h
+  until 2025-07-01             n=10447 | down first 44.9%, up first 44.9%, neither 10.2% | similar coins 43.2%, 46.0%, 10.8% | ahead 1.4 points, t 2.5 | after 159 h
+  since                        n= 7142 | down first 47.6%, up first 42.2%, neither 10.2% | similar coins 45.9%, 41.6%, 12.5% | ahead 0.5 points, t 0.7 | after 124 h
+  upper third, 고점              n= 5714 | down first 47.0%, up first 46.5%, neither 6.5% | similar coins 45.9%, 45.8%, 8.3% | ahead 0.2 points, t 0.2 | after 116 h
+  below, 하락 주의                 n=13888 | down first 45.6%, up first 42.8%, neither 11.6% | similar coins 43.6%, 43.9%, 12.6% | ahead 1.6 points, t 3.1 | after 155 h
+any high                       n= 5714 | down first 47.0%, up first 46.5%, neither 6.5% | similar coins 45.9%, 45.8%, 8.3% | ahead 0.2 points, t 0.2 | after 116 h
+  until 2025-07-01             n= 3925 | down first 46.7%, up first 46.5%, neither 6.8% | similar coins 44.2%, 47.9%, 7.9% | ahead 1.9 points, t 2.1 | after 132 h
+  since                        n= 1789 | down first 47.6%, up first 46.5%, neither 5.9% | similar coins 49.7%, 41.2%, 9.1% | ahead -3.8 points, t -4.1 | after 76.5 h
+  upper third, 고점              none
+  below, 하락 주의                 none
+any below                      n=13888 | down first 45.6%, up first 42.8%, neither 11.6% | similar coins 43.6%, 43.9%, 12.6% | ahead 1.6 points, t 3.1 | after 155 h
+  until 2025-07-01             n= 7674 | down first 43.9%, up first 44.0%, neither 12.1% | similar coins 42.2%, 45.6%, 12.3% | ahead 1.6 points, t 2.7 | after 173 h
+  since                        n= 6214 | down first 47.8%, up first 41.3%, neither 10.9% | similar coins 45.3%, 41.8%, 12.9% | ahead 1.5 points, t 1.8 | after 130 h
+  upper third, 고점              none
+  below, 하락 주의                 none
+up                             n=11344 | down first 48.4%, up first 46.4%, neither 5.2% | similar coins 46.4%, 45.6%, 8.0% | ahead 0.6 points, t 0.9 | after 112 h
+  until 2025-07-01             n= 6794 | down first 47.5%, up first 46.6%, neither 5.9% | similar coins 45.0%, 47.0%, 8.0% | ahead 1.5 points, t 1.8 | after 135 h
+  since                        n= 4550 | down first 49.7%, up first 46.2%, neither 4.1% | similar coins 48.5%, 43.5%, 8.0% | ahead -0.7 points, t -0.8 | after 79 h
+  upper third, 고점              n= 4613 | down first 48.0%, up first 48.5%, neither 3.5% | similar coins 46.9%, 46.5%, 6.6% | ahead -0.5 points, t -0.4 | after 97 h
+  below, 하락 주의                 n= 7655 | down first 48.7%, up first 45.3%, neither 6.0% | similar coins 46.3%, 45.0%, 8.8% | ahead 1.1 points, t 1.6 | after 112 h
+cx                             n= 3053 | down first 48.6%, up first 40.2%, neither 11.2% | similar coins 48.1%, 41.8%, 10.0% | ahead 1.1 points, t 1.4 | after 153 h
+  until 2025-07-01             n= 1738 | down first 48.2%, up first 41.0%, neither 10.8% | similar coins 47.2%, 43.0%, 9.8% | ahead 1.4 points, t 1.4 | after 162 h
+  since                        n= 1315 | down first 49.3%, up first 39.0%, neither 11.7% | similar coins 49.3%, 40.3%, 10.3% | ahead 0.6 points, t 0.6 | after 131 h
+  upper third, 고점              n=  876 | down first 50.2%, up first 41.1%, neither 8.7% | similar coins 48.1%, 43.2%, 8.7% | ahead 2.1 points, t 1.4 | after 135.5 h
+  below, 하락 주의                 n= 2580 | down first 48.4%, up first 40.0%, neither 11.6% | similar coins 47.7%, 42.1%, 10.2% | ahead 1.3 points, t 1.7 | after 151 h
+sp                             n= 6124 | down first 44.7%, up first 39.1%, neither 16.2% | similar coins 41.6%, 43.0%, 15.4% | ahead 3.5 points, t 4.3 | after 192 h
+  until 2025-07-01             n= 3143 | down first 40.5%, up first 42.6%, neither 16.8% | similar coins 38.8%, 46.3%, 14.9% | ahead 2.7 points, t 2.6 | after 199 h
+  since                        n= 2981 | down first 49.0%, up first 35.4%, neither 15.6% | similar coins 44.5%, 39.5%, 15.9% | ahead 4.3 points, t 3.3 | after 184 h
+  upper third, 고점              n=  858 | down first 46.2%, up first 40.0%, neither 13.9% | similar coins 43.3%, 43.3%, 13.4% | ahead 3.1 points, t 1.8 | after 145 h
+  below, 하락 주의                 n= 5689 | down first 44.3%, up first 38.8%, neither 16.8% | similar coins 41.4%, 43.0%, 15.6% | ahead 3.5 points, t 4.1 | after 199 h
+ub                             n= 1777 | down first 39.7%, up first 44.2%, neither 16.1% | similar coins 37.1%, 48.1%, 14.9% | ahead 3.3 points, t 2.9 | after 164.5 h
+  until 2025-07-01             n= 1113 | down first 34.2%, up first 48.5%, neither 17.3% | similar coins 33.2%, 52.0%, 14.7% | ahead 2.3 points, t 1.5 | after 172 h
+  since                        n=  664 | down first 48.9%, up first 36.9%, neither 14.2% | similar coins 43.5%, 41.4%, 15.2% | ahead 5.0 points, t 3.1 | after 151 h
+  upper third, 고점              n=  855 | down first 39.5%, up first 49.0%, neither 11.5% | similar coins 39.2%, 50.7%, 10.0% | ahead 1.0 points, t 0.6 | after 142.5 h
+  below, 하락 주의                 n= 1252 | down first 38.6%, up first 42.8%, neither 18.6% | similar coins 35.1%, 47.8%, 17.2% | ahead 4.2 points, t 3.3 | after 183 h
+nl                             n=  210 | down first 56.2%, up first 36.7%, neither 7.1% | similar coins 45.3%, 46.0%, 8.6% | ahead 10.1 points, t 3.1 | after 137 h
+  until 2025-07-01             n=  131 | down first 55.0%, up first 35.9%, neither 9.2% | similar coins 43.6%, 47.7%, 8.7% | ahead 11.6 points, t 3.5 | after 145 h
+  since                        n=   79 | down first 58.2%, up first 38.0%, neither 3.8% | similar coins 48.2%, 43.4%, 8.5% | ahead 7.7 points, t 1.2 | after 123 h
+  upper third, 고점              n=   67 | down first 56.7%, up first 38.8%, neither 4.5% | similar coins 46.8%, 46.4%, 6.8% | ahead 8.8 points, t 1.4 | after 123.5 h
+  below, 하락 주의                 n=  169 | down first 57.4%, up first 34.9%, neither 7.7% | similar coins 46.1%, 44.9%, 9.1% | ahead 10.7 points, t 3.3 | after 140.5 h
+two                            n= 3586 | down first 46.6%, up first 45.7%, neither 7.7% | similar coins 44.4%, 46.8%, 8.9% | ahead 1.7 points, t 1.8 | after 104 h
+  until 2025-07-01             n= 2167 | down first 43.0%, up first 48.7%, neither 8.3% | similar coins 41.4%, 49.4%, 9.2% | ahead 1.1 points, t 0.9 | after 118 h
+  since                        n= 1419 | down first 52.1%, up first 41.0%, neither 6.8% | similar coins 49.0%, 42.7%, 8.4% | ahead 2.4 points, t 1.7 | after 86 h
+  upper third, 고점              n= 1710 | down first 44.8%, up first 50.6%, neither 4.6% | similar coins 44.9%, 47.9%, 7.2% | ahead -1.4 points, t -1.2 | after 80.5 h
+  below, 하락 주의                 n= 2290 | down first 49.0%, up first 41.2%, neither 9.7% | similar coins 44.3%, 45.6%, 10.1% | ahead 4.6 points, t 4.2 | after 113.5 h
+
+== highest and lowest price after the signal, against the price at the signal: the middle case, and a quarter of the cases went at least that far ==
+any   3 d n=17862 | highest: middle 7.1%, quarter 15.0% | lowest: middle -8.3%, quarter -13.9% | never more than 5% higher 38.7% | similar coins: 6.4%, 12.7% | -7.0%, -11.8% | 41.6%
+any   7 d n=17832 | highest: middle 10.6%, quarter 22.4% | lowest: middle -12.2%, quarter -20.0% | never more than 5% higher 28.2% | similar coins: 9.9%, 19.8% | -10.7%, -18.0% | 29.0%
+any  30 d n=17589 | highest: middle 20.8%, quarter 44.8% | lowest: middle -24.2%, quarter -37.4% | never more than 5% higher 15.5% | similar coins: 20.5%, 43.0% | -22.5%, -35.7% | 15.3%
+any high  3 d n= 5757 | highest: middle 8.5%, quarter 18.5% | lowest: middle -9.6%, quarter -15.5% | never more than 5% higher 33.7% | similar coins: 7.0%, 13.8% | -7.7%, -12.7% | 38.6%
+any high  7 d n= 5753 | highest: middle 12.7%, quarter 27.5% | lowest: middle -13.9%, quarter -22.3% | never more than 5% higher 24.8% | similar coins: 11.0%, 22.1% | -11.9%, -19.3% | 26.8%
+any high 30 d n= 5714 | highest: middle 23.8%, quarter 53.3% | lowest: middle -26.1%, quarter -38.5% | never more than 5% higher 14.8% | similar coins: 22.3%, 47.4% | -23.8%, -36.4% | 15.0%
+any below  3 d n=14140 | highest: middle 6.8%, quarter 14.3% | lowest: middle -8.0%, quarter -13.5% | never more than 5% higher 40.0% | similar coins: 6.3%, 12.6% | -6.7%, -11.6% | 42.2%
+any below  7 d n=14113 | highest: middle 10.1%, quarter 21.2% | lowest: middle -11.8%, quarter -19.5% | never more than 5% higher 29.3% | similar coins: 9.7%, 19.3% | -10.3%, -17.6% | 29.5%
+any below 30 d n=13888 | highest: middle 19.8%, quarter 43.0% | lowest: middle -23.7%, quarter -37.3% | never more than 5% higher 15.9% | similar coins: 20.1%, 41.8% | -22.0%, -35.7% | 15.3%
+up    3 d n=11520 | highest: middle 9.2%, quarter 19.3% | lowest: middle -10.3%, quarter -16.0% | never more than 5% higher 31.9% | similar coins: 7.2%, 14.2% | -7.9%, -12.7% | 37.6%
+up    7 d n=11493 | highest: middle 13.1%, quarter 27.5% | lowest: middle -14.2%, quarter -22.5% | never more than 5% higher 23.8% | similar coins: 10.9%, 21.9% | -11.8%, -19.1% | 26.5%
+up   30 d n=11344 | highest: middle 24.3%, quarter 52.7% | lowest: middle -27.2%, quarter -40.5% | never more than 5% higher 14.2% | similar coins: 21.9%, 46.6% | -24.5%, -37.9% | 14.6%
+cx    3 d n= 3102 | highest: middle 6.8%, quarter 13.5% | lowest: middle -7.3%, quarter -13.1% | never more than 5% higher 39.7% | similar coins: 6.6%, 13.2% | -6.8%, -12.4% | 40.3%
+cx    7 d n= 3100 | highest: middle 10.0%, quarter 20.2% | lowest: middle -12.4%, quarter -20.8% | never more than 5% higher 29.1% | similar coins: 9.9%, 19.9% | -11.6%, -19.8% | 29.0%
+cx   30 d n= 3053 | highest: middle 18.3%, quarter 39.6% | lowest: middle -26.0%, quarter -40.1% | never more than 5% higher 17.7% | similar coins: 19.4%, 42.3% | -25.3%, -38.5% | 16.5%
+sp    3 d n= 6236 | highest: middle 5.5%, quarter 11.2% | lowest: middle -6.7%, quarter -11.6% | never more than 5% higher 47.2% | similar coins: 5.6%, 11.3% | -6.2%, -11.1% | 45.8%
+sp    7 d n= 6227 | highest: middle 8.2%, quarter 17.2% | lowest: middle -10.2%, quarter -17.7% | never more than 5% higher 34.1% | similar coins: 8.9%, 17.9% | -9.5%, -17.1% | 31.4%
+sp   30 d n= 6124 | highest: middle 16.9%, quarter 35.5% | lowest: middle -21.7%, quarter -34.0% | never more than 5% higher 18.3% | similar coins: 19.6%, 40.0% | -20.5%, -33.6% | 15.5%
+ub    3 d n= 1788 | highest: middle 7.3%, quarter 14.5% | lowest: middle -7.8%, quarter -12.7% | never more than 5% higher 38.4% | similar coins: 6.2%, 12.1% | -6.3%, -10.4% | 42.7%
+ub    7 d n= 1786 | highest: middle 10.5%, quarter 20.7% | lowest: middle -11.1%, quarter -17.5% | never more than 5% higher 28.8% | similar coins: 9.7%, 19.1% | -9.5%, -15.9% | 29.2%
+ub   30 d n= 1777 | highest: middle 19.2%, quarter 39.7% | lowest: middle -19.2%, quarter -30.2% | never more than 5% higher 16.5% | similar coins: 21.8%, 45.0% | -18.2%, -30.5% | 14.5%
+nl    3 d n=  215 | highest: middle 6.2%, quarter 12.0% | lowest: middle -11.1%, quarter -18.0% | never more than 5% higher 46.0% | similar coins: 7.1%, 15.6% | -7.4%, -12.6% | 40.0%
+nl    7 d n=  212 | highest: middle 7.9%, quarter 17.3% | lowest: middle -15.2%, quarter -23.8% | never more than 5% higher 38.7% | similar coins: 10.6%, 21.0% | -11.5%, -19.3% | 29.5%
+nl   30 d n=  210 | highest: middle 17.8%, quarter 40.0% | lowest: middle -29.7%, quarter -43.8% | never more than 5% higher 21.4% | similar coins: 22.9%, 48.8% | -24.9%, -39.1% | 14.3%
+two   3 d n= 3633 | highest: middle 9.1%, quarter 19.8% | lowest: middle -10.5%, quarter -16.4% | never more than 5% higher 32.4% | similar coins: 7.1%, 14.4% | -7.7%, -12.8% | 37.7%
+two   7 d n= 3625 | highest: middle 12.3%, quarter 27.0% | lowest: middle -14.8%, quarter -22.8% | never more than 5% higher 25.2% | similar coins: 10.9%, 21.9% | -11.9%, -19.3% | 26.5%
+two  30 d n= 3586 | highest: middle 21.8%, quarter 49.8% | lowest: middle -26.3%, quarter -38.9% | never more than 5% higher 16.2% | similar coins: 22.8%, 49.0% | -23.5%, -36.9% | 14.1%
+FIRST {"any":{"n":17589,"first":[51.4,47.8],"like":[50.3,48.8],"yes":true},"any high":{"n":5714,"first":[51.1,48.1],"like":[51.7,47.7],"yes":false},"any below":{"n":13888,"first":[51.3,47.8],"like":[49.6,49.4],"yes":true},"up":{"n":11344,"first":[51.1,48.4],"like":[51.1,48.4],"yes":false},"cx":{"n":3053,"first":[53,46.2],"like":[51.1,47.9],"yes":false},"sp":{"n":6124,"first":[52.1,46.7],"like":[48.9,49.6],"yes":true},"ub":{"n":1777,"first":[49.2,50.1],"like":[47.9,51.1],"yes":false},"nl":{"n":210,"first":[62.9,36.2],"like":[50.3,48.8],"yes":true},"two":{"n":3586,"first":[52.2,47.3],"like":[50.8,48.5],"yes":false}}
+
+######## counted again with top_recount.py (the same run)
+
+PAST {"any": [56.0, 56.8, 56.1, 17894], "any below": [56.3, 56.8, 56.5, 14170], "any high": [55.8, 56.7, 56.1, 5765], "bs": [61.0, 63.1, 62.8, 2087], "bs below": [64.6, 66.1, 66.6, 1157], "bs high": [59.0, 61.1, 60.6, 1238], "cx": [55.0, 55.4, 55.7, 3108], "cx below": [54.8, 55.4, 55.9, 2634], "cx high": [54.7, 55.7, 55.1, 880], "nl": [74.0, 69.8, 70.8, 215], "nl below": [72.4, 71.8, 72.5, 174], "nl high": [76.1, 65.7, 70.1, 67], "sp": [54.7, 55.2, 54.8, 6247], "sp below": [54.3, 54.9, 54.9, 5810], "sp high": [57.8, 56.5, 54.9, 861], "two": [61.3, 61.9, 62.4, 3637], "two below": [63.2, 63.2, 64.5, 2337], "two high": [59.0, 60.4, 60.1, 1717], "ub": [59.3, 59.7, 59.2, 1789], "ub below": [60.1, 60.2, 61.3, 1265], "ub high": [58.1, 58.1, 55.3, 857], "up": [58.2, 59.0, 58.3, 11537], "up below": [59.5, 60.2, 59.7, 7824], "up high": [56.0, 57.2, 57.3, 4662]}
+DOWN {"any": [57.5, 58.4, 58.7, 17894], "any below": [57.3, 58.4, 59.4, 14170], "any high": [57.7, 58.3, 57.6, 5765], "bs": [62.3, 62.7, 62.5, 2087], "bs below": [65.4, 66.2, 67.4, 1157], "bs high": [60.8, 60.5, 59.5, 1238], "cx": [53.3, 55.4, 60.6, 3108], "cx below": [52.3, 54.5, 60.6, 2634], "cx high": [55.5, 58.3, 58.7, 880], "nl": [68.8, 68.4, 72.2, 215], "nl below": [67.2, 67.8, 71.3, 174], "nl high": [74.6, 71.6, 74.6, 67], "sp": [55.8, 57.5, 57.7, 6247], "sp below": [55.2, 57.3, 57.7, 5810], "sp high": [58.6, 60.7, 58.1, 861], "two": [61.0, 62.3, 63.9, 3637], "two below": [62.0, 64.4, 67.2, 2337], "two high": [60.5, 60.5, 60.5, 1717], "ub": [60.9, 58.7, 57.2, 1789], "ub below": [58.9, 57.8, 58.1, 1265], "ub high": [61.1, 57.9, 54.8, 857], "up": [59.9, 60.7, 60.9, 11537], "up below": [61.4, 62.5, 63.2, 7824], "up high": [57.5, 58.2, 58.0, 4662]}
+any        n=17589 | down first 51.4%, up first 47.8% | similar coins 50.3%, 48.8% | ahead 1.0 points, t 2.2
+any high   n= 5714 | down first 51.1%, up first 48.1% | similar coins 51.7%, 47.7% | ahead -0.5 points, t -0.6
+any below  n=13888 | down first 51.3%, up first 47.8% | similar coins 49.6%, 49.4% | ahead 1.7 points, t 2.8
+up         n=11344 | down first 51.1%, up first 48.4% | similar coins 51.1%, 48.4% | ahead 0.0 points, t 0.0
+up high    n= 4613 | down first 50.3%, up first 49.3% | similar coins 51.6%, 48.0% | ahead -1.4 points, t -1.5
+up below   n= 7655 | down first 51.8%, up first 47.6% | similar coins 50.8%, 48.7% | ahead 1.1 points, t 1.1
+cx         n= 3053 | down first 53.0%, up first 46.2% | similar coins 51.1%, 47.9% | ahead 1.8 points, t 1.9
+cx high    n=  876 | down first 53.2%, up first 45.9% | similar coins 52.6%, 46.5% | ahead 0.6 points, t 0.4
+cx below   n= 2580 | down first 52.6%, up first 46.6% | similar coins 50.4%, 48.6% | ahead 2.1 points, t 2.2
+sp         n= 6124 | down first 52.1%, up first 46.7% | similar coins 48.9%, 49.6% | ahead 3.1 points, t 5.1
+sp high    n=  858 | down first 52.9%, up first 44.5% | similar coins 51.1%, 47.6% | ahead 2.5 points, t 1.4
+sp below   n= 5689 | down first 51.8%, up first 47.0% | similar coins 48.7%, 49.8% | ahead 3.0 points, t 4.8
+ub         n= 1777 | down first 49.2%, up first 50.1% | similar coins 47.9%, 51.1% | ahead 1.1 points, t 1.0
+ub high    n=  855 | down first 48.5%, up first 51.0% | similar coins 49.0%, 50.4% | ahead -0.5 points, t -0.3
+ub below   n= 1252 | down first 48.4%, up first 50.9% | similar coins 46.5%, 52.4% | ahead 1.7 points, t 1.3
+nl         n=  210 | down first 62.9%, up first 36.2% | similar coins 50.3%, 48.8% | ahead 12.6 points, t 4.8
+nl high    n=   67 | down first 59.7%, up first 38.8% | similar coins 52.9%, 46.4% | ahead 7.2 points, t 1.4
+nl below   n=  169 | down first 63.3%, up first 36.1% | similar coins 49.2%, 49.7% | ahead 13.8 points, t 4.6
+two        n= 3586 | down first 52.2%, up first 47.3% | similar coins 50.8%, 48.5% | ahead 1.3 points, t 1.4
+two high   n= 1710 | down first 51.2%, up first 48.4% | similar coins 51.9%, 47.6% | ahead -0.7 points, t -0.6
+two below  n= 2290 | down first 53.9%, up first 45.4% | similar coins 50.4%, 48.8% | ahead 3.5 points, t 2.9

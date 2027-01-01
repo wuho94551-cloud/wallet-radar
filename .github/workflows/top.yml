@@ -11,6 +11,7 @@ env: { LISTINGS: research/listings.json, PAGE: research/rules_next.txt, TOP: 200
 jobs:
   first:
     name: what came first
+    if: false   # done on 1 January, run 53085339421
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
