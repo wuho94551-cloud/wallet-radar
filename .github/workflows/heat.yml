@@ -21,8 +21,9 @@ jobs:
         with: { path: old.bin, key: hist2020-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
       - name: Gather
         run: node --max-old-space-size=8000 research/heat_fetch.mjs heat.json old.bin hist.bin
-      - name: Look   # the measures by themselves
-        env: { SHOW: check }
+      - name: Grade
         run: node --max-old-space-size=6000 research/heat_test.mjs market.json.gz heat.json
-      - name: Kept   # small enough to keep next to the code
-        run: echo HEAT; gzip -9c heat.json | base64 -w 400; echo END
+      - name: Count again   # with code written apart
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/heat_recount.py market.json.gz heat.json

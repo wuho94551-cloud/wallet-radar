@@ -31,12 +31,13 @@ def state(s, name):   # on or off after the readings of each day; the price has 
     if name.startswith('bids +'): return part - usual(part) >= float(name[6:].split(',')[0])
     if name.startswith('bids -'): return part - usual(part) <= -float(name[6:])
     if name.startswith('bids '): return part >= float(name.split()[1])
+    if ' book ' in name: return np.isfinite(part)   # these two are settled hour by hour, next to what the coin has traded
     x = float(name.split()[-1])
     if name.startswith('thicker'): return np.log2((bid + ask) / usual(bid + ask)) >= x
     if name.startswith('thinner'): return np.log2((bid + ask) / usual(bid + ask)) <= -x
     if name.startswith('high, bids leaving'): return np.log2(bid / usual(bid)) <= -x
     raise ValueError(name)
-def way(name): return -1 if name.startswith(('bids only', 'bids -', 'high', 'thinner')) else 1
+def way(name): return -1 if name.startswith(('bids only', 'bids -', 'high', 'thinner', 'thin book')) else 1
 def high(s):   # where the price stands between the lowest and the highest of 90 days
     hi, lo = (getattr(pd.Series(np.where(F(s, f) > 0, F(s, f), np.nan)).rolling(2160, min_periods=1), w)().to_numpy() for f, w in (('hi', 'max'), ('lo', 'min'))); return (F(s, 'px') - lo) / (hi - lo)
 
@@ -57,6 +58,9 @@ for name in sys.argv[5].split(';'):
         y = state(s, name); yes = np.where(last >= 0, y[np.maximum(last, 0)], False); was = -10 ** 9; week = P[s] / back(P[s], 168) - 1
         if name.endswith('flat'): yes &= np.abs(week) <= .05
         if name.startswith('high'): yes &= high(s) >= 2 / 3
+        if ' book ' in name:
+            q = F(s, 'qv'); ok = np.isfinite(q); c, k = (np.concatenate([[0.0], np.cumsum(v, dtype='f8')]) for v in (np.where(ok, q, 0), ok)); day = np.full(N, np.nan); day[719:] = np.where(k[720:] - k[:-720] >= 648, (c[720:] - c[:-720]) / 30, np.nan)
+            there = np.where(last >= 0, (C[s][0] + C[s][1])[np.maximum(last, 0)], np.nan) / day; x = float(name.split()[-1]); yes &= there <= x if name.startswith('thin') else there >= x
         for i in np.flatnonzero(yes & on[s] & (hours >= A) & (hours < B)):
             if i - was > 24: ev.append((s, int(i)))
             was = i
