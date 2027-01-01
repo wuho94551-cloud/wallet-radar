@@ -1,0 +1,8 @@
+// What the exchanges say about their own markets: Upbit's cautions and warnings, Bithumb's the same. Prints, keeps nothing.
+const get = async u => { const r = await fetch(u, { headers: { accept: 'application/json', 'user-agent': 'node' }, signal: AbortSignal.timeout(20000) }); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {} return [r.status, j, t]; };
+for (const q of ['is_details=true', 'isDetails=true', '']) {
+  const [s, j, t] = await get('https://api.upbit.com/v1/market/all?' + q); console.log(`\nupbit market/all?${q}: ${s}, ${Array.isArray(j) ? j.length + ' markets' : t.slice(0, 200)}`);
+  if (!Array.isArray(j)) continue; console.log(JSON.stringify(j.find(x => x.market === 'KRW-BTC')));
+  const k = j.filter(x => x.market.startsWith('KRW-') && x.market_event), on = k.filter(x => x.market_event.warning || Object.values(x.market_event.caution || {}).some(Boolean)); if (k.length) console.log(`${k.length} won markets with market_event, ${on.length} with something on:`); for (const x of on) console.log(x.market, x.market_event.warning ? 'WARNING' : '', Object.entries(x.market_event.caution || {}).filter(([, v]) => v).map(([c]) => c).join(' '));
+}
+for (const u of ['v1/market/all?isDetails=true', 'v1/market/virtual_asset_warning']) { const [s, j, t] = await get('https://api.bithumb.com/' + u); console.log(`\nbithumb ${u}: ${s}, ${Array.isArray(j) ? j.length + ' rows' : t.slice(0, 200)}`); if (Array.isArray(j)) { console.log(JSON.stringify(j.slice(0, 2))); const k = {}; for (const x of j) { const w = x.market_warning ?? x.warning_type; (k[w] ??= []).push(x.market + (x.end_date ? ' ' + x.end_date : '')); } for (const w in k) console.log(w, k[w].length, k[w].slice(0, w === 'NONE' ? 0 : 60).join(', ')); } }

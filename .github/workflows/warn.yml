@@ -1,0 +1,15 @@
+# One-off: what the two Korean exchanges say about their markets today. Keeps nothing.
+name: try-warnings
+on:
+  push:
+    branches: [try-collector]
+    paths: ['try/warn*', '.github/workflows/warn.yml']
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node try/warn.mjs
