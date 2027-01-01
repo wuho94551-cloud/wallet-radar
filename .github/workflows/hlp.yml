@@ -32,6 +32,7 @@ jobs:
         with: { name: volume, path: volume.json.gz, retention-days: 14 }
   look:
     name: until June 2025
+    if: false   # done on 1 January, run 53085723367: none of the eight families goes on, so the months since July 2025 stay closed
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -43,3 +44,17 @@ jobs:
       - name: Look
         env: { HLP: hlp, ALSO: ./hlp_test.mjs, HP: 'count,factor,pick', SPLIT: 2025-07-01, UP: none, SP: none, TOP: 200 }
         run: ls -l hlp; node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+  recount:
+    name: count again
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/download-artifact@v4
+        with: { path: hlp, merge-multiple: true, run-id: 53083497541, github-token: '${{ github.token }}' }
+      - name: Count again
+        run: |
+          python3 -c 'import numpy' 2>/dev/null || python3 -m pip install -q --break-system-packages numpy
+          python3 research/hlp_recount.py hist.bin hlp 2023-07-01 2025-07-01 'crowd long 0.055;crowd long 0.09;crowd long 0.14;crowd short 0.029;crowd short 0.054;crowd short 0.097;crowd bought 0.032 in 3d;crowd bought 0.055 in 3d;crowd bought 0.095 in 3d;crowd sold 0.031 in 3d;crowd sold 0.053 in 3d;crowd sold 0.091 in 3d;crowd long as never in 30d;crowd long as never in 60d;crowd long as never in 120d;crowd short as never in 30d;crowd short as never in 60d;crowd short as never in 120d;crowd bought 0.04 in 7d, price flat;crowd bought 0.069 in 7d, price flat;crowd bought 0.12 in 7d, price flat;crowd sold 0.038 in 7d, price held;crowd sold 0.066 in 7d, price held;crowd sold 0.11 in 7d, price held'
