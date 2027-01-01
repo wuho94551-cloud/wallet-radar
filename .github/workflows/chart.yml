@@ -10,6 +10,7 @@ permissions:
 jobs:
   candles:
     name: Hyperliquid's daily candles
+    if: false   # gathered on 1 January, kept in the cache
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -76,7 +77,7 @@ jobs:
           python3 research/taker_recount.py hist.bin none.bin 2025-07-01 2026-12-02 "${S%;}" > since.txt & python3 research/taker_recount.py hist.bin none.bin 2023-01-01 2026-12-02 "${A%;}" > all.txt & wait; cat since.txt all.txt
   site:
     name: the wick as the site could show it, and counted again
-    needs: candles
+    if: false   # done on 1 January, run 53109055005, research/results/39
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -134,3 +135,56 @@ jobs:
           W='@single HL + 0;@single HL + 0 free;@single HL + 0 beside;@single BN + 0;@single BN + 0 free;@single HL + 12;@single HL + 23;@single HL one'
           python3 research/taker_recount.py hist.bin none.bin 2023-01-01 2026-12-02 "$W" > all.txt & python3 research/taker_recount.py hist.bin none.bin 2025-07-01 2026-12-02 '@single HL + 0;@single HL + 0 free' > since.txt & wait; cat all.txt; echo since; cat since.txt
           sed "s/for q in ('any', 'up', 'cx', 'sp', 'ub', 'nl', 'two'):/for q in ('single HL wk', 'single BN wk'):/" research/top_recount.py > research/chart_top.py; grep -q "single HL wk" research/chart_top.py; CASES_FROM=chart_site_recount.py python3 research/chart_top.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin | grep "down first"
+  here:
+    name: the record of the coins that are on Hyperliquid, and counted again
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin'
+      UPBIT: 'up-0.bin,up-1.bin,up-2.bin'
+      SPOT: spot.bin
+      LISTINGS: research/listings.json
+      PAGE: research/rules_next.txt
+      TOP: 200
+      SPLIT: 2025-07-01
+      UP: none
+      SP: none
+      ALSO: ./upbit_test.mjs
+      THEN: ./spot_test.mjs
+      LAST: ./chart_here.mjs
+      HLD: 'hd-0.json.gz,hd-1.json.gz,hd-2.json.gz,hd-3.json.gz'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-0.bin, key: "bithumb-0-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-1.bin, key: "bithumb-1-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-2.bin, key: "bithumb-2-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-3.bin, key: "bithumb-3-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-0.json.gz, key: "chart-hl-0-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-1.json.gz, key: "chart-hl-1-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-2.json.gz, key: "chart-hl-2-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-3.json.gz, key: "chart-hl-3-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Grade
+        run: CASES=js.json node --max-old-space-size=13000 research/backtest.mjs hist.bin none
+      - name: Count again
+        if: always()
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 research/chart_here_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin

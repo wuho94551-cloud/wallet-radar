@@ -1,0 +1,191 @@
+# chart_test.mjs, 2027-01-01. Do the indicators people read on a chart tell of a top or of a bottom? Criteria and what was picked: head of the script.
+# 22 families, three strengths each, daily candles that close at 00:00 UTC (RSI on 4-hour candles too), Binance's perpetuals, up to 200 coins a month. list: the middle of the other coins, peers: 20 coins that swing as much,
+# twins: the 12 closest in swing, 24 h and 7 day return. 'hit' is how often the coin went the way the condition says: behind them for the first ten families, ahead for the other twelve.
+# Runs 53107506573 (check, pick: months before July 2025) and 53108156825 (the five that went on, opened once on July 2025 to November 2026). Counted again by chart_recount.py and taker_recount.py: 58 of 66 conditions have the very same
+# cases, the other eight one to three more or less (a value right at the border); all lines equal to a tenth of a percent.
+# Result. Two hold up: the RSI on 4-hour candles at 70 or more, and a long upper wick at a 30-day high with a lot of trading. Nothing that is read as a bottom does: after a low RSI, a bullish divergence, a golden cross, a touch of the
+# lower band or a fall of 15% in a day the coin was ahead about as often as a coin flip, after the falls and the stochastic turning up rather less.
+
+== rule 2: what goes on, before 2025-07-01 ==
+>> RSI high: RSI high 1 (from 70), 51.8% of 2760, z 1.67 against twins after 72 h, 53.1% of 2760, z 2.87 against peers | every horizon more than half: yes, the strengths next to it too: yes | GOES ON
+>> RSI 4h high: RSI 4h high 1 (from 70), 53.0% of 9361, z 5.84 against twins after 72 h, 54.3% of 9361, z 6.28 against peers | every horizon more than half: yes, the strengths next to it too: yes | GOES ON
+>> bearish divergence: bearish divergence 1 (from 3), 49.0% of 1903, z -0.78 against twins after 72 h, 49.6% of 1903, z -0.31 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+>> Bollinger above: Bollinger above 3 (from 3), 55.1% of 1042, z 3.01 against twins after 72 h, 56.6% of 1042, z 3.52 against peers | every horizon more than half: yes, the strengths next to it too: yes | GOES ON
+>> Bollinger back down: Bollinger back down 1 (from 2), 51.7% of 5587, z 2.49 against twins after 72 h, 50.6% of 5587, z 0.84 against peers | every horizon more than half: yes, the strengths next to it too: yes | GOES ON
+>> far above MA20: far above MA20 1 (from 0.2), 52.8% of 3017, z 3.08 against twins after 72 h, 54.2% of 3017, z 3.76 against peers | every horizon more than half: yes, the strengths next to it too: yes | GOES ON
+>> MACD dead cross: MACD dead cross 1 (from 0), 50.1% of 3431, z 0.15 against twins after 72 h, 47.3% of 3431, z -2.58 against peers | every horizon more than half: no, the strengths next to it too: yes | stays behind
+>> stochastic down: stochastic down 3 (from 90), 53.4% of 874, z 2.03 against twins after 72 h, 53.0% of 874, z 1.75 against peers | every horizon more than half: no, the strengths next to it too: yes | stays behind
+>> death cross: death cross 1 (from 5/20), 50.8% of 4954, z 1.17 against twins after 72 h, 49.7% of 4954, z -0.36 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+>> upper wick: upper wick 2 (from 0.15), 54.3% of 814, z 2.29 against twins after 72 h, 55.9% of 814, z 3.36 against peers | every horizon more than half: yes, the strengths next to it too: yes | GOES ON
+>> RSI low: RSI low 3 (from 20), 56.4% of 94, z 1.24 against twins after 168 h, 58.5% of 94, z 1.29 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+>> RSI 4h low: RSI 4h low 1 (from 30), 50.4% of 9468, z 0.84 against twins after 168 h, 51.7% of 9468, z 3.21 against peers | every horizon more than half: yes, the strengths next to it too: no | stays behind
+>> bullish divergence: bullish divergence 3 (from 10), 48.4% of 159, z -0.39 against twins after 168 h, 50.3% of 159, z 0.07 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+>> Bollinger below: Bollinger below 1 (from 2), 49.6% of 4630, z -0.59 against twins after 168 h, 51.1% of 4630, z 1.27 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+>> Bollinger back up: Bollinger back up 1 (from 2), 49.6% of 4550, z -0.53 against twins after 168 h, 50.7% of 4550, z 0.90 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+>> far below MA20: far below MA20 3 (from 0.35), 50.4% of 276, z 0.12 against twins after 168 h, 55.1% of 276, z 0.81 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+>> MACD golden cross: MACD golden cross 1 (from 0), 49.4% of 4238, z -0.83 against twins after 168 h, 49.1% of 4238, z -1.14 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+>> stochastic up: stochastic up 3 (from 10), 47.5% of 1498, z -1.89 against twins after 168 h, 47.0% of 1498, z -2.10 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+>> golden cross: golden cross 2 (from 20/60), 50.9% of 1561, z 0.56 against twins after 168 h, 52.1% of 1561, z 1.54 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+>> lower wick: lower wick 1 (from 0.1), 52.2% of 387, z 0.86 against twins after 168 h, 49.6% of 387, z -0.12 against peers | every horizon more than half: no, the strengths next to it too: yes | stays behind
+>> crash 24h: crash 24h 1 (from 0.15), 49.0% of 4375, z -1.35 against twins after 168 h, 50.4% of 4375, z 0.47 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+>> flush 24h: flush 24h 3 (from 0.25), 48.1% of 809, z -1.09 against twins after 168 h, 51.3% of 809, z 0.69 against peers | every horizon more than half: no, the strengths next to it too: no | stays behind
+goes on: RSI 4h high 1;far above MA20 1;Bollinger above 3;Bollinger back down 1;upper wick 2
+
+== opened once, 2025-07-01 to 2026-12-01: RSI 4h high 1 (from 70) ==
+RSI 4h high 1             24h n=  4659 | list hit 55.4% z   6.0 mean  -0.01 t  -0.1 | peers hit 56.3% z   7.0 mean  +0.03 t   0.2 med  +0.57 | twins hit 54.3% z   5.5 mean  +0.09 t   0.5 | coin +0.13 up 42% | 25: 56% +0.4 (1530)  26: 56% -0.1 (3129)
+RSI 4h high 1             72h n=  4650 | list hit 56.2% z   5.7 mean  +0.01 t   0.0 | peers hit 56.0% z   5.9 mean  +0.15 t   0.4 med  +0.93 | twins hit 54.5% z   5.8 mean  +0.33 t   1.0 | coin -0.05 up 41% | 25: 58% -0.1 (1530)  26: 55% +0.3 (3120)
+RSI 4h high 1            168h n=  4628 | list hit 54.9% z   4.5 mean  -0.20 t  -0.3 | peers hit 55.5% z   5.1 mean  +0.05 t   0.1 med  +1.19 | twins hit 54.0% z   4.6 mean  +0.70 t   1.8 | coin -0.14 up 37% | 25: 55% +0.6 (1530)  26: 56% -0.2 (3098)
+>> RSI 4h high 1: HOLDS UP: 54.5% of 4650, z 5.77 against twins after 72 h (z 2.58 asked), 54.3% of 4659, z 5.51 after 24 h, 54.0% of 4628, z 4.57 after 168 h
+== opened once, 2025-07-01 to 2026-12-01: far above MA20 1 (from 0.2) ==
+far above MA20 1          24h n=  1647 | list hit 54.7% z   3.3 mean  -0.37 t  -0.8 | peers hit 52.6% z   2.1 mean  -0.30 t  -0.7 med  +0.38 | twins hit 50.2% z   0.2 mean  -0.14 t  -0.3 | coin +0.31 up 43% | 25: 57% +0.4 (510)  26: 51% -0.6 (1137)
+far above MA20 1          72h n=  1646 | list hit 57.0% z   3.7 mean  +0.07 t   0.1 | peers hit 53.1% z   1.9 mean  -0.02 t  -0.0 med  +0.96 | twins hit 51.6% z   1.3 mean  +0.26 t   0.4 | coin -0.44 up 40% | 25: 58% +1.6 (510)  26: 51% -0.7 (1136)
+far above MA20 1         168h n=  1640 | list hit 57.9% z   4.5 mean  -0.21 t  -0.1 | peers hit 55.2% z   3.6 mean  -0.15 t  -0.1 med  +2.05 | twins hit 54.1% z   3.3 mean  +0.10 t   0.1 | coin -0.35 up 37% | 25: 58% +3.1 (510)  26: 54% -1.6 (1130)
+>> far above MA20 1: does not hold up: 51.6% of 1646, z 1.33 against twins after 72 h (z 2.58 asked), 50.2% of 1647, z 0.17 after 24 h, 54.1% of 1640, z 3.27 after 168 h
+== opened once, 2025-07-01 to 2026-12-01: Bollinger above 3 (from 3) ==
+Bollinger above 3         24h n=   745 | list hit 56.9% z   3.3 mean  +0.05 t   0.1 | peers hit 56.1% z   3.2 mean  +0.10 t   0.1 med  +0.69 | twins hit 54.4% z   2.4 mean  +0.40 t   0.6 | coin +0.06 up 40% | 25: 59% -0.1 (179)  26: 55% +0.2 (566)
+Bollinger above 3         72h n=   745 | list hit 58.8% z   3.0 mean  +0.31 t   0.2 | peers hit 57.7% z   3.7 mean  +0.46 t   0.4 med  +1.33 | twins hit 54.1% z   2.2 mean  +0.56 t   0.5 | coin -0.24 up 38% | 25: 60% +2.3 (179)  26: 57% -0.1 (566)
+Bollinger above 3        168h n=   744 | list hit 60.8% z   3.8 mean  -0.28 t  -0.1 | peers hit 58.5% z   3.5 mean  -0.47 t  -0.2 med  +2.71 | twins hit 55.9% z   3.2 mean  -0.12 t  -0.1 | coin +0.37 up 36% | 25: 56% +1.4 (179)  26: 59% -1.1 (565)
+>> Bollinger above 3: does not hold up: 54.1% of 745, z 2.23 against twins after 72 h (z 2.58 asked), 54.4% of 745, z 2.38 after 24 h, 55.9% of 744, z 3.23 after 168 h
+== opened once, 2025-07-01 to 2026-12-01: Bollinger back down 1 (from 2) ==
+Bollinger back down 1     24h n=  2610 | list hit 51.8% z   1.5 mean  -0.08 t  -0.4 | peers hit 49.1% z  -0.7 mean  -0.04 t  -0.2 med  -0.07 | twins hit 50.1% z   0.1 mean  -0.05 t  -0.3 | coin -0.27 up 44% | 25: 49% +0.6 (789)  26: 49% -0.3 (1821)
+Bollinger back down 1     72h n=  2607 | list hit 52.2% z   1.9 mean  -0.18 t  -0.4 | peers hit 49.5% z  -0.5 mean  -0.17 t  -0.4 med  -0.03 | twins hit 52.3% z   2.3 mean  +0.04 t   0.1 | coin +0.11 up 44% | 25: 48% -0.2 (789)  26: 50% -0.2 (1818)
+Bollinger back down 1    168h n=  2602 | list hit 51.4% z   1.2 mean  +0.31 t   0.6 | peers hit 50.1% z   0.1 mean  +0.52 t   0.9 med  +0.06 | twins hit 51.6% z   1.6 mean  +0.61 t   1.2 | coin -0.73 up 40% | 25: 52% -0.1 (789)  26: 49% +0.8 (1813)
+>> Bollinger back down 1: does not hold up: 52.3% of 2607, z 2.33 against twins after 72 h (z 2.58 asked), 50.1% of 2610, z 0.12 after 24 h, 51.6% of 2602, z 1.65 after 168 h
+== opened once, 2025-07-01 to 2026-12-01: upper wick 2 (from 0.15) ==
+upper wick 2              24h n=   571 | list hit 57.3% z   3.4 mean  +0.55 t   0.8 | peers hit 56.0% z   2.9 mean  +0.45 t   0.6 med  +0.89 | twins hit 56.9% z   3.3 mean  +0.40 t   0.6 | coin -0.43 up 43% | 25: 62% +1.4 (150)  26: 54% +0.1 (421)
+upper wick 2              72h n=   570 | list hit 61.8% z   5.1 mean  +1.43 t   1.3 | peers hit 58.6% z   4.0 mean  +1.03 t   1.0 med  +1.87 | twins hit 59.8% z   4.3 mean  +1.60 t   1.5 | coin -1.45 up 38% | 25: 62% +1.8 (150)  26: 57% +0.7 (420)
+upper wick 2             168h n=   568 | list hit 61.8% z   4.2 mean  +2.39 t   1.3 | peers hit 56.2% z   2.8 mean  +1.99 t   1.1 med  +1.79 | twins hit 54.8% z   2.2 mean  +3.05 t   1.6 | coin -2.88 up 35% | 25: 61% +1.7 (150)  26: 54% +2.1 (418)
+>> upper wick 2: HOLDS UP: 59.8% of 570, z 4.33 against twins after 72 h (z 2.58 asked), 56.9% of 571, z 3.31 after 24 h, 54.8% of 568, z 2.19 after 168 h
+RSI 4h high 1: all years  24h n= 14080 | list hit 54.9% z   9.4 mean  +0.06 t   0.8 | peers hit 55.2% z  10.6 mean  +0.07 t   0.9 med  +0.41 | twins hit 53.9% z   9.0 mean  +0.12 t   1.6 | coin +0.12 up 44% | 23: 55% +0.1 (3852)  24: 55% +0.2 (4010)  25: 55% +0.1 (3089)  26: 56% -0.1 (3129)
+RSI 4h high 1: all years  72h n= 14071 | list hit 54.8% z   8.4 mean  +0.05 t   0.3 | peers hit 54.9% z   8.6 mean  +0.05 t   0.3 med  +0.64 | twins hit 53.5% z   8.4 mean  +0.16 t   1.3 | coin +0.57 up 46% | 23: 55% +0.2 (3852)  24: 55% -0.0 (4010)  25: 55% -0.3 (3089)  26: 55% +0.3 (3120)
+RSI 4h high 1: all years 168h n= 14049 | list hit 54.2% z   6.9 mean  -0.11 t  -0.4 | peers hit 54.3% z   7.1 mean  -0.13 t  -0.4 med  +0.80 | twins hit 53.2% z   6.5 mean  +0.25 t   1.3 | coin +1.21 up 44% | 23: 55% +0.4 (3852)  24: 53% -0.3 (4010)  25: 54% -0.5 (3089)  26: 56% -0.2 (3098)
+RSI 4h high 1: nothing else on  24h n= 10586 | list hit 53.2% z   5.5 mean  -0.00 t  -0.1 | peers hit 54.1% z   7.5 mean  +0.01 t   0.2 med  +0.28 | twins hit 52.8% z   5.7 mean  +0.05 t   1.0 | coin +0.20 up 45% | 23: 54% -0.0 (3300)  24: 54% +0.1 (3092)  25: 54% +0.1 (2136)  26: 55% -0.2 (2058)
+RSI 4h high 1: nothing else on  72h n= 10582 | list hit 52.4% z   4.1 mean  -0.12 t  -1.1 | peers hit 53.3% z   5.7 mean  -0.12 t  -1.2 med  +0.36 | twins hit 52.1% z   4.2 mean  -0.01 t  -0.2 | coin +0.84 up 49% | 23: 53% -0.1 (3300)  24: 53% -0.1 (3092)  25: 54% -0.0 (2136)  26: 53% -0.2 (2054)
+RSI 4h high 1: nothing else on 168h n= 10570 | list hit 51.8% z   2.9 mean  -0.04 t  -0.2 | peers hit 53.0% z   5.0 mean  -0.18 t  -1.1 med  +0.46 | twins hit 51.9% z   3.8 mean  +0.08 t   0.5 | coin +1.35 up 47% | 23: 54% +0.1 (3300)  24: 52% -0.4 (3092)  25: 52% -0.2 (2136)  26: 53% -0.3 (2042)
+RSI 4h high 1: the same, since  24h n=  3086 | list hit 52.2% z   1.9 mean  -0.12 t  -0.8 | peers hit 54.2% z   3.9 mean  -0.06 t  -0.4 med  +0.28 | twins hit 51.9% z   2.1 mean  -0.01 t  -0.0 | coin +0.31 up 45% | 25: 53% +0.2 (1028)  26: 55% -0.2 (2058)
+RSI 4h high 1: the same, since  72h n=  3082 | list hit 52.2% z   1.9 mean  -0.33 t  -1.3 | peers hit 53.5% z   3.3 mean  -0.12 t  -0.6 med  +0.41 | twins hit 52.0% z   2.3 mean  +0.05 t   0.3 | coin +0.41 up 44% | 25: 55% +0.0 (1028)  26: 53% -0.2 (2054)
+RSI 4h high 1: the same, since 168h n=  3070 | list hit 50.5% z   0.4 mean  -0.22 t  -0.4 | peers hit 53.2% z   3.0 mean  -0.19 t  -0.5 med  +0.59 | twins hit 51.6% z   1.8 mean  +0.19 t   0.4 | coin +0.15 up 39% | 25: 53% -0.0 (1028)  26: 53% -0.3 (2042)
+RSI 4h high 1: one of the five on  24h n=  3494 | list hit 59.7% z   9.8 mean  +0.27 t   1.0 | peers hit 58.8% z   9.5 mean  +0.25 t   0.9 med  +1.47 | twins hit 57.3% z   8.4 mean  +0.32 t   1.2 | coin -0.12 up 39% | 23: 60% +0.8 (552)  24: 58% +0.4 (918)  25: 58% +0.2 (953)  26: 59% -0.1 (1071)
+RSI 4h high 1: one of the five on  72h n=  3489 | list hit 62.0% z  10.4 mean  +0.55 t   1.0 | peers hit 59.5% z   8.9 mean  +0.54 t   1.1 med  +2.38 | twins hit 58.0% z   8.5 mean  +0.69 t   1.5 | coin -0.27 up 38% | 23: 63% +1.6 (552)  24: 59% +0.4 (918)  25: 58% -0.7 (953)  26: 60% +1.3 (1066)
+RSI 4h high 1: one of the five on 168h n=  3479 | list hit 61.6% z   8.3 mean  -0.33 t  -0.2 | peers hit 58.3% z   6.8 mean  +0.00 t   0.0 med  +2.94 | twins hit 57.1% z   7.1 mean  +0.78 t   1.0 | coin +0.76 up 38% | 23: 60% +2.5 (552)  24: 56% -0.2 (918)  25: 57% -1.1 (953)  26: 61% -0.1 (1056)
+>> RSI 4h high 1 by itself: GOES ON THE SITE: 53.3% of 10582, z 5.69 against peers after 72 h, since 2025-07-01 53.5% of 3082, z 3.29
+far above MA20 1: all years  24h n=  4662 | list hit 56.8% z   7.8 mean  +0.20 t   1.0 | peers hit 54.6% z   5.6 mean  +0.17 t   0.9 med  +0.51 | twins hit 52.0% z   2.8 mean  +0.23 t   1.3 | coin +0.03 up 43% | 23: 57% +0.4 (962)  24: 56% +0.6 (1572)  25: 55% +0.2 (991)  26: 51% -0.6 (1137)
+far above MA20 1: all years  72h n=  4661 | list hit 56.9% z   6.6 mean  +0.31 t   0.9 | peers hit 53.8% z   4.2 mean  +0.20 t   0.7 med  +0.88 | twins hit 52.4% z   3.3 mean  +0.41 t   1.6 | coin +0.22 up 43% | 23: 56% +0.4 (962)  24: 53% +0.5 (1572)  25: 56% +0.6 (991)  26: 51% -0.7 (1136)
+far above MA20 1: all years 168h n=  4655 | list hit 57.1% z   6.2 mean  -0.09 t  -0.1 | peers hit 54.3% z   4.9 mean  -0.22 t  -0.3 med  +1.14 | twins hit 52.8% z   3.8 mean  +0.21 t   0.4 | coin +1.34 up 44% | 23: 56% +0.7 (962)  24: 53% +0.2 (1572)  25: 56% -0.2 (991)  26: 54% -1.6 (1130)
+far above MA20 1: nothing else on  24h n=  2660 | list hit 55.8% z   5.4 mean  +0.15 t   1.0 | peers hit 54.4% z   4.2 mean  +0.18 t   1.2 med  +0.41 | twins hit 50.8% z   0.9 mean  +0.20 t   1.4 | coin +0.09 up 44% | 23: 56% +0.1 (609)  24: 55% +0.6 (1022)  25: 55% +0.3 (506)  26: 50% -0.6 (523)
+far above MA20 1: nothing else on  72h n=  2660 | list hit 55.2% z   4.2 mean  +0.28 t   1.1 | peers hit 51.7% z   1.5 mean  +0.14 t   0.5 med  +0.37 | twins hit 49.8% z  -0.2 mean  +0.33 t   1.3 | coin +0.26 up 45% | 23: 54% -0.1 (609)  24: 52% +0.4 (1022)  25: 55% +0.6 (506)  26: 46% -0.7 (523)
+far above MA20 1: nothing else on 168h n=  2657 | list hit 54.7% z   3.6 mean  +0.91 t   2.3 | peers hit 52.5% z   2.4 mean  +0.79 t   2.1 med  +0.52 | twins hit 51.2% z   1.2 mean  +0.96 t   2.4 | coin +0.85 up 46% | 23: 54% +0.7 (609)  24: 53% +0.8 (1022)  25: 52% +1.4 (506)  26: 49% +0.2 (520)
+far above MA20 1: the same, since  24h n=   776 | list hit 53.6% z   2.0 mean  -0.46 t  -1.4 | peers hit 51.9% z   1.1 mean  -0.32 t  -0.9 med  +0.21 | twins hit 48.7% z  -0.7 mean  -0.24 t  -0.7 | coin +0.44 up 44% | 25: 55% +0.4 (253)  26: 50% -0.6 (523)
+far above MA20 1: the same, since  72h n=   776 | list hit 54.6% z   2.0 mean  -0.09 t  -0.2 | peers hit 49.2% z  -0.4 mean  -0.24 t  -0.4 med  -0.15 | twins hit 47.4% z  -1.4 mean  +0.11 t   0.2 | coin -0.43 up 42% | 25: 55% +0.6 (253)  26: 46% -0.7 (523)
+far above MA20 1: the same, since 168h n=   773 | list hit 52.9% z   1.4 mean  +0.32 t   0.4 | peers hit 50.2% z   0.1 mean  +0.77 t   0.8 med  +0.06 | twins hit 50.7% z   0.4 mean  +0.59 t   0.6 | coin -0.84 up 41% | 25: 53% +1.9 (253)  26: 49% +0.2 (520)
+far above MA20 1: one of the five on  24h n=  2002 | list hit 58.2% z   6.3 mean  +0.27 t   0.7 | peers hit 54.8% z   4.0 mean  +0.16 t   0.4 med  +0.90 | twins hit 53.6% z   3.2 mean  +0.26 t   0.7 | coin -0.04 up 41% | 23: 59% +0.9 (353)  24: 56% +0.6 (550)  25: 56% +0.0 (485)  26: 51% -0.6 (614)
+far above MA20 1: one of the five on  72h n=  2001 | list hit 59.0% z   6.3 mean  +0.33 t   0.5 | peers hit 56.7% z   5.1 mean  +0.28 t   0.5 med  +1.90 | twins hit 55.8% z   4.9 mean  +0.52 t   0.9 | coin +0.16 up 40% | 23: 61% +1.4 (353)  24: 57% +0.5 (550)  25: 56% +0.6 (485)  26: 54% -0.8 (613)
+far above MA20 1: one of the five on 168h n=  1998 | list hit 60.4% z   6.4 mean  -1.42 t  -0.9 | peers hit 56.6% z   4.6 mean  -1.56 t  -1.1 med  +2.44 | twins hit 54.9% z   4.0 mean  -0.79 t  -0.6 | coin +2.01 up 40% | 23: 58% +0.7 (353)  24: 51% -1.0 (550)  25: 59% -1.9 (485)  26: 58% -3.1 (610)
+>> far above MA20 1 by itself: does not: 51.7% of 2660, z 1.48 against peers after 72 h, since 2025-07-01 49.2% of 776, z -0.37
+Bollinger above 3: all years  24h n=  1788 | list hit 59.2% z   6.6 mean  +0.25 t   0.6 | peers hit 57.1% z   5.3 mean  +0.17 t   0.5 med  +0.92 | twins hit 55.3% z   4.5 mean  +0.32 t   0.9 | coin +0.06 up 40% | 23: 62% +0.7 (457)  24: 55% +0.3 (444)  25: 56% -0.7 (321)  26: 55% +0.2 (566)
+Bollinger above 3: all years  72h n=  1788 | list hit 58.6% z   5.0 mean  +0.24 t   0.4 | peers hit 57.0% z   5.1 mean  +0.12 t   0.2 med  +1.37 | twins hit 54.6% z   3.8 mean  +0.32 t   0.6 | coin +0.38 up 41% | 23: 61% +0.9 (457)  24: 55% -0.4 (444)  25: 54% +0.2 (321)  26: 57% -0.1 (566)
+Bollinger above 3: all years 168h n=  1787 | list hit 59.3% z   5.3 mean  -1.30 t  -0.8 | peers hit 56.4% z   4.2 mean  -1.46 t  -1.0 med  +1.84 | twins hit 54.2% z   3.4 mean  -0.86 t  -0.7 | coin +2.27 up 41% | 23: 59% +1.4 (457)  24: 53% -2.0 (444)  25: 52% -5.5 (321)  26: 59% -1.1 (565)
+Bollinger above 3: nothing else on  24h n=   569 | list hit 55.9% z   2.7 mean  +0.09 t   0.3 | peers hit 55.9% z   2.8 mean  +0.12 t   0.4 med  +0.42 | twins hit 51.8% z   0.9 mean  +0.26 t   0.9 | coin +0.11 up 40% | 23: 60% -0.1 (194)  24: 49% -0.5 (116)  25: 48% -0.2 (86)  26: 60% +0.9 (173)
+Bollinger above 3: nothing else on  72h n=   569 | list hit 52.7% z   0.9 mean  -0.15 t  -0.2 | peers hit 52.4% z   1.1 mean  -0.32 t  -0.6 med  +0.27 | twins hit 49.9% z  -0.0 mean  -0.04 t  -0.1 | coin +0.70 up 47% | 23: 57% +0.5 (194)  24: 47% -1.6 (116)  25: 44% -1.9 (86)  26: 55% +0.4 (173)
+Bollinger above 3: nothing else on 168h n=   569 | list hit 53.4% z   1.1 mean  -0.02 t  -0.0 | peers hit 52.7% z   0.9 mean  +0.02 t   0.0 med  +0.42 | twins hit 50.1% z   0.0 mean  +0.27 t   0.4 | coin +0.80 up 44% | 23: 59% +1.2 (194)  24: 52% -0.3 (116)  25: 41% -3.5 (86)  26: 53% +0.7 (173)
+Bollinger above 3: the same, since  24h n=   217 | list hit 54.4% z   1.1 mean  +0.58 t   1.2 | peers hit 57.1% z   2.1 mean  +0.74 t   1.7 med  +0.41 | twins hit 53.5% z   1.0 mean  +1.31 t   3.8 | coin -0.51 up 39% | 25: 48% +0.2 (44)  26: 60% +0.9 (173)
+Bollinger above 3: the same, since  72h n=   217 | list hit 49.8% z  -0.0 mean  -0.23 t  -0.2 | peers hit 53.0% z   0.9 mean  +0.07 t   0.1 med  +0.30 | twins hit 50.2% z   0.1 mean  +0.77 t   1.3 | coin -0.13 up 43% | 25: 45% -1.4 (44)  26: 55% +0.4 (173)
+Bollinger above 3: the same, since 168h n=   217 | list hit 49.8% z  -0.0 mean  -0.43 t  -0.3 | peers hit 49.3% z  -0.1 mean  -0.29 t  -0.2 med  -0.05 | twins hit 48.8% z  -0.3 mean  +0.38 t   0.3 | coin +0.14 up 42% | 25: 36% -4.2 (44)  26: 53% +0.7 (173)
+Bollinger above 3: one of the five on  24h n=  1219 | list hit 60.7% z   6.4 mean  +0.32 t   0.6 | peers hit 57.7% z   4.7 mean  +0.20 t   0.4 med  +1.57 | twins hit 56.9% z   4.7 mean  +0.34 t   0.7 | coin +0.04 up 39% | 23: 63% +1.2 (263)  24: 57% +0.6 (328)  25: 59% -0.9 (235)  26: 53% -0.2 (393)
+Bollinger above 3: one of the five on  72h n=  1219 | list hit 61.4% z   6.1 mean  +0.42 t   0.4 | peers hit 59.2% z   5.7 mean  +0.32 t   0.4 med  +2.42 | twins hit 56.8% z   4.6 mean  +0.49 t   0.6 | coin +0.23 up 39% | 23: 64% +1.1 (263)  24: 58% +0.0 (328)  25: 57% +1.0 (235)  26: 58% -0.4 (393)
+Bollinger above 3: one of the five on 168h n=  1218 | list hit 62.0% z   6.1 mean  -1.90 t  -0.8 | peers hit 58.0% z   4.7 mean  -2.15 t  -1.0 med  +3.13 | twins hit 56.2% z   4.3 mean  -1.38 t  -0.8 | coin +2.96 up 39% | 23: 59% +1.6 (263)  24: 54% -2.6 (328)  25: 56% -6.3 (235)  26: 62% -1.9 (392)
+>> Bollinger above 3 by itself: does not: 52.4% of 569, z 1.05 against peers after 72 h, since 2025-07-01 53.0% of 217, z 0.88
+Bollinger back down 1: all years  24h n=  8198 | list hit 52.2% z   3.3 mean  -0.04 t  -0.3 | peers hit 50.5% z   0.8 mean  -0.06 t  -0.6 med  +0.03 | twins hit 51.6% z   2.8 mean  +0.02 t   0.2 | coin +0.10 up 47% | 23: 53% +0.1 (2288)  24: 51% +0.0 (2641)  25: 48% -0.2 (1448)  26: 49% -0.3 (1821)
+Bollinger back down 1: all years  72h n=  8195 | list hit 52.3% z   3.4 mean  -0.20 t  -1.2 | peers hit 50.2% z   0.4 mean  -0.21 t  -1.3 med  +0.03 | twins hit 51.9% z   3.4 mean  +0.00 t   0.0 | coin +0.49 up 47% | 23: 53% -0.0 (2288)  24: 49% -0.1 (2641)  25: 47% -0.9 (1448)  26: 50% -0.2 (1818)
+Bollinger back down 1: all years 168h n=  8190 | list hit 52.1% z   3.0 mean  +0.07 t   0.3 | peers hit 50.2% z   0.3 mean  +0.07 t   0.3 med  +0.05 | twins hit 51.9% z   3.4 mean  +0.34 t   1.7 | coin +0.74 up 45% | 23: 52% +0.3 (2288)  24: 50% -0.2 (2641)  25: 50% -0.6 (1448)  26: 49% +0.8 (1813)
+Bollinger back down 1: nothing else on  24h n=  7583 | list hit 51.9% z   2.8 mean  -0.05 t  -0.5 | peers hit 50.5% z   0.8 mean  -0.07 t  -0.7 med  +0.03 | twins hit 51.5% z   2.6 mean  -0.00 t  -0.0 | coin +0.11 up 47% | 23: 53% +0.1 (2160)  24: 51% -0.0 (2474)  25: 48% -0.2 (1303)  26: 49% -0.3 (1646)
+Bollinger back down 1: nothing else on  72h n=  7580 | list hit 51.8% z   2.6 mean  -0.26 t  -1.5 | peers hit 49.8% z  -0.3 mean  -0.25 t  -1.5 med  -0.01 | twins hit 51.6% z   2.7 mean  -0.05 t  -0.4 | coin +0.52 up 47% | 23: 53% +0.0 (2160)  24: 49% -0.0 (2474)  25: 46% -1.0 (1303)  26: 49% -0.3 (1643)
+Bollinger back down 1: nothing else on 168h n=  7575 | list hit 52.0% z   2.7 mean  +0.06 t   0.3 | peers hit 50.2% z   0.3 mean  +0.07 t   0.3 med  +0.05 | twins hit 51.7% z   3.0 mean  +0.30 t   1.6 | coin +0.76 up 45% | 23: 52% +0.3 (2160)  24: 50% -0.0 (2474)  25: 50% -0.7 (1303)  26: 49% +0.5 (1638)
+Bollinger back down 1: the same, since  24h n=  2342 | list hit 51.3% z   1.1 mean  -0.06 t  -0.3 | peers hit 49.1% z  -0.7 mean  -0.01 t  -0.0 med  -0.07 | twins hit 49.7% z  -0.3 mean  -0.05 t  -0.3 | coin -0.31 up 44% | 25: 49% +0.7 (696)  26: 49% -0.3 (1646)
+Bollinger back down 1: the same, since  72h n=  2339 | list hit 50.9% z   0.8 mean  -0.36 t  -0.9 | peers hit 48.4% z  -1.4 mean  -0.33 t  -0.8 med  -0.16 | twins hit 51.4% z   1.3 mean  -0.17 t  -0.5 | coin +0.33 up 45% | 25: 47% -0.3 (696)  26: 49% -0.3 (1643)
+Bollinger back down 1: the same, since 168h n=  2334 | list hit 50.6% z   0.5 mean  +0.08 t   0.2 | peers hit 49.6% z  -0.4 mean  +0.31 t   0.6 med  -0.07 | twins hit 50.9% z   0.9 mean  +0.27 t   0.6 | coin -0.41 up 41% | 25: 51% -0.2 (696)  26: 49% +0.5 (1638)
+Bollinger back down 1: one of the five on  24h n=   615 | list hit 55.1% z   2.4 mean  +0.13 t   0.3 | peers hit 50.6% z   0.3 mean  +0.04 t   0.1 med  +0.08 | twins hit 52.5% z   1.2 mean  +0.29 t   0.7 | coin -0.01 up 44% | 23: 55% +0.0 (128)  24: 51% +0.6 (167)  25: 48% +0.1 (145)  26: 50% -0.6 (175)
+Bollinger back down 1: one of the five on  72h n=   615 | list hit 57.9% z   3.5 mean  +0.47 t   0.6 | peers hit 55.4% z   2.5 mean  +0.29 t   0.4 med  +0.97 | twins hit 55.8% z   2.7 mean  +0.70 t   0.9 | coin +0.06 up 44% | 23: 55% -0.6 (128)  24: 53% -0.5 (167)  25: 53% +0.4 (145)  26: 61% +1.5 (175)
+Bollinger back down 1: one of the five on 168h n=   615 | list hit 54.1% z   1.9 mean  +0.28 t   0.3 | peers hit 50.4% z   0.2 mean  +0.14 t   0.1 med  +0.08 | twins hit 53.7% z   1.8 mean  +0.79 t   0.8 | coin +0.53 up 42% | 23: 48% +0.4 (128)  24: 49% -3.4 (167)  25: 51% +0.0 (145)  26: 54% +3.4 (175)
+>> Bollinger back down 1 by itself: does not: 49.8% of 7580, z -0.33 against peers after 72 h, since 2025-07-01 48.4% of 2339, z -1.36
+upper wick 2: all years   24h n=  1385 | list hit 57.7% z   4.9 mean  +0.47 t   1.3 | peers hit 54.9% z   3.6 mean  +0.39 t   1.1 med  +0.66 | twins hit 54.7% z   3.3 mean  +0.40 t   1.2 | coin -0.26 up 44% | 23: 59% +0.9 (342)  24: 51% +0.1 (363)  25: 57% +0.6 (259)  26: 54% +0.1 (421)
+upper wick 2: all years   72h n=  1384 | list hit 59.3% z   6.3 mean  +0.71 t   1.3 | peers hit 57.0% z   5.2 mean  +0.45 t   0.9 med  +1.34 | twins hit 56.6% z   4.5 mean  +0.79 t   1.5 | coin -0.42 up 40% | 23: 61% +0.9 (342)  24: 54% -0.7 (363)  25: 56% +1.1 (259)  26: 57% +0.7 (420)
+upper wick 2: all years  168h n=  1382 | list hit 59.0% z   5.7 mean  +0.74 t   0.7 | peers hit 53.7% z   2.5 mean  +0.47 t   0.5 med  +1.33 | twins hit 54.0% z   2.9 mean  +1.02 t   1.1 | coin +0.01 up 40% | 23: 58% +1.1 (342)  24: 48% -2.6 (363)  25: 54% +1.4 (259)  26: 54% +2.1 (418)
+upper wick 2: nothing else on  24h n=   868 | list hit 54.8% z   2.5 mean  -0.01 t  -0.0 | peers hit 52.4% z   1.4 mean  -0.10 t  -0.2 med  +0.34 | twins hit 52.5% z   1.5 mean  -0.09 t  -0.2 | coin +0.09 up 46% | 23: 59% +0.9 (228)  24: 49% -0.0 (232)  25: 53% -0.7 (148)  26: 50% -0.7 (260)
+upper wick 2: nothing else on  72h n=   867 | list hit 58.4% z   4.7 mean  +0.94 t   1.4 | peers hit 56.4% z   3.8 mean  +0.54 t   0.8 med  +1.05 | twins hit 55.9% z   3.4 mean  +0.82 t   1.2 | coin -0.92 up 41% | 23: 61% +0.5 (228)  24: 55% -0.1 (232)  25: 57% +0.1 (148)  26: 54% +1.5 (259)
+upper wick 2: nothing else on 168h n=   865 | list hit 58.6% z   4.6 mean  +1.12 t   0.9 | peers hit 53.6% z   2.1 mean  +0.65 t   0.5 med  +1.35 | twins hit 54.0% z   2.3 mean  +1.38 t   1.1 | coin -0.32 up 41% | 23: 55% -0.3 (228)  24: 49% -1.4 (232)  25: 58% +0.7 (148)  26: 54% +3.3 (257)
+upper wick 2: the same, since  24h n=   340 | list hit 52.4% z   0.8 mean  -0.50 t  -0.5 | peers hit 52.1% z   0.8 mean  -0.60 t  -0.6 med  +0.31 | twins hit 53.8% z   1.4 mean  -0.57 t  -0.6 | coin +0.52 up 48% | 25: 60% -0.1 (80)  26: 50% -0.7 (260)
+upper wick 2: the same, since  72h n=   339 | list hit 59.0% z   3.1 mean  +1.88 t   1.3 | peers hit 56.0% z   2.1 mean  +1.38 t   0.9 med  +1.42 | twins hit 58.7% z   2.9 mean  +1.98 t   1.3 | coin -1.73 up 41% | 25: 64% +1.1 (80)  26: 54% +1.5 (259)
+upper wick 2: the same, since 168h n=   337 | list hit 60.5% z   3.4 mean  +3.33 t   1.3 | peers hit 56.1% z   2.1 mean  +2.72 t   1.1 med  +2.39 | twins hit 56.4% z   2.0 mean  +4.66 t   1.8 | coin -3.25 up 36% | 25: 64% +0.8 (80)  26: 54% +3.3 (257)
+upper wick 2: one of the five on  24h n=   517 | list hit 62.5% z   5.4 mean  +1.27 t   2.3 | peers hit 59.2% z   4.0 mean  +1.20 t   2.1 med  +1.39 | twins hit 58.4% z   3.5 mean  +1.22 t   2.2 | coin -0.84 up 40% | 23: 59% +0.8 (114)  24: 56% +0.3 (131)  25: 61% +2.4 (111)  26: 61% +1.4 (161)
+upper wick 2: one of the five on  72h n=   517 | list hit 60.9% z   4.5 mean  +0.31 t   0.3 | peers hit 58.0% z   3.6 mean  +0.29 t   0.3 med  +2.06 | twins hit 57.6% z   3.2 mean  +0.72 t   0.8 | coin +0.43 up 39% | 23: 61% +1.8 (114)  24: 53% -1.9 (131)  25: 53% +2.3 (111)  26: 63% -0.4 (161)
+upper wick 2: one of the five on 168h n=   517 | list hit 59.6% z   3.8 mean  +0.08 t   0.1 | peers hit 53.8% z   1.6 mean  +0.16 t   0.1 med  +1.01 | twins hit 54.0% z   1.7 mean  +0.42 t   0.3 | coin +0.56 up 39% | 23: 64% +3.8 (114)  24: 47% -4.8 (131)  25: 50% +2.4 (111)  26: 55% +0.1 (161)
+>> upper wick 2 by itself: GOES ON THE SITE: 56.4% of 867, z 3.75 against peers after 72 h, since 2025-07-01 56.0% of 339, z 2.12
+
+== all years, behind (first ten families) or ahead (the others) of the list after 24 h / 3 days / 7 days | of peers | of twins after 3 and 7 days ==
+RSI high 1               n= 3855 | 54.9 / 53.9 / 53.0 | 53.9 / 52.5 / 51.3 | 51.2 / 50.3
+RSI high 2               n= 2089 | 56.2 / 53.4 / 54.1 | 54.9 / 51.8 / 50.7 | 50.6 / 49.9
+RSI high 3               n=  994 | 55.6 / 55.4 / 57.1 | 53.2 / 53.1 / 53.2 | 51.3 / 52.0
+RSI 4h high 1            n=14071 | 54.9 / 54.8 / 54.2 | 55.2 / 54.9 / 54.3 | 53.5 / 53.2
+RSI 4h high 2            n= 3407 | 56.0 / 55.0 / 54.5 | 55.1 / 54.2 / 53.6 | 54.2 / 53.0
+RSI 4h high 3            n= 1259 | 57.4 / 57.3 / 56.7 | 57.0 / 56.4 / 56.2 | 55.8 / 55.8
+bearish divergence 1     n= 2537 | 49.9 / 49.2 / 48.5 | 49.9 / 49.2 / 48.0 | 48.3 / 47.5
+bearish divergence 2     n= 1400 | 49.0 / 48.3 / 48.4 | 49.8 / 48.6 / 47.8 | 47.4 / 47.2
+bearish divergence 3     n=  570 | 49.0 / 47.5 / 49.3 | 48.0 / 48.8 / 49.8 | 46.7 / 47.2
+Bollinger above 1        n= 8199 | 53.9 / 53.8 / 53.8 | 53.1 / 53.0 / 53.2 | 51.7 / 52.3
+Bollinger above 2        n= 4418 | 56.2 / 55.5 / 54.9 | 55.3 / 54.3 / 53.8 | 52.9 / 52.1
+Bollinger above 3        n= 1788 | 59.2 / 58.6 / 59.3 | 57.1 / 57.0 / 56.4 | 54.6 / 54.2
+Bollinger back down 1    n= 8195 | 52.2 / 52.3 / 52.1 | 50.5 / 50.2 / 50.2 | 51.9 / 51.9
+Bollinger back down 2    n= 2087 | 54.1 / 54.4 / 54.3 | 50.8 / 51.8 / 50.9 | 53.5 / 53.8
+Bollinger back down 3    n=  462 | 58.2 / 60.4 / 56.9 | 52.8 / 54.5 / 50.9 | 55.2 / 53.9
+far above MA20 1         n= 4661 | 56.8 / 56.9 / 57.1 | 54.6 / 53.8 / 54.3 | 52.4 / 52.8
+far above MA20 2         n= 1837 | 57.5 / 56.9 / 58.3 | 54.7 / 53.0 / 53.9 | 52.6 / 52.7
+far above MA20 3         n=  924 | 58.8 / 59.3 / 61.5 | 55.1 / 56.1 / 56.4 | 54.9 / 55.5
+MACD dead cross 1        n= 5300 | 50.0 / 50.0 / 49.8 | 50.0 / 47.6 / 48.4 | 50.1 / 49.8
+MACD dead cross 2        n= 3857 | 50.7 / 50.5 / 51.2 | 50.1 / 47.4 / 48.7 | 50.1 / 50.5
+MACD dead cross 3        n= 2110 | 50.7 / 49.2 / 51.0 | 50.5 / 46.1 / 48.0 | 49.6 / 50.0
+stochastic down 1        n= 5947 | 50.0 / 50.4 / 49.6 | 49.3 / 50.7 / 49.4 | 50.6 / 49.4
+stochastic down 2        n= 3392 | 49.3 / 49.7 / 48.5 | 48.6 / 50.1 / 48.2 | 50.2 / 48.1
+stochastic down 3        n= 1038 | 50.4 / 50.8 / 48.5 | 50.4 / 51.7 / 48.8 | 52.3 / 48.3
+death cross 1            n= 7982 | 50.0 / 49.6 / 49.4 | 50.1 / 49.4 / 49.1 | 51.0 / 50.2
+death cross 2            n= 2741 | 49.9 / 49.0 / 49.1 | 49.8 / 49.1 / 49.4 | 49.2 / 50.2
+death cross 3            n=  708 | 46.0 / 49.3 / 50.1 | 47.8 / 50.1 / 49.6 | 51.4 / 52.3
+upper wick 1             n= 1974 | 54.7 / 56.0 / 56.2 | 52.7 / 53.9 / 52.3 | 54.2 / 52.7
+upper wick 2             n= 1384 | 57.7 / 59.3 / 59.0 | 54.9 / 57.0 / 53.7 | 56.6 / 54.0
+upper wick 3             n=  928 | 59.1 / 59.7 / 60.8 | 56.4 / 56.6 / 55.1 | 57.1 / 55.9
+RSI low 1                n= 3556 | 51.2 / 51.7 / 51.4 | 50.6 / 50.3 / 50.8 | 49.4 / 49.3
+RSI low 2                n= 1144 | 48.2 / 52.0 / 50.2 | 48.9 / 51.4 / 52.1 | 48.9 / 47.2
+RSI low 3                n=  193 | 51.8 / 54.9 / 49.5 | 48.2 / 56.5 / 51.1 | 53.9 / 50.0
+RSI 4h low 1             n=15608 | 52.1 / 52.0 / 51.7 | 51.6 / 51.3 / 50.9 | 50.2 / 50.3
+RSI 4h low 2             n= 2764 | 51.2 / 50.8 / 49.5 | 51.2 / 50.3 / 49.7 | 49.1 / 49.1
+RSI 4h low 3             n=  649 | 50.5 / 52.4 / 54.1 | 50.5 / 52.5 / 53.6 | 48.8 / 51.0
+bullish divergence 1     n= 2834 | 50.6 / 50.5 / 51.0 | 50.7 / 48.9 / 49.2 | 48.9 / 49.1
+bullish divergence 2     n= 1065 | 49.4 / 48.0 / 48.9 | 48.7 / 48.5 / 48.3 | 47.4 / 49.3
+bullish divergence 3     n=  267 | 49.1 / 44.9 / 51.1 | 49.1 / 48.7 / 53.0 | 44.2 / 51.1
+Bollinger below 1        n= 7417 | 50.7 / 51.2 / 51.7 | 50.6 / 50.2 / 50.3 | 49.5 / 49.8
+Bollinger below 2        n= 2648 | 51.7 / 51.1 / 50.9 | 51.3 / 50.3 / 49.9 | 49.2 / 49.3
+Bollinger below 3        n=  803 | 51.6 / 51.1 / 49.9 | 52.9 / 51.8 / 50.6 | 49.8 / 48.4
+Bollinger back up 1      n= 7364 | 51.5 / 49.9 / 51.9 | 49.6 / 49.5 / 50.3 | 49.8 / 49.7
+Bollinger back up 2      n= 1141 | 53.2 / 50.3 / 51.9 | 49.3 / 48.7 / 51.2 | 49.7 / 48.7
+Bollinger back up 3      n=   91 | 44.0 / 47.3 / 49.5 | 41.8 / 48.4 / 51.6 | 52.7 / 49.5
+far below MA20 1         n= 7789 | 50.4 / 51.0 / 49.7 | 51.0 / 50.8 / 50.6 | 49.3 / 49.1
+far below MA20 2         n= 2626 | 49.6 / 50.3 / 48.8 | 50.1 / 50.8 / 50.2 | 48.6 / 49.0
+far below MA20 3         n=  702 | 54.0 / 51.9 / 48.3 | 54.4 / 52.7 / 49.6 | 48.4 / 46.6
+MACD golden cross 1      n= 7063 | 49.2 / 49.8 / 49.9 | 48.4 / 48.9 / 48.7 | 48.7 / 49.6
+MACD golden cross 2      n= 5503 | 48.3 / 49.3 / 48.7 | 48.1 / 48.9 / 48.0 | 48.4 / 49.1
+MACD golden cross 3      n= 3489 | 48.2 / 48.5 / 48.6 | 48.6 / 48.9 / 48.0 | 48.6 / 49.2
+stochastic up 1          n=11607 | 49.3 / 49.4 / 49.6 | 49.0 / 49.7 / 49.2 | 49.5 / 48.1
+stochastic up 2          n= 7967 | 48.2 / 48.2 / 48.6 | 48.1 / 49.0 / 48.9 | 48.9 / 47.9
+stochastic up 3          n= 3687 | 47.7 / 47.2 / 46.6 | 47.9 / 48.5 / 47.7 | 48.7 / 47.1
+golden cross 1           n= 7752 | 49.4 / 49.8 / 49.5 | 49.5 / 50.1 / 49.1 | 49.9 / 49.1
+golden cross 2           n= 2349 | 49.5 / 48.5 / 49.9 | 51.6 / 49.5 / 51.3 | 48.5 / 50.3
+golden cross 3           n=  725 | 47.4 / 46.8 / 47.2 | 49.7 / 48.2 / 46.8 | 46.4 / 48.5
+lower wick 1             n=  535 | 45.4 / 47.5 / 46.0 | 45.4 / 50.1 / 48.4 | 54.0 / 51.8
+lower wick 2             n=  470 | 45.7 / 46.2 / 44.5 | 44.5 / 48.3 / 46.0 | 53.0 / 50.0
+lower wick 3             n=  355 | 43.7 / 45.4 / 44.5 | 41.4 / 48.5 / 45.9 | 52.4 / 50.4
+crash 24h 1              n= 8024 | 48.9 / 47.6 / 45.9 | 50.4 / 49.3 / 49.6 | 48.5 / 47.8
+crash 24h 2              n= 3373 | 47.6 / 48.3 / 45.1 | 49.2 / 49.5 / 47.3 | 47.1 / 45.8
+crash 24h 3              n= 1649 | 47.4 / 46.9 / 45.4 | 46.4 / 46.9 / 46.3 | 44.6 / 44.1
+flush 24h 1              n= 7041 | 48.0 / 45.9 / 45.7 | 50.2 / 48.4 / 49.8 | 46.7 / 47.5
+flush 24h 2              n= 4082 | 46.7 / 45.2 / 44.9 | 49.2 / 47.8 / 49.6 | 46.5 / 47.0
+flush 24h 3              n= 1292 | 45.5 / 44.5 / 43.5 | 47.5 / 47.0 / 47.7 | 46.1 / 46.0
