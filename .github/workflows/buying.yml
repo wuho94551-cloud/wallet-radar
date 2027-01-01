@@ -7,9 +7,11 @@ on:
     paths: ['research/buying_*', .github/workflows/buying.yml]
 permissions:
   contents: read
+  actions: read
 env: { YEAR: 2025 }
 jobs:
   pick:
+    if: false   # done on 1 January, run 53113677194
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -18,6 +20,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: cand, path: cand.json, retention-days: 30 }
   prices:
+    if: false   # done on 1 January, run 53113677194
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -26,6 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: prices, path: prices.json.gz, retention-days: 30 }
   positions:
+    if: false   # done on 1 January
     needs: pick
     runs-on: ubuntu-latest
     timeout-minutes: 300
@@ -40,6 +44,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'pos-${{ matrix.shard }}', path: 'pos-*.jsonl.gz', retention-days: 30 }
   grade:
+    if: false   # done on 1 January
     needs: [prices, positions]
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -60,3 +65,20 @@ jobs:
           n = json.load(open('numbers.json')); n['corr'] = []   # only what the criteria are about
           n['events'] = [e for e in n['events'] if e[:3] == ['site', 7, 'b']]; n['base'] = [b for b in n['base'] if b[:2] == ['site', 'b']]; json.dump(n, open('n.json', 'w')); print(n['events'], n['base'])"
           python3 research/year_recount.py n.json got/prices.json.gz got/pos-*.jsonl.gz
+  # the same numbers with three decimals (the log of the first run says z +1.6, and 1.64 is asked for), and how much hangs on the wallets below the old bar
+  again:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { COLLECTED: 53113677194 }   # its files are kept until 31 January
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { run-id: '${{ env.COLLECTED }}', github-token: '${{ github.token }}', pattern: '{prices,pos-*}', path: got, merge-multiple: true }
+      - name: With more decimals
+        run: |
+          node research/buying_year.mjs $YEAR; grep -c "v.toFixed(1), f3" research/year_test.mjs; sed -i 's/v.toFixed(1), f3/v.toFixed(3), f3/' research/year_test.mjs; grep -c "v.toFixed(3), f3" research/year_test.mjs
+          CONFIRM=1 NPERM=20 node --max-old-space-size=12000 research/year_test.mjs got/prices.json.gz got/pos-*.jsonl.gz > all.txt; node research/buying_year.mjs show all.txt | grep "^ site 7d" -A 5; node research/buying_year.mjs show all.txt | grep "^ site buying"
+      - name: Without the wallets below the old bar
+        run: |
+          python3 research/buying_below.py $YEAR less got/pos-*.jsonl.gz
+          CONFIRM=1 NPERM=20 node --max-old-space-size=12000 research/year_test.mjs got/prices.json.gz less/pos-*.jsonl.gz > less.txt; node research/buying_year.mjs show less.txt | grep "^ site 7d" -A 5; node research/buying_year.mjs show less.txt | grep "^ site buying"
