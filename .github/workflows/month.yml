@@ -45,7 +45,7 @@ jobs:
         run: SERIES=1 CASES=cases.json node --max-old-space-size=10000 research/backtest.mjs hist.bin none
       - name: Cases
         run: echo CASES; gzip -9c cases.json | base64 -w 400; echo END
-  # tried on November on 1 January, and once more the same afternoon because the grading code had been extended for other tests since
+  # tried on November on 1 January, once more the same afternoon because the grading code had been extended for other tests since, and a third time for the part at the end
   days:
     name: gathered by the day
     runs-on: ubuntu-latest
@@ -78,8 +78,27 @@ jobs:
         run: PAGE=research/rules_next.txt BITHUMB=bt.bin LISTINGS=listings.json LAST=./month_new.mjs node --max-old-space-size=8000 research/backtest.mjs hist.bin none
       - name: Count again with the new rules
         run: for m in ${MONTH//,/ }; do echo "== $m"; MONTH=$m JOIN=1 BITHUMB=bt.bin LISTINGS=listings.json python3 research/bithumb_recount.py hist.bin 5,20,5,5,5 up.bin spot.bin; done
+      # Next to the grading, not part of it: the same month on only those coins that were on Hyperliquid when it began, because the page shows no others (here_cut.mjs). fill_month.py takes the page's bar from here
+      - uses: actions/cache/restore@v4
+        with: { path: hd-0.json.gz, key: "chart-hl-0-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-1.json.gz, key: "chart-hl-1-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-2.json.gz, key: "chart-hl-2-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-3.json.gz, key: "chart-hl-3-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Only the coins on the page
+        run: |
+          echo 'ONLY THE COINS ON THE PAGE'; node research/here_cut.mjs hist.bin hd-0.json.gz,hd-1.json.gz,hd-2.json.gz,hd-3.json.gz here.bin
+          node --max-old-space-size=8000 research/backtest.mjs here.bin none
+          PAGE=research/rules_next.txt BITHUMB=bt.bin LISTINGS=listings.json LAST=./month_new.mjs node --max-old-space-size=8000 research/backtest.mjs here.bin none
+      - name: Count again, only the coins on the page
+        run: |
+          for m in ${MONTH//,/ }; do echo "== $m"; MONTH=$m python3 research/recount_rules.py here.bin 5,20,5,5 up.bin spot.bin; done
+          for m in ${MONTH//,/ }; do echo "== $m"; MONTH=$m JOIN=1 BITHUMB=bt.bin LISTINGS=listings.json python3 research/bithumb_recount.py here.bin 5,20,5,5,5 up.bin spot.bin; done
   long_new:
     name: November with the new rules, from the long table
+    if: false   # done on 1 January
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env: { MONTH: 2026-11, BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin', UPBIT: 'up-0.bin,up-1.bin,up-2.bin', LISTINGS: research/listings.json, PAGE: research/rules_next.txt, LAST: ./month_new.mjs }
