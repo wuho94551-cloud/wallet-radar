@@ -19,6 +19,9 @@
 //    conditions are right more often with it than without it by 2 standard errors.
 // 5. If nothing holds up, nothing changes on the site but the record of what was tried.
 //
+// PICKED (2027-01-01, run 53097605507, before July 2025 and later were opened): by rule 2 both go on. `x5, $5M`: 54.6% of 437 against its twins after 3 days (z 1.91), 56.2% against the coins of similar
+//    volatility. `x5, $2M`: 56.9% of 778 (z 3.87) and 59.8%. So rule 3 asks for z >= 2.24.
+//
 // Markets that Bithumb has taken down do not answer and are missing. They are the ones that did worst, so that is rather too hard on a condition that says "falls behind".
 import fs from 'node:fs';
 

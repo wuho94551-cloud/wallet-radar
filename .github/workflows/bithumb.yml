@@ -45,10 +45,9 @@ jobs:
       ALSO: ./upbit_test.mjs
       THEN: ./spot_test.mjs
       LAST: ./bithumb_test.mjs
-      BT: 'check,pick'
-      FROM: 2023-01-01
-      TILL: 2025-07-01
-      WHAT: '@single bithumb 5;@single bithumb 2'
+      BT: 'confirm,site'   # check and pick: run 53097605507
+      NAMES: 'x5, $5M;x5, $2M'   # both went on by rule 2
+      WHAT: '@single bithumb 5;@single bithumb 2;@single bithumb 5 alone;@single bithumb 2 alone;@single bithumb 5 beside;@single bithumb 2 beside;@single one with 5;@single one without 5;@single one with 2;@single one without 2'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -77,4 +76,4 @@ jobs:
           python3 -m pip install -q --break-system-packages numpy pandas
           printf '%s' '{"m":[],"cols":["px","qv","tb","cnt"]}  ' > none.json; python3 -c 'import struct; b=open("none.json","rb").read(); b+=b" "*(-(4+len(b))%4); open("none.bin","wb").write(struct.pack("<I",len(b))+b)'
           CASES=cases.json python3 research/bithumb_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin > /dev/null
-          CASES=cases.json python3 research/taker_recount.py hist.bin none.bin "$FROM" "$TILL" "$WHAT"
+          export CASES=cases.json; for d in '2023-01-01 2025-07-01' '2025-07-01 2026-12-02' '2023-01-01 2026-12-02'; do python3 research/taker_recount.py hist.bin none.bin $d "$WHAT" > "${d:0:7}-${d:11:7}.txt" & done; wait; cat 20*.txt
