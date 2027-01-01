@@ -31,6 +31,13 @@
 // 5. It goes on the site only if over all years it is right at least 53% of the time against the coins of similar volatility with z >= 2, the "worse" ones while none
 //    of 급등, 개인 몰림, 숏 쏠림 and 업비트 급증 is on, and if counting it again with other code gives the same numbers.
 // 6. If nothing holds up, no signal comes of it and the record goes on the page with the others that failed. December 2026 is not in the table and stays closed.
+//
+// PICKED (2027-01-01, after the months until June 2025 had been graded and before the later ones were opened)
+//   Nothing that is called 매집 on a chart goes on. After 7 days the coins were ahead of their twins 48 to 51 times in 100: net buying on spot over 3, 7 or 30 days with a
+//   flat price, CryptoQuant's 90 days (46), sold into but holding (48), more spot than usual (46 to 48), larger trades (51), 매집봉 (47 to 49, and against the whole list
+//   only 42 to 45), OBV at its high with a low price (48 to 49). Most are a little under one half, none is above it with z 1 at every horizon.
+//   Of the tops two go on by rule 3: `up without spot 3d 1.3` (right 53.6% of 1,717 times against twins, z 2.8) and `high, sold 7d 0.03` (52.3% of 631, z 1.0). Both are weak.
+//   What stays behind is counted over all years for the page (SHOW), nothing can come back from that.
 import fs from 'node:fs';
 
 export default async function (ctx) {
@@ -91,5 +98,5 @@ export default async function (ctx) {
     console.log(`>> rule 4, ${k}: ${r[h] && r[h].twin.z >= 2.33 && o.every(x => r[x].twin.hit > .5) && a[h]?.twin?.hit > .5 && b[h]?.twin?.hit > .5 ? 'HELD UP' : 'did not hold up'}: ${r[h] ? `right ${pc(r[h].twin.hit)} of ${r[h].n}, z ${r[h].twin.z.toFixed(2)}; at the other horizons ${o.map(x => pc(r[x].twin.hit)).join(' and ')}; before and since April 2026 ${pc(a[h]?.twin?.hit)} and ${pc(b[h]?.twin?.hit)}` : 'no cases'}`);
     for (const q of C[k][3]) show('(' + q + ')', dir, collect(C[q][2], split, N), N);
   }
-  if (PARTS.includes('all')) for (const k of NAMES) show(k + ', all years', C[k][1], collect(C[k][2]), N);
+  if (PARTS.includes('all')) { console.log('\n== all years, for the page =='); for (const k of (process.env.SHOW || '').split(';').filter(Boolean)) show(k, C[k][1], collect(C[k][2]), N); }
 }
