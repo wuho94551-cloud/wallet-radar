@@ -1,26 +1,34 @@
-# One-off: looks up which of Binance's public files for December 2026 are out. Changes nothing.
-name: try-list
+# One-off: runs the changed collector on the real sources and shows what it did to the scorecard. Publishes nothing.
+name: try-two-at-once
 on:
   push:
     branches: [try-collector]
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  list:
+  try:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
-      - name: Files
+      - name: Get collector and previous data
+        run: |
+          git clone -q --depth 1 --branch month-record "https://github.com/${GITHUB_REPOSITORY}.git" src
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          cp -r data before; git -C src log -1 --format='collector of %H'; git -C before log -1 --format='data before: %H %s'
+      - name: Collect
+        run: time node src/collector/collect.mjs data
+      - name: What changed
         run: |
           python3 - <<'P'
-          import urllib.request, urllib.parse, re
-          L='https://s3-ap-northeast-1.amazonaws.com/data.binance.vision'
-          def ls(prefix, marker='', d=False):
-              u=f'{L}?delimiter=/&prefix={urllib.parse.quote(prefix)}' + (f'&marker={urllib.parse.quote(marker)}' if marker else '')
-              x=urllib.request.urlopen(u,timeout=30).read().decode()
-              return re.findall(r'<Key>([^<]+)</Key>\s*<LastModified>([^<]+)</LastModified>',x), re.findall(r'<Prefix>([^<]+/)</Prefix>',x)
-          for m in ('futures/um','spot'):
-              print(m,'daily kinds',[p.split('/')[-2] for p in ls(f'data/{m}/daily/')[1]],'| monthly kinds',[p.split('/')[-2] for p in ls(f'data/{m}/monthly/')[1]])
-          for s in ('BTCUSDT','WLDUSDT'):
-              for k,mk in ((f'data/futures/um/monthly/klines/{s}/1h/{s}-1h-','2026-1'),(f'data/futures/um/monthly/fundingRate/{s}/{s}-fundingRate-','2026-1'),(f'data/futures/um/daily/klines/{s}/1h/{s}-1h-','2026-12-2'),(f'data/futures/um/daily/metrics/{s}/{s}-metrics-','2026-12-2'),(f'data/futures/um/daily/premiumIndexKlines/{s}/1h/{s}-1h-','2026-12-2'),(f'data/spot/daily/klines/{s}/1h/{s}-1h-','2026-12-2'),(f'data/spot/monthly/klines/{s}/1h/{s}-1h-','2026-1')):
-                  a=[(x.split('/')[-1],t) for x,t in ls(k+mk)[0] if x.endswith('.zip')]; print(k.split('data/')[1].split(s)[0],s,len(a),a[-2:])
+          import json, os, time
+          R = lambda d, f: json.load(open(f'{d}/{f}'))
+          files = lambda d: {os.path.relpath(os.path.join(r, n), d) for r, _, ns in os.walk(d) for n in ns if '.git' not in r.split(os.sep)}
+          a, b = files('before'), files('data'); print('files', len(a), len(b), '| added', sorted(b - a)[:8], '| gone', sorted(a - b)[:8])
+          x, y = R('before', 'index.json'), R('data', 'index.json')
+          print('wallets', x['nS'], x['nL'], '->', y['nS'], y['nL'], '| failed', y['failed'], '| coins', len(x['coins']), len(y['coins']))
+          p, s = R('before', 'score.json'), R('data', 'score.json'); k = lambda e: (e['t'], e['c'], e['k'], e['px']); m = {k(e): e for e in s['ev']}
+          print('scorecard version', p['v'], '->', s['v'], '| events', len(p['ev']), len(s['ev']), '| lost', [k(e) for e in p['ev'] if k(e) not in m], '| results changed', [k(e) for e in p['ev'] if k(e) in m and any(e.get(f) is not None and e[f] != m[k(e)].get(f) for f in ('r24', 'r72', 'r168'))])
+          was = {k(q) for q in p['ev']}; day = lambda t: time.strftime('%m-%d %H:%M', time.gmtime(t / 1000 + 9 * 3600))
+          for e in s['ev']:
+              if k(e) not in was: print('new', day(e['t']), e['c'], e['k'], e.get('y'), e['px'], e.get('r24'), e.get('r72'), e.get('r168'), e.get('now'))
           P
