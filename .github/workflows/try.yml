@@ -19,7 +19,6 @@ jobs:
       - name: At past listings
         run: node try/new_there.mjs src/collector/collect.mjs res/research/listings.json
   try:
-    if: false   # done on 1 January
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -46,6 +45,18 @@ jobs:
           print('rows that say new:', {c['c']: c['nl'] for c in y['coins'] if c['nl']}, '| an age left in ub:', [c['c'] for c in y['coins'] if (c['ub'] or {}).get('h')])
           L = R('res/research', 'listings.json'); nm = lambda c: c[1:] if c[0] == 'k' and c[1:2].isupper() else c
           for k, w in (('bit', 'bithumb'), ('cb', 'coinbase')): print(k, 'listed there before December by the record, but not among the markets now:', sorted({o['u'] for o in L[w]} & {nm(c) for c in big} - {nm(c) for c in n[k]}))
+          # the marks of Upbit and Bithumb, read once more in another way
+          import urllib.request
+          G = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20)); kr = R('data', 'kr.json'); print('marks last read', {q: day(v) for q, v in kr['t'].items()}, '| log', kr['log'], '| since', sorted({v for o in kr['on'].values() for v in o.values()}))
+          U = {m['market'][4:]: ('W' if m['market_event']['warning'] else '') + ''.join(sorted({'PRICE_FLUCTUATIONS': 'P', 'TRADING_VOLUME_SOARING': 'V', 'DEPOSIT_AMOUNT_SOARING': 'D', 'GLOBAL_PRICE_DIFFERENCES': 'G', 'CONCENTRATION_OF_SMALL_ACCOUNTS': 'S'}[q] for q, v in m['market_event']['caution'].items() if v)) for m in G('https://api.upbit.com/v1/market/all?is_details=true') if m['market'][:4] == 'KRW-'}
+          B = {m['market'][4:]: 'W' if m['market_warning'] != 'NONE' else '' for m in G('https://api.bithumb.com/v1/market/all?isDetails=true') if m['market'][:4] == 'KRW-'}
+          for w in G('https://api.bithumb.com/v1/market/virtual_asset_warning'):
+              if w['market'][:4] == 'KRW-': B[w['market'][4:]] = B.get(w['market'][4:], '') + {'PRICE_SUDDEN_FLUCTUATION': 'P', 'TRADING_VOLUME_SUDDEN_FLUCTUATION': 'V', 'DEPOSIT_AMOUNT_SUDDEN_FLUCTUATION': 'D', 'PRICE_DIFFERENCE_HIGH': 'G', 'SPECIFIC_ACCOUNT_HIGH_TRANSACTION': 'S', 'EXCHANGE_TRADING_CONCENTRATION': 'X'}[w['warning_type']]
+          ours = {nm(c['c']): c['c'] for c in y['coins'] if ':' not in c['c']}; known = {nm(c): o for c, o in kr['on'].items()}
+          for q, M in (('u', U), ('b', B)):
+              have = {n: ''.join(sorted(v[1] for v in o if v[0] == q)) for n, o in known.items()}; have = {n: v for n, v in have.items() if v}; want = {n: ''.join(sorted(set(v))) for n, v in M.items() if v}
+              print(q, 'marked markets', len(want), '| ours with a mark', len(have), have, '\n   different now', {n: (have.get(n), want.get(n)) for n in set(have) | (set(want) & set(ours)) if have.get(n) != want.get(n)}, '\n   marked, but not ours', ' '.join(sorted(set(want) - set(have) - set(ours))))
+          print('rows with marks', {c['c']: ' '.join(c['kr']) for c in y['coins'] if c.get('kr')})
           p, s = R('before', 'score.json'), R('data', 'score.json'); k = lambda e: (e['t'], e['c'], e['k'], e['px']); m = {k(e): e for e in s['ev']}
           print('scorecard version', p['v'], '->', s['v'], '| events', len(p['ev']), len(s['ev']), '| lost', [k(e) for e in p['ev'] if k(e) not in m], '| results changed', [k(e) for e in p['ev'] if k(e) in m and any(e.get(f) is not None and e[f] != m[k(e)].get(f) for f in ('r24', 'r72', 'r168'))])
           was = {k(q) for q in p['ev']}
