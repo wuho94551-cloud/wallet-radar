@@ -1,0 +1,44 @@
+# One-off research job: does anything that is called 매집 or 고점 tell how a coin does over the next 30 days? Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: long
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/long_*', '.github/workflows/long.yml']
+permissions:
+  contents: read
+env: { TOP: 200, SPLIT: 2025-07-01, UP: none, SP: none, ALSO: ./long_test.mjs, TAKER: taker.bin }
+jobs:
+  first:
+    name: until June 2025
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { LG: pick, SUPPLY: supply.bin, HOLD: hold.bin }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: "hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: taker.bin, key: "taker-${{ hashFiles('research/taker_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: supply.bin, key: "supply-${{ hashFiles('research/supply_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hold.bin, key: "hold-${{ hashFiles('research/holdings_fetch.mjs') }}", fail-on-cache-miss: true }
+      - run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+  again:
+    name: counted again   # with code written apart
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: "hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: taker.bin, key: "taker-${{ hashFiles('research/taker_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: supply.bin, key: "supply-${{ hashFiles('research/supply_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hold.bin, key: "hold-${{ hashFiles('research/holdings_fetch.mjs') }}", fail-on-cache-miss: true }
+      - run: |
+          python3 -m pip install -q --break-system-packages numpy pandas
+          python3 research/long_recount.py hist.bin 2023-01-01 2025-07-01 taker.bin supply.bin hold.bin
