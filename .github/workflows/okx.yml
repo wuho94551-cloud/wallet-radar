@@ -1,0 +1,22 @@
+# One-off research job: does a coin fall behind right after it has been listed on OKX or Kraken? Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: okx
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/okx_*', '.github/workflows/okx.yml']
+permissions:
+  contents: read
+jobs:
+  times:
+    name: listing times
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - run: node research/okx_fetch.mjs hist.bin more.json
+      - name: Times   # small enough to keep next to the code
+        run: |
+          echo TIMES; gzip -9c more.json | base64 -w 180; echo END
