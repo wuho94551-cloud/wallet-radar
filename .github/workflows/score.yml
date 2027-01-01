@@ -1,0 +1,22 @@
+# One-off research job: can one score out of all measurements tell whether a coin goes 10% down before it goes 10% up? Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: score
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/score_*', '.github/workflows/score.yml']
+permissions:
+  contents: read
+env: { ALSO: ./score_test.mjs, TOP: 200, SPLIT: 2025-07-01, UP: none, SP: none }
+jobs:
+  learn:
+    name: until June 2025
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - name: Learn
+        env: { SC: learn }
+        run: node --max-old-space-size=13000 research/backtest.mjs hist.bin none
