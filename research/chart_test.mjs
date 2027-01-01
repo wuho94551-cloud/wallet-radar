@@ -26,6 +26,11 @@
 // 4. On the site: what says "ahead" if over all years it is right at least 53% of the time against peers at its horizon with z >= 2. What says "behind" if that holds while none of the site's five conditions is on, and more than half
 //    of the time since July 2025. Counted again with other code first.
 // 5. If nothing holds up, nothing changes on the site but the record. All years of the usual strength of each family go on the page, whatever comes of them. December 2026 is not in the table and stays closed.
+//
+// PICKED (run 53107506573, months before July 2025; all 66 conditions found again with other code, 8 of them with one to three cases more or less of 236,023, all 198 lines of numbers equal to a tenth of a percent):
+//   RSI 4h high 1 (70 or more; 53.0% of 9,361 behind their twins after 3 days, z 5.8), far above MA20 1 (20% or more; 52.8% of 3,017, z 3.1), Bollinger above 3 (3 deviations; 55.1% of 1,042, z 3.0),
+//   Bollinger back down 1 (51.7% of 5,587, z 2.5), upper wick 2 (range 15% or more; 54.3% of 814, z 2.3). RSI high 1 came sixth (51.8% of 2,760, z 1.7), so it stays out. Nothing that says "ahead" goes on: none of the twelve
+//   came to z 1.64 (the best, a daily RSI of 20 or less, 56.4% of only 94, z 1.2). RSI 30 or less was ahead 49.3% of 2,201 times after 7 days, a fall of 15% in a day 49.0% of 4,375. Divergence, MACD and the crosses say nothing either way.
 import fs from 'node:fs';
 import { read as readBithumb } from './bithumb_test.mjs';
 

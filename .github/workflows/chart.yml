@@ -25,8 +25,8 @@ jobs:
       ALSO: ./upbit_test.mjs
       THEN: ./spot_test.mjs
       LAST: ./chart_test.mjs
-      CH: 'check,pick'
-      NAMES: ''
+      CH: 'confirm,site,all'
+      NAMES: 'RSI 4h high 1;far above MA20 1;Bollinger above 3;Bollinger back down 1;upper wick 2'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -57,5 +57,5 @@ jobs:
           python3 -m pip install -q --break-system-packages numpy pandas
           CASES=py.json python3 research/chart_recount.py hist.bin "$SPLIT" js.json
           printf '%s' '{"m":[],"cols":["px","qv","tb","cnt"]}  ' > none.json; python3 -c 'import struct; b=open("none.json","rb").read(); b+=b" "*(-(4+len(b))%4); open("none.bin","wb").write(struct.pack("<I",len(b))+b)'
-          names() { IFS=';'; for f in $F; do for k in 1 2 3; do printf '@%s|%s %s;' "$1" "$f" $k; done; done; }; N=$(names B); export CASES=py.json
-          python3 research/taker_recount.py hist.bin none.bin 2023-01-01 2025-07-01 "${N%;}"
+          first() { IFS=';'; for f in $F; do printf '@A|%s 1;' "$f"; done; }; picked() { IFS=';'; for f in $NAMES; do printf '@%s|%s;' "$1" "$f"; done; }; A="$(first)$(picked A)"; S=$(picked S); export CASES=py.json
+          python3 research/taker_recount.py hist.bin none.bin 2025-07-01 2026-12-02 "${S%;}" > since.txt & python3 research/taker_recount.py hist.bin none.bin 2023-01-01 2026-12-02 "${A%;}" > all.txt & wait; cat since.txt all.txt
