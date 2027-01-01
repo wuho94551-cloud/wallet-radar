@@ -11,6 +11,7 @@ env: { TOP: 200, SPLIT: 2025-07-01, UP: none, SP: none, ALSO: ./long_test.mjs }
 jobs:
   fresh:
     name: the days kept back, once
+    if: false   # done on 1 January, runs 53093030164 and 53093168338, research/results/33
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env: { LG: fresh, NAMES: 'oi high;supply high' }

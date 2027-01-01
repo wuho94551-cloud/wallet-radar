@@ -29,6 +29,10 @@
 // THE FIRST STRETCH (run 53093030164, counted twice with the same result): two of 28 ends go on. `oi high`, the coins whose open interest grew most in a month, were ahead of similar coins in 45.5% of the cases (t -3.1, the
 //    whole list 42.6%), and `supply high`, the coins whose number grew most in three months, in 43.3% (t -2.9, 43.0%). Nothing that is called 매집 was ahead a month later: bought 49.5%, squeeze low 48.0%, held low 50.6%,
 //    obv high 47.2%, wakes high 47.2%, funding low 47.3%, fallen deep 49.0%. What goes on is opened now, once: July 2025 to October 2026 for both, and 2022 for open interest.
+//
+// RESULT (run 53093168338, research/results/33, counted twice with the same result): `oi high` holds up. On the days kept back these coins were ahead of similar coins in 45.7% (July 2025 to October 2026, t -4.2) and 48.5%
+//    (2022, t -1.1), together 46.9% of 823 days, t -3.9; against the whole list 43.1%. But 53 times out of 100 is less than the 55 that rule 6 asks, so it's told in a sentence and is no sign. `supply high` does not hold up:
+//    46.8%, t -1.7, where 2.33 was asked; it's on the same side as before. So a month of patience does not bring out 매집 either, and open interest that piles up, which is often called that, is rather the opposite.
 import fs from 'node:fs';
 
 const PRICE = ['risen30', 'risen90', 'jump', 'high', 'squeeze'], AHEAD = 720, LEAST = +(process.env.LEAST || 30);   // LEAST: lower only to try the code on small made-up tables

@@ -1,0 +1,76 @@
+# long_test.mjs, 2027-01-01. Does anything that is called 매집 or 고점 tell how a coin does over the next 30 days? Each day the tenth of the coins with the highest and with the lowest value of 14 measures,
+# and how often they were ahead of similar coins 30 days later. Until June 2025 in run 53093030164; what went on was opened once in run 53093168338. Everything counted again with long_recount.py: no line different.
+
+== pick: 882 days from 2023-01-01 to 2025-05-31, judged 30 days later, 187 coins a day ==
+risen30 high  days= 882 n= 16518 | ahead of similar coins 49.6% t -0.3 | of the whole list 45.0% t -2.8 | the middle case -0.1% | lower itself 59.3%, similar coins 58.7% | 23: 48 24: 49 25: 54 | sum 437.054 var 209.1606
+risen30 low   days= 882 n= 16516 | ahead of similar coins 46.9% t -2.0 | of the whole list 46.0% t -2.1 | the middle case -1.1% | lower itself 57.4%, similar coins 56.9% | 23: 49 24: 46 25: 45 | sum 413.921 var 183.2722
+risen90 high  days= 882 n= 15434 | ahead of similar coins 51.4% t  0.7 | of the whole list 46.5% t -1.6 | the middle case +0.6% | lower itself 58.2%, similar coins 58.2% | 23: 51 24: 51 25: 54 | sum 453.290 var 355.2080
+risen90 low   days= 882 n= 15434 | ahead of similar coins 48.4% t -0.9 | of the whole list 46.6% t -1.7 | the middle case -0.5% | lower itself 55.9%, similar coins 57.0% | 23: 51 24: 45 25: 50 | sum 427.108 var 243.9795
+jump high     days= 882 n= 16518 | ahead of similar coins 49.2% t -0.7 | of the whole list 42.1% t -5.4 | the middle case -0.3% | lower itself 59.5%, similar coins 59.0% | 23: 51 24: 49 25: 46 | sum 434.225 var 99.5552
+jump low      days= 882 n= 16518 | ahead of similar coins 49.5% t -0.4 | of the whole list 56.5% t  2.3 | the middle case -0.1% | lower itself 53.8%, similar coins 54.0% | 23: 48 24: 49 25: 55 | sum 436.757 var 125.6351
+high high     days= 882 n= 15563 | ahead of similar coins 51.6% t  0.7 | of the whole list 52.4% t  0.9 | the middle case +0.5% | lower itself 55.3%, similar coins 55.5% | 23: 51 24: 50 25: 56 | sum 454.841 var 417.6472
+high low      days= 882 n= 15563 | ahead of similar coins 49.0% t -0.6 | of the whole list 45.2% t -2.4 | the middle case -0.5% | lower itself 56.4%, similar coins 57.7% | 23: 52 24: 45 25: 51 | sum 431.890 var 249.3794
+squeeze high  days= 855 n= 14635 | ahead of similar coins 51.9% t  0.8 | of the whole list 44.9% t -2.5 | the middle case +0.7% | lower itself 59.7%, similar coins 59.7% | 23: 51 24: 53 25: 52 | sum 444.171 var 401.0718
+squeeze low   days= 855 n= 14634 | ahead of similar coins 48.0% t -1.0 | of the whole list 52.5% t  1.0 | the middle case -0.6% | lower itself 54.6%, similar coins 56.0% | 23: 48 24: 46 25: 52 | sum 410.816 var 287.8342
+wakes high    days= 878 n= 15463 | ahead of similar coins 47.2% t -2.6 | of the whole list 43.8% t -4.6 | the middle case -1.0% | lower itself 60.1%, similar coins 58.5% | 23: 47 24: 49 25: 43 | sum 414.113 var 93.6672
+wakes low     days= 878 n= 15463 | ahead of similar coins 49.9% t -0.0 | of the whole list 50.7% t  0.4 | the middle case +0.0% | lower itself 53.4%, similar coins 55.9% | 23: 49 24: 50 25: 52 | sum 438.550 var 235.3009
+obv high      days= 882 n= 15563 | ahead of similar coins 47.2% t -2.7 | of the whole list 47.8% t -1.6 | the middle case -0.8% | lower itself 57.9%, similar coins 56.4% | 23: 47 24: 48 25: 47 | sum 416.385 var 80.5275
+obv low       days= 882 n= 15433 | ahead of similar coins 50.8% t  0.6 | of the whole list 51.0% t  0.7 | the middle case +0.2% | lower itself 56.1%, similar coins 56.6% | 23: 51 24: 50 25: 51 | sum 447.651 var 140.3324
+bought high   days= 882 n= 15109 | ahead of similar coins 49.5% t -0.3 | of the whole list 50.8% t  0.5 | the middle case -0.1% | lower itself 56.9%, similar coins 56.9% | 23: 49 24: 49 25: 51 | sum 436.329 var 202.3156
+bought low    days= 882 n= 15109 | ahead of similar coins 48.6% t -1.4 | of the whole list 51.6% t  1.4 | the middle case -0.3% | lower itself 56.5%, similar coins 56.0% | 23: 48 24: 51 25: 46 | sum 428.813 var 73.9463
+funding high  days= 882 n= 16481 | ahead of similar coins 45.9% t -2.1 | of the whole list 45.2% t -2.2 | the middle case -1.3% | lower itself 56.9%, similar coins 57.2% | 23: 45 24: 47 25: 47 | sum 404.795 var 303.5067
+funding low   days= 882 n= 16487 | ahead of similar coins 47.3% t -1.4 | of the whole list 46.4% t -1.6 | the middle case -0.9% | lower itself 60.2%, similar coins 57.9% | 23: 49 24: 47 25: 43 | sum 417.298 var 280.9399
+oi high       days= 880 n= 16435 | ahead of similar coins 45.5% t -3.1 | of the whole list 42.6% t -5.7 | the middle case -1.8% | lower itself 60.3%, similar coins 58.4% | 23: 47 24: 45 25: 43 | sum 400.764 var 163.2391 | GOES ON
+oi low        days= 880 n= 16435 | ahead of similar coins 50.9% t  0.8 | of the whole list 50.4% t  0.3 | the middle case +0.3% | lower itself 56.5%, similar coins 56.9% | 23: 50 24: 50 25: 56 | sum 447.973 var 104.6352
+levered high  days= 881 n= 16484 | ahead of similar coins 46.5% t -2.4 | of the whole list 51.4% t  0.7 | the middle case -1.0% | lower itself 56.2%, similar coins 55.0% | 23: 46 24: 46 25: 47 | sum 409.313 var 172.7518
+levered low   days= 881 n= 16484 | ahead of similar coins 49.9% t -0.1 | of the whole list 44.7% t -3.5 | the middle case -0.1% | lower itself 59.5%, similar coins 58.9% | 23: 50 24: 50 25: 49 | sum 439.242 var 115.2984
+crowd high    days= 878 n= 14418 | ahead of similar coins 49.8% t -0.1 | of the whole list 49.9% t -0.0 | the middle case -0.1% | lower itself 55.4%, similar coins 56.0% | 23: 49 24: 50 25: 51 | sum 436.900 var 240.9128
+crowd low     days= 878 n= 14418 | ahead of similar coins 49.7% t -0.2 | of the whole list 47.1% t -1.8 | the middle case -0.1% | lower itself 57.7%, similar coins 58.2% | 23: 47 24: 52 25: 52 | sum 436.419 var 123.3336
+supply high   days= 882 n= 12983 | ahead of similar coins 43.3% t -2.9 | of the whole list 43.0% t -2.8 | the middle case -1.8% | lower itself 60.7%, similar coins 57.7% | 23: 46 24: 43 25: 38 | sum 381.952 var 402.5000 | GOES ON
+supply low    days= 882 n= 10065 | ahead of similar coins 51.7% t  1.0 | of the whole list 52.4% t  1.4 | the middle case +0.5% | lower itself 53.5%, similar coins 55.9% | 23: 50 24: 54 25: 52 | sum 455.830 var 242.7325
+held high     days= 880 n=  4643 | ahead of similar coins 51.7% t  0.7 | of the whole list 52.7% t  1.0 | the middle case +0.6% | lower itself 55.5%, similar coins 57.4% | 23: 53 24: 50 25: 54 | sum 455.309 var 418.1578
+held low      days= 880 n=  4643 | ahead of similar coins 50.6% t  0.3 | of the whole list 51.1% t  0.4 | the middle case +0.1% | lower itself 56.9%, similar coins 57.0% | 23: 46 24: 54 25: 52 | sum 445.010 var 326.6505
+goes on: oi high;supply high
+
+######## opened once
+== fresh: 488 days from 2025-07-01 to 2026-10-31, judged 30 days later, 200 coins a day ==
+oi high       days= 488 n=  9690 | ahead of similar coins 45.7% t -4.2 | of the whole list 40.7% t -7.3 | the middle case -1.9% | lower itself 72.5%, similar coins 68.6% | 25: 45 26: 46 | sum 223.083 var 24.7582
+supply high   days= 488 n=  7237 | ahead of similar coins 46.8% t -1.7 | of the whole list 44.3% t -3.0 | the middle case -1.4% | lower itself 66.8%, similar coins 67.1% | 25: 46 26: 47 | sum 228.218 var 81.5192
+== fresh: 975 days from 2020-04-01 to 2022-12-01, judged 30 days later, 89 coins a day ==
+oi high       days= 335 n=  4213 | ahead of similar coins 48.5% t -1.1 | of the whole list 46.5% t -2.7 | the middle case -0.3% | lower itself 70.1%, similar coins 71.0% | 22: 49 | sum 162.593 var 19.9348
+supply high   nothing
+
+######## counted again with other code, until June 2025
+risen30 high  days= 882 n= 16518 | similar 49.6% t -0.3 | list 45.0% t -2.8
+risen30 low   days= 882 n= 16516 | similar 46.9% t -2.0 | list 46.0% t -2.1
+risen90 high  days= 882 n= 15434 | similar 51.4% t 0.7 | list 46.5% t -1.6
+risen90 low   days= 882 n= 15434 | similar 48.4% t -0.9 | list 46.6% t -1.7
+jump high     days= 882 n= 16518 | similar 49.2% t -0.7 | list 42.1% t -5.4
+jump low      days= 882 n= 16518 | similar 49.5% t -0.4 | list 56.5% t 2.3
+high high     days= 882 n= 15563 | similar 51.6% t 0.7 | list 52.4% t 0.9
+high low      days= 882 n= 15563 | similar 49.0% t -0.6 | list 45.2% t -2.4
+squeeze high  days= 855 n= 14635 | similar 51.9% t 0.8 | list 44.9% t -2.5
+squeeze low   days= 855 n= 14634 | similar 48.0% t -1.0 | list 52.5% t 1.0
+wakes high    days= 878 n= 15463 | similar 47.2% t -2.6 | list 43.8% t -4.6
+wakes low     days= 878 n= 15463 | similar 49.9% t -0.0 | list 50.7% t 0.4
+obv high      days= 882 n= 15563 | similar 47.2% t -2.7 | list 47.8% t -1.6
+obv low       days= 882 n= 15433 | similar 50.8% t 0.6 | list 51.0% t 0.7
+bought high   days= 882 n= 15109 | similar 49.5% t -0.3 | list 50.8% t 0.5
+bought low    days= 882 n= 15109 | similar 48.6% t -1.4 | list 51.6% t 1.4
+funding high  days= 882 n= 16481 | similar 45.9% t -2.1 | list 45.2% t -2.2
+funding low   days= 882 n= 16487 | similar 47.3% t -1.4 | list 46.4% t -1.6
+oi high       days= 880 n= 16435 | similar 45.5% t -3.1 | list 42.6% t -5.7
+oi low        days= 880 n= 16435 | similar 50.9% t 0.8 | list 50.4% t 0.3
+levered high  days= 881 n= 16484 | similar 46.5% t -2.4 | list 51.4% t 0.7
+levered low   days= 881 n= 16484 | similar 49.9% t -0.1 | list 44.7% t -3.5
+crowd high    days= 878 n= 14418 | similar 49.8% t -0.1 | list 49.9% t -0.0
+crowd low     days= 878 n= 14418 | similar 49.7% t -0.2 | list 47.1% t -1.8
+supply high   days= 882 n= 12983 | similar 43.3% t -2.9 | list 43.0% t -2.8
+supply low    days= 882 n= 10065 | similar 51.7% t 1.0 | list 52.4% t 1.4
+held high     days= 880 n=  4643 | similar 51.7% t 0.7 | list 52.7% t 1.0
+held low      days= 880 n=  4643 | similar 50.6% t 0.3 | list 51.1% t 0.4
+
+######## the same, opened once
+oi high       days= 488 n=  9690 | similar 45.7% t -4.2 | list 40.7% t -7.3
+supply high   days= 488 n=  7237 | similar 46.8% t -1.7 | list 44.3% t -3.0
+oi high       days= 335 n=  4213 | similar 48.5% t -1.1 | list 46.5% t -2.7
