@@ -56,6 +56,7 @@ jobs:
         run: HOLD=hold.bin ALSO=./holdings_test.mjs HO=confirm,new NAMES='leaves 1d, 0.1 of a day' SPLIT=2025-07-01 node --max-old-space-size=12000 research/backtest.mjs hist.bin none
   again:
     name: counted again
+    if: false   # done on 1 January: both counts are the same, research/results/22
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env: { NAMES: 'leaves 1d, 0.1 of a day;leaves 7d 10%;comes 1d, 0.1 of a day;comes 7d 10%;comes 7d, 0.25 of a day' }
