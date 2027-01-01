@@ -2,6 +2,7 @@
 # Usage: recount_rules.py <hist.bin> <smallest daily volume in $M for: a jump, the crowd against the top traders, shorts paying, a rush on Upbit>, e.g. 5,20,5,5 [up-0.bin,up-1.bin,up-2.bin [spot.bin [taker.bin]]]
 # With taker.bin a rise that spot did not follow (`late` of taker_site.mjs) is known too: BESIDE=up,cx,sp names the conditions next to which it counts, and CASES=<file> writes down when one
 # of up, cx and sp was on by itself, with it and without it (taker_old.mjs), for taker_recount.py to grade against the other yardsticks. An empty name, '', stands for no file.
+# With LISTINGS=<listings.json> (listing_fetch.mjs) CASES also gets the first trades on other exchanges: listed <exchange>, listed any, next to one condition in the first 12 h, and with none on (listing_test.mjs).
 # With MONTH=2026-12 in the environment only the cases that came up in that month, and only what was over by its end (month_test.mjs).
 import os, sys, json, calendar, numpy as np
 np.seterr(all='ignore')
@@ -35,7 +36,7 @@ if len(sys.argv) > 3 and sys.argv[3]:
                 D0 = g['D0']; today = np.floor((h['T0'] + hours * H - D0) / 864e5).astype(int); first = round(((m['first'] or 0) - D0) / 864e5); run = np.concatenate([[0], np.cumsum(day)]); lo = today - 31
                 usual = np.where((lo >= 0) & (lo > first), (run[np.maximum(lo + 30, 0)] - run[np.maximum(lo, 0)]) / 30, np.nan); age = hours - m['born'] + 1
                 fresh = (m['u'] not in 'A POL RENDER KAIA AWE BTT BEAM SKY G'.split()) and (m['first'] or 0) > D0 + 60 * 864e5
-                upbit[s] = (d24 / won, d24 / usual, (age >= 1) & (age <= 12) & fresh)
+                upbit[s] = (d24 / won, d24 / usual, (age >= 1) & (age <= 12) & fresh, np.where(fresh, age, 0))
 # Binance's spot market: where the last 24 hours had at least $5M and five times the average of the 30 whole days (UTC) that ended before yesterday
 spot = {}
 if len(sys.argv) > 4 and sys.argv[4]:
@@ -52,7 +53,8 @@ if len(sys.argv) > 5:
     for m, t in zip(g['m'], x):
         q, Q = t[g['cols'].index('qv')].astype('f8'), get(m['j'], 'qv'); two = (q >= 0) & (Q >= 0); a, b, k = last(np.where(two, q, 0), 72), last(np.where(two, Q, 0), 72), last(two, 72); A, B, K = (back(last(v, 2160), 72) for v in (np.where(two, q, 0), np.where(two, Q, 0), two))
         low = (k >= 64.8) & (K >= 720) & ((A / (A + B)) / (a / (a + b)) >= 1.3); row = (hours - 10) // 24 * 24; much = (last(q, 720) >= 30e6) & (last(q >= 0, 720) >= 648) & (hours >= 720); thin[m['j']] = (np.where(row >= 0, low[np.maximum(row, 0)], False), much)
-beside = [q for q in os.environ.get('BESIDE', '').split(',') if q]; cases = {}
+beside = [q for q in os.environ.get('BESIDE', '').split(',') if q]; listed = {}
+if os.environ.get('LISTINGS'): listed = {x: {o['j']: round((o['first'] - h['T0']) / 36e5) + 1 for o in v} for x, v in json.load(open(os.environ['LISTINGS'])).items() if x in ('bithumb', 'coinbase', 'binance')}
 P = np.empty((S, N)); on = np.zeros((S, N), bool); ev = {}
 for s in range(S):
     px = get(s, 'px'); ok = px > 0; last = np.maximum.accumulate(np.where(ok, hours, -1)); P[s] = np.where(last >= 0, px[np.maximum(last, 0)], np.nan)
@@ -76,6 +78,11 @@ for s in range(S):
     if s in thin:
         late = thin[s][0] & thin[s][1] & (P[s] / back(P[s], 72) - 1 >= .1); single = (many == 1) & (c['up'] | c['cx'] | c['sp']); c['single with'] = single & late; c['single without'] = single & thin[s][1] & ~late
         if beside: c['fo'] = np.any([c[q] for q in beside if q in c], 0) & late; many = many + c['fo']
+    if listed:
+        known = (upbit[s][3] >= 1) & (upbit[s][3] <= 48) if s in upbit else np.zeros(N, bool); age = {x: hours - v[s] + 1 if s in v else np.zeros(N) for x, v in listed.items()}; new = {x: (a == 1) & ~known for x, a in age.items()}
+        for x in new: c['single listed ' + x] = new[x]
+        some = np.any(list(new.values()), 0); c['single listed any'] = some; c['single listed beside'] = (many == 1) & ~known & np.any([(a >= 1) & (a <= 12) for a in age.values()], 0)
+        c['single listed alone'] = (many == 0) & (some | ((upbit[s][3] == 1) if s in upbit else False))
     c['two'] = many >= 2; c['any'] = many >= 1
     top, low = np.fmax(window(get(s, 'hi'), 2160, np.fmax), px), np.fmin(window(get(s, 'lo'), 2160, np.fmin), px); high = ((px - low) / (top - low) >= 2 / 3) & (hours - born >= 720)
     for q in [q for q in c if not q.startswith('single')]: c[q + ' high'] = c[q] & high; c[q + ' below'] = c[q] & ~high
