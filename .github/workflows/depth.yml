@@ -1,0 +1,17 @@
+# One-off research job: does a thick or thin order book tell anything about the next days? Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: depth
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/depth_*', '.github/workflows/depth.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: what the files look like
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node research/depth_fetch.mjs probe BTCUSDT 2023-01-01 BTCUSDT 2024-06-15 BTCUSDT 2026-11-15 STRKUSDT 2024-06-15 STRKUSDT 2026-11-15 1000PEPEUSDT 2023-06-15 1000PEPEUSDT 2026-11-15 GMTUSDT 2023-03-10 GMTUSDT 2025-02-20
