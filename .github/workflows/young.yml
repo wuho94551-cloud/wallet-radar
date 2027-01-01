@@ -31,6 +31,7 @@ jobs:
         run: node --max-old-space-size=8000 research/young_test.mjs hist.bin young.bin check
   pick:
     name: until June 2025
+    if: false   # done on 1 January: the first month and the second and third month go on, see PICKED in research/young_test.mjs
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -43,10 +44,9 @@ jobs:
         run: node --max-old-space-size=8000 research/young_test.mjs hist.bin young.bin pick
   confirm:
     name: opened once
-    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env: { NAMES: '' }
+    env: { NAMES: 'first month;second and third month' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4

@@ -26,6 +26,9 @@
 // or at a round share of it (RENDER for RNDR, POL for MATIC, S for FTM, A for EOS, FORM for BNX, GRAM for TON, NOM for OMNI, SKY for MKR, COMBO for COCOS, FRAX for FXS, DATAIP for IP, MANTRA for OM). Five more only
 // changed their name too, with a longer pause between (G, KAIA, HEI, D, AWE), and are left out as well. That was settled here, before any of them was graded. In the first month a coin had $5M a day almost always
 // (1,316 of 1,342 looks before July 2025, 712 of 734 since), later less often (from the fourth month on 2,871 of 3,298 and 1,884 of 3,333).
+//
+// PICKED (after the cases before July 2025 had been graded and before the later ones were opened): `first month` (behind its peers after 7 days 59.7% of 1,272, z 5.1; after 3 days 57.2%) and
+// `second and third month` (54.4% of 2,426, z 4.0; 52.9%) go on, so z 1.96 is asked of each. `fourth to sixth month` was behind 49.3% of the time and stays behind.
 import fs from 'node:fs';
 
 const [,, HIST, YOUNG, PART = 'check'] = process.argv, H = 36e5, DAY = 24, SPLIT = process.env.SPLIT || '2025-07-01', NAMES = (process.env.NAMES || '').split(';').filter(Boolean);
