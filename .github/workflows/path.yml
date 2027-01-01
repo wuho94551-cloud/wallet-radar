@@ -12,9 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: The last notices   # documented: https://apidocs.bithumb.com/reference/공지사항-조회
-        run: curl -sS --fail-with-body --max-time 20 'https://api.bithumb.com/v1/notices?count=20' | jq -c '.[]' | cut -c1-900
+      - name: The last notices, as the collector would ask   # documented: https://apidocs.bithumb.com/reference/공지사항-조회
+        run: |
+          node -e "
+          fetch('https://api.bithumb.com/v1/notices?count=20').then(async r => { const t = await r.text(); console.log('STATUS', r.status, r.headers.get('content-type'), t.length); let j = null; try { j = JSON.parse(t); } catch {}
+            if (Array.isArray(j)) for (const n of j) console.log('NOTICE', JSON.stringify(n).slice(0, 700)); else console.log('TEXT', t.slice(0, 1500)); });"
   path:
+    if: false   # done on 1 January, research/results/34
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
