@@ -19,17 +19,17 @@ jobs:
       - uses: actions/cache/restore@v4
         with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
       - uses: actions/cache/restore@v4
-        with: { path: dp-0.bin, key: depth-0-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+        with: { path: dp-0.bin, key: "depth-0-${{ hashFiles('research/depth_fetch.mjs') }}", fail-on-cache-miss: true }
       - uses: actions/cache/restore@v4
-        with: { path: dp-1.bin, key: depth-1-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+        with: { path: dp-1.bin, key: "depth-1-${{ hashFiles('research/depth_fetch.mjs') }}", fail-on-cache-miss: true }
       - uses: actions/cache/restore@v4
-        with: { path: dp-2.bin, key: depth-2-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+        with: { path: dp-2.bin, key: "depth-2-${{ hashFiles('research/depth_fetch.mjs') }}", fail-on-cache-miss: true }
       - uses: actions/cache/restore@v4
-        with: { path: dp-3.bin, key: depth-3-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+        with: { path: dp-3.bin, key: "depth-3-${{ hashFiles('research/depth_fetch.mjs') }}", fail-on-cache-miss: true }
       - uses: actions/cache/restore@v4
-        with: { path: dp-4.bin, key: depth-4-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+        with: { path: dp-4.bin, key: "depth-4-${{ hashFiles('research/depth_fetch.mjs') }}", fail-on-cache-miss: true }
       - uses: actions/cache/restore@v4
-        with: { path: dp-5.bin, key: depth-5-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+        with: { path: dp-5.bin, key: "depth-5-${{ hashFiles('research/depth_fetch.mjs') }}", fail-on-cache-miss: true }
       - name: Look
         run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
   books:
