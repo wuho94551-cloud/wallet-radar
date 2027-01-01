@@ -94,7 +94,7 @@ label.f input,label.f select{min-width:0;width:100%}
 .btn{display:inline-block;text-decoration:none;background:#1d2024;border:1px solid var(--line);border-radius:8px;padding:7px 14px;font-size:14px}.btn:hover{border-color:#3a4047}.sgback{margin-bottom:12px}
 [hidden]{display:none!important}
 .lgseg button{font-size:15px;font-weight:600;min-height:38px;padding:4px 14px}
-.sct .nt,.meter .nt,.sgt .why{display:block}.sgt .why,.sgt td:nth-child(8){white-space:normal;word-break:keep-all}details.out{margin-top:10px}details.out summary{cursor:pointer;font-size:14px;color:var(--mute);padding:6px 0}.sct td.nm{white-space:normal}.sct .wl{font-weight:500}.sct .tag{margin-left:2px}
+.sct .nt,.meter .nt,.sgt .why{display:block}.sgt .why,.sgt td:nth-child(8){white-space:normal;word-break:keep-all}details.out{margin-top:10px}details.out summary{cursor:pointer;font-size:14px;color:var(--mute);padding:6px 0}details.out h4{margin:14px 0 2px;font-size:15px;font-weight:500}details.out h4 span{margin-left:8px;font-weight:400}.sct td.nm{white-space:normal}.sct .wl{font-weight:500;word-break:keep-all}.sct .tag{margin-left:2px}
 .mc{padding-left:34px}.mcp{position:relative;display:flex;gap:2px;height:116px}.mcp i{flex:1;position:relative;min-width:0}.mcp i:hover{background:#1f2226}.mcp b{position:absolute;inset-inline:0;max-width:11px;margin:auto;border-radius:2px}.mcp .u{background:var(--up);border-radius:3px 3px 0 0}.mcp .d{background:var(--dn);border-radius:0 0 3px 3px}.mcp .past{opacity:.45}
 .mcp .gl{position:absolute;inset-inline:0;border-top:1px solid var(--line);pointer-events:none}.mcp .gl.z{border-color:#5a6169;z-index:1}.mcp em{position:absolute;right:100%;top:-9px;margin-right:6px;font:12px/18px "Space Grotesk",sans-serif;color:var(--mute)}.mcp .now{position:absolute;right:0;top:-4px;font-size:13px;font-weight:600}.mcx{position:relative;height:20px;font:12px/20px "Space Grotesk",sans-serif;color:var(--mute)}.mcx span{position:absolute}
 .mt{margin-top:8px;max-width:640px}.mt th,.mt td{white-space:normal;word-break:keep-all}.mt .nt{display:block;white-space:nowrap}.mt td:first-child{font-weight:500}
@@ -652,14 +652,18 @@ const ANY_UP=39.1,ANY_DOWN=53.7;
 // The two after them were never used, and were tried on the same coins and years as the rush on Upbit: how much dearer a coin is there (right 50% of the time in 2025, 61% in 2026),
 // and a rush on Binance's spot market with none of the conditions on (right 57% of the time in 2023-2024, 53% since)
 // The next three: what 18 exchanges held of each coin, day by day (research/holdings_test.mjs). Coins that leave them do not get ahead, coins that come to them do not fall behind.
-// The last two: unlocks, seen by the number of coins in circulation (research/supply_test.mjs). Only that coins whose number keeps growing fall behind slowly was the same in both stretches
+// The two after that: unlocks, seen by the number of coins in circulation (research/supply_test.mjs). Only that coins whose number keeps growing fall behind slowly was the same in both stretches.
+// The last five: who buys on Binance's spot market (research/taker_test.mjs), four ways in which a chart is said to show 매집, and a rise that spot did not follow. That one held up where it was
+// first tried, but not with what the site can know (taker_site.mjs), and next to another condition it changed nothing in 2020 to 2022 (taker_old.mjs)
 const EX_OUT=[43.6,45.3,45.1],EX_IN=[51.8,49.6,51.8],UNLOCK=[51.9,52.4,53.1];
 const PAST_OUT=[['스마트 그룹이 24시간 동안 삼',1,245,[49.8,52.2,51.8]],['스마트 그룹이 24시간 동안 팖',-1,432,[51.2,48.8,45.5]],['스마트 그룹이 7일 동안 팖',-1,454,[48.9,47.7,50.4]],
   ['펀딩이 숏 쪽으로 쏠림',1,5000,[45.5,46.1,45.9]],['가격과 미결제약정이 같이 하락',1,21463,[49.5,49.3,48.5]],['고점권에서 가격과 미결제약정이 같이 상승',-1,5293,[51.7,51.1,49.6]],
   ['고점권에서 숏 청산으로 상승',-1,3729,[53.2,52.4,50.4]],['고점권에서 펀딩 과열',-1,1257,[52.3,50.7,51.5]],
   ['하루 사이 김치 프리미엄이 1%p 벌어짐',-1,501,[52.7,57.4,56.6],'해마다 다름'],['다른 조건 없이 바이낸스 현물 거래만 급증',-1,1100,[59.2,55.7,56.3],'최근 약해짐'],
   ['거래소 보유량의 10%가 일주일에 빠져나감',1,1076,EX_OUT],['거래대금의 10%가 하루에 거래소를 빠져나감',1,688,[54.8,53.4,57.3],'기준 미달'],['거래소 보유량의 10%만큼 일주일에 들어옴',-1,1555,EX_IN],
-  ['유통량이 하루에 1% 넘게 뜀 (언락)',-1,1629,UNLOCK,'기준 미달'],['2주 안에 언락이 올 차례',-1,471,[48.3,50.6,53.9],'기준 미달']];
+  ['유통량이 하루에 1% 넘게 뜀 (언락)',-1,1629,UNLOCK,'기준 미달'],['2주 안에 언락이 올 차례',-1,471,[48.3,50.6,53.9],'기준 미달'],
+  ['일주일 동안 현물 순매수가 늘었는데 값은 제자리',1,7138,[50.1,50.2,51]],['90일 동안 현물을 산 쪽이 더 많음',1,1305,[47.7,47.1,47.2]],['매집봉: 거래가 몰리며 10% 넘게 솟았다가 되돌아옴',1,3480,[43.7,43.6,42.1]],['OBV는 90일 중 가장 높은데 값은 아래쪽',1,5704,[45.8,46.2,45.2]],
+  ['다른 조건 없이 선물로만 오름',-1,2233,[53.2,54.2,52.4],'기준 미달']];
 /* The down signals month by month (research/month_test.mjs): how many were right after 3 days, and how many there were, counting those whose 3 days were over by the end of the month.
    Until `last` the months were used to choose and confirm the rules. Every month after it is graded once, by criteria written down before, and goes in here whatever comes out.
    after: z of all of them together against a coin flip, and the conditions that fell 2 standard errors or more below their record */
@@ -799,8 +803,15 @@ ${tb(Object.keys(SC).map(row),'값이 실제로')}
 <ul class="why small mute"><li>매집이 떴다고 오르는 건 아니에요. 2026년은 내리는 장이라 아무 코인이나 고르면 7일 뒤 ${p0(ANY_UP)}%만 올라 있었고, 매집이 뜬 코인은 ${p0(PAST.A.real[2])}%였어요.</li>
 <li>고점은 2025년부터 덜 맞아요. 2023~2024년에는 조건마다 100번 중 58~62번(강함은 63번) 뒤처졌는데 2025~2026년에는 52~55번(강함은 56번)이었어요. 하락 주의는 2025~2026년에도 55~61번(강함은 62번)이에요.</li>
 <li>하락 쪽 신호로 숏을 걸어도 남는 건 거의 없었어요. 3일 동안 숏이 낸 펀딩까지 셈하면 조건마다 평균 -0.2~+0.2%(강함은 -0.2%)이고, 여기서 수수료가 더 빠져요. 아무 때나 골라도 3일 뒤 ${p0(ANY_DOWN)}%는 내려 있어요.</li></ul>
-<details class="out"><summary>시험해 보고 뺀 것</summary>${tb(PAST_OUT.map(([nm,d,n,hit,res])=>({nm:`<span class="wl">${nm}</span><span class="small mute nt">${d>0?'앞서면':'뒤처지면'} 맞음</span>`,m:1,n,hit,plain:!!res,end:res?`<span class="mute">${res}</span>`:off(hit[1])?'<span class="dn">반대로 감</span>':'<span class="mute">우연 범위</span>'})),'결과')}
-<p class="small mute" style="margin:8px 0 0">위의 셋은 2026년 지갑 기록, 나머지는 2023~2026년 바이낸스와 업비트 기록으로 채점했어요. 지켜볼 지갑을 고르는 방법을 11가지로 바꿔 봐도 더 맞지 않았고, 주식·원자재에서는 일주일 순매수도 우연 범위였어요. 지갑 없이 매집을 찾는 조건 22개도 통과한 게 없었어요. 김치 프리미엄은 2025년에 절반만 맞았고, 시장 전체의 김치 프리미엄이나 원화 거래대금이 높은 날도 2018년부터 보면 그 뒤 한 달이 다른 날보다 나쁘지 않았어요. 거래 급증은 업비트에서만 혼자서도 맞았어요. 바이낸스 현물은 2025년부터 100번 중 53번으로 떨어져서 다른 조건을 거들 때만 쓰고, 바이낸스 선물(하루 늦게 나오는 자료)과 하이퍼리퀴드에서는 통과하지 못했어요. 거래소가 들고 있는 양은 거래소 18곳이 공개한 지갑을 날마다 더한 기록(DefiLlama)으로 봤어요. 하루에 크게 빠져나간 코인은 7일 뒤 조금 더 자주 앞섰지만, 미리 정한 기준에 못 미쳤고 평균으로는 더 오르지도 않았어요. 언락은 코인 436개의 유통량(Coin Metrics)이 뛴 날로 봤어요. 언제 떨어질지는 맞히지 못했고, 유통량이 꾸준히 많이 느는 코인이 천천히 뒤처지는 것만 두 기간 모두 같았어요.</p></details>`;
+<details class="out"><summary>시험해 보고 뺀 것</summary>${[[1,'매집으로 본 것','다른 코인보다 앞서면 맞음'],[-1,'고점·하락으로 본 것','다른 코인보다 뒤처지면 맞음']].map(([g,t,how])=>`<h4>${t}<span class="small mute">${how}</span></h4>${tb(PAST_OUT.filter(x=>x[1]===g).map(([nm,,n,hit,res])=>({nm:`<span class="wl">${nm}</span>`,m:1,n,hit,plain:!!res,end:res?`<span class="mute">${res}</span>`:off(hit[1])?'<span class="dn">반대로 감</span>':'<span class="mute">우연 범위</span>'})),'결과')}`).join('')}
+<ul class="why small mute"><li>'스마트 그룹' 셋은 2026년 지갑 기록, 나머지는 2023~2026년 바이낸스와 업비트 기록으로 채점했어요.</li>
+<li><b>지갑</b>: 지켜볼 지갑을 고르는 방법을 11가지로 바꿔 봐도 더 맞지 않았고, 주식·원자재에서는 일주일 순매수도 우연 범위였어요.</li>
+<li><b>지갑 없이 매집 찾기</b>: 시세와 거래 기록으로 찾는 조건을 55가지 시험했는데 통과한 게 없었어요. 매집봉이나 OBV가 뜬 코인은 오히려 뒤처진 적이 더 많았어요.</li>
+<li><b>선물로만 오름</b>: 사흘에 10% 넘게 오르는 동안 현물이 거래에서 차지한 몫이 평소의 77%에 못 미친 코인이에요. 급등 같은 조건과 겹치면 2023년부터는 더 잘 맞았지만, 2020~2022년 기록에서는 겹치나 안 겹치나 같아서 넣지 않았어요.</li>
+<li><b>거래 급증</b>: 업비트에서만 혼자서도 맞았어요. 바이낸스 현물은 2025년부터 100번 중 53번으로 떨어져서 다른 조건을 거들 때만 쓰고, 바이낸스 선물(하루 늦게 나오는 자료)과 하이퍼리퀴드에서는 통과하지 못했어요.</li>
+<li><b>김치 프리미엄</b>: 2025년에 절반만 맞았고, 시장 전체의 김치 프리미엄이나 원화 거래대금이 높은 날도 2018년부터 보면 그 뒤 한 달이 다른 날보다 나쁘지 않았어요.</li>
+<li><b>거래소 보유량</b>: 거래소 18곳이 공개한 지갑을 날마다 더한 기록(DefiLlama)으로 봤어요. 하루에 크게 빠져나간 코인은 7일 뒤 조금 더 자주 앞섰지만, 미리 정한 기준에 못 미쳤고 평균으로는 더 오르지도 않았어요.</li>
+<li><b>언락</b>: 코인 436개의 유통량(Coin Metrics)이 뛴 날로 봤어요. 언제 떨어질지는 맞히지 못했고, 유통량이 꾸준히 많이 느는 코인이 천천히 뒤처지는 것만 두 기간 모두 같았어요.</li></ul></details>`;
 }
 // month by month: is a signal right all the time or only now and then, and does it still hold in months the rules have not seen?
 function monthsView(){
