@@ -665,7 +665,8 @@ const ANY_UP=39.1,ANY_DOWN=53.7;
 // Then five: who buys on Binance's spot market (research/taker_test.mjs), four ways in which a chart is said to show 매집, and a rise that spot did not follow. That one held up where it was
 // first tried, but not with what the site can know (taker_site.mjs), and next to another condition it changed nothing in 2020 to 2022 (taker_old.mjs)
 // The last one: coins in their first month on Binance's futures (research/young_test.mjs). Behind the middle of the list, but since July 2025 no more so than other coins that swing as much
-// At the very end: first trades on OKX and Kraken (research/okx_test.mjs), 2023-01 to 2025-06 only, too few and too close to a coin flip to go on with
+// Then first trades on OKX and Kraken (research/okx_test.mjs), 2023-01 to 2025-06 only, too few and too close to a coin flip to go on with
+// At the very end: what waits in the order book of Binance's futures (research/depth_test.mjs). The wall of buy orders until 2025-06 only, the other two did not hold up since 2025-07 next to coins that had moved alike
 const EX_OUT=[43.6,45.3,45.1],EX_IN=[51.8,49.6,51.8],UNLOCK=[51.9,52.4,53.1];
 const PAST_OUT=[['스마트 그룹이 24시간 동안 삼',1,245,[49.8,52.2,51.8]],['스마트 그룹이 24시간 동안 팖',-1,432,[51.2,48.8,45.5]],['스마트 그룹이 7일 동안 팖',-1,454,[48.9,47.7,50.4]],
   ['펀딩이 숏 쪽으로 쏠림',1,5000,[45.5,46.1,45.9]],['가격과 미결제약정이 같이 하락',1,21463,[49.5,49.3,48.5]],['고점권에서 가격과 미결제약정이 같이 상승',-1,5293,[51.7,51.1,49.6]],
@@ -676,7 +677,8 @@ const PAST_OUT=[['스마트 그룹이 24시간 동안 삼',1,245,[49.8,52.2,51.8
   ['일주일 동안 현물 순매수가 늘었는데 값은 제자리',1,7138,[50.1,50.2,51]],['90일 동안 현물을 산 쪽이 더 많음',1,1305,[47.7,47.1,47.2]],['매집봉: 거래가 몰리며 10% 넘게 솟았다가 되돌아옴',1,3480,[43.7,43.6,42.1]],['OBV는 90일 중 가장 높은데 값은 아래쪽',1,5704,[45.8,46.2,45.2]],
   ['다른 조건 없이 선물로만 오름',-1,2233,[53.2,54.2,52.4],'기준 미달'],['바이낸스 선물에 나온 지 한 달이 안 됨',-1,1963,[57.9,59.1,61.8],'기준 미달'],
   ['이용자들이 숏에 몰림 (HLP가 30일 중 가장 많이 롱)',1,1928,[47.1,48.1,46.9]],['이용자들이 롱에 몰림 (HLP가 많이 숏)',-1,1649,[49.7,52.1,51.5]],
-  ['OKX나 크라켄에 새로 상장함',-1,56,[60.7,58.9,57.1],'기준 미달']];
+  ['OKX나 크라켄에 새로 상장함',-1,56,[60.7,58.9,57.1],'기준 미달'],['선물 호가창의 매수벽이 평소보다 두꺼움',1,2242,[52.6,51,51.1]],['고점권에서 매수벽이 빠짐',-1,2042,[52.7,53,51.8],'기준 미달'],
+  ['하루 거래량에 비해 호가가 얇음',-1,3025,[54.2,54.9,55.9],'기준 미달']];
 /* The down signals month by month (research/month_test.mjs): how many were right after 3 days, and how many there were, counting those whose 3 days were over by the end of the month.
    Until `last` the months were used to choose and confirm the rules. Every month after it is graded once, by criteria written down before, and goes in here whatever comes out.
    after: z of all of them together against a coin flip, and the conditions that fell 2 standard errors or more below their record.
@@ -868,6 +870,7 @@ ${tb(Object.keys(SC).map(row),'값이 실제로')}
 <li><b>거래소 보유량</b>: 거래소 18곳이 공개한 지갑을 날마다 더한 기록(DefiLlama)으로 봤어요. 하루에 크게 빠져나간 코인은 7일 뒤 조금 더 자주 앞섰지만, 미리 정한 기준에 못 미쳤고 평균으로는 더 오르지도 않았어요.</li>
 <li><b>언락</b>: 코인 436개의 유통량(Coin Metrics)이 뛴 날로 봤어요. 언제 떨어질지는 맞히지 못했고, 유통량이 꾸준히 많이 느는 코인이 천천히 뒤처지는 것만 두 기간 모두 같았어요.</li>
 <li><b>꼭대기와 바닥 점수</b>: 값의 변화, 펀딩, 미결제약정, 롱 비율, 거래량 같은 수치 36가지를 한 점수로 묶어서, 10% 내림과 10% 오름 중 무엇이 먼저 올지 맞혀 봤어요. 2023년부터 2025년 6월까지의 기록에서 점수가 가장 높은 코인도 100번 중 51번만 내린 쪽이 먼저여서 거기서 멈췄어요.</li>
+<li><b>호가창</b>: 바이낸스 선물에서 지금 값의 위아래 5% 안에 걸린 주문을 2023년부터 날마다 한 번씩 봤어요. 매수벽이 두껍다고 더 오르지 않았고, 매수벽이 빠지거나 호가가 얇은 코인은 2025년 6월까지는 조금 더 뒤처졌지만 그 뒤로는 비슷하게 움직인 코인들과 반반이었어요. 하루에 한 번 본 거라 몇 분이나 몇 시간 안의 움직임은 알 수 없어요.</li>
 <li><b>갓 나온 코인</b>: 목록의 중간보다는 자주 뒤처졌지만, 크게 출렁이는 코인은 원래 그래요. 비슷하게 출렁이는 코인과 견주면 2025년 7월부터는 7일 뒤 100번 중 54번만 뒤처졌고, 100번 중 14번은 20% 넘게 올라 있어서 넣지 않았어요.</li>
 <li><b>HLP</b>: 하이퍼리퀴드 이용자들의 반대편에 서는 금고예요. HLP가 많이 숏이면 이용자들이 롱에 몰린 셈이라, 2024년 1월부터 2025년 6월까지 날마다의 포지션을 되살려 봤는데 우연 범위였어요. 코인 하나에 들고 있는 양도 2024년 초 $38K쯤에서 2026년 말 $1K쯤으로 줄어서, 이제는 반대편이라고 하기도 어려워요.</li>
 <li><b>OKX와 크라켄 상장</b>: '새 상장'에 넣을 수 있는지 봤는데, 비슷한 코인들과 견주면 하루 뒤 100번 중 57번, 3일 뒤 55번만 뒤처졌어요. 2025년 6월까지 56번뿐이라 효과가 없다고 말할 수도 없지만, 기준에 못 미쳐서 네 거래소만 봐요.</li></ul></details>`;
