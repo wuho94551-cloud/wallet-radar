@@ -89,7 +89,7 @@ jobs:
       LISTINGS: research/listings.json
       PAGE: research/rules_next.txt
       TOP: 200
-      SPLIT: 2025-07-01
+      SPLIT: 2025-01-01   # the numbers themselves: run 53100123389. This time to see how 고점 and 하락 주의 did in 2023-2024 and since
       UP: none
       SP: none
       ALSO: ./upbit_test.mjs
@@ -119,12 +119,13 @@ jobs:
       - name: Grade   # all conditions together, with 업비트·빗썸 급증 as one of them
         run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
       - name: Count again
-        if: always()
+        if: false
         run: |
           python3 -c 'import numpy' 2>/dev/null || python3 -m pip install -q --break-system-packages numpy
           JOIN=1 python3 research/bithumb_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin
   top:
     name: was it the top
+    if: false   # done on 1 January, run 53100123389
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
