@@ -80,6 +80,7 @@ jobs:
           export CASES=cases.json; for d in '2023-01-01 2025-07-01' '2025-07-01 2026-12-02' '2023-01-01 2026-12-02'; do python3 research/taker_recount.py hist.bin none.bin $d "$WHAT" > "${d:0:7}-${d:11:7}.txt" & done; wait; cat 20*.txt
   page:
     name: for the page
+    if: false   # done on 1 January, runs 53100123389 (split at July 2025, and counted again) and 53100773226 (split at 2025)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
