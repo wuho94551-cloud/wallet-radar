@@ -4,12 +4,13 @@ name: fundhl
 on:
   push:
     branches: [backtest]
-    paths: ['research/fund_hl_*', '.github/workflows/fundhl.yml']
+    paths: ['research/fund_hl_*', 'research/fund_strength_*', '.github/workflows/fundhl.yml']
 permissions:
   contents: read
 jobs:
   gather:
     name: gather ${{ matrix.part }}
+    if: false   # done on 1 January, kept in the caches fund-hl-0 to 9
     runs-on: ubuntu-latest
     timeout-minutes: 110
     strategy:
@@ -24,12 +25,12 @@ jobs:
         run: node research/fund_hl_fetch.mjs hf-${{ matrix.part }}.json.gz ${{ matrix.part }}/10
   grade:
     name: ${{ matrix.what }}
-    needs: gather
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: { what: [test, again test] }
+      # the first run (53130396430) had [test, again test]
+      matrix: { what: [strength, again strength] }
     env:
       BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin'
       UPBIT: 'up-0.bin,up-1.bin,up-2.bin'
@@ -92,7 +93,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with: { path: hf-9.json.gz, key: "fund-hl-9-${{ hashFiles('research/fund_hl_fetch.mjs') }}", fail-on-cache-miss: true }
       - name: Only the coins on Hyperliquid, with the funding paid there
-        run: node research/here_cut.mjs hist.bin "$HLD" here.bin && rm hist.bin && node --max-old-space-size=13000 research/fund_hl_cut.mjs here.bin "$HF" "$HLD" hl.bin && rm here.bin && python3 -m pip install -q --break-system-packages numpy pandas
+        run: node research/here_cut.mjs hist.bin "$HLD" here.bin && node --max-old-space-size=13000 research/fund_hl_cut.mjs here.bin "$HF" "$HLD" hl.bin && rm here.bin && python3 -m pip install -q --break-system-packages numpy pandas
       - name: ${{ matrix.what }}
         env: { WHAT: '${{ matrix.what }}' }
         run: |
@@ -101,6 +102,10 @@ jobs:
           case "$WHAT" in
             test) go ALSO=./fund_hl_test.mjs THEN=;;
             'again test') none; go ALSO=./fund_hl_test.mjs THEN= CASES=js.json > /dev/null; python3 research/fund_hl_recount.py hl.bin py.json js.json; export CASES=py.json; N="@single as on the page;@single HL, Binance's OI;@single HL, neither;@single the record;@single record, same hours;@single BN, HL volume"; python3 research/taker_recount.py hl.bin none.bin 2023-01-01 2026-12-02 "$N"; python3 research/taker_recount.py hl.bin none.bin 2025-07-01 2026-12-02 "$N";;
+            strength) go ALSO=./fund_strength_test.mjs THEN= WHERE=here; env PAGE=research/rules_next.txt ALSO=./fund_strength_test.mjs THEN= node --max-old-space-size=13000 research/backtest.mjs hist.bin none;;
+            'again strength') none; N='@single as today, -10%;@single strong, -20%;@single weak, -10 to -20%;@single -50%;@single -20 to -50%'
+              for w in away here; do f=hl.bin; [ $w = away ] && f=hist.bin; env PAGE=research/rules_next.txt ALSO=./fund_strength_test.mjs THEN= WHERE=$w CASES=js.json node --max-old-space-size=13000 research/backtest.mjs $f none > /dev/null; echo "== $w"; python3 research/fund_strength_recount.py $f "$HLD" $w py.json js.json
+                CASES=py.json python3 research/taker_recount.py $f none.bin 2023-01-01 2026-12-02 "$N"; CASES=py.json python3 research/taker_recount.py $f none.bin 2025-07-01 2026-12-02 "$N"; done;;
             page) go BT=page LAST=./bithumb_test.mjs;;
             half) go BT=page SPLIT=2025-01-01 LAST=./bithumb_test.mjs;;
             top) go LAST=./top_test.mjs;;
