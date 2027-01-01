@@ -16,6 +16,8 @@
 //    itself and two conditions at once reach 62%, and if with none of the site's five conditions on it is right at least 53% of the time against the coins of similar volatility after 3 days with z >= 2 and at
 //    least 50 cases. If it holds up and fails this, it is only written down.
 // 6. If nothing holds up, the page says under 시험해 보고 뺀 것 that only the four exchanges count.
+//
+// RESULT (2027-01-01, research/results/30): nothing went on. OKX 12 cases, too few; Kraken 60.0% of 45 against twins after 24 h, z 1.34. The months since July 2025 were not opened.
 import fs from 'node:fs';
 
 export default function (ctx) {

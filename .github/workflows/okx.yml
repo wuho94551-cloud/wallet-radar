@@ -11,6 +11,7 @@ env: { LISTINGS: research/listings.json, MORE: research/more.json, PAGE: researc
 jobs:
   grade:
     name: graded, and counted again with other code
+    if: false   # done on 1 January, run 53089299500, research/results/30
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env: { OK: 'check,pick', FROM: 2023-01-01, TILL: 2025-07-01, WHAT: '@single okx;@single kraken;@single either' }

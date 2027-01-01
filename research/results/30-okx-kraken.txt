@@ -1,0 +1,50 @@
+# okx_test.mjs, 2027-01-01. A coin with a contract on Binance has its first trade on OKX or on Kraken: does it fall behind, as it does after Upbit, Bithumb, Coinbase and Binance's spot market?
+# `24h n= .. | list hit` is how often the coin did worse than the middle of all listed coins, `peers` against the middle of 20 coins of similar volatility, `twins` against the 12 closest ones; mean is how far behind, t its t value, `coin` what its price did.
+# The first 24 h to 7 days after the end of the first hour of trading. Only until June 2025: nothing went on, so the later months were not opened.
+
+######## gathered: the first trades (okx_fetch.mjs, more.json, run 53087881227)
+
+okx: 1259 markets
+okx: 235 of its coins are in the futures table, 134 of them new there since 2022-11-30; kept 115
+kraken: 1441 pairs
+kraken: 369 of its coins are in the futures table, 238 of them new there since 2022-11-30; kept 175
+requests {"www.okx.com":135,"api.kraken.com":581} 
+
+######## graded (run 53089299500)
+
+== okx: 114 first trades since 2023-01-01, 32 of coins on the list, 2 left out because another exchange had listed them within 48 h before; 12 before 2025-07-01, 18 since ==
+by half-years 2023a 1, 2023b 1, 2024a 2, 2024b 7, 2025a 1, 2025b 11, 2026a 6, 2026b 3 | price there against the contract, the middle 0.1%
+the 24 h before the end of the first hour: the middle 2.0%, up 15% or more 0.0% | one of the site's conditions on: 13.3%
+ACH 23-04-21T10, INJ 23-11-30T10, BONK 24-01-08T06, WIF 24-04-15T09, ONDO 24-07-29T08, ARKM 24-08-15T06, PIXEL 24-08-15T08, BOME 24-08-15T10, PENDLE 24-09-27T07, BANANA 24-10-18T10, GOAT 24-12-12T10, LAYER 25-04-25T10, ENA 25-09-17T07, DOOD 25-10-17T11, PROVE 25-10-17T11, ZORA 25-10-17T12, VIRTUAL 25-10-28T08, HYPE 25-11-04T14, SEI 25-11-14T07, 2Z 25-11-14T09, ZEN 25-11-18T06, ZEC 25-11-24T12, DASH 25-11-26T12, LIT 26-01-15T15, CC 26-02-12T10, MON 26-03-23T11, GRASS 26-04-24T14, EDGE 26-05-06T11, TAO 26-06-30T12, SLX 26-07-10T12, VVV 26-09-15T14, AERO 26-11-11T14
+
+== kraken: 175 first trades since 2023-01-01, 60 of coins on the list, 0 left out because another exchange had listed them within 48 h before; 45 before 2025-07-01, 15 since ==
+by half-years 2023b 1, 2024a 10, 2024b 15, 2025a 19, 2025b 11, 2026a 4 | price there against the contract, the middle 0.4%
+the 24 h before the end of the first hour: the middle 1.6%, up 15% or more 6.7% | one of the site's conditions on: 18.3%
+OP 23-09-29T09, ONDO 24-04-11T14, ARKM 24-05-30T16, ENA 24-05-30T16, ZETA 24-05-30T16, AEVO 24-05-30T17, TNSR 24-06-04T14, PENDLE 24-06-06T14, BIGTIME 24-06-20T14, PORTAL 24-06-20T14, TAO 24-06-25T19, FLOKI 24-07-16T16, REZ 24-07-16T17, SAGA 24-07-16T17, AUCTION 24-08-13T17, TURBO 24-08-13T17, ZK 24-08-14T18, MEME 24-08-29T16, MEW 24-10-08T16, TON 24-10-11T16, KAS 24-11-19T13, RSR 24-11-26T15, VANRY 24-11-26T15, NEIRO 24-12-05T15, GOAT 24-12-11T15, MOODENG 24-12-18T15, COW 25-01-15T20, LQTY 25-01-22T22, ACT 25-01-27T15, GRASS 25-01-27T15, VIRTUAL 25-02-12T15, DOGS 25-02-13T15, NOT 25-02-13T16, AIXBT 25-02-21T15, AVAAI 25-03-04T16, WLD 25-03-05T18, ARC 25-04-17T16, ALCH 25-04-18T10, HMSTR 25-04-21T22, BNB 25-04-22T14, AR 25-04-28T13, CHEEMS 25-04-30T16, CAKE 25-05-02T06, COOKIE 25-05-08T15, DEEP 25-06-05T15, PARTI 25-07-08T14, HBAR 25-07-10T16, PLAY 25-09-11T08, SOON 25-09-26T14, MYX 25-10-13T14, SOMI 25-10-15T13, VELVET 25-10-30T15, HOLO 25-11-06T16, EDU 25-11-13T15, TAKE 25-11-18T13, EVAA 25-12-17T11, VET 26-01-02T14, HYPE 26-01-28T15, SIGN 26-04-17T15, PIEVERSE 26-05-20T14
+
+== three conditions, before 2025-07-01 ==
+okx                       24h n=    12 | list hit 66.7% z   0.9 mean  -1.03 t  -0.5 | peers hit 50.0% z   0.0 mean  -1.30 t  -0.6 med  +0.44 | twins hit 41.7% z  -0.6 mean  -1.56 t  -0.7 | coin +0.34 up 33% | 23: 0% -1.7 (2)  24: 67% -0.7 (9)  25: 0% -5.8 (1)
+okx                       72h n=    12 | list hit 50.0% z   0.0 mean  -1.73 t  -0.5 | peers hit 41.7% z  -0.6 mean  -2.17 t  -0.6 med  -0.35 | twins hit 50.0% z   0.0 mean  -2.11 t  -0.6 | coin +1.36 up 25% | 23: 50% +2.4 (2)  24: 44% -1.9 (9)  25: 0% -14.2 (1)
+okx                      168h n=    12 | list hit 83.3% z   1.9 mean  +2.07 t   0.6 | peers hit 75.0% z   1.4 mean  +1.94 t   0.5 med  +3.91 | twins hit 75.0% z   1.4 mean  +0.89 t   0.2 | coin -3.14 up 42% | 23: 100% +10.5 (2)  24: 78% +3.1 (9)  25: 0% -25.7 (1)
+>> okx: 41.7% of 12, z -0.58 against twins after 24 h, 50.0% of 12, z 0.00 after 3 days | stays behind
+kraken                    24h n=    45 | list hit 57.8% z   0.9 mean  +1.57 t   1.8 | peers hit 60.0% z   1.3 mean  +1.35 t   1.6 med  +0.30 | twins hit 60.0% z   1.3 mean  +0.87 t   1.1 | coin -0.80 up 44% | 23: 100% +1.6 (1)  24: 56% +0.4 (25)  25: 63% +2.6 (19)
+kraken                    72h n=    45 | list hit 60.0% z   1.3 mean  +1.89 t   1.1 | peers hit 57.8% z   1.0 mean  +1.09 t   0.7 med  +0.51 | twins hit 55.6% z   0.7 mean  +0.44 t   0.3 | coin -1.44 up 38% | 23: 0% -2.9 (1)  24: 40% -2.5 (25)  25: 84% +6.0 (19)
+kraken                   168h n=    45 | list hit 51.1% z   0.1 mean  -2.14 t  -0.7 | peers hit 44.4% z  -0.7 mean  -1.97 t  -0.6 med  -0.58 | twins hit 48.9% z  -0.1 mean  -3.38 t  -1.3 | coin +1.72 up 38% | 23: 0% -0.0 (1)  24: 36% -7.0 (25)  25: 58% +4.5 (19)
+>> kraken: 60.0% of 45, z 1.34 against twins after 24 h, 55.6% of 45, z 0.71 after 3 days | stays behind
+either                    24h n=    56 | list hit 60.7% z   1.4 mean  +1.09 t   1.3 | peers hit 58.9% z   1.3 mean  +0.86 t   1.1 med  +0.35 | twins hit 57.1% z   1.1 mean  +0.40 t   0.5 | coin -0.59 up 41% | 23: 33% -0.6 (3)  24: 61% +0.2 (33)  25: 60% +2.2 (20)
+either                    72h n=    56 | list hit 58.9% z   1.3 mean  +1.29 t   0.8 | peers hit 55.4% z   0.8 mean  +0.59 t   0.4 med  +0.40 | twins hit 55.4% z   0.8 mean  +0.03 t   0.0 | coin -0.89 up 34% | 23: 33% +0.7 (3)  24: 42% -2.1 (33)  25: 80% +5.0 (20)
+either                   168h n=    56 | list hit 57.1% z   1.0 mean  -1.47 t  -0.6 | peers hit 50.0% z   0.0 mean  -1.32 t  -0.5 med  +0.69 | twins hit 53.6% z   0.5 mean  -2.74 t  -1.3 | coin +1.20 up 39% | 23: 67% +7.0 (3)  24: 45% -4.7 (33)  25: 55% +3.0 (20)
+>> either: 57.1% of 56, z 1.07 against twins after 24 h, 55.4% of 56, z 0.79 after 3 days | stays behind
+goes on: nothing
+
+######## counted again with other code (recount_rules.py with MORE, taker_recount.py)
+
+@single okx                 24h n=   12 | list 66.7% z 0.9 | twins 41.7% z -0.6 | peers 50.0% z 0.0
+@single okx                 72h n=   12 | list 50.0% z 0.0 | twins 50.0% z 0.0 | peers 41.7% z -0.6
+@single okx                168h n=   12 | list 83.3% z 1.9 | twins 75.0% z 1.4 | peers 75.0% z 1.4
+@single kraken              24h n=   45 | list 57.8% z 0.9 | twins 60.0% z 1.3 | peers 60.0% z 1.3
+@single kraken              72h n=   45 | list 60.0% z 1.3 | twins 55.6% z 0.7 | peers 57.8% z 1.0
+@single kraken             168h n=   45 | list 51.1% z 0.1 | twins 48.9% z -0.1 | peers 44.4% z -0.7
+@single either              24h n=   56 | list 60.7% z 1.4 | twins 57.1% z 1.1 | peers 58.9% z 1.3
+@single either              72h n=   56 | list 58.9% z 1.3 | twins 55.4% z 0.8 | peers 55.4% z 0.8
+@single either             168h n=   56 | list 57.1% z 1.0 | twins 53.6% z 0.5 | peers 50.0% z 0.0
