@@ -1,4 +1,4 @@
-# One-off research job: what other futures exchanges can tell about coins that are not on Hyperliquid (venue_probe.mjs). Runs only when its files change on the `backtest` branch.
+# One-off research job: 숏 쏠림 on coins that are not on Hyperliquid, with KuCoin's funding (venue_test.mjs). Runs only when its files change on the `backtest` branch.
 # It has no schedule and writes nothing to the repository.
 name: venue
 on:
@@ -9,8 +9,17 @@ permissions:
   contents: read
 jobs:
   probe:
+    if: false   # done on 1 January (run 53138230107): Gate gives 180 days of funding, OKX and Bitget three months, KuCoin all of it
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - run: node research/venue_probe.mjs
+  small:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - run: node research/venue_fetch.mjs hist.bin small.json.gz 70/200 && ls -l small.json.gz
