@@ -30,6 +30,14 @@ jobs:
           cp -r data before; git -C src log -1 --format='collector of %H'; git -C before log -1 --format='data before: %H %s'
       - name: Collect
         run: time node src/collector/collect.mjs data
+      - name: What Bithumb announced
+        run: |
+          cat > look.mjs <<'P'
+          import fs from 'node:fs'; const kr = JSON.parse(fs.readFileSync('data/kr.json')), nl = JSON.parse(fs.readFileSync('data/nl.json')), ix = JSON.parse(fs.readFileSync('data/index.json')), kst = t => t > 0 ? new Date(t + 9 * 36e5).toISOString().slice(0, 16) : t;
+          for (const n of await (await fetch('https://api.bithumb.com/v1/notices?count=20')).json()) if (/마켓/.test(n.title + n.categories)) console.log('NOTICE', n.published_at, JSON.stringify(n.categories), n.title, n.pc_url.split('/').pop());
+          console.log('KEPT', Object.entries(kr.so).map(([c, s]) => `${c}: out ${kst(s[0])}, begins ${kst(s[1])}, no. ${s[2]}, first trade ${kst(nl.bit[c])}`).join(' | ') || 'none'); console.log('ROWS', ix.coins.filter(c => c.so).map(c => c.c + ' ' + kst(c.so[0])).join(', ') || 'none', '| all rows have the field', ix.coins.every(c => c.so !== undefined));
+          P
+          node look.mjs
       - name: What changed
         run: |
           python3 - <<'P'
