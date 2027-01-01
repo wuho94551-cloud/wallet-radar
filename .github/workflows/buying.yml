@@ -1,0 +1,62 @@
+# One-off research job: does 매집 hold in 2025, a year on which nothing was chosen? The criteria are in the head of research/buying_year.mjs.
+# Runs only when its own files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
+name: buying
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/buying_*', .github/workflows/buying.yml]
+permissions:
+  contents: read
+env: { YEAR: 2025 }
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node research/buying_fetch.mjs pick cand.json
+      - uses: actions/upload-artifact@v4
+        with: { name: cand, path: cand.json, retention-days: 30 }
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: node research/buying_fetch.mjs prices prices.json.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: prices, path: prices.json.gz, retention-days: 30 }
+  positions:
+    needs: pick
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: cand }
+      - run: node research/buying_fetch.mjs positions cand.json ${{ matrix.shard }} 8 pos-${{ matrix.shard }}.jsonl.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: 'pos-${{ matrix.shard }}', path: 'pos-*.jsonl.gz', retention-days: 30 }
+  grade:
+    needs: [prices, positions]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: '{prices,pos-*}', path: got, merge-multiple: true }
+      - name: Grade
+        run: |
+          ls -la got; node research/buying_year.mjs $YEAR
+          CONFIRM=1 NPERM=20 NUMBERS=numbers.json node --max-old-space-size=12000 research/year_test.mjs got/prices.json.gz got/pos-*.jsonl.gz > all.txt
+          node research/buying_year.mjs show all.txt
+      - name: Count again
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          python3 -c "
+          import json
+          n = json.load(open('numbers.json')); n['corr'] = []   # only what the criteria are about
+          n['events'] = [e for e in n['events'] if e[:3] == ['site', 7, 'b']]; n['base'] = [b for b in n['base'] if b[:2] == ['site', 'b']]; json.dump(n, open('n.json', 'w')); print(n['events'], n['base'])"
+          python3 research/year_recount.py n.json got/prices.json.gz got/pos-*.jsonl.gz
