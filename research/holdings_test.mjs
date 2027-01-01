@@ -28,6 +28,11 @@
 //   the exchanges held, leaving says nothing (46 to 49% for 3 to 10% in a day or 5 to 20% in a week). `leaves 30d 20%` has z 2.8 too, but 40% is right only 47%
 //   of the time. Coins that come in say nothing about what follows: 45 to 51% after 3 days, all three families.
 //   One is tried, rule 4 stays as strict as for five. 0.05 and 0.02 are shown next to it and not used to decide.
+//
+// RESULT (2027-01-01): it did not hold up. Right 55.5% of 427 times after 7 days with z 2.25, and rule 4 asks for 2.33. The rest of rules 4 and 5 is met: 54.8% and
+//   55.0% after 24 h and 3 days, 56.5% before and 54.9% since April 2026, and over all years 54.9% against coins of similar volatility (z 2.2). But these coins
+//   gained nothing on average, 0.9% less than their twins in 7 days (t -1.3): a little more often ahead, and far behind when not. So nothing goes on the site.
+//   It may be tried once more, exactly as it is, on the months from December 2026 on, when they have 250 new cases (there were about 35 a month in 2026).
 import fs from 'node:fs';
 
 export default async function (ctx) {
