@@ -6,6 +6,26 @@ on:
 permissions:
   contents: read
 jobs:
+  late:   # 숏 쏠림 on the coins that are not on Hyperliquid, by Binance's funding a day late: twice in a row, and its numbers worked out once more
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get collector and previous data
+        run: |
+          git clone -q --depth 1 --branch away-shorts "https://github.com/${GITHUB_REPOSITORY}.git" src
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          cp -r data before; git -C src log -1 --format='collector of %H'; git -C before log -1 --format='data before: %H %s'
+      - name: Collect
+        run: time node src/collector/collect.mjs data
+      - name: What came of it
+        run: node try/short.mjs before data && cp -r data first && ls -la data/snap/paid.json && python3 try/late.py data 2026-12
+      - name: Once more
+        run: time node src/collector/collect.mjs data
+      - name: What came of it the second time
+        run: |
+          node try/short.mjs first data
+          node -e "const fs=require('fs'),z=require('zlib'),rd=f=>JSON.parse(fs.readFileSync('data/'+f)),b=z.gzipSync(JSON.stringify({index:rd('index.json'),score:rd('score.json'),on:rd('snap/on.json'),paid:rd('snap/paid.json'),out:rd('snap/out.json'),kr:rd('kr.json')}),{level:9}).toString('base64');for(let i=0;i<b.length;i+=20000)console.log('B64 '+b.slice(i,i+20000));console.log('END64')"
   short:   # 숏 쏠림 from 20% a year on: what it does to the live log, and twice in a row
     if: false   # done on 1 January (run 53137659916): 56 records become 49, ten 숏 쏠림 go and three 둘 이상 겹침 come, no result changed; nothing more the second time
     runs-on: ubuntu-latest
