@@ -7,38 +7,26 @@ on:
     paths: ['research/long_*', '.github/workflows/long.yml']
 permissions:
   contents: read
-env: { TOP: 200, SPLIT: 2025-07-01, UP: none, SP: none, ALSO: ./long_test.mjs, TAKER: taker.bin }
+env: { TOP: 200, SPLIT: 2025-07-01, UP: none, SP: none, ALSO: ./long_test.mjs }
 jobs:
-  first:
-    name: until June 2025
+  fresh:
+    name: the days kept back, once
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env: { LG: pick, SUPPLY: supply.bin, HOLD: hold.bin }
+    env: { LG: fresh, NAMES: 'oi high;supply high' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
         with: { path: hist.bin, key: "hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf", fail-on-cache-miss: true }
       - uses: actions/cache/restore@v4
-        with: { path: taker.bin, key: "taker-${{ hashFiles('research/taker_fetch.mjs') }}", fail-on-cache-miss: true }
-      - uses: actions/cache/restore@v4
         with: { path: supply.bin, key: "supply-${{ hashFiles('research/supply_fetch.mjs') }}", fail-on-cache-miss: true }
       - uses: actions/cache/restore@v4
-        with: { path: hold.bin, key: "hold-${{ hashFiles('research/holdings_fetch.mjs') }}", fail-on-cache-miss: true }
-      - run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
-  again:
-    name: counted again   # with code written apart
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache/restore@v4
-        with: { path: hist.bin, key: "hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf", fail-on-cache-miss: true }
-      - uses: actions/cache/restore@v4
-        with: { path: taker.bin, key: "taker-${{ hashFiles('research/taker_fetch.mjs') }}", fail-on-cache-miss: true }
-      - uses: actions/cache/restore@v4
-        with: { path: supply.bin, key: "supply-${{ hashFiles('research/supply_fetch.mjs') }}", fail-on-cache-miss: true }
-      - uses: actions/cache/restore@v4
-        with: { path: hold.bin, key: "hold-${{ hashFiles('research/holdings_fetch.mjs') }}", fail-on-cache-miss: true }
-      - run: |
+        with: { path: old.bin, key: "hist2020-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf", fail-on-cache-miss: true }
+      - name: July 2025 to November 2026
+        run: SUPPLY=supply.bin node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+      - name: 2020 to 2022
+        run: FROM_START=1 node --max-old-space-size=12000 research/backtest.mjs old.bin none
+      - name: Count again   # with code written apart
+        run: |
           python3 -m pip install -q --break-system-packages numpy pandas
-          python3 research/long_recount.py hist.bin 2023-01-01 2025-07-01 taker.bin supply.bin hold.bin
+          python3 research/long_recount.py hist.bin 2025-07-01 2026-12-31 - supply.bin - "$NAMES"; echo "== 2020 to 2022"; python3 research/long_recount.py old.bin 2020-01-01 2023-12-31 - - - 'oi high'

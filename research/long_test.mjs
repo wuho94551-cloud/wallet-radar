@@ -25,6 +25,10 @@
 //    years have no record (supply, held; open interest and the accounts begin in December 2021) the later days alone must do that. (The later months have been used for the same measures over at most 7 days, never for 30.)
 // 6. What holds up may become a sign for the month on the site if the coins were on that side at least 55% of the time on the days kept back. Less than that is only told in a sentence. If nothing holds up, the page says
 //    that waiting for a month does not help either. December 2026 is not in the table and stays closed.
+//
+// THE FIRST STRETCH (run 53093030164, counted twice with the same result): two of 28 ends go on. `oi high`, the coins whose open interest grew most in a month, were ahead of similar coins in 45.5% of the cases (t -3.1, the
+//    whole list 42.6%), and `supply high`, the coins whose number grew most in three months, in 43.3% (t -2.9, 43.0%). Nothing that is called 매집 was ahead a month later: bought 49.5%, squeeze low 48.0%, held low 50.6%,
+//    obv high 47.2%, wakes high 47.2%, funding low 47.3%, fallen deep 49.0%. What goes on is opened now, once: July 2025 to October 2026 for both, and 2022 for open interest.
 import fs from 'node:fs';
 
 const PRICE = ['risen30', 'risen90', 'jump', 'high', 'squeeze'], AHEAD = 720, LEAST = +(process.env.LEAST || 30);   // LEAST: lower only to try the code on small made-up tables
