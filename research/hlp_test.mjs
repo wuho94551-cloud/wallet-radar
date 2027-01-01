@@ -22,6 +22,9 @@
 //    conditions is on, an "up" also more often than 95 of 100 random draws of coins with a record at the same hours. A "down" that holds up but fails this may only support the others, and
 //    only if they are right more often with it by 2 standard errors.
 // 7. If nothing holds up, nothing goes on the site but a line in 시험해 보고 뺀 것. December 2026 is not in the table and stays closed.
+//
+// SEEN BEFORE THE THRESHOLDS WERE SET (part `check`): the record begins in January 2024, so rule 4 has 18 months instead of 24. Nearly all of it is HLP's Strategy A and B. What HLP holds has shrunk: in the
+//    middle coin $38K in early 2024, $10K in early 2025, about $1K in late 2026, which is 1.6%, 0.5% and less than 0.1% of a usual day. It is far from being the other side of everybody any more.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 
@@ -58,7 +61,7 @@ export default async function (ctx) {
     for (const back of [2, 1, 0]) { const C = []; for (let i = I0 + 2; i < split; i += 24) { const end = h0 + (known[i] + 1 - back) * 24, x = [], y = []; if (end < 24) continue; for (const s of list[i]) { const c = ch(1)(s, i), r = D.px[s][end] / D.px[s][end - 24] - 1; if (Number.isFinite(c) && Number.isFinite(r)) { x.push(c); y.push(r); } } if (x.length >= 20) C.push(cor(x, y)); } console.log(`change of a day against the return of ${back ? back + ' day(s) before' : 'the same day'}: rank correlation ${(C.reduce((a, b) => a + b, 0) / C.length).toFixed(3)} (${C.length} days)`); }
   }
 
-  const Q = { long: [.3, .45, .6], short: [.3, .45, .6], bought3: [.35, .45, .57], sold3: [.35, .45, .57], bought7: [.45, .58, .73], sold7: [.45, .58, .73] };   // NOT SET YET: made-up numbers
+  const Q = { long: [.055, .09, .14], short: [.029, .054, .097], bought3: [.032, .055, .095], sold3: [.031, .053, .091], bought7: [.04, .069, .12], sold7: [.038, .066, .11] };   // the 10%, 5% and 2% ends, in usual days of trading
   /* the conditions: [family, direction, condition, the thresholds next to it] */
   const calm = (s, i) => Math.abs(FX.r168(s, i)) <= .05, held = (s, i) => FX.r168(s, i) >= -.02, C = {};
   const fam = (f, dir, name, xs, mk) => xs.forEach((x, k) => { C[name(x)] = [f, dir, mk(x), [xs[k - 1], xs[k + 1]].filter(v => v != null).map(name)]; });

@@ -31,7 +31,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: volume, path: volume.json.gz, retention-days: 14 }
   look:
-    name: first look
+    name: until June 2025
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -41,5 +41,5 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: hlp, merge-multiple: true, run-id: 53083497541, github-token: '${{ github.token }}' }
       - name: Look
-        env: { HLP: hlp, ALSO: ./hlp_test.mjs, HP: check, SPLIT: 2025-07-01, UP: none, SP: none, TOP: 200 }
+        env: { HLP: hlp, ALSO: ./hlp_test.mjs, HP: 'count,factor,pick', SPLIT: 2025-07-01, UP: none, SP: none, TOP: 200 }
         run: ls -l hlp; node --max-old-space-size=12000 research/backtest.mjs hist.bin none
