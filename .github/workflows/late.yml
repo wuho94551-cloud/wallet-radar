@@ -22,9 +22,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
         with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
-      - run: MONTH=2026-11 node research/late_same.mjs hist.bin
+      - run: MONTH=2026-11 IV=5m VALUE=ohlc,close,oc node research/late_same.mjs hist.bin
+      - run: MONTH=2026-11 IV=1m VALUE=ohlc,close,oc node research/late_same.mjs hist.bin
   grade:
     name: ${{ matrix.what }}
+    if: false   # done on 1 January (run 53141838869), results/46
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
