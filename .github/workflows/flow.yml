@@ -1,4 +1,4 @@
-# One-off research job: is there a free record of the coins exchanges hold? It would show coins being taken off the exchanges, a thing no test here has looked at yet.
+# One-off research job: is there a free record of token unlocks and their dates? They are known before they happen, and no test here has looked at them yet.
 # Runs only when its files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
 name: flow
 on:
@@ -9,7 +9,6 @@ permissions:
   contents: read
 jobs:
   probe:
-    if: false   # done: DefiLlama has it, see holdings.yml
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
