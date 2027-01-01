@@ -94,3 +94,13 @@ jobs:
         with: { path: supply.bin, key: "supply-${{ hashFiles('research/supply_fetch.mjs') }}", fail-on-cache-miss: true }
       - name: Support
         run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+  due:
+    name: how often what is due comes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: supply.bin, key: "supply-${{ hashFiles('research/supply_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Count
+        run: node research/supply_due.mjs supply.bin
