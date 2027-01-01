@@ -14,7 +14,8 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: { what: [page, tail, half, top, age, wick, months, again, again top, again age, again wick] }
+      # the first run (53110135420) had [page, tail, half, top, age, wick, months, again, again top, again age, again wick]: results/40
+      matrix: { what: [again more] }
     env:
       BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin'
       UPBIT: 'up-0.bin,up-1.bin,up-2.bin'
@@ -70,6 +71,7 @@ jobs:
             age) go LAST=./age_test.mjs;;
             wick) go LAST=./chart_site.mjs;;
             months) SERIES=1 LAST=./month_test.mjs node --max-old-space-size=13000 research/backtest.mjs here.bin none; python3 research/here_months.py here.bin 5,20,5,5 "$UPBIT" spot.bin;;
+            'again more') JOIN=1 python3 research/here_more.py here.bin 5,20,5,5,5 "$UPBIT" spot.bin;;
             again) JOIN=1 python3 research/bithumb_recount.py here.bin 5,20,5,5,5 "$UPBIT" spot.bin;;
             'again top') JOIN=1 CASES_FROM=bithumb_recount.py python3 research/top_recount.py here.bin 5,20,5,5,5 "$UPBIT" spot.bin;;
             'again age') python3 research/age_recount.py here.bin 5,20,5,5,5 "$UPBIT" spot.bin;;

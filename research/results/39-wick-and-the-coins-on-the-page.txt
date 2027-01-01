@@ -1,0 +1,258 @@
+# 2027-01-01. Two questions that came one after the other.
+# 1. chart_site.mjs (run 53109055005): could the site use the long upper wick that held up in chart_test.mjs (results/38)? Criteria: head of the script.
+#    On Hyperliquid's own candles it fails (with nothing else on 52.1% of 317 against similar coins). On Binance's, ten hours after they closed, it passes on all coins (54.2% of 993, z 2.5; 58.1% against the list), is worth as much a day
+#    later as at once, and counts next to another condition. It tells no top: 10% down came first in 51.7% of 1,381 cases, in 51.1% for coins that swing as much. An RSI of 70 or more on 4-hour candles makes the other conditions no better.
+#    But on the coins that are on Hyperliquid, the only ones the page has, Binance's candles gave 53.2% against similar coins too (451 on both candles, 148 only on Binance's).
+# 2. chart_here.mjs (run 53109736988): so is the record on the page too good for the coins on the page? Yes. After 3 days any condition was right 54.5% of 9,922 times on coins that are on Hyperliquid, and 59.6% of 8,048 times on the others,
+#    4.9 standard errors apart. It is not the size: at every size the coins that are only on Binance fell behind more often. All conditions stay signals (rule 3), but the page shows the record of its own coins from now on (here_cut.mjs, results/40).
+# Counted again with other code (chart_site_recount.py, chart_here_recount.py): the same numbers.
+
+== 1. the wick: the fixed questions ==
+>> rule 1, Hyperliquid: cannot be used: with nothing else on 52.1% of 317, z 0.70 against peers after 3 days, since 2025-07-01 60.0% of 115, z 2.11, 54.9% of 317, z 1.74 against the list
+>> rule 1, Binance: CAN BE USED: with nothing else on 56.4% of 867, z 3.75 against peers after 3 days, since 2025-07-01 56.0% of 339, z 2.12, 58.4% of 867, z 4.74 against the list
+>> rule 1, Binance + 10 h: CAN BE USED: with nothing else on 54.2% of 993, z 2.52 against peers after 3 days, since 2025-07-01 55.3% of 394, z 1.95, 58.1% of 993, z 4.90 against the list
+>> the site uses Binance's candles, 10 hours after they closed
+>> rule 2: on for 24 hours (after 12 h 60.0%, after 23 h 57.8% against the list)
+>> rule 3, Hyperliquid: does not count for 둘 이상 겹침: together with one 57.0% of 249, z 2.21, two at once 61.8% of 3965, z 10.67 against 61.8% of 3889, z 10.72 without it
+>> rule 4, Hyperliquid: no different from similar coins: 45.8% of 564 went 10% down first, similar coins 50.7%, -4.9 points, t -2.6 | until 2025-07-01 44.3% of 332 went 10% down first, similar coins 52.0%, -7.8 points, t -3.7 | since 48.1% of 232 went 10% down first, similar coins 48.8%, -0.7 points, t -0.3 | upper third 48.3% of 355 went 10% down first, similar coins 52.2%, -3.9 points, t -1.8 | below 44.8% of 348 went 10% down first, similar coins 48.2%, -3.4 points, t -1.5
+>> rule 3, Binance: COUNTS FOR 둘 이상 겹침: together with one 60.0% of 632, z 4.55, two at once 61.7% of 4121, z 10.73 against 61.8% of 3889, z 10.72 without it
+>> rule 4, Binance: no different from similar coins: 51.7% of 1381 went 10% down first, similar coins 51.1%, 0.7 points, t 0.6 | until 2025-07-01 52.2% of 819 went 10% down first, similar coins 51.7%, 0.5 points, t 0.3 | since 51.1% of 562 went 10% down first, similar coins 50.1%, 1.0 points, t 0.6 | upper third 53.2% of 695 went 10% down first, similar coins 52.7%, 0.5 points, t 0.3 | below 50.1% of 1013 went 10% down first, similar coins 49.0%, 1.1 points, t 0.8
+>> rule 5: stays behind: 57.9% of 3023, -1.5 points more than without it, z -1.3 | until 2025-07-01 57.7% of 1957, -0.6 points more than without it, z -0.5 | since 58.1% of 1066, -2.6 points more than without it, z -1.2
+
+== the wick, every horizon ==
+Hyperliquid: all          24h n=   561 | list hit 54.0% z   1.6 mean  -0.05 t  -0.1 | peers hit 50.8% z   0.4 mean  -0.03 t  -0.1 med  +0.08 | twins hit 52.4% z   1.1 mean  -0.03 t  -0.1 | coin +0.50 up 48% | 23: 47% -0.9 (107)  24: 48% -0.7 (161)  25: 55% +0.5 (137)  26: 53% +0.7 (156)
+Hyperliquid: all          72h n=   561 | list hit 56.1% z   2.9 mean  -0.10 t  -0.1 | peers hit 53.1% z   1.4 mean  -0.10 t  -0.2 med  +0.50 | twins hit 53.8% z   1.8 mean  -0.04 t  -0.1 | coin +0.53 up 43% | 23: 50% -1.8 (107)  24: 50% -2.1 (161)  25: 50% +1.4 (137)  26: 62% +1.8 (156)
+Hyperliquid: all         168h n=   559 | list hit 56.0% z   2.4 mean  -0.59 t  -0.5 | peers hit 50.1% z   0.0 mean  -0.47 t  -0.4 med  +0.01 | twins hit 50.4% z   0.2 mean  -0.27 t  -0.2 | coin +0.98 up 42% | 23: 49% -4.0 (107)  24: 48% -4.3 (161)  25: 47% +1.6 (137)  26: 56% +4.1 (154)
+Hyperliquid: since        24h n=   230 | list hit 55.2% z   1.4 mean  +0.89 t   1.5 | peers hit 54.8% z   1.4 mean  +0.83 t   1.5 med  +0.53 | twins hit 57.0% z   2.1 mean  +0.73 t   1.4 | coin -0.35 up 48% | 25: 58% +1.0 (74)  26: 53% +0.7 (156)
+Hyperliquid: since        72h n=   230 | list hit 65.2% z   4.3 mean  +1.73 t   1.9 | peers hit 61.7% z   3.2 mean  +1.91 t   1.9 med  +1.88 | twins hit 61.3% z   3.4 mean  +1.76 t   1.7 | coin -1.43 up 39% | 25: 62% +2.2 (74)  26: 62% +1.8 (156)
+Hyperliquid: since       168h n=   228 | list hit 62.3% z   2.5 mean  +3.09 t   2.6 | peers hit 55.3% z   1.4 mean  +3.21 t   2.5 med  +1.55 | twins hit 53.9% z   1.1 mean  +3.66 t   2.7 | coin -4.44 up 35% | 25: 54% +1.4 (74)  26: 56% +4.1 (154)
+Hyperliquid: nothing else on  24h n=   317 | list hit 50.2% z   0.0 mean  -0.43 t  -0.9 | peers hit 46.7% z  -1.1 mean  -0.38 t  -0.8 med  -0.29 | twins hit 48.3% z  -0.6 mean  -0.40 t  -0.9 | coin +0.93 up 50% | 23: 43% -1.3 (72)  24: 44% -0.5 (91)  25: 53% -0.1 (78)  26: 47% +0.3 (76)
+Hyperliquid: nothing else on  72h n=   317 | list hit 54.9% z   1.7 mean  -0.05 t  -0.1 | peers hit 52.1% z   0.7 mean  -0.19 t  -0.3 med  +0.32 | twins hit 53.3% z   1.2 mean  +0.11 t   0.1 | coin +0.56 up 45% | 23: 46% -2.9 (72)  24: 52% -0.4 (91)  25: 54% +0.4 (78)  26: 57% +2.0 (76)
+Hyperliquid: nothing else on 168h n=   315 | list hit 55.9% z   2.0 mean  -0.30 t  -0.2 | peers hit 49.8% z  -0.1 mean  -0.70 t  -0.5 med  -0.03 | twins hit 50.8% z   0.3 mean  -0.14 t  -0.1 | coin +0.60 up 43% | 23: 46% -5.4 (72)  24: 51% -2.3 (91)  25: 47% -0.3 (78)  26: 55% +5.5 (74)
+Hyperliquid: the same, since  24h n=   115 | list hit 49.6% z  -0.1 mean  +0.36 t   0.4 | peers hit 50.4% z   0.1 mean  +0.34 t   0.4 med  +0.08 | twins hit 53.0% z   0.7 mean  +0.20 t   0.3 | coin +0.27 up 53% | 25: 56% +0.5 (39)  26: 47% +0.3 (76)
+Hyperliquid: the same, since  72h n=   115 | list hit 61.7% z   2.5 mean  +1.48 t   1.1 | peers hit 60.0% z   2.1 mean  +1.68 t   1.2 med  +1.38 | twins hit 60.0% z   2.1 mean  +1.81 t   1.1 | coin -0.45 up 44% | 25: 67% +1.0 (39)  26: 57% +2.0 (76)
+Hyperliquid: the same, since 168h n=   113 | list hit 62.8% z   2.6 mean  +4.17 t   2.5 | peers hit 53.1% z   0.7 mean  +3.92 t   2.3 med  +1.31 | twins hit 54.9% z   1.0 mean  +5.46 t   2.6 | coin -4.42 up 39% | 25: 49% +1.0 (39)  26: 55% +5.5 (74)
+Hyperliquid: one of five on  24h n=   244 | list hit 59.0% z   2.7 mean  +0.44 t   0.7 | peers hit 56.1% z   1.9 mean  +0.42 t   0.7 med  +0.88 | twins hit 57.8% z   2.2 mean  +0.46 t   0.7 | coin -0.04 up 45% | 23: 54% -0.2 (35)  24: 53% -1.0 (70)  25: 58% +1.4 (59)  26: 59% +1.2 (80)
+Hyperliquid: one of five on  72h n=   244 | list hit 57.8% z   2.2 mean  -0.16 t  -0.1 | peers hit 54.5% z   1.3 mean  +0.01 t   0.0 med  +1.36 | twins hit 54.5% z   1.3 mean  -0.23 t  -0.2 | coin +0.49 up 40% | 23: 57% +0.5 (35)  24: 49% -4.2 (70)  25: 44% +2.6 (59)  26: 66% +1.6 (80)
+Hyperliquid: one of five on 168h n=   244 | list hit 56.1% z   1.7 mean  -0.97 t  -0.6 | peers hit 50.4% z   0.1 mean  -0.18 t  -0.1 med  +0.04 | twins hit 50.0% z   0.0 mean  -0.44 t  -0.3 | coin +1.48 up 41% | 23: 54% -1.0 (35)  24: 44% -6.8 (70)  25: 47% +4.1 (59)  26: 56% +2.8 (80)
+Binance: all              24h n=  1385 | list hit 57.7% z   4.9 mean  +0.47 t   1.3 | peers hit 54.9% z   3.6 mean  +0.39 t   1.1 med  +0.66 | twins hit 54.7% z   3.3 mean  +0.40 t   1.2 | coin -0.26 up 44% | 23: 59% +0.9 (342)  24: 51% +0.1 (363)  25: 57% +0.6 (259)  26: 54% +0.1 (421)
+Binance: all              72h n=  1384 | list hit 59.3% z   6.3 mean  +0.71 t   1.3 | peers hit 57.0% z   5.2 mean  +0.45 t   0.9 med  +1.34 | twins hit 56.6% z   4.5 mean  +0.79 t   1.5 | coin -0.42 up 40% | 23: 61% +0.9 (342)  24: 54% -0.7 (363)  25: 56% +1.1 (259)  26: 57% +0.7 (420)
+Binance: all             168h n=  1382 | list hit 59.0% z   5.7 mean  +0.74 t   0.7 | peers hit 53.7% z   2.5 mean  +0.47 t   0.5 med  +1.33 | twins hit 54.0% z   2.9 mean  +1.02 t   1.1 | coin +0.01 up 40% | 23: 58% +1.1 (342)  24: 48% -2.6 (363)  25: 54% +1.4 (259)  26: 54% +2.1 (418)
+Binance: since            24h n=   571 | list hit 57.3% z   3.4 mean  +0.55 t   0.8 | peers hit 56.0% z   2.9 mean  +0.45 t   0.6 med  +0.89 | twins hit 56.9% z   3.3 mean  +0.40 t   0.6 | coin -0.43 up 43% | 25: 62% +1.4 (150)  26: 54% +0.1 (421)
+Binance: since            72h n=   570 | list hit 61.8% z   5.1 mean  +1.43 t   1.3 | peers hit 58.6% z   4.0 mean  +1.03 t   1.0 med  +1.87 | twins hit 59.8% z   4.3 mean  +1.60 t   1.5 | coin -1.45 up 38% | 25: 62% +1.8 (150)  26: 57% +0.7 (420)
+Binance: since           168h n=   568 | list hit 61.8% z   4.2 mean  +2.39 t   1.3 | peers hit 56.2% z   2.8 mean  +1.99 t   1.1 med  +1.79 | twins hit 54.8% z   2.2 mean  +3.05 t   1.6 | coin -2.88 up 35% | 25: 61% +1.7 (150)  26: 54% +2.1 (418)
+Binance: nothing else on  24h n=   868 | list hit 54.8% z   2.5 mean  -0.01 t  -0.0 | peers hit 52.4% z   1.4 mean  -0.10 t  -0.2 med  +0.34 | twins hit 52.5% z   1.5 mean  -0.09 t  -0.2 | coin +0.09 up 46% | 23: 59% +0.9 (228)  24: 49% -0.0 (232)  25: 53% -0.7 (148)  26: 50% -0.7 (260)
+Binance: nothing else on  72h n=   867 | list hit 58.4% z   4.7 mean  +0.94 t   1.4 | peers hit 56.4% z   3.8 mean  +0.54 t   0.8 med  +1.05 | twins hit 55.9% z   3.4 mean  +0.82 t   1.2 | coin -0.92 up 41% | 23: 61% +0.5 (228)  24: 55% -0.1 (232)  25: 57% +0.1 (148)  26: 54% +1.5 (259)
+Binance: nothing else on 168h n=   865 | list hit 58.6% z   4.6 mean  +1.12 t   0.9 | peers hit 53.6% z   2.1 mean  +0.65 t   0.5 med  +1.35 | twins hit 54.0% z   2.3 mean  +1.38 t   1.1 | coin -0.32 up 41% | 23: 55% -0.3 (228)  24: 49% -1.4 (232)  25: 58% +0.7 (148)  26: 54% +3.3 (257)
+Binance: the same, since  24h n=   340 | list hit 52.4% z   0.8 mean  -0.50 t  -0.5 | peers hit 52.1% z   0.8 mean  -0.60 t  -0.6 med  +0.31 | twins hit 53.8% z   1.4 mean  -0.57 t  -0.6 | coin +0.52 up 48% | 25: 60% -0.1 (80)  26: 50% -0.7 (260)
+Binance: the same, since  72h n=   339 | list hit 59.0% z   3.1 mean  +1.88 t   1.3 | peers hit 56.0% z   2.1 mean  +1.38 t   0.9 med  +1.42 | twins hit 58.7% z   2.9 mean  +1.98 t   1.3 | coin -1.73 up 41% | 25: 64% +1.1 (80)  26: 54% +1.5 (259)
+Binance: the same, since 168h n=   337 | list hit 60.5% z   3.4 mean  +3.33 t   1.3 | peers hit 56.1% z   2.1 mean  +2.72 t   1.1 med  +2.39 | twins hit 56.4% z   2.0 mean  +4.66 t   1.8 | coin -3.25 up 36% | 25: 64% +0.8 (80)  26: 54% +3.3 (257)
+Binance: one of five on   24h n=   517 | list hit 62.5% z   5.4 mean  +1.27 t   2.3 | peers hit 59.2% z   4.0 mean  +1.20 t   2.1 med  +1.39 | twins hit 58.4% z   3.5 mean  +1.22 t   2.2 | coin -0.84 up 40% | 23: 59% +0.8 (114)  24: 56% +0.3 (131)  25: 61% +2.4 (111)  26: 61% +1.4 (161)
+Binance: one of five on   72h n=   517 | list hit 60.9% z   4.5 mean  +0.31 t   0.3 | peers hit 58.0% z   3.6 mean  +0.29 t   0.3 med  +2.06 | twins hit 57.6% z   3.2 mean  +0.72 t   0.8 | coin +0.43 up 39% | 23: 61% +1.8 (114)  24: 53% -1.9 (131)  25: 53% +2.3 (111)  26: 63% -0.4 (161)
+Binance: one of five on  168h n=   517 | list hit 59.6% z   3.8 mean  +0.08 t   0.1 | peers hit 53.8% z   1.6 mean  +0.16 t   0.1 med  +1.01 | twins hit 54.0% z   1.7 mean  +0.42 t   0.3 | coin +0.56 up 39% | 23: 64% +3.8 (114)  24: 47% -4.8 (131)  25: 50% +2.4 (111)  26: 55% +0.1 (161)
+Binance + 10 h: all       24h n=  1385 | list hit 57.3% z   5.2 mean  +0.16 t   0.5 | peers hit 53.4% z   2.4 mean  -0.01 t  -0.0 med  +0.42 | twins hit 55.5% z   4.0 mean  +0.25 t   0.8 | coin +0.21 up 44% | 23: 55% +0.4 (342)  24: 56% -0.2 (363)  25: 52% +0.8 (259)  26: 51% -0.7 (421)
+Binance + 10 h: all       72h n=  1384 | list hit 59.2% z   6.4 mean  +0.40 t   0.7 | peers hit 55.6% z   3.9 mean  +0.20 t   0.4 med  +1.13 | twins hit 56.9% z   5.0 mean  +0.63 t   1.2 | coin +0.19 up 42% | 23: 57% +0.7 (342)  24: 54% -0.8 (363)  25: 57% +0.3 (259)  26: 55% +0.7 (420)
+Binance + 10 h: all      168h n=  1381 | list hit 57.9% z   5.4 mean  +0.30 t   0.3 | peers hit 52.9% z   2.1 mean  -0.15 t  -0.2 med  +0.96 | twins hit 55.5% z   3.8 mean  +0.90 t   1.0 | coin +0.75 up 42% | 23: 55% +0.2 (342)  24: 52% -2.7 (363)  25: 52% +1.6 (259)  26: 52% +0.6 (417)
+Binance + 10 h: since     24h n=   571 | list hit 55.9% z   2.8 mean  +0.52 t   0.8 | peers hit 51.8% z   0.9 mean  +0.30 t   0.5 med  +0.34 | twins hit 54.8% z   2.3 mean  +0.61 t   1.0 | coin -0.43 up 43% | 25: 55% +3.0 (150)  26: 51% -0.7 (421)
+Binance + 10 h: since     72h n=   570 | list hit 61.1% z   5.0 mean  +1.44 t   1.4 | peers hit 56.8% z   3.3 mean  +1.04 t   1.0 med  +1.62 | twins hit 59.8% z   4.7 mean  +1.75 t   1.7 | coin -1.40 up 38% | 25: 61% +2.1 (150)  26: 55% +0.7 (420)
+Binance + 10 h: since    168h n=   567 | list hit 58.9% z   4.0 mean  +1.87 t   1.2 | peers hit 54.0% z   1.9 mean  +1.38 t   0.9 med  +1.36 | twins hit 56.8% z   3.2 mean  +2.71 t   1.9 | coin -2.20 up 37% | 25: 59% +3.4 (150)  26: 52% +0.6 (417)
+Binance + 10 h: nothing else on  24h n=   994 | list hit 54.9% z   3.0 mean  -0.21 t  -0.6 | peers hit 51.4% z   0.9 mean  -0.35 t  -0.9 med  +0.19 | twins hit 53.8% z   2.4 mean  -0.08 t  -0.2 | coin +0.62 up 46% | 23: 51% -0.0 (253)  24: 54% -0.5 (269)  25: 53% +0.5 (167)  26: 49% -0.9 (305)
+Binance + 10 h: nothing else on  72h n=   993 | list hit 58.1% z   4.9 mean  +0.36 t   0.6 | peers hit 54.2% z   2.5 mean  +0.18 t   0.3 med  +1.03 | twins hit 55.4% z   3.4 mean  +0.62 t   1.1 | coin +0.28 up 43% | 23: 54% -0.2 (253)  24: 53% -0.6 (269)  25: 58% +1.2 (167)  26: 53% +0.7 (304)
+Binance + 10 h: nothing else on 168h n=   991 | list hit 56.7% z   3.8 mean  -0.09 t  -0.1 | peers hit 52.0% z   1.2 mean  -0.53 t  -0.5 med  +0.62 | twins hit 54.7% z   2.8 mean  +0.62 t   0.6 | coin +1.43 up 44% | 23: 51% -1.3 (253)  24: 49% -3.1 (269)  25: 53% +3.1 (167)  26: 54% +0.4 (302)
+Binance + 10 h: the same, since  24h n=   395 | list hit 53.4% z   1.3 mean  +0.20 t   0.3 | peers hit 50.4% z   0.2 mean  +0.00 t   0.0 med  +0.05 | twins hit 53.4% z   1.4 mean  +0.23 t   0.3 | coin -0.01 up 45% | 25: 57% +3.1 (90)  26: 49% -0.9 (305)
+Binance + 10 h: the same, since  72h n=   394 | list hit 60.2% z   3.7 mean  +1.57 t   1.2 | peers hit 55.3% z   1.9 mean  +1.22 t   0.9 med  +1.73 | twins hit 58.1% z   3.2 mean  +1.85 t   1.4 | coin -1.32 up 40% | 25: 62% +3.1 (90)  26: 53% +0.7 (304)
+Binance + 10 h: the same, since 168h n=   392 | list hit 60.5% z   3.5 mean  +2.29 t   1.3 | peers hit 55.6% z   2.2 mean  +1.61 t   0.8 med  +1.91 | twins hit 58.2% z   3.2 mean  +2.81 t   1.5 | coin -2.09 up 36% | 25: 60% +5.5 (90)  26: 54% +0.4 (302)
+Binance + 10 h: one of five on  24h n=   391 | list hit 63.4% z   5.0 mean  +1.09 t   1.7 | peers hit 58.6% z   3.3 mean  +0.86 t   1.3 med  +1.30 | twins hit 59.8% z   3.9 mean  +1.09 t   1.7 | coin -0.83 up 38% | 23: 66% +1.7 (89)  24: 63% +0.6 (94)  25: 50% +1.4 (92)  26: 56% +0.0 (116)
+Binance + 10 h: one of five on  72h n=   391 | list hit 61.9% z   4.4 mean  +0.49 t   0.4 | peers hit 59.1% z   3.4 mean  +0.26 t   0.2 med  +2.02 | twins hit 60.9% z   3.9 mean  +0.65 t   0.5 | coin -0.06 up 38% | 23: 65% +3.1 (89)  24: 56% -1.4 (94)  25: 54% -1.4 (92)  26: 60% +0.7 (116)
+Binance + 10 h: one of five on 168h n=   390 | list hit 61.0% z   4.0 mean  +1.28 t   0.9 | peers hit 55.1% z   1.9 mean  +0.80 t   0.6 med  +1.43 | twins hit 57.7% z   2.9 mean  +1.63 t   1.1 | coin -0.98 up 39% | 23: 67% +4.7 (89)  24: 59% -1.5 (94)  25: 50% -1.0 (92)  26: 47% +1.2 (115)
+on both                   24h n=   451 | list hit 55.4% z   2.1 mean  -0.06 t  -0.1 | peers hit 53.2% z   1.3 mean  -0.05 t  -0.1 med  +0.39 | twins hit 54.1% z   1.6 mean  -0.02 t  -0.1 | coin +0.47 up 47% | 23: 51% -0.4 (77)  24: 51% -0.6 (131)  25: 57% -0.0 (111)  26: 54% +0.7 (132)
+on both                   72h n=   451 | list hit 56.3% z   2.7 mean  -0.27 t  -0.4 | peers hit 53.2% z   1.4 mean  -0.35 t  -0.5 med  +0.54 | twins hit 54.1% z   1.7 mean  -0.29 t  -0.4 | coin +0.52 up 41% | 23: 49% -1.0 (77)  24: 51% -2.5 (131)  25: 49% +0.4 (111)  26: 61% +1.6 (132)
+on both                  168h n=   449 | list hit 56.3% z   2.5 mean  -1.45 t  -1.0 | peers hit 50.1% z   0.0 mean  -1.54 t  -1.1 med  +0.01 | twins hit 49.2% z  -0.3 mean  -0.97 t  -0.7 | coin +1.88 up 43% | 23: 52% -3.3 (77)  24: 47% -5.8 (131)  25: 47% -1.0 (111)  26: 55% +3.4 (130)
+only on Hyperliquid       24h n=   110 | list hit 48.2% z  -0.4 mean  -0.01 t  -0.0 | peers hit 40.9% z  -1.8 mean  +0.05 t   0.1 med  -0.75 | twins hit 45.5% z  -1.0 mean  -0.04 t  -0.1 | coin +0.64 up 53% | 23: 37% -2.4 (30)  24: 33% -0.8 (30)  25: 46% +3.1 (26)  26: 50% +0.9 (24)
+only on Hyperliquid       72h n=   110 | list hit 55.5% z   1.1 mean  +0.61 t   0.5 | peers hit 52.7% z   0.6 mean  +0.91 t   0.6 med  +0.41 | twins hit 52.7% z   0.6 mean  +0.97 t   0.7 | coin +0.56 up 48% | 23: 50% -3.6 (30)  24: 47% -0.1 (30)  25: 54% +5.6 (26)  26: 63% +2.8 (24)
+only on Hyperliquid      168h n=   110 | list hit 54.5% z   0.8 mean  +2.93 t   1.5 | peers hit 50.0% z   0.0 mean  +3.88 t   1.6 med  -0.02 | twins hit 55.5% z   1.1 mean  +2.59 t   1.4 | coin -2.68 up 40% | 23: 40% -5.6 (30)  24: 53% +2.5 (30)  25: 50% +13.0 (26)  26: 58% +7.6 (24)
+only on Binance           24h n=   148 | list hit 56.1% z   1.5 mean  -0.08 t  -0.2 | peers hit 50.0% z   0.0 mean  -0.07 t  -0.1 med  -0.14 | twins hit 52.0% z   0.5 mean  +0.25 t   0.5 | coin +0.57 up 49% | 23: 46% -0.9 (26)  24: 51% +0.4 (57)  25: 56% +0.6 (27)  26: 47% -0.7 (38)
+only on Binance           72h n=   148 | list hit 54.1% z   1.0 mean  +0.13 t   0.1 | peers hit 53.4% z   0.8 mean  -0.03 t  -0.0 med  +0.78 | twins hit 51.4% z   0.3 mean  +0.43 t   0.4 | coin +0.76 up 41% | 23: 50% -4.2 (26)  24: 54% +0.6 (57)  25: 56% +1.7 (27)  26: 53% +0.7 (38)
+only on Binance          168h n=   148 | list hit 52.7% z   0.7 mean  -0.86 t  -0.5 | peers hit 47.3% z  -0.7 mean  -1.59 t  -1.0 med  -0.51 | twins hit 50.7% z   0.2 mean  -0.47 t  -0.3 | coin +3.22 up 42% | 23: 35% -7.0 (26)  24: 40% -1.2 (57)  25: 59% +0.9 (27)  26: 58% -0.3 (38)
+
+== bought or sold so many hours after the close, after 3 days ==
+Hyperliquid + 0 h         72h n=   561 | list hit 56.1% z   2.9 mean  -0.10 t  -0.1 | peers hit 53.1% z   1.4 mean  -0.10 t  -0.2 med  +0.50 | twins hit 53.8% z   1.8 mean  -0.04 t  -0.1 | coin +0.53 up 43% | 23: 50% -1.8 (107)  24: 50% -2.1 (161)  25: 50% +1.4 (137)  26: 62% +1.8 (156)
+Hyperliquid + 1 h         72h n=   561 | list hit 56.5% z   3.1 mean  -0.20 t  -0.3 | peers hit 53.7% z   1.7 mean  -0.23 t  -0.3 med  +0.44 | twins hit 51.3% z   0.6 mean  -0.22 t  -0.4 | coin +0.73 up 43% | 23: 52% -1.8 (107)  24: 53% -1.9 (161)  25: 47% +0.7 (137)  26: 61% +1.7 (156)
+Hyperliquid + 2 h         72h n=   561 | list hit 56.9% z   3.3 mean  -0.14 t  -0.2 | peers hit 53.3% z   1.5 mean  -0.16 t  -0.2 med  +0.55 | twins hit 52.6% z   1.2 mean  +0.03 t   0.0 | coin +0.74 up 43% | 23: 52% -1.8 (107)  24: 54% -1.9 (161)  25: 45% +0.8 (137)  26: 60% +1.9 (156)
+Hyperliquid + 4 h         72h n=   561 | list hit 56.0% z   2.8 mean  -0.24 t  -0.4 | peers hit 52.4% z   1.1 mean  -0.27 t  -0.4 med  +0.36 | twins hit 52.9% z   1.3 mean  +0.16 t   0.3 | coin +0.99 up 46% | 23: 54% -1.9 (107)  24: 51% -2.1 (161)  25: 46% +0.9 (137)  26: 58% +1.7 (156)
+Hyperliquid + 6 h         72h n=   561 | list hit 57.4% z   3.5 mean  -0.03 t  -0.0 | peers hit 53.1% z   1.5 mean  -0.10 t  -0.1 med  +0.52 | twins hit 54.2% z   2.0 mean  +0.46 t   0.7 | coin +0.87 up 44% | 23: 50% -1.6 (107)  24: 52% -2.1 (161)  25: 50% +1.3 (137)  26: 60% +1.9 (156)
+Hyperliquid + 9 h         72h n=   561 | list hit 55.1% z   2.4 mean  -0.39 t  -0.5 | peers hit 51.2% z   0.5 mean  -0.37 t  -0.5 med  +0.17 | twins hit 51.0% z   0.4 mean  +0.05 t   0.1 | coin +1.11 up 45% | 23: 48% -2.0 (107)  24: 48% -2.7 (161)  25: 49% +1.1 (137)  26: 58% +1.8 (156)
+Hyperliquid + 12 h        72h n=   561 | list hit 57.2% z   3.4 mean  +0.13 t   0.2 | peers hit 53.1% z   1.4 mean  +0.08 t   0.1 med  +0.48 | twins hit 53.3% z   1.6 mean  +0.25 t   0.3 | coin +0.75 up 45% | 23: 48% -1.3 (107)  24: 50% -2.3 (161)  25: 53% +1.1 (137)  26: 60% +2.6 (156)
+Hyperliquid + 18 h        72h n=   561 | list hit 56.7% z   3.2 mean  +0.05 t   0.1 | peers hit 52.9% z   1.4 mean  +0.12 t   0.2 med  +0.33 | twins hit 51.7% z   0.8 mean  +0.62 t   0.9 | coin +0.50 up 46% | 23: 53% -1.1 (107)  24: 50% -2.3 (161)  25: 50% +0.2 (137)  26: 58% +3.4 (156)
+Hyperliquid + 23 h        72h n=   561 | list hit 56.7% z   3.2 mean  +0.04 t   0.1 | peers hit 53.5% z   1.6 mean  -0.02 t  -0.0 med  +0.60 | twins hit 52.2% z   1.1 mean  +0.70 t   1.1 | coin +0.55 up 46% | 23: 51% -1.0 (107)  24: 50% -2.3 (161)  25: 51% -0.1 (137)  26: 61% +3.0 (156)
+Hyperliquid + 36 h        72h n=   565 | list hit 55.9% z   2.8 mean  +0.00 t   0.0 | peers hit 52.0% z   1.0 mean  -0.06 t  -0.1 med  +0.27 | twins hit 52.9% z   1.4 mean  +0.22 t   0.4 | coin +0.05 up 44% | 23: 50% -0.4 (107)  24: 52% -0.8 (161)  25: 52% -0.4 (140)  26: 54% +1.2 (157)
+Hyperliquid + 47 h        72h n=   565 | list hit 53.5% z   1.5 mean  -0.03 t  -0.0 | peers hit 50.4% z   0.2 mean  -0.14 t  -0.3 med  +0.13 | twins hit 52.9% z   1.4 mean  -0.01 t  -0.0 | coin +0.06 up 42% | 23: 51% -0.6 (107)  24: 47% -1.7 (161)  25: 49% +0.2 (140)  26: 55% +1.5 (157)
+Binance + 0 h             72h n=  1384 | list hit 59.3% z   6.3 mean  +0.71 t   1.3 | peers hit 57.0% z   5.2 mean  +0.45 t   0.9 med  +1.34 | twins hit 56.6% z   4.5 mean  +0.79 t   1.5 | coin -0.42 up 40% | 23: 61% +0.9 (342)  24: 54% -0.7 (363)  25: 56% +1.1 (259)  26: 57% +0.7 (420)
+Binance + 1 h             72h n=  1384 | list hit 59.7% z   6.5 mean  +0.57 t   1.0 | peers hit 56.1% z   4.3 mean  +0.31 t   0.6 med  +1.16 | twins hit 54.9% z   3.6 mean  +0.51 t   1.0 | coin -0.19 up 41% | 23: 61% +1.0 (342)  24: 53% -0.9 (363)  25: 53% +0.4 (259)  26: 57% +0.7 (420)
+Binance + 2 h             72h n=  1384 | list hit 59.8% z   6.6 mean  +0.64 t   1.2 | peers hit 55.9% z   4.2 mean  +0.37 t   0.7 med  +1.20 | twins hit 55.9% z   4.4 mean  +0.62 t   1.2 | coin -0.19 up 41% | 23: 60% +1.1 (342)  24: 53% -0.9 (363)  25: 51% +0.1 (259)  26: 59% +1.1 (420)
+Binance + 4 h             72h n=  1384 | list hit 59.5% z   6.6 mean  +0.49 t   0.9 | peers hit 55.3% z   3.9 mean  +0.23 t   0.4 med  +1.16 | twins hit 55.5% z   3.9 mean  +0.49 t   0.9 | coin +0.08 up 42% | 23: 60% +1.1 (342)  24: 52% -0.7 (363)  25: 52% -0.5 (259)  26: 57% +0.8 (420)
+Binance + 6 h             72h n=  1384 | list hit 60.9% z   7.3 mean  +0.38 t   0.6 | peers hit 56.6% z   4.8 mean  +0.16 t   0.3 med  +1.20 | twins hit 56.4% z   4.7 mean  +0.59 t   1.1 | coin +0.28 up 42% | 23: 58% +0.9 (342)  24: 55% -0.6 (363)  25: 56% -0.0 (259)  26: 58% +0.4 (420)
+Binance + 9 h             72h n=  1384 | list hit 60.0% z   6.8 mean  +0.25 t   0.4 | peers hit 55.3% z   3.7 mean  +0.01 t   0.0 med  +0.90 | twins hit 55.6% z   4.0 mean  +0.51 t   0.9 | coin +0.35 up 42% | 23: 56% +0.6 (342)  24: 54% -1.0 (363)  25: 55% +0.3 (259)  26: 56% +0.2 (420)
+Binance + 12 h            72h n=  1384 | list hit 60.0% z   6.7 mean  +0.52 t   0.9 | peers hit 54.9% z   3.6 mean  +0.30 t   0.6 med  +0.88 | twins hit 56.1% z   4.6 mean  +0.56 t   1.0 | coin +0.15 up 43% | 23: 55% +0.4 (342)  24: 53% -1.0 (363)  25: 58% +0.6 (259)  26: 55% +1.2 (420)
+Binance + 18 h            72h n=  1384 | list hit 58.7% z   6.2 mean  +0.24 t   0.4 | peers hit 54.8% z   3.5 mean  +0.05 t   0.1 med  +0.74 | twins hit 54.2% z   3.1 mean  +0.49 t   0.8 | coin +0.21 up 44% | 23: 56% +0.1 (342)  24: 54% -0.9 (363)  25: 54% -1.1 (259)  26: 55% +1.5 (420)
+Binance + 23 h            72h n=  1384 | list hit 57.8% z   5.6 mean  +0.13 t   0.2 | peers hit 53.8% z   2.8 mean  +0.01 t   0.0 med  +0.63 | twins hit 54.3% z   3.2 mean  +0.44 t   0.8 | coin +0.42 up 45% | 23: 55% +0.0 (342)  24: 53% -1.1 (363)  25: 54% -1.1 (259)  26: 53% +1.6 (420)
+Binance + 36 h            72h n=  1392 | list hit 57.3% z   5.0 mean  +0.35 t   0.7 | peers hit 52.7% z   2.0 mean  +0.20 t   0.4 med  +0.32 | twins hit 52.5% z   1.9 mean  +0.49 t   1.0 | coin -0.08 up 42% | 23: 50% +0.3 (343)  24: 52% -0.3 (365)  25: 56% -1.1 (260)  26: 54% +1.4 (424)
+Binance + 47 h            72h n=  1392 | list hit 54.8% z   3.4 mean  -0.13 t  -0.3 | peers hit 50.5% z   0.4 mean  -0.24 t  -0.5 med  +0.09 | twins hit 50.6% z   0.5 mean  -0.08 t  -0.2 | coin +0.24 up 44% | 23: 50% +0.1 (343)  24: 50% -1.0 (365)  25: 53% -1.0 (260)  26: 49% +0.7 (424)
+
+== counted again: behind the list after 24 h / 3 days / 7 days ==
+BN + 0             n= 1385 | behind the list 57.7 / 59.3 / 59.0 | no higher itself 56.3 / 59.8 / 59.9
+BN + 0 beside      n=  522 | behind the list 62.5 / 60.5 / 59.2 | no higher itself 59.8 / 60.7 / 61.1
+BN + 0 free        n=  868 | behind the list 54.8 / 58.4 / 58.6 | no higher itself 54.1 / 59.1 / 59.1
+BN + 10            n= 1385 | behind the list 57.3 / 59.2 / 57.9 | no higher itself 55.8 / 58.2 / 57.6
+BN + 10 beside     n=  394 | behind the list 63.7 / 61.9 / 61.3 | no higher itself 61.7 / 62.2 / 60.6
+BN + 10 free       n=  999 | behind the list 55.0 / 58.1 / 56.6 | no higher itself 53.6 / 56.7 / 56.5
+BN + 12            n= 1385 | behind the list 56.7 / 60.0 / 58.3 | no higher itself 55.4 / 57.4 / 58.4
+BN + 12 beside     n=  371 | behind the list 66.6 / 64.7 / 60.0 | no higher itself 63.9 / 63.6 / 63.0
+BN + 12 free       n= 1020 | behind the list 53.1 / 58.2 / 57.5 | no higher itself 52.3 / 55.2 / 56.5
+BN + 23            n= 1385 | behind the list 57.1 / 57.8 / 56.5 | no higher itself 54.9 / 54.6 / 58.1
+BN + 23 beside     n=  349 | behind the list 59.0 / 57.5 / 56.2 | no higher itself 57.3 / 58.3 / 61.7
+BN + 23 free       n= 1045 | behind the list 56.7 / 58.0 / 56.8 | no higher itself 54.4 / 53.5 / 57.2
+BN any             n=18045 | behind the list 56.0 / 56.8 / 55.8 | no higher itself 57.4 / 58.2 / 58.5
+BN one             n=  633 | behind the list 61.5 / 60.0 / 60.1 | no higher itself 62.1 / 60.3 / 61.2
+BN two             n= 4126 | behind the list 61.4 / 61.7 / 61.6 | no higher itself 61.3 / 61.4 / 63.3
+BN two below       n= 2696 | behind the list 63.1 / 63.1 / 63.9 | no higher itself 61.7 / 63.1 / 66.2
+BN two high        n= 1968 | behind the list 59.3 / 60.1 / 59.3 | no higher itself 61.4 / 59.7 / 59.8
+BN wk              n= 1399 | behind the list 57.5 / 59.2 / 58.0 | no higher itself 56.0 / 58.2 / 57.5
+BN wk below        n= 1029 | behind the list 55.9 / 60.2 / 59.1 | no higher itself 53.4 / 56.8 / 57.6
+BN wk high         n=  701 | behind the list 56.3 / 56.5 / 55.3 | no higher itself 56.8 / 56.6 / 54.2
+HL + 0             n=  561 | behind the list 54.0 / 56.1 / 56.0 | no higher itself 52.2 / 57.2 / 58.0
+HL + 0 beside      n=  244 | behind the list 59.0 / 57.8 / 56.1 | no higher itself 55.3 / 60.2 / 59.0
+HL + 0 free        n=  318 | behind the list 50.0 / 55.0 / 56.0 | no higher itself 49.7 / 55.0 / 57.3
+HL + 10            n=  561 | behind the list 50.6 / 54.0 / 54.4 | no higher itself 48.8 / 54.9 / 57.2
+HL + 10 beside     n=  183 | behind the list 59.0 / 56.3 / 54.6 | no higher itself 57.4 / 57.9 / 59.6
+HL + 10 free       n=  381 | behind the list 47.0 / 53.3 / 54.6 | no higher itself 45.1 / 53.8 / 56.5
+HL + 12            n=  561 | behind the list 51.3 / 57.2 / 56.0 | no higher itself 50.3 / 55.1 / 58.1
+HL + 12 beside     n=  178 | behind the list 64.0 / 63.5 / 56.7 | no higher itself 61.2 / 62.4 / 62.4
+HL + 12 free       n=  387 | behind the list 45.7 / 54.5 / 55.8 | no higher itself 45.5 / 51.9 / 56.4
+HL + 23            n=  561 | behind the list 54.5 / 56.7 / 54.9 | no higher itself 55.4 / 53.8 / 58.5
+HL + 23 beside     n=  155 | behind the list 55.5 / 57.4 / 52.3 | no higher itself 56.8 / 57.4 / 60.0
+HL + 23 free       n=  412 | behind the list 54.6 / 56.8 / 56.3 | no higher itself 55.1 / 52.7 / 58.5
+HL any             n=18032 | behind the list 55.9 / 56.7 / 55.9 | no higher itself 57.3 / 58.2 / 58.7
+HL one             n=  249 | behind the list 61.0 / 57.0 / 56.6 | no higher itself 58.6 / 59.4 / 59.8
+HL two             n= 3969 | behind the list 61.7 / 61.8 / 62.0 | no higher itself 61.3 / 61.7 / 63.5
+HL two below       n= 2556 | behind the list 63.4 / 63.3 / 64.1 | no higher itself 61.8 / 63.5 / 66.6
+HL two high        n= 1897 | behind the list 59.5 / 60.1 / 59.6 | no higher itself 61.1 / 59.9 / 59.8
+HL wk              n=  567 | behind the list 50.8 / 53.8 / 54.2 | no higher itself 48.9 / 54.5 / 56.8
+HL wk below        n=  351 | behind the list 49.3 / 57.3 / 58.2 | no higher itself 46.2 / 54.4 / 58.7
+HL wk high         n=  355 | behind the list 50.4 / 51.3 / 50.7 | no higher itself 51.3 / 51.5 / 52.7
+one                n=18159 | behind the list 55.9 / 56.7 / 55.9 | no higher itself 57.4 / 58.3 / 58.7
+one cx cold        n= 2121 | behind the list 53.0 / 53.0 / 52.9 | no higher itself 51.6 / 54.4 / 59.5
+one cx hot         n=   36 | behind the list 72.2 / 69.4 / 69.4 | no higher itself 75.0 / 75.0 / 75.0
+one nl cold        n=   76 | behind the list 71.1 / 68.4 / 72.4 | no higher itself 72.4 / 71.1 / 71.1
+one nl hot         n=    7 | behind the list 57.1 / 71.4 / 57.1 | no higher itself 57.1 / 57.1 / 57.1
+one sp cold        n= 5003 | behind the list 53.0 / 53.5 / 52.9 | no higher itself 54.5 / 56.1 / 55.9
+one sp hot         n=   29 | behind the list 55.2 / 65.5 / 62.1 | no higher itself 48.3 / 55.2 / 55.2
+one ub cold        n= 1148 | behind the list 60.8 / 62.2 / 60.4 | no higher itself 60.8 / 59.9 / 57.6
+one ub hot         n=  626 | behind the list 57.8 / 57.2 / 54.2 | no higher itself 61.5 / 55.4 / 54.2
+one up cold        n= 6785 | behind the list 57.6 / 58.7 / 58.1 | no higher itself 59.3 / 61.2 / 61.4
+one up hot         n= 2328 | behind the list 56.6 / 57.7 / 56.1 | no higher itself 59.8 / 57.3 / 57.1
+RSI 70 or more next to one: 57.9 of 3023, -1.5 points more than without
+single HL wk n=  564 | down first 45.7%, up first 54.1% | similar coins 50.5%, 49.1% | ahead -4.9 points, t -2.6
+single HL wk high n=  355 | down first 48.2%, up first 51.5% | similar coins 52.0%, 47.6% | ahead -3.9 points, t -1.8
+single HL wk below n=  348 | down first 44.8%, up first 55.2% | similar coins 48.0%, 51.6% | ahead -3.4 points, t -1.5
+single BN wk n= 1381 | down first 51.4%, up first 47.9% | similar coins 50.8%, 48.7% | ahead 0.7 points, t 0.6
+single BN wk high n=  695 | down first 53.1%, up first 46.6% | similar coins 52.5%, 47.0% | ahead 0.5 points, t 0.3
+single BN wk below n= 1013 | down first 49.7%, up first 49.5% | similar coins 48.7%, 50.7% | ahead 1.1 points, t 0.8
+
+== 2. coins on Hyperliquid and coins that are not ==
+== 212 of 645 contracts are on Hyperliquid at some time, another price: FTTUSDT/FTT 0.79 ==
+of the coin days on the list: 2023 42% (70 coins a day), 2024 57% (114 coins a day), 2025 62% (124 coins a day), 2026 52% (94 coins a day)
+== all years: behind the middle after 24 h / 3 days / 7 days, z after 3 days ==
+any  on Hyperliquid n= 9922 | the whole list 54.0% / 54.5% / 52.9% z 6.8, similar coins 53.1% z 5.5 | those on Hyperliquid 54.4% / 55.1% / 53.8% z 8.5
+any  not there      n= 8048 | the whole list 58.6% / 59.6% / 59.7% z 11.9, similar coins 57.8% z 10.7
+     the two are -5.1 points apart, -4.9 standard errors
+up   on Hyperliquid n= 5479 | the whole list 55.7% / 56.7% / 55.2% z 6.8, similar coins 54.3% z 4.9 | those on Hyperliquid 56.1% / 56.8% / 55.5% z 7.3
+up   not there      n= 6058 | the whole list 60.4% / 61.2% / 61.2% z 11.7, similar coins 59.1% z 11.1
+     the two are -4.5 points apart, -3.3 standard errors
+cx   on Hyperliquid n= 1748 | the whole list 54.8% / 54.1% / 54.1% z 3.4, similar coins 52.9% z 2.4 | those on Hyperliquid 55.2% / 54.6% / 55.2% z 3.8
+cx   not there      n= 1360 | the whole list 55.2% / 57.1% / 57.9% z 5.0, similar coins 55.3% z 3.9
+     the two are -3.0 points apart, -1.6 standard errors
+sp   on Hyperliquid n= 4060 | the whole list 52.8% / 53.3% / 51.4% z 3.7, similar coins 51.6% z 1.9 | those on Hyperliquid 53.4% / 53.9% / 52.6% z 4.7
+sp   not there      n= 2187 | the whole list 58.1% / 58.8% / 60.9% z 6.7, similar coins 56.6% z 5.3
+     the two are -5.6 points apart, -3.5 standard errors
+ub   on Hyperliquid n= 1668 | the whole list 59.3% / 57.8% / 56.8% z 5.7, similar coins 57.6% z 6.2 | those on Hyperliquid 59.2% / 59.4% / 57.8% z 7.5
+ub   not there      n= 1090 | the whole list 61.5% / 65.6% / 64.2% z 9.2, similar coins 64.8% z 8.7
+     the two are -7.8 points apart, -3.6 standard errors
+nl   on Hyperliquid n=  136 | the whole list 75.7% / 70.6% / 69.1% z 4.6, similar coins 64.7% z 3.4 | those on Hyperliquid 73.5% / 72.8% / 70.6% z 5.1
+nl   not there      n=   79 | the whole list 70.9% / 68.4% / 73.7% z 3.3, similar coins 67.1% z 3.0
+     the two are 2.2 points apart, 0.3 standard errors
+two  on Hyperliquid n= 1973 | the whole list 59.6% / 58.2% / 57.1% z 6.2, similar coins 56.2% z 5.2 | those on Hyperliquid 59.9% / 58.7% / 58.0% z 7.2
+two  not there      n= 1920 | the whole list 63.7% / 65.6% / 67.0% z 10.8, similar coins 64.2% z 10.0
+     the two are -7.4 points apart, -3.8 standard errors
+bs   on Hyperliquid n= 1023 | the whole list 58.5% / 58.6% / 58.9% z 4.8, similar coins 57.2% z 4.3 | those on Hyperliquid 58.8% / 58.8% / 58.6% z 5.4
+bs   not there      n= 1064 | the whole list 63.5% / 67.5% / 66.5% z 8.9, similar coins 66.4% z 8.6
+     the two are -8.9 points apart, -3.3 standard errors
+== before 2025-07-01: behind the middle after 24 h / 3 days / 7 days, z after 3 days ==
+any  on Hyperliquid n= 6202 | the whole list 54.1% / 54.7% / 53.0% z 5.7, similar coins 53.0% z 4.2 | those on Hyperliquid 54.1% / 54.8% / 53.5% z 6.2
+any  not there      n= 4310 | the whole list 57.7% / 60.0% / 59.0% z 9.3, similar coins 58.3% z 8.8
+up   on Hyperliquid n= 3778 | the whole list 54.3% / 55.2% / 53.9% z 4.4, similar coins 52.7% z 2.7 | those on Hyperliquid 54.3% / 54.8% / 53.9% z 4.3
+up   not there      n= 3016 | the whole list 59.2% / 61.0% / 60.4% z 8.8, similar coins 59.4% z 8.6
+cx   on Hyperliquid n= 1053 | the whole list 53.3% / 54.0% / 53.8% z 2.6, similar coins 52.8% z 1.8 | those on Hyperliquid 53.3% / 54.7% / 54.8% z 3.1
+cx   not there      n=  685 | the whole list 57.1% / 57.1% / 56.9% z 3.7, similar coins 56.9% z 3.5
+sp   on Hyperliquid n= 1999 | the whole list 54.1% / 53.9% / 52.8% z 3.2, similar coins 52.1% z 1.8 | those on Hyperliquid 54.5% / 54.3% / 53.7% z 3.6
+sp   not there      n= 1144 | the whole list 57.3% / 59.1% / 59.8% z 4.8, similar coins 56.7% z 3.6
+ub   on Hyperliquid n= 1009 | the whole list 60.8% / 58.9% / 56.5% z 5.4, similar coins 58.3% z 5.2 | those on Hyperliquid 60.2% / 59.8% / 56.9% z 5.8
+ub   not there      n=  730 | the whole list 59.1% / 64.4% / 61.9% z 7.0, similar coins 63.8% z 6.7
+nl   on Hyperliquid n=   91 | the whole list 73.6% / 67.0% / 64.8% z 3.2, similar coins 60.4% z 2.0 | those on Hyperliquid 71.4% / 69.2% / 65.9% z 3.6
+nl   not there      n=   40 | the whole list 75.0% / 72.5% / 77.5% z 2.8, similar coins 70.0% z 2.4
+two  on Hyperliquid n= 1179 | the whole list 59.7% / 58.1% / 56.4% z 5.2, similar coins 55.8% z 3.8 | those on Hyperliquid 59.7% / 58.0% / 56.9% z 5.2
+two  not there      n= 1139 | the whole list 64.0% / 65.8% / 65.7% z 8.2, similar coins 65.5% z 8.0
+bs   on Hyperliquid n=  634 | the whole list 58.5% / 57.9% / 55.7% z 3.7, similar coins 56.6% z 3.3 | those on Hyperliquid 58.5% / 56.6% / 54.9% z 3.2
+bs   not there      n=  792 | the whole list 63.9% / 67.6% / 66.3% z 7.3, similar coins 67.6% z 7.5
+== since 2025-07-01: behind the middle after 24 h / 3 days / 7 days, z after 3 days ==
+any  on Hyperliquid n= 3720 | the whole list 53.8% / 54.1% / 52.7% z 3.8, similar coins 53.3% z 3.5 | those on Hyperliquid 54.9% / 55.5% / 54.3% z 6.0
+any  not there      n= 3738 | the whole list 59.6% / 59.2% / 60.6% z 7.5, similar coins 57.2% z 6.4
+up   on Hyperliquid n= 1701 | the whole list 58.8% / 60.0% / 58.1% z 5.5, similar coins 57.7% z 4.5 | those on Hyperliquid 60.0% / 61.3% / 59.0% z 6.6
+up   not there      n= 3042 | the whole list 61.6% / 61.3% / 62.0% z 7.9, similar coins 58.8% z 7.2
+cx   on Hyperliquid n=  695 | the whole list 57.2% / 54.1% / 54.6% z 2.2, similar coins 53.1% z 1.6 | those on Hyperliquid 58.1% / 54.4% / 55.9% z 2.3
+cx   not there      n=  675 | the whole list 53.2% / 57.1% / 58.9% z 3.4, similar coins 53.7% z 1.9
+sp   on Hyperliquid n= 2061 | the whole list 51.5% / 52.6% / 50.1% z 2.1, similar coins 51.1% z 1.0 | those on Hyperliquid 52.3% / 53.5% / 51.6% z 3.1
+sp   not there      n= 1043 | the whole list 59.1% / 58.5% / 62.2% z 4.7, similar coins 56.4% z 3.9
+ub   on Hyperliquid n=  659 | the whole list 57.1% / 56.2% / 57.3% z 2.6, similar coins 56.7% z 3.4 | those on Hyperliquid 57.8% / 59.0% / 59.3% z 4.6
+ub   not there      n=  360 | the whole list 66.4% / 68.1% / 68.8% z 6.0, similar coins 66.7% z 5.6
+nl   on Hyperliquid n=   45 | the whole list 80.0% / 77.8% / 77.8% z 3.5, similar coins 73.3% z 3.1 | those on Hyperliquid 77.8% / 80.0% / 80.0% z 3.8
+nl   not there      n=   39 | the whole list 66.7% / 64.1% / 69.4% z 1.8, similar coins 64.1% z 1.8
+two  on Hyperliquid n=  794 | the whole list 59.3% / 58.3% / 58.2% z 3.5, similar coins 56.8% z 3.5 | those on Hyperliquid 60.2% / 59.7% / 59.6% z 5.0
+two  not there      n=  781 | the whole list 63.3% / 65.2% / 68.9% z 6.9, similar coins 62.3% z 6.0
+bs   on Hyperliquid n=  389 | the whole list 58.4% / 59.7% / 64.2% z 3.0, similar coins 58.1% z 2.8 | those on Hyperliquid 59.4% / 62.3% / 64.7% z 4.5
+bs   not there      n=  272 | the whole list 62.5% / 67.3% / 67.2% z 5.3, similar coins 63.2% z 4.3
+>> rule 3, up: STAYS: 56.8% of 5477, z 7.3, since 2025-07-01 61.3% of 1699
+>> rule 3, cx: STAYS: 54.6% of 1746, z 3.8, since 2025-07-01 54.4% of 693
+>> rule 3, sp: STAYS: 53.9% of 4050, z 4.7, since 2025-07-01 53.5% of 2051
+>> rule 3, ub: STAYS: 59.4% of 1667, z 7.5, since 2025-07-01 59.0% of 658
+>> rule 3, nl: STAYS: 72.8% of 136, z 5.1, since 2025-07-01 80.0% of 45
+>> rule 3, two: STAYS: 58.7% of 1971, z 7.2, since 2025-07-01 59.7% of 792
+>> rule 3, bs: STAYS: 58.8% of 1021, z 5.4, since 2025-07-01 62.3% of 387
+== by year, after 3 days, coins on Hyperliquid against each other ==
+any  2023: 53.4% of 1343 | 2024: 55.8% of 2944 | 2025: 55.5% of 3563 | 2026: 54.3% of 2057
+up   2023: 54.4% of 638 | 2024: 55.4% of 2032 | 2025: 57.5% of 1876 | 2026: 60.4% of 931
+cx   2023: 52.0% of 225 | 2024: 55.8% of 493 | 2025: 55.5% of 681 | 2026: 52.7% of 347
+sp   2023: 52.9% of 535 | 2024: 55.3% of 647 | 2025: 55.1% of 1734 | 2026: 51.7% of 1134
+ub   2023: 60.9% of 338 | 2024: 60.1% of 491 | 2025: 59.7% of 432 | 2026: 57.1% of 406
+nl   2023: 70.0% of 20 | 2024: 59.5% of 42 | 2025: 83.3% of 54 | 2026: 75.0% of 20
+two  2023: 60.2% of 339 | 2024: 59.0% of 551 | 2025: 57.2% of 628 | 2026: 59.4% of 453
+bs   2023: 59.7% of 238 | 2024: 56.7% of 298 | 2025: 54.6% of 238 | 2026: 64.4% of 247
+PAGE {"any":{"n":9922,"hit":[54.4,55.1,53.8],"real":[56,56.8,57.3]},"up":{"n":5479,"hit":[56.1,56.8,55.5],"hi":[55.3,55.8,53.4],"lo":[57,57.8,57.5],"real":[58.2,58.5,58.8]},"cx":{"n":1748,"hit":[55.2,54.6,55.2],"hi":[55.8,54.6,55.1],"lo":[54.5,54.3,55.2],"real":[53.1,54.9,60.1]},"sp":{"n":4060,"hit":[53.4,53.9,52.6],"hi":[58.1,53.9,52.1],"lo":[52.9,53.7,52.7],"real":[54.6,56.8,56.3]},"ub":{"n":1668,"hit":[59.2,59.4,57.8],"hi":[58.1,57.1,53.8],"lo":[59.9,60.4,60.5],"real":[59.7,56.7,56.5]},"nl":{"n":136,"hit":[73.5,72.8,70.6],"hi":[83.3,69,69],"lo":[68.5,72.2,72.2],"real":[69.1,69.1,73.5]},"two":{"n":1973,"hit":[59.9,58.7,58],"hi":[58.4,57.9,54.5],"lo":[62.4,59.8,61.7],"real":[59.1,58.3,59]},"bs":{"n":1023,"hit":[58.8,58.8,58.6],"hi":[57,57,55.5],"lo":[63.6,62.2,63.9],"real":[59.4,58.2,58.2]}}
+== any condition, after 3 days against the whole list, by what the coin trades a day ($M) ==
+5 to 10: on Hyperliquid 51.8% of 191, similar coins 50.8% | not there 61.7% of 444, similar coins 61.3%
+10 to 20: on Hyperliquid 55.6% of 1044, similar coins 55.2% | not there 59.0% of 1918, similar coins 57.4%
+20 to 50: on Hyperliquid 54.6% of 2702, similar coins 53.6% | not there 57.8% of 3046, similar coins 55.9%
+50 to : on Hyperliquid 54.3% of 5970, similar coins 52.7% | not there 61.7% of 2623, similar coins 59.6%
+any coin, once a day, behind the whole list after 24 h: on Hyperliquid 49.3%, not there 50.8%
+any coin, once a day, behind the whole list after 72 h: on Hyperliquid 49.1%, not there 51.0%
+any coin, once a day, behind the whole list after 168 h: on Hyperliquid 48.6%, not there 51.6%
+
+== counted again ==
+HERE any  n= 9922 | the whole list 54.0 / 54.5 / 52.9 | those there 54.4 / 55.1 / 53.8 | since July 2025 55.5 of 3705 | high 55.6 / 55.3 / 53.0 | below 54.0 / 54.9 / 54.3 | no higher itself 56.0 / 56.8 / 57.3
+HERE up   n= 5479 | the whole list 55.7 / 56.7 / 55.2 | those there 56.1 / 56.8 / 55.5 | since July 2025 61.3 of 1699 | high 55.3 / 55.8 / 53.4 | below 57.0 / 57.8 / 57.5 | no higher itself 58.2 / 58.5 / 58.8
+HERE cx   n= 1748 | the whole list 54.8 / 54.1 / 54.1 | those there 55.2 / 54.6 / 55.2 | since July 2025 54.4 of 693 | high 55.8 / 54.6 / 55.1 | below 54.5 / 54.3 / 55.2 | no higher itself 53.1 / 54.9 / 60.1
+HERE sp   n= 4060 | the whole list 52.8 / 53.3 / 51.4 | those there 53.4 / 53.9 / 52.6 | since July 2025 53.5 of 2051 | high 58.1 / 53.9 / 52.1 | below 52.9 / 53.7 / 52.7 | no higher itself 54.6 / 56.8 / 56.3
+HERE ub   n= 1668 | the whole list 59.3 / 57.8 / 56.8 | those there 59.2 / 59.4 / 57.8 | since July 2025 59.0 of 658 | high 58.1 / 57.1 / 53.8 | below 59.9 / 60.4 / 60.5 | no higher itself 59.7 / 56.7 / 56.5
+HERE nl   n=  136 | the whole list 75.7 / 70.6 / 69.1 | those there 73.5 / 72.8 / 70.6 | since July 2025 80.0 of 45 | high 83.3 / 69.0 / 69.0 | below 68.5 / 72.2 / 72.2 | no higher itself 69.1 / 69.1 / 73.5
+HERE two  n= 1973 | the whole list 59.6 / 58.2 / 57.1 | those there 59.9 / 58.7 / 58.0 | since July 2025 59.7 of 792 | high 58.4 / 57.9 / 54.5 | below 62.4 / 59.8 / 61.7 | no higher itself 59.1 / 58.3 / 59.0
+HERE bs   n= 1023 | the whole list 58.5 / 58.6 / 58.9 | those there 58.8 / 58.8 / 58.6 | since July 2025 62.3 of 387 | high 57.0 / 57.0 / 55.5 | below 63.6 / 62.2 / 63.9 | no higher itself 59.4 / 58.2 / 58.2
