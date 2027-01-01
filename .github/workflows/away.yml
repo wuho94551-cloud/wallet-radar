@@ -1,0 +1,71 @@
+# One-off research job: should the site also show coins that are not on Hyperliquid (away_test.mjs), and where could their prices be read (away_reach.mjs)? Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: away
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/away_*', '.github/workflows/away.yml']
+permissions:
+  contents: read
+jobs:
+  reach:
+    name: where the prices are
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: MONTH=2026-11 node research/away_reach.mjs
+  away:
+    name: ${{ matrix.what }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { what: [count, again] }
+    env:
+      BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin'
+      UPBIT: 'up-0.bin,up-1.bin,up-2.bin'
+      SPOT: spot.bin
+      LISTINGS: research/listings.json
+      HLD: 'hd-0.json.gz,hd-1.json.gz,hd-2.json.gz,hd-3.json.gz'
+      TOP: 200
+      SPLIT: 2025-07-01
+      UP: none
+      SP: none
+      ALSO: ./upbit_test.mjs
+      THEN: ./spot_test.mjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-0.bin, key: "bithumb-0-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-1.bin, key: "bithumb-1-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-2.bin, key: "bithumb-2-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-3.bin, key: "bithumb-3-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-0.json.gz, key: "chart-hl-0-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-1.json.gz, key: "chart-hl-1-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-2.json.gz, key: "chart-hl-2-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-3.json.gz, key: "chart-hl-3-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: ${{ matrix.what }}
+        env: { WHAT: '${{ matrix.what }}' }
+        run: |
+          case "$WHAT" in
+            count) PAGE=research/rules_next.txt LAST=./away_test.mjs node --max-old-space-size=13000 research/backtest.mjs hist.bin none;;
+            again) python3 -m pip install -q --break-system-packages numpy pandas; python3 research/away_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin;;
+          esac
