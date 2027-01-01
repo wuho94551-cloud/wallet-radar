@@ -10,6 +10,7 @@ permissions:
 jobs:
   age:
     name: how long a signal is worth something, counted twice
+    if: false   # done on 1 January, runs 53105493221 and 53106160917, research/results/37
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
