@@ -8,8 +8,23 @@ on:
 permissions:
   contents: read
 jobs:
+  books:
+    name: how thick the books were
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - run: node --max-old-space-size=8000 research/depth_fetch.mjs hist.bin dp-${{ matrix.part }}.bin ${{ matrix.part }} 6
+      - uses: actions/cache/save@v4
+        with: { path: 'dp-${{ matrix.part }}.bin', key: "depth-${{ matrix.part }}-${{ hashFiles('research/depth_fetch.mjs') }}" }
   probe:
     name: what the files look like
+    if: false   # done on 1 January, run 53089749628
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
