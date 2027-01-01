@@ -479,17 +479,19 @@ console.log(`wrote ${index.length} coins`);
 // (median) one of the other coins on the list. The median, because a few coins that shoot up pull the average above most of the list.
 // score.json: { v, t, live, ev: [{ t, c, k: key from keysOf(), y: the conditions that were on, hi: was the price in the upper third of its 90-day range (neither for 매집),
 //               px, r24, r72, r168: [coin, middle], now: [coin, middle] }] }
-const RULES = 6;   // raise it when the signal rules change, and say below what happens to the events of the old ones
+const RULES = 7;   // raise it when the signal rules change, and say below what happens to the events of the old ones
 const AFTER = [24, 72, 168], QUIET = 24 * 36e5, SCORE_KEEP = 365 * DAY;
 function scorecard() {
   const old = rd('score.json', null), S = old || { live: NOW, ev: [] }, on = rd('snap/on.json', {});
-  // 6 (2026-12-25): 급등, 개인 몰림 or 숏 쏠림 together with a rush on Binance's spot market (bs) counts as 둘 이상 겹침 as well. What was logged until now would be logged
-  // the same way today, only that some of the single ones would be 둘 이상 겹침 too, so all events and their results stay
+  // 7 (2027-01-01): the signals are the same. 둘 이상 겹침 had to wait four days on a coin that was new here even when 숏 쏠림 had no part in it, and coins come here because
+  // trading on them has jumped, so the strongest cases went missing. Each of them is in the log under one of its conditions, with what was on at that moment: they are added from there
+  const twice = (y = []) => y.filter(k => k !== 'sp').length > 1;
+  if (old && !(old.v >= 7)) for (const e of [...S.ev]) if (e.k !== 'A' && twice(e.y) && !S.ev.some(q => q.k === 'two' && q.c === e.c && Math.abs(q.t - e.t) <= QUIET)) S.ev.push({ ...e, k: 'two' });
   S.v = RULES;
   // When nobody was watching (the first run, a day without runs, or without an answer from Upbit or from Binance's spot market for what they are part of, a signal that looks
   // back three or seven days on a coin that is new here), a signal that is on began at an unknown time, so it is noted but not logged
-  const LOOKS = { A: 8, sp: 4, two: 4 };
-  const watched = (x, k) => old && NOW - old.t <= QUIET && !(ubBack && (k === 'ub' || k === 'two')) && !(bsBack && k === 'two') && !(NOW - x.first < (LOOKS[k] || 0) * DAY);
+  const LOOKS = { A: 8, sp: 4 }, looks = (k, s) => LOOKS[k === 'two' && !twice(s.down.map(r => r[1])) ? 'sp' : k] || 0;
+  const watched = (x, k, s) => old && NOW - old.t <= QUIET && !(ubBack && (k === 'ub' || k === 'two')) && !(bsBack && k === 'two') && !(NOW - x.first < looks(k, s) * DAY);
 
   // a signal that stays on, or flickers, counts once: it is new only after a day without it
   let added = 0;
@@ -498,7 +500,7 @@ function scorecard() {
     const s = R.sigs(x, R.optsOf(x));
     for (const k of R.keysOf(s)) {
       const id = `${x.c}|${k}`;
-      if (!(on[id] >= NOW - QUIET) && watched(x, k)) { S.ev.push({ t: NOW, c: x.c, k, ...(k !== 'A' && { y: s.down.map(r => r[1]), hi: s.high }), px: x.px }); added++; }
+      if (!(on[id] >= NOW - QUIET) && watched(x, k, s)) { S.ev.push({ t: NOW, c: x.c, k, ...(k !== 'A' && { y: s.down.map(r => r[1]), hi: s.high }), px: x.px }); added++; }
       on[id] = NOW;
     }
   }
