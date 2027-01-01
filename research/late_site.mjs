@@ -10,6 +10,11 @@
 // 4. Age, as rules 3a, 3b and 5 of age_test.mjs have it. 숏 쏠림 is named as wearing off when it is 2 standard errors below its first hour after one day or after two; on the coins of Hyperliquid it was, after two (52.4%).
 // 5. Top, as rule 3 of top_test.mjs has it: the numbers of 고점 and 하락 주의, with what the coins most like them did.
 // Counted again by away_recount.py and away_more_recount.py with LATE=1 SHORTS=.2.
+//
+// RESULT (run 53142945104, results/47; the second count says the same). 1: the four others come out as before. 숏 쏠림 56.8 / 59.1 / 60.4 of 1,562. 2: 66.6% of 1,583 (z 10.3), since July 2025 64.5% of 555: goes on being 강함; those that are two only because of
+//   숏 쏠림 65.0% of 360. 3: with a rush 67.9% of 1,023, without 59.9%: goes on; 숏 쏠림 with one 71.0% of only 93, without 59.0%. 4: 숏 쏠림 does not wear off: 58.3% after a day, 56.3% after two (-0.4 and -0.9 standard errors). Any signal after a day 59.2%, gone for
+//   12 h 56.7%, 강함 gone for up to 12 h 62.6%. 5: 고점 52.9 times out of 100, similar coins 51.5: no top. 하락 주의 52.3 and 48.9, 새 상장 58.3 and 44.9, 숏 쏠림 53.9 and 48.9 (t 3.3, on both sides of July 2025).
+//   After funding a short of 3 days kept 0.56% on 숏 쏠림 (t 1.7) before fees, and 4.4 of 100 were 20% higher then.
 import record from './away_test.mjs';
 import more from './away_more.mjs';
 

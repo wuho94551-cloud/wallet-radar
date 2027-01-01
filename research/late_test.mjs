@@ -17,6 +17,12 @@
 // 6. If rule 3 or 5 fails, KuCoin's funding is what is left, with both numbers told, as venue_test.mjs has it.
 // 7. Only told, nothing follows from it: how much is lost by the day, by year, by strength, where KuCoin's funding of now says it too and where it does not, and how it goes when it has been on for a day.
 // 8. Everything is counted again with other code.
+//
+// RESULT (run 53141838869, results/46; late_recount.py finds the same cases and shares). Rule 3: shown where the price can be read: 59.2% of 1,562 (z 6.0), against the 20 coins most like it 55.0% (z 3.6), 59.6% before July 2025 and 58.7% since. Rule 4: shown,
+//   barely, where only KuCoin would tell the price: 55.3% of 244 (z 1.7), the 20 most alike 52.5%; but 16 of 100 of those were 20% higher after 3 days, and a short lost 1.9% there after funding. Rule 5: the first way to work the funding out (5 minutes, the middle
+//   of open, high, low and close) fails: the same answer on 95.8% of the days, but only 67.7% of what it finds was paid, because the lows reach further down than the highs reach up. Every minute and the middle of its first and last value fits November 2026 best, and
+//   on October and September, which had no part in choosing it, the answer is the same on 99.5% and 99.7% of 6,131 and 5,847 days of coins, with 95.8 and 97.1% of the paid ones found and 96.8 and 97.4% of the found ones paid (late_same.mjs, run 53142447731): met.
+//   What is lost by the day: 2.0 points (2.3 standard errors). When it is no longer so at once it was worth nothing more (51.1% of 268). Still on after a day 58.3%, after two 56.3%. What the page says with it is counted in late_site.mjs.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { read as readBithumb } from './bithumb_test.mjs';

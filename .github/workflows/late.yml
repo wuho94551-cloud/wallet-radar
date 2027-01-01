@@ -29,6 +29,7 @@ jobs:
           curl -s 'https://api-futures.kucoin.com/api/v1/contracts/active' > kc.json; node -e "const d=JSON.parse(require('fs').readFileSync('kc.json')).data; console.log('ROW', require('fs').statSync('kc.json').size, JSON.stringify(d.find(x=>x.symbol==='SHELLUSDTM'))); console.log('OPEN', JSON.stringify(d.reduce((a,x)=>{const k=[x.status,x.type,x.quoteCurrency,x.isInverse].join('/');a[k]=(a[k]||0)+1;return a},{}))); console.log('THOUSANDS', d.filter(x=>/^1/.test(x.symbol)).map(x=>x.symbol+':'+x.baseCurrency).join(' '))"
   site:
     name: what the page says, ${{ matrix.what }}
+    if: false   # done on 1 January (run 53142945104), results/47
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:

@@ -1,0 +1,206 @@
+숏 쏠림 on coins that are not on Hyperliquid, with Binance's own funding as its public archive tells it a day late. Criteria: head of research/late_test.mjs, written before any of it was counted. 2027-01-01.
+It passes: on the coins whose price the collector can read 59.2% of 1,562 were behind the middle of the list after 3 days (rule 3), and the funding worked out from the premium says the same about "20% a year or more" as the one that was paid on 99 of 100 days of coins (rule 5,
+with the second way of reading the premium; the first one failed). On those that trade only as contracts it barely passes (rule 4), and a short lost money there after funding.
+
+########## what the archive has for every day, and how big it is (late_probe.mjs, run 53141576665; the files of a day were out between 08:40 and 11:10 UTC of the next one) ##########
+daily: 200 aggTrades bookDepth bookTicker indexPriceKlines klines markPriceKlines metrics premiumIndexKlines trades
+of SHELL: 200 12h 15m 1d 1h 1m 1w 2h 30m 3m 4h 5m 6h 8h
+premiumIndexKlines SHELLUSDT 1m: 23 files, middle size 19377 bytes
+premiumIndexKlines SHELLUSDT 5m: 23 files, middle size 4776 bytes
+premiumIndexKlines SHELLUSDT 1h: 23 files, middle size 770 bytes
+premiumIndexKlines BTCUSDT 5m: 23 files, middle size 6443 bytes
+klines SHELLUSDT 1d: 23 files, middle size 350 bytes
+metrics SHELLUSDT : 23 files, middle size 11123 bytes
+
+########## the count (late_test.mjs, run 53141838869) ##########
+== 숏 쏠림 (-20% a year or less) on coins that are not on Hyperliquid, with Binance's funding as the archive tells it a day late ==
+late                      24h n=  1807 | list hit 56.0% z   5.1 mean  +0.14 t   0.5 | peers hit 52.3% z   2.0 mean  +0.10 t   0.4 med  +0.17 | twins hit 54.4% z   3.6 mean  +0.07 t   0.3 | coin -0.19 up 42% | 23: 56% +0.5 (350)  24: 51% +0.2 (223)  25: 51% +0.2 (643)  26: 52% -0.3 (591)
+late                      72h n=  1806 | list hit 58.6% z   6.2 mean  +1.48 t   3.5 | peers hit 54.7% z   3.7 mean  +1.49 t   3.7 med  +0.66 | twins hit 57.3% z   5.4 mean  +1.56 t   3.8 | coin -1.51 up 41% | 23: 56% +1.0 (350)  24: 54% +0.3 (223)  25: 54% +1.4 (643)  26: 55% +2.4 (590)
+late                     168h n=  1804 | list hit 60.3% z   6.0 mean  +3.11 t   3.8 | peers hit 56.9% z   4.3 mean  +3.36 t   4.1 med  +1.46 | twins hit 58.1% z   5.0 mean  +3.27 t   3.7 | coin -2.63 up 37% | 23: 55% +1.9 (350)  24: 51% -1.4 (223)  25: 58% +3.4 (643)  26: 59% +6.1 (588)
+  before 2025-07-01       72h n=   861 | list hit 59.5% z   4.6 mean  +0.93 t   2.3 | peers hit 55.4% z   2.8 mean  +0.93 t   2.3 med  +0.63 | twins hit 57.0% z   3.6 mean  +0.79 t   2.0 | coin -0.58 up 45% | 23: 56% +1.0 (350)  24: 54% +0.3 (223)  25: 56% +1.3 (288)
+  since                   72h n=   945 | list hit 57.9% z   4.1 mean  +1.98 t   2.8 | peers hit 54.0% z   2.4 mean  +2.01 t   3.0 med  +0.74 | twins hit 57.5% z   4.1 mean  +2.26 t   3.2 | coin -2.36 up 38% | 25: 52% +1.4 (355)  26: 55% +2.4 (590)
+late, can be read         24h n=  1563 | list hit 56.8% z   5.3 mean  +0.37 t   2.0 | peers hit 52.6% z   2.0 mean  +0.33 t   1.7 med  +0.17 | twins hit 55.3% z   4.1 mean  +0.30 t   1.6 | coin -0.46 up 41% | 23: 56% +0.5 (348)  24: 51% +0.5 (204)  25: 51% +0.3 (556)  26: 53% +0.1 (455)
+late, can be read         72h n=  1562 | list hit 59.2% z   6.0 mean  +1.57 t   5.0 | peers hit 55.0% z   3.6 mean  +1.55 t   4.8 med  +0.66 | twins hit 57.7% z   5.3 mean  +1.58 t   4.8 | coin -1.61 up 41% | 23: 56% +1.0 (348)  24: 56% +1.0 (204)  25: 54% +1.7 (556)  26: 56% +2.0 (454)
+late, can be read        168h n=  1560 | list hit 60.4% z   5.7 mean  +3.60 t   5.9 | peers hit 56.7% z   4.0 mean  +3.81 t   5.7 med  +1.25 | twins hit 58.5% z   5.1 mean  +3.58 t   5.1 | coin -3.02 up 37% | 23: 55% +1.9 (348)  24: 52% +1.0 (204)  25: 57% +4.2 (556)  26: 59% +6.1 (452)
+  before 2025-07-01       72h n=   812 | list hit 59.6% z   4.5 mean  +1.17 t   3.1 | peers hit 55.5% z   2.7 mean  +1.15 t   3.0 med  +0.67 | twins hit 57.4% z   3.7 mean  +1.01 t   2.7 | coin -0.88 up 45% | 23: 56% +1.0 (348)  24: 56% +1.0 (204)  25: 55% +1.4 (260)
+  since                   72h n=   750 | list hit 58.7% z   4.0 mean  +2.01 t   3.9 | peers hit 54.4% z   2.4 mean  +1.99 t   3.8 med  +0.66 | twins hit 58.1% z   3.8 mean  +2.20 t   4.0 | coin -2.41 up 37% | 25: 53% +1.9 (296)  26: 56% +2.0 (454)
+late, cannot be read      24h n=   244 | list hit 50.8% z   0.3 mean  -1.38 t  -0.9 | peers hit 50.4% z   0.1 mean  -1.37 t  -0.9 med  +0.15 | twins hit 48.4% z  -0.5 mean  -1.45 t  -0.9 | coin +1.53 up 48% | 23: 50% +2.5 (2)  24: 42% -3.6 (19)  25: 53% -0.2 (87)  26: 50% -1.8 (136)
+late, cannot be read      72h n=   244 | list hit 55.3% z   1.7 mean  +0.87 t   0.4 | peers hit 52.5% z   0.8 mean  +1.10 t   0.5 med  +0.53 | twins hit 54.1% z   1.3 mean  +1.42 t   0.6 | coin -0.83 up 43% | 23: 50% -2.9 (2)  24: 37% -7.6 (19)  25: 55% -0.7 (87)  26: 53% +3.5 (136)
+late, cannot be read     168h n=   244 | list hit 59.8% z   2.7 mean  -0.04 t  -0.0 | peers hit 58.2% z   2.3 mean  +0.49 t   0.1 med  +3.52 | twins hit 55.7% z   1.5 mean  +1.32 t   0.3 | coin -0.16 up 38% | 23: 0% -10.6 (2)  24: 42% -26.6 (19)  25: 61% -2.0 (87)  26: 60% +6.0 (136)
+  before 2025-07-01       72h n=    49 | list hit 57.1% z   0.9 mean  -3.16 t  -0.9 | peers hit 53.1% z   0.4 mean  -2.85 t  -0.8 med  +0.11 | twins hit 51.0% z   0.1 mean  -2.83 t  -0.8 | coin +4.40 up 49% | 23: 50% -2.9 (2)  24: 37% -7.6 (19)  25: 64% +0.4 (28)
+  since                   72h n=   195 | list hit 54.9% z   1.4 mean  +1.89 t   0.7 | peers hit 52.3% z   0.6 mean  +2.09 t   0.7 med  +1.84 | twins hit 54.9% z   1.4 mean  +2.49 t   0.9 | coin -2.14 up 42% | 25: 51% -1.1 (59)  26: 53% +3.5 (136)
+at once                   24h n=  1797 | list hit 59.9% z   8.0 mean  +0.96 t   3.5 | peers hit 56.3% z   5.2 mean  +0.91 t   3.4 med  +0.62 | twins hit 56.8% z   5.4 mean  +0.82 t   3.0 | coin -0.96 up 40% | 23: 56% +0.5 (351)  24: 55% +1.0 (223)  25: 54% +0.4 (646)  26: 60% +1.6 (577)
+at once                   72h n=  1797 | list hit 60.6% z   7.4 mean  +1.97 t   4.0 | peers hit 57.7% z   5.7 mean  +2.01 t   4.1 med  +1.18 | twins hit 59.0% z   6.6 mean  +2.05 t   4.0 | coin -1.84 up 41% | 23: 58% +1.3 (351)  24: 59% +1.4 (223)  25: 56% +1.6 (646)  26: 59% +3.1 (577)
+at once                  168h n=  1794 | list hit 61.9% z   6.6 mean  +2.44 t   1.6 | peers hit 58.2% z   4.8 mean  +2.73 t   1.9 med  +1.99 | twins hit 59.1% z   5.3 mean  +2.79 t   1.8 | coin -1.68 up 37% | 23: 55% +1.9 (351)  24: 53% -0.7 (223)  25: 58% +0.9 (646)  26: 62% +6.6 (574)
+  before 2025-07-01       72h n=   870 | list hit 60.8% z   5.1 mean  +1.08 t   1.9 | peers hit 57.7% z   3.7 mean  +1.03 t   1.7 med  +0.93 | twins hit 58.4% z   4.4 mean  +0.93 t   1.6 | coin -0.52 up 45% | 23: 58% +1.3 (351)  24: 59% +1.4 (223)  25: 56% +0.4 (296)
+  since                   72h n=   927 | list hit 60.4% z   5.4 mean  +2.81 t   3.5 | peers hit 57.6% z   4.3 mean  +2.93 t   3.8 med  +1.61 | twins hit 59.5% z   4.9 mean  +3.11 t   3.8 | coin -3.09 up 37% | 25: 55% +2.6 (350)  26: 59% +3.1 (577)
+at once, can be read      24h n=  1561 | list hit 60.0% z   7.5 mean  +0.73 t   3.6 | peers hit 55.9% z   4.6 mean  +0.71 t   3.5 med  +0.54 | twins hit 56.8% z   5.1 mean  +0.58 t   2.9 | coin -0.73 up 40% | 23: 56% +0.5 (349)  24: 54% +0.9 (203)  25: 53% +0.3 (563)  26: 60% +1.3 (446)
+at once, can be read      72h n=  1561 | list hit 60.9% z   7.1 mean  +1.80 t   4.7 | peers hit 57.9% z   5.5 mean  +1.82 t   4.5 med  +1.12 | twins hit 59.3% z   6.3 mean  +1.83 t   4.5 | coin -1.67 up 40% | 23: 58% +1.4 (349)  24: 60% +2.0 (203)  25: 55% +1.3 (563)  26: 60% +2.8 (446)
+at once, can be read     168h n=  1558 | list hit 61.9% z   6.3 mean  +2.40 t   1.6 | peers hit 57.8% z   4.4 mean  +2.64 t   1.7 med  +1.78 | twins hit 59.2% z   5.2 mean  +2.62 t   1.6 | coin -1.52 up 37% | 23: 55% +2.0 (349)  24: 54% +1.6 (203)  25: 58% +0.4 (563)  26: 62% +6.4 (443)
+  before 2025-07-01       72h n=   822 | list hit 60.8% z   5.0 mean  +1.20 t   2.1 | peers hit 57.5% z   3.6 mean  +1.12 t   1.9 med  +0.90 | twins hit 58.4% z   4.3 mean  +0.98 t   1.7 | coin -0.67 up 45% | 23: 58% +1.4 (349)  24: 60% +2.0 (203)  25: 54% +0.2 (270)
+  since                   72h n=   739 | list hit 61.0% z   5.1 mean  +2.47 t   4.8 | peers hit 58.3% z   4.2 mean  +2.60 t   4.8 med  +1.50 | twins hit 60.4% z   4.7 mean  +2.78 t   4.7 | coin -2.78 up 35% | 25: 56% +2.3 (293)  26: 60% +2.8 (446)
+late, -10 to -20%         24h n=   779 | list hit 51.1% z   0.6 mean  +0.13 t   0.6 | peers hit 50.4% z   0.3 mean  +0.21 t   0.9 med  +0.04 | twins hit 51.0% z   0.5 mean  +0.23 t   1.0 | coin -0.05 up 49% | 23: 48% -0.4 (233)  24: 47% -0.3 (131)  25: 50% +0.1 (260)  26: 58% +1.7 (155)
+late, -10 to -20%         72h n=   779 | list hit 50.2% z   0.1 mean  +0.09 t   0.2 | peers hit 47.5% z  -1.4 mean  +0.16 t   0.4 med  -0.28 | twins hit 49.4% z  -0.3 mean  +0.12 t   0.3 | coin +0.19 up 48% | 23: 46% -0.1 (233)  24: 50% -0.9 (131)  25: 47% +0.4 (260)  26: 50% +1.0 (155)
+late, -10 to -20%        168h n=   779 | list hit 55.2% z   2.6 mean  +1.37 t   2.4 | peers hit 52.0% z   1.0 mean  +1.41 t   2.3 med  +0.36 | twins hit 52.2% z   1.2 mean  +1.22 t   1.9 | coin -0.63 up 45% | 23: 53% +1.3 (233)  24: 50% +0.0 (131)  25: 51% +1.7 (260)  26: 55% +2.3 (155)
+  before 2025-07-01       72h n=   504 | list hit 52.2% z   1.0 mean  -0.06 t  -0.2 | peers hit 47.8% z  -1.0 mean  -0.14 t  -0.4 med  -0.21 | twins hit 49.8% z  -0.1 mean  +0.16 t   0.4 | coin +0.59 up 50% | 23: 46% -0.1 (233)  24: 50% -0.9 (131)  25: 49% +0.5 (140)
+  since                   72h n=   275 | list hit 46.5% z  -1.1 mean  +0.35 t   0.4 | peers hit 46.9% z  -0.9 mean  +0.70 t   0.8 med  -0.37 | twins hit 48.7% z  -0.4 mean  +0.06 t   0.1 | coin -0.55 up 45% | 25: 43% +0.3 (120)  26: 50% +1.0 (155)
+late, -50% or less        24h n=  1323 | list hit 58.3% z   5.9 mean  +0.37 t   1.1 | peers hit 53.7% z   2.6 mean  +0.32 t   0.9 med  +0.43 | twins hit 56.1% z   4.2 mean  +0.30 t   0.9 | coin -0.46 up 39% | 23: 58% +0.8 (188)  24: 56% +0.6 (149)  25: 51% +0.2 (491)  26: 55% +0.2 (495)
+late, -50% or less        72h n=  1323 | list hit 60.8% z   6.5 mean  +2.09 t   3.9 | peers hit 55.8% z   3.9 mean  +2.00 t   4.0 med  +1.01 | twins hit 58.5% z   5.4 mean  +2.17 t   4.2 | coin -2.13 up 38% | 23: 60% +1.9 (188)  24: 53% +0.4 (149)  25: 55% +1.6 (491)  26: 56% +2.9 (495)
+late, -50% or less       168h n=  1322 | list hit 63.1% z   6.5 mean  +3.91 t   3.8 | peers hit 58.2% z   4.4 mean  +4.10 t   3.9 med  +1.90 | twins hit 60.1% z   5.4 mean  +4.28 t   3.7 | coin -3.62 up 34% | 23: 57% +2.7 (188)  24: 52% -1.0 (149)  25: 59% +3.5 (491)  26: 60% +6.8 (494)
+  before 2025-07-01       72h n=   541 | list hit 63.0% z   4.9 mean  +1.49 t   2.6 | peers hit 56.9% z   2.7 mean  +1.48 t   2.5 med  +0.97 | twins hit 59.0% z   3.6 mean  +1.32 t   2.4 | coin -1.15 up 42% | 23: 60% +1.9 (188)  24: 53% +0.4 (149)  25: 57% +1.9 (204)
+  since                   72h n=   782 | list hit 59.2% z   4.4 mean  +2.51 t   3.1 | peers hit 55.0% z   2.8 mean  +2.36 t   3.1 med  +1.03 | twins hit 58.2% z   4.0 mean  +2.76 t   3.5 | coin -2.81 up 36% | 25: 54% +1.4 (287)  26: 56% +2.9 (495)
+late, -20 to -50%         24h n=   872 | list hit 53.3% z   1.9 mean  -0.15 t  -0.6 | peers hit 50.8% z   0.5 mean  -0.18 t  -0.7 med  +0.05 | twins hit 51.6% z   0.9 mean  -0.26 t  -1.1 | coin +0.20 up 46% | 23: 54% +0.2 (228)  24: 44% -0.6 (126)  25: 52% -0.1 (306)  26: 50% -0.5 (212)
+late, -20 to -50%         72h n=   871 | list hit 56.3% z   3.5 mean  +0.66 t   1.7 | peers hit 53.8% z   2.2 mean  +0.82 t   2.0 med  +0.36 | twins hit 55.2% z   3.0 mean  +0.71 t   1.7 | coin -0.63 up 45% | 23: 51% +0.3 (228)  24: 52% +0.0 (126)  25: 53% +1.1 (306)  26: 59% +1.5 (211)
+late, -20 to -50%        168h n=   870 | list hit 57.8% z   4.1 mean  +2.02 t   2.8 | peers hit 56.7% z   3.5 mean  +2.44 t   3.1 med  +1.18 | twins hit 56.0% z   3.3 mean  +1.94 t   2.5 | coin -1.32 up 41% | 23: 54% +0.5 (228)  24: 52% -0.2 (126)  25: 57% +3.2 (306)  26: 62% +5.0 (210)
+  before 2025-07-01       72h n=   498 | list hit 54.0% z   1.7 mean  +0.13 t   0.3 | peers hit 51.8% z   0.8 mean  +0.21 t   0.5 med  +0.18 | twins hit 53.0% z   1.3 mean  -0.02 t  -0.0 | coin +0.16 up 49% | 23: 51% +0.3 (228)  24: 52% +0.0 (126)  25: 53% +0.2 (144)
+  since                   72h n=   373 | list hit 59.2% z   3.3 mean  +1.38 t   2.0 | peers hit 56.6% z   2.4 mean  +1.64 t   2.2 med  +0.91 | twins hit 58.2% z   3.0 mean  +1.69 t   2.1 | coin -1.68 up 39% | 25: 53% +1.8 (162)  26: 59% +1.5 (211)
+
+>> rule 3: IS SHOWN on the coins whose price can be read: 59.2% of 1562 (z 6.0), against the 20 most alike 55.0% (z 3.6), before 2025-07-01 59.6% of 812, since 58.7% of 750
+>> rule 4: IS SHOWN on those whose price only KuCoin would tell: 55.3% of 244 (z 1.7), against the 20 most alike 52.5% (z 0.8)
+>> told: late 58.6% of 1806 (z 6.2), against the 20 most alike 54.7% (z 3.7), at once 60.6% of 1797 (z 7.4), against the 20 most alike 57.7% (z 5.7): -2.0 points, -2.3 standard errors
+
+== only told (rule 7) ==
+KuCoin says it now        72h n=  1103 | list hit 59.3% z   5.2 mean  +1.69 t   4.5 | peers hit 54.8% z   2.8 mean  +1.75 t   4.7 med  +0.70 | twins hit 57.8% z   4.4 mean  +1.71 t   4.5 | coin -1.62 up 41% | 23: 55% +1.3 (188)  24: 57% +0.8 (129)  25: 53% +1.8 (422)  26: 55% +2.3 (364)
+KuCoin does not           72h n=   245 | list hit 58.4% z   2.4 mean  +1.48 t   2.7 | peers hit 56.7% z   2.0 mean  +1.28 t   2.2 med  +0.55 | twins hit 58.4% z   2.5 mean  +1.46 t   2.4 | coin -1.60 up 42% | 23: 57% +0.9 (86)  24: 56% +1.0 (36)  25: 58% +1.4 (81)  26: 55% +2.1 (42)
+at once it was so too     72h n=  1294 | list hit 60.8% z   6.5 mean  +1.91 t   5.7 | peers hit 56.7% z   4.4 mean  +1.96 t   5.8 med  +0.90 | twins hit 58.7% z   5.5 mean  +1.91 t   5.5 | coin -1.84 up 41% | 23: 57% +1.0 (294)  24: 59% +1.4 (157)  25: 55% +1.9 (456)  26: 58% +2.9 (387)
+at once no more           72h n=   268 | list hit 51.1% z   0.3 mean  -0.03 t  -0.0 | peers hit 46.6% z  -1.0 mean  -0.40 t  -0.6 med  -0.40 | twins hit 53.0% z   0.9 mean  +0.02 t   0.0 | coin -0.50 up 42% | 23: 48% +1.0 (54)  24: 47% -0.2 (47)  25: 49% +0.6 (100)  26: 42% -3.2 (67)
+still on after 12 h       72h n=   761 | list hit 58.2% z   4.5 mean  +1.46 t   3.6 | peers hit 55.3% z   2.9 mean  +1.56 t   3.6 med  +0.59 | twins hit 55.5% z   3.0 mean  +1.46 t   3.3 | coin -1.34 up 39% | 23: 56% +1.1 (177)  24: 66% +1.4 (101)  25: 49% +1.2 (285)  26: 58% +2.5 (198)
+still on after 24 h       72h n=   537 | list hit 58.3% z   3.8 mean  +1.52 t   3.7 | peers hit 57.2% z   3.2 mean  +1.78 t   4.0 med  +0.83 | twins hit 57.5% z   3.4 mean  +1.54 t   3.6 | coin -1.39 up 41% | 23: 57% +1.2 (120)  24: 55% +1.4 (71)  25: 57% +1.7 (205)  26: 58% +2.5 (141)
+still on after 48 h       72h n=   339 | list hit 56.3% z   2.3 mean  +1.28 t   2.2 | peers hit 55.5% z   2.0 mean  +1.49 t   2.5 med  +0.83 | twins hit 56.6% z   2.4 mean  +1.32 t   2.2 | coin -0.80 up 44% | 23: 51% +0.8 (69)  24: 50% -0.8 (28)  25: 55% +1.1 (132)  26: 61% +3.0 (110)
+hours on within a spell: the middle one 20, of 1563
+new ones a month in 2026: 01: 38, 02: 53, 03: 51, 04: 70, 05: 27, 06: 37, 07: 43, 08: 45, 09: 25, 10: 37, 11: 29 | at 12:00 UTC 20.1% of them
+20% higher after 3 days: late: 5.9% | late, can be read: 4.4% | late, cannot be read: 16.0% | at once: 5.5% | at once, can be read: 4.1% | late, -10 to -20%: 3.9% | late, -50% or less: 5.7% | late, -20 to -50%: 4.6%
+
+late, can be read, by Binance's funding:
+
+== what the funding does to it: a short held for so long, in % of the position ==
+sp          24h n= 1563 | funding average -0.39, middle -0.08, worst tenth -0.95, pays more than 0.3% in 26% | lead over the others +0.37 (t 2.0), after funding -0.01 (t -0.1), with the others' funding too +0.01 (t 0.1) | short alone after funding +0.07 (t 0.3)
+sp          72h n= 1562 | funding average -1.02, middle -0.23, worst tenth -2.74, pays more than 0.3% in 45% | lead over the others +1.57 (t 5.0), after funding +0.56 (t 1.7), with the others' funding too +0.63 (t 1.9) | short alone after funding +0.60 (t 1.4)
+sp         168h n= 1560 | funding average -2.04, middle -0.46, worst tenth -5.36, pays more than 0.3% in 57% | lead over the others +3.60 (t 5.9), after funding +1.56 (t 2.6), with the others' funding too +1.71 (t 2.8) | short alone after funding +0.98 (t 1.3)
+
+late, cannot be read, by Binance's funding:
+
+== what the funding does to it: a short held for so long, in % of the position ==
+sp          24h n=  244 | funding average -0.98, middle -0.07, worst tenth -3.64, pays more than 0.3% in 39% | lead over the others -1.38 (t -0.9), after funding -2.36 (t -1.5), with the others' funding too -2.31 (t -1.5) | short alone after funding -2.51 (t -1.6)
+sp          72h n=  244 | funding average -2.72, middle -0.48, worst tenth -10.33, pays more than 0.3% in 53% | lead over the others +0.87 (t 0.4), after funding -1.85 (t -0.7), with the others' funding too -1.71 (t -0.7) | short alone after funding -1.89 (t -0.7)
+sp         168h n=  244 | funding average -5.42, middle -1.14, worst tenth -17.99, pays more than 0.3% in 63% | lead over the others -0.04 (t -0.0), after funding -5.46 (t -1.3), with the others' funding too -5.15 (t -1.2) | short alone after funding -5.26 (t -1.3)
+
+########## counted again with other code (late_recount.py and taker_recount.py): the same cases, and the same shares to the digit ##########
+late: 1807 and 1807 cases, 0 only in the first, 0 only in the second
+late, can be read: 1563 and 1563 cases, 0 only in the first, 0 only in the second
+late, cannot be read: 244 and 244 cases, 0 only in the first, 0 only in the second
+at once: 1797 and 1797 cases, 0 only in the first, 0 only in the second
+at once, can be read: 1561 and 1561 cases, 0 only in the first, 0 only in the second
+late, -10 to -20%: 779 and 779 cases, 0 only in the first, 0 only in the second
+late, -50% or less: 1323 and 1323 cases, 0 only in the first, 0 only in the second
+late, -20 to -50%: 872 and 872 cases, 0 only in the first, 0 only in the second
+late 58.6% of 1806, at once 60.6% of 1797: -2.0 points, -2.3 standard errors
+
+########## is it the funding that was paid? (late_same.mjs) ##########
+== the first reading, the middle of open, high, low and close of every 5 minutes: FAILS, it is too low (run 53141838869, November 2026)
+2026-11: 200 contracts on the list, 199 with payments, 199 with a premium; 31732 payments worked out
+off by, per year: the middle one 4.0%, nine of ten less than 19.7%; correlation 0.9935; payments every 1 h: 1385, 4 h: 25217, 8 h: 5130
+N of the payments themselves: 5970 days of coins, the same answer on 95.8%; -20% or less: paid 519, worked out 761, both 515 (99.2% of the ones paid, 67.7% of the ones worked out); off by 5.5% a year in the middle
+N at the end of the month before: 5970 days of coins, the same answer on 95.8%; -20% or less: paid 519, worked out 761, both 515 (99.2% of the ones paid, 67.7% of the ones worked out); off by 5.5% a year in the middle
+N always 4: 5970 days of coins, the same answer on 95.7%; -20% or less: paid 519, worked out 774, both 517 (99.6% of the ones paid, 66.8% of the ones worked out); off by 5.7% a year in the middle
+N always 8: 5970 days of coins, the same answer on 95.9%; -20% or less: paid 519, worked out 741, both 507 (97.7% of the ones paid, 68.4% of the ones worked out); off by 5.0% a year in the middle
+
+== six readings next to each other, to find one that fits (run 53142051624, November 2026)
+######## 5m, ohlc
+2026-11: 200 contracts on the list, 199 with payments, 199 with a premium; 31732 payments worked out
+off by, per year: the middle one 4.0%, nine of ten less than 19.7%; correlation 0.9935; payments every 1 h: 1385, 4 h: 25217, 8 h: 5130
+   paid -900.0% to -100.0%: 1554, worked out less paid: the middle -1.4%
+   paid -100.0% to -50.0%: 598, worked out less paid: the middle -6.8%
+   paid -50.0% to -20.0%: 1339, worked out less paid: the middle -9.4%
+   paid -20.0% to -10.0%: 1421, worked out less paid: the middle -9.0%
+   paid -10.0% to 0.0%: 2995, worked out less paid: the middle -9.3%
+N of the payments themselves: 5970 days of coins, the same answer on 95.8%; -20% or less: paid 519, worked out 761, both 515 (99.2% of the ones paid, 67.7% of the ones worked out); off by 5.5% a year in the middle
+N at the end of the month before: 5970 days of coins, the same answer on 95.8%; -20% or less: paid 519, worked out 761, both 515 (99.2% of the ones paid, 67.7% of the ones worked out); off by 5.5% a year in the middle
+N always 4: 5970 days of coins, the same answer on 95.7%; -20% or less: paid 519, worked out 774, both 517 (99.6% of the ones paid, 66.8% of the ones worked out); off by 5.7% a year in the middle
+N always 8: 5970 days of coins, the same answer on 95.9%; -20% or less: paid 519, worked out 741, both 507 (97.7% of the ones paid, 68.4% of the ones worked out); off by 5.0% a year in the middle
+######## 5m, close
+2026-11: 200 contracts on the list, 199 with payments, 199 with a premium; 31732 payments worked out
+off by, per year: the middle one 0.5%, nine of ten less than 12.6%; correlation 0.9965; payments every 1 h: 1385, 4 h: 25217, 8 h: 5130
+   paid -900.0% to -100.0%: 1554, worked out less paid: the middle 3.7%
+   paid -100.0% to -50.0%: 598, worked out less paid: the middle 2.3%
+   paid -50.0% to -20.0%: 1339, worked out less paid: the middle 1.2%
+   paid -20.0% to -10.0%: 1421, worked out less paid: the middle 1.2%
+   paid -10.0% to 0.0%: 2995, worked out less paid: the middle 0.7%
+N of the payments themselves: 5970 days of coins, the same answer on 99.3%; -20% or less: paid 519, worked out 509, both 492 (94.8% of the ones paid, 96.7% of the ones worked out); off by 0.9% a year in the middle
+N at the end of the month before: 5970 days of coins, the same answer on 99.2%; -20% or less: paid 519, worked out 512, both 493 (95.0% of the ones paid, 96.3% of the ones worked out); off by 0.9% a year in the middle
+N always 4: 5970 days of coins, the same answer on 99.2%; -20% or less: paid 519, worked out 520, both 495 (95.4% of the ones paid, 95.2% of the ones worked out); off by 1.0% a year in the middle
+N always 8: 5970 days of coins, the same answer on 99.0%; -20% or less: paid 519, worked out 494, both 477 (91.9% of the ones paid, 96.6% of the ones worked out); off by 1.2% a year in the middle
+######## 5m, oc
+2026-11: 200 contracts on the list, 199 with payments, 199 with a premium; 31732 payments worked out
+off by, per year: the middle one 0.5%, nine of ten less than 11.8%; correlation 0.9971; payments every 1 h: 1385, 4 h: 25217, 8 h: 5130
+   paid -900.0% to -100.0%: 1554, worked out less paid: the middle 2.7%
+   paid -100.0% to -50.0%: 598, worked out less paid: the middle 1.8%
+   paid -50.0% to -20.0%: 1339, worked out less paid: the middle 0.2%
+   paid -20.0% to -10.0%: 1421, worked out less paid: the middle 0.3%
+   paid -10.0% to 0.0%: 2995, worked out less paid: the middle -0.0%
+N of the payments themselves: 5970 days of coins, the same answer on 99.2%; -20% or less: paid 519, worked out 519, both 495 (95.4% of the ones paid, 95.4% of the ones worked out); off by 0.9% a year in the middle
+N at the end of the month before: 5970 days of coins, the same answer on 99.2%; -20% or less: paid 519, worked out 522, both 496 (95.6% of the ones paid, 95.0% of the ones worked out); off by 0.9% a year in the middle
+N always 4: 5970 days of coins, the same answer on 99.1%; -20% or less: paid 519, worked out 527, both 497 (95.8% of the ones paid, 94.3% of the ones worked out); off by 1.0% a year in the middle
+N always 8: 5970 days of coins, the same answer on 99.0%; -20% or less: paid 519, worked out 509, both 484 (93.3% of the ones paid, 95.1% of the ones worked out); off by 1.2% a year in the middle
+######## 1m, ohlc
+2026-11: 200 contracts on the list, 199 with payments, 199 with a premium; 31732 payments worked out
+off by, per year: the middle one 0.3%, nine of ten less than 5.3%; correlation 0.9994; payments every 1 h: 1385, 4 h: 25217, 8 h: 5130
+   paid -900.0% to -100.0%: 1554, worked out less paid: the middle -0.1%
+   paid -100.0% to -50.0%: 598, worked out less paid: the middle -1.3%
+   paid -50.0% to -20.0%: 1339, worked out less paid: the middle -1.9%
+   paid -20.0% to -10.0%: 1421, worked out less paid: the middle -2.0%
+   paid -10.0% to 0.0%: 2995, worked out less paid: the middle -2.1%
+N of the payments themselves: 5970 days of coins, the same answer on 99.1%; -20% or less: paid 519, worked out 552, both 510 (98.3% of the ones paid, 92.4% of the ones worked out); off by 1.2% a year in the middle
+N at the end of the month before: 5970 days of coins, the same answer on 99.1%; -20% or less: paid 519, worked out 554, both 510 (98.3% of the ones paid, 92.1% of the ones worked out); off by 1.3% a year in the middle
+N always 4: 5970 days of coins, the same answer on 99.0%; -20% or less: paid 519, worked out 563, both 511 (98.5% of the ones paid, 90.8% of the ones worked out); off by 1.4% a year in the middle
+N always 8: 5970 days of coins, the same answer on 98.8%; -20% or less: paid 519, worked out 540, both 495 (95.4% of the ones paid, 91.7% of the ones worked out); off by 1.3% a year in the middle
+######## 1m, close
+2026-11: 200 contracts on the list, 199 with payments, 199 with a premium; 31732 payments worked out
+off by, per year: the middle one 0.1%, nine of ten less than 4.6%; correlation 0.9994; payments every 1 h: 1385, 4 h: 25217, 8 h: 5130
+   paid -900.0% to -100.0%: 1554, worked out less paid: the middle 0.9%
+   paid -100.0% to -50.0%: 598, worked out less paid: the middle 1.0%
+   paid -50.0% to -20.0%: 1339, worked out less paid: the middle 0.6%
+   paid -20.0% to -10.0%: 1421, worked out less paid: the middle 0.6%
+   paid -10.0% to 0.0%: 2995, worked out less paid: the middle 0.5%
+N of the payments themselves: 5970 days of coins, the same answer on 99.3%; -20% or less: paid 519, worked out 508, both 493 (95.0% of the ones paid, 97.0% of the ones worked out); off by 0.6% a year in the middle
+N at the end of the month before: 5970 days of coins, the same answer on 99.3%; -20% or less: paid 519, worked out 511, both 494 (95.2% of the ones paid, 96.7% of the ones worked out); off by 0.6% a year in the middle
+N always 4: 5970 days of coins, the same answer on 99.3%; -20% or less: paid 519, worked out 515, both 495 (95.4% of the ones paid, 96.1% of the ones worked out); off by 0.6% a year in the middle
+N always 8: 5970 days of coins, the same answer on 99.0%; -20% or less: paid 519, worked out 502, both 481 (92.7% of the ones paid, 95.8% of the ones worked out); off by 1.0% a year in the middle
+######## 1m, oc
+2026-11: 200 contracts on the list, 199 with payments, 199 with a premium; 31732 payments worked out
+off by, per year: the middle one 0.1%, nine of ten less than 3.8%; correlation 0.9996; payments every 1 h: 1385, 4 h: 25217, 8 h: 5130
+   paid -900.0% to -100.0%: 1554, worked out less paid: the middle 0.7%
+   paid -100.0% to -50.0%: 598, worked out less paid: the middle 0.7%
+   paid -50.0% to -20.0%: 1339, worked out less paid: the middle 0.3%
+   paid -20.0% to -10.0%: 1421, worked out less paid: the middle 0.1%
+   paid -10.0% to 0.0%: 2995, worked out less paid: the middle 0.1%
+N of the payments themselves: 5970 days of coins, the same answer on 99.3%; -20% or less: paid 519, worked out 513, both 496 (95.6% of the ones paid, 96.7% of the ones worked out); off by 0.5% a year in the middle
+N at the end of the month before: 5970 days of coins, the same answer on 99.3%; -20% or less: paid 519, worked out 516, both 497 (95.8% of the ones paid, 96.3% of the ones worked out); off by 0.5% a year in the middle
+N always 4: 5970 days of coins, the same answer on 99.3%; -20% or less: paid 519, worked out 522, both 499 (96.1% of the ones paid, 95.6% of the ones worked out); off by 0.6% a year in the middle
+N always 8: 5970 days of coins, the same answer on 99.1%; -20% or less: paid 519, worked out 507, both 486 (93.6% of the ones paid, 95.9% of the ones worked out); off by 0.9% a year in the middle
+
+== CHOSEN: every minute, the middle of the first and the last value of it, four hours between two payments for every contract. Asked of two months that had no part in the choice (run 53142447731, October and September 2026)
+######## 1m, oc
+2026-10: 200 contracts on the list, 200 with payments, 200 with a premium; 32142 payments worked out
+off by, per year: the middle one 0.0%, nine of ten less than 2.9%; correlation 0.9994; payments every 1 h: 698, 4 h: 26236, 8 h: 5208
+   paid -900.0% to -100.0%: 929, worked out less paid: the middle 0.5%
+   paid -100.0% to -50.0%: 473, worked out less paid: the middle 0.2%
+   paid -50.0% to -20.0%: 1000, worked out less paid: the middle -0.1%
+   paid -20.0% to -10.0%: 1086, worked out less paid: the middle 0.2%
+   paid -10.0% to 0.0%: 2882, worked out less paid: the middle -0.1%
+N of the payments themselves: 6131 days of coins, the same answer on 99.6%; -20% or less: paid 378, worked out 371, both 361 (95.5% of the ones paid, 97.3% of the ones worked out); off by 0.4% a year in the middle
+N at the end of the month before: 6131 days of coins, the same answer on 99.6%; -20% or less: paid 378, worked out 371, both 361 (95.5% of the ones paid, 97.3% of the ones worked out); off by 0.4% a year in the middle
+N always 4: 6131 days of coins, the same answer on 99.5%; -20% or less: paid 378, worked out 374, both 362 (95.8% of the ones paid, 96.8% of the ones worked out); off by 0.5% a year in the middle
+N always 8: 6131 days of coins, the same answer on 99.4%; -20% or less: paid 378, worked out 369, both 355 (93.9% of the ones paid, 96.2% of the ones worked out); off by 0.7% a year in the middle
+######## 1m, oc
+2026-09: 200 contracts on the list, 197 with payments, 195 with a premium; 31050 payments worked out
+off by, per year: the middle one 0.0%, nine of ten less than 3.1%; correlation 0.9996; payments every 1 h: 796, 4 h: 25612, 8 h: 4642
+   paid -900.0% to -100.0%: 994, worked out less paid: the middle 0.9%
+   paid -100.0% to -50.0%: 352, worked out less paid: the middle 0.4%
+   paid -50.0% to -20.0%: 499, worked out less paid: the middle 0.2%
+   paid -20.0% to -10.0%: 557, worked out less paid: the middle 0.1%
+   paid -10.0% to 0.0%: 1400, worked out less paid: the middle 0.1%
+N of the payments themselves: 5847 days of coins, the same answer on 99.7%; -20% or less: paid 311, worked out 310, both 302 (97.1% of the ones paid, 97.4% of the ones worked out); off by 0.3% a year in the middle
+N at the end of the month before: 5847 days of coins, the same answer on 99.7%; -20% or less: paid 311, worked out 311, both 303 (97.4% of the ones paid, 97.4% of the ones worked out); off by 0.3% a year in the middle
+N always 4: 5847 days of coins, the same answer on 99.7%; -20% or less: paid 311, worked out 310, both 302 (97.1% of the ones paid, 97.4% of the ones worked out); off by 0.4% a year in the middle
+N always 8: 5847 days of coins, the same answer on 99.6%; -20% or less: paid 311, worked out 304, both 297 (95.5% of the ones paid, 97.7% of the ones worked out); off by 0.6% a year in the middle

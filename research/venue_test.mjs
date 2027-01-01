@@ -17,6 +17,8 @@
 //    급등 is shown there, 개인 몰림 is not, and 숏 쏠림 is if it passes rule 3 and is right there by itself more than half of the time with z >= 1.64 and 100 cases or more.
 // 6. Only told, nothing follows from it: how often the two fundings say the same, how it goes where only one of them says it, by year, by strength, by how much the coin trades on KuCoin, and how it goes without the open interest.
 // 7. Everything is counted again with other code.
+// RESULT (run 53139378718, results/45; venue_recount.py finds the same cases and shares). Rule 3: shown: 56.2% of 2,680 (z 5.5), the 20 most alike 54.2% (z 4.0). Rule 4: clearly less often than with Binance's (60.6% of 1,797), 4.4 points and 4.3 standard errors.
+//   Rule 5: not on the coins whose price only KuCoin would tell (52.2% of 429). Where both say it 60.7%, where only KuCoin does 52.2% of 1,429. So Binance's own funding was looked for, a day late, and found (late_test.mjs). That is what the site uses.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { read as readBithumb } from './bithumb_test.mjs';
