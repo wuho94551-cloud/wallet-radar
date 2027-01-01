@@ -10,6 +10,9 @@
 // 3. The long upper wick (chart_site.mjs) passed on all coins with Binance's candles ten hours after the close. It only goes on the page if it passes the same rule 1 on these coins: with nothing else on right at least 53% of the time against
 //    similar coins after 3 days with z >= 2, more than half since July 2025, and at least 55% against the list.
 // 4. Everything is counted again with the other code as well. The criteria for December (month_test.mjs, month_new.mjs) stay as they are, with all coins. Next to them the page says how December was for its own coins.
+//
+// RESULT (runs 53110135420, 53110650197, 53110847062, results/40; all second counts are the same). 1: the numbers are on the page. 급등 56.8% behind after 3 days (59.0% with all coins), 개인 몰림 54.6 (55.4), 숏 쏠림 53.9 (55.2),
+//   업비트·빗썸 급증 59.5 (60.9), 둘 이상 겹침 58.7 (61.8), 새 상장 72.8% of 136 (69.8% of 215). One thing goes: "최근까지 강함" does not meet its rule on these coins (55.5 to 55.9%, 58 were asked for). 3: the long upper wick fails.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 

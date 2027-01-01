@@ -31,6 +31,10 @@
 //   RSI 4h high 1 (70 or more; 53.0% of 9,361 behind their twins after 3 days, z 5.8), far above MA20 1 (20% or more; 52.8% of 3,017, z 3.1), Bollinger above 3 (3 deviations; 55.1% of 1,042, z 3.0),
 //   Bollinger back down 1 (51.7% of 5,587, z 2.5), upper wick 2 (range 15% or more; 54.3% of 814, z 2.3). RSI high 1 came sixth (51.8% of 2,760, z 1.7), so it stays out. Nothing that says "ahead" goes on: none of the twelve
 //   came to z 1.64 (the best, a daily RSI of 20 or less, 56.4% of only 94, z 1.2). RSI 30 or less was ahead 49.3% of 2,201 times after 7 days, a fall of 15% in a day 49.0% of 4,375. Divergence, MACD and the crosses say nothing either way.
+//
+// RESULT (run 53108156825, July 2025 to November 2026 opened once for these five; z 2.58 asked; results/38): two held up. RSI 4h high 1, 54.5% of 4,650 behind their twins after 3 days, z 5.8, and upper wick 2, 59.8% of 570, z 4.3. Not so
+//   Bollinger above 3 (54.1%, z 2.2), Bollinger back down 1 (52.3%, z 2.3) and far above MA20 1 (51.6%). By rule 4 both would go on the site. The RSI does not: with none of the five conditions on it was right 52.4% of 10,582 times against the
+//   list, less than anything the page shows, and it is on about ten times a day; next to a condition it adds nothing (chart_site.mjs). The wick does not either: on the coins that the page has it failed (chart_site.mjs, here_cut.mjs).
 import fs from 'node:fs';
 import { read as readBithumb } from './bithumb_test.mjs';
 

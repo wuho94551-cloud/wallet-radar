@@ -10,12 +10,13 @@ permissions:
 jobs:
   here:
     name: ${{ matrix.what }}
+    if: false   # done on 1 January, research/results/40
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       # the first run (53110135420) had [page, tail, half, top, age, wick, months, again, again top, again age, again wick], the second (53110650197) [again more]: results/40
-      matrix: { what: [path, old, any] }
+      matrix: { what: [path, old, any] }   # the third run, 53110847062
     env:
       BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin'
       UPBIT: 'up-0.bin,up-1.bin,up-2.bin'

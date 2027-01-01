@@ -18,6 +18,10 @@
 //    Does it make the others stronger? At the hour at which one of the five comes on by itself: RSI 70 or more at the last close, or not. It would make a coin 강함 if the ones with it are right at least 60% of the time against the
 //    list after 3 days, at least 3 points more often than the same conditions without it (weighted by how many there are with it), z >= 2, and more often in both stretches. Then it is tried once on 2020 to 2022 before it goes on.
 // 6. Everything again with other code before anything goes on the page. December 2026 stays closed.
+//
+// RESULT (run 53109055005, results/39; the second count is the same). 1: Hyperliquid's own candles fail (52.1% of 317), Binance's ten hours after the close pass (54.2% of 993, z 2.5; since July 2025 55.3%; 58.1% against the list).
+//   2: for 24 hours. 3: it would count (60.0% of 632 next to one other). 4: it tells no top (51.7% against 51.1%). 5: the RSI makes the others no stronger (57.9% of 3,023, 1.5 points less often right than without it).
+//   But on the coins that are on Hyperliquid, and the page has no others, it was right about 53% of 599 times against similar coins. Counted on only those (here_cut.mjs, results/40) it fails rule 1: 50.6% of 409, z 0.3. So it stays off the page.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { read as readBithumb } from './bithumb_test.mjs';

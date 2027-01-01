@@ -9,6 +9,9 @@
 // 3. A condition stays a signal if on these coins it is right more than half of the time after 3 days with z >= 2 over all years, and more than half since July 2025. One that is not gets put to the user before anything goes live, and the page
 //    says it in so many words.
 // 4. For the record: the same by year, by stretch, by where the price is in its range, and by what the coin trades, to see whether the difference is Hyperliquid or only size. December 2026 stays closed.
+//
+// RESULT (run 53109736988, results/39; the second count is the same): yes, too good. After 3 days any condition was right 54.5% of 9,922 times on coins that are on Hyperliquid and 59.6% of 8,048 times on the others, 4.9 standard errors apart,
+//   and it is not the size: the same at every volume. By rule 3 all five conditions stay (the weakest, 숏 쏠림, 53.9% of 4,060, z 4.7, since July 2025 53.5%), by rule 2 the page shows the numbers of its own coins: here_cut.mjs.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { read as readBithumb } from './bithumb_test.mjs';
