@@ -22,6 +22,13 @@
 //
 // PICKED (after the months until June 2025 had been graded and before the later ones were opened): `bithumb` (right against its twins after 24 h 65.1% of 63, z 2.4; after 3 days 61.9%) and `any of them`
 // (64.4% of 101, z 2.9; 65.3%) go on. `coinbase` (64.3% of 28) and `binance` (60.0% of 10) have fewer than 30 cases and stay behind by themselves, inside `any of them` they still count.
+//
+// RESULT (2027-01-01, opened once, results/25): both HOLD UP. `bithumb` since July 2025 73.1% of 26 against its twins after 24 h (z 2.27, 2.24 was asked), 73.1% after 3 days; `any of them` 71.4% of 49 (z 3.00),
+// 73.5% after 3 days. Rule 5: next to one of the four in the first 12 h 70.2% of 57 against the whole list after 3 days (58.7% was asked; 56.6% without a listing), and with none of them on, with Upbit, 60.0% of 130
+// against coins of similar volatility (z 2.28; 53% and 2 were asked), 61.4% of 44 since July 2025. So `새 상장` is a condition of its own: in the first 12 h after the first trade on any of the four exchanges
+// (rules_next.txt, parts `page` and `tail`). There it came up 215 times and was right 74.0%, 69.8% and 70.8% of the time; a short had 2.0%, 2.9% and 4.8% left after funding, the first signal with anything left,
+// and in 6 cases out of 100 the coin stood 20% or more higher after 3 days. Calling it 강함 by itself was decided after seeing this: it did better than two conditions at once in both stretches (68.7% and 71.4%
+// after 3 days, against 61.9% and 61.9%). Counted again with recount_rules.py and taker_recount.py: the same, once both take the same one of two coins that are equally close.
 import fs from 'node:fs';
 
 export default function (ctx) {

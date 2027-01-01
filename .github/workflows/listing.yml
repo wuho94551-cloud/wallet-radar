@@ -11,6 +11,7 @@ env: { LISTINGS: research/listings.json, TOP: 200, SPLIT: 2025-07-01, UP: none, 
 jobs:
   page:
     name: for the page
+    if: false   # done on 1 January, research/results/25
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env: { LI: 'page,tail', PAGE: research/rules_next.txt }
