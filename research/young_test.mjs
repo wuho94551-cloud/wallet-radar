@@ -32,7 +32,8 @@
 //
 // RESULT (2027-01-01, opened once, results/26): both FAILED. Since July 2025 the first month was behind its peers 53.8% of the time after 7 days (691 cases, z 1.56 where 1.96 was asked) and 51.8% after 3 days, the
 // second and third month 51.1% and 51.8%. Against the whole list new coins were still behind (58.6% after 7 days), but so is any coin that swings as much. On average they gained on the others since July 2025,
-// because a few shot up: after 7 days the middle one had lost 6.7%, and the average coin had gained 2.1%. A short had nothing left after funding in any year. So nothing of this goes on the site but the record.
+// because a few shot up: after 7 days the middle one had lost 6.7%, and the average coin had gained 2.1%. Over all years a short had nothing left after funding. So nothing of this
+// goes on the site but the record. Counted again with young_recount.py: every line the same.
 import fs from 'node:fs';
 
 const [,, HIST, YOUNG, PART = 'check'] = process.argv, H = 36e5, DAY = 24, SPLIT = process.env.SPLIT || '2025-07-01', NAMES = (process.env.NAMES || '').split(';').filter(Boolean);

@@ -1,0 +1,148 @@
+# young_test.mjs, 2027-01-01. Coins that are new on Binance's USDT futures: do they keep falling behind in their first half year? 519 contracts that began between December 2022 and November 2026, 17 of them only new names
+# `list hit` is how often the coin did worse than the middle of all coins on the month's list, `peers` against the middle of the 20 that swung most like it over the same hours; mean is how far behind, `coin` what its price did.
+
+######## the record by itself (run 53082698575; the 17 new names still in it)
+
+== the record by itself ==
+first month, before 2025-07-01: 1342 looks at a coin, 1316 with $5M a day, of 342 coins; on the month's list itself 0
+first month, since 2025-07-01: 734 looks at a coin, 712 with $5M a day, of 189 coins; on the month's list itself 0
+second and third month, before 2025-07-01: 2723 looks at a coin, 2497 with $5M a day, of 318 coins; on the month's list itself 1594
+second and third month, since 2025-07-01: 1934 looks at a coin, 1386 with $5M a day, of 225 coins; on the month's list itself 823
+fourth to sixth month, before 2025-07-01: 3298 looks at a coin, 2871 with $5M a day, of 275 coins; on the month's list itself 2324
+fourth to sixth month, since 2025-07-01: 3333 looks at a coin, 1884 with $5M a day, of 272 coins; on the month's list itself 1155
+of all contracts: every one had no price two days after the first trade
+
+contracts that took the place of another one, as found by the time and the price:
+   AUSDT (2025-05-28T09) after EOSUSDT (until 2025-05-21T09), price times 1.018
+   COMBOUSDT (2023-06-02T13) after COCOSUSDT (until 2023-05-25T10), price times 1.145
+   DATAIPUSDT (2026-07-03T07) after IPUSDT (until 2026-06-28T10), price times 1.024
+   FORMUSDT (2025-03-19T09) after BNXUSDT (until 2025-03-17T10), price times 0.9100
+   FRAXUSDT (2026-01-15T09) after FXSUSDT (until 2026-01-06T09), price times 1.829
+   GRAMUSDT (2026-07-02T09) after TONUSDT (until 2026-06-23T10), price times 1.014
+   MANTRAUSDT (2026-03-04T09) after OMUSDT (until 2026-02-23T10), price times 0.2455
+   NOMUSDT (2025-10-01T09) after OMNIUSDT (until 2025-09-22T10), price times 0.01010
+   POLUSDT (2024-09-13T13) after MATICUSDT (until 2024-09-04T09), price times 1.105
+   RENDERUSDT (2024-07-26T11) after RNDRUSDT (until 2024-07-16T09), price times 1.041
+   SKYUSDT (2025-09-09T08) after MKRUSDT (until 2025-09-08T09), price times 0.00004657
+   SUSDT (2025-01-16T11) after FTMUSDT (until 2025-01-06T10), price times 1.023
+
+######## before July 2025, to choose what goes on (run 53082862155)
+
+== three conditions, before 2025-07-01 ==
+first month                           24h n= 1272 | list hit 60.9% z  6.68 mean  +0.60 t  2.0 | peers hit 57.5% z  4.85 mean  +0.52 t  1.7 | coin -0.39, middle -1.20, up 44% | short after funding +0.34 t 1.0 | 23: 57% (366)  24: 59% (474)  25: 56% (432)
+first month                           72h n= 1272 | list hit 60.5% z  6.21 mean  +1.14 t  1.9 | peers hit 57.2% z  4.64 mean  +1.05 t  1.8 | coin -0.72, middle -2.46, up 41% | short after funding +0.60 t 0.8 | 23: 55% (366)  24: 61% (474)  25: 55% (432)
+first month                          168h n= 1272 | list hit 63.5% z  6.32 mean  +1.76 t  1.6 | peers hit 59.7% z  5.14 mean  +1.53 t  1.3 | coin -0.65, middle -4.54, up 40% | short after funding +0.41 t 0.3 | 23: 58% (366)  24: 61% (474)  25: 60% (432)
+>> first month: 59.7% of 1272, z 5.14 against its peers after 7 days, 57.2% of 1272 after 3 days | GOES ON
+second and third month                24h n= 2426 | list hit 53.5% z  3.03 mean  +0.09 t  0.6 | peers hit 51.6% z  1.48 mean  +0.05 t  0.4 | coin -0.41, middle -0.69, up 44% | short after funding +0.42 t 1.7 | 23: 55% (622)  24: 49% (914)  25: 52% (890)
+second and third month                72h n= 2426 | list hit 55.9% z  4.39 mean  +0.53 t  2.2 | peers hit 52.9% z  2.58 mean  +0.45 t  1.9 | coin -1.07, middle -1.98, up 42% | short after funding +1.09 t 2.1 | 23: 56% (622)  24: 50% (914)  25: 54% (890)
+second and third month               168h n= 2426 | list hit 58.5% z  5.14 mean  +0.89 t  2.3 | peers hit 54.4% z  3.95 mean  +0.68 t  1.7 | coin -1.54, middle -3.54, up 40% | short after funding +1.58 t 1.6 | 23: 55% (622)  24: 54% (914)  25: 55% (890)
+>> second and third month: 54.4% of 2426, z 3.95 against its peers after 7 days, 52.9% of 2426 after 3 days | GOES ON
+fourth to sixth month                 24h n= 2799 | list hit 52.0% z  1.94 mean  +0.04 t  0.4 | peers hit 50.7% z  0.69 mean  +0.04 t  0.4 | coin -0.01, middle -0.26, up 48% | short after funding +0.03 t 0.1 | 23: 54% (554)  24: 51% (1230)  25: 49% (1015)
+fourth to sixth month                 72h n= 2799 | list hit 52.1% z  1.89 mean  -0.10 t -0.5 | peers hit 50.5% z  0.50 mean  -0.05 t -0.3 | coin -0.08, middle -0.78, up 46% | short after funding +0.12 t 0.2 | 23: 53% (554)  24: 52% (1230)  25: 48% (1015)
+fourth to sixth month                168h n= 2799 | list hit 53.2% z  2.54 mean  +0.10 t  0.3 | peers hit 49.3% z -0.65 mean  +0.24 t  0.8 | coin -0.18, middle -2.17, up 43% | short after funding +0.27 t 0.2 | 23: 51% (554)  24: 49% (1230)  25: 49% (1015)
+>> fourth to sixth month: 49.3% of 2799, z -0.65 against its peers after 7 days, 50.5% of 2799 after 3 days | stays behind
+goes on: first month;second and third month
+
+######## opened once, and all years (run 53082919126; rule 6 is not asked, because rule 5 was not met)
+
+== opened once, 2025-07-01 to 2026-12-01: first month ==
+first month                           24h n=  691 | list hit 52.4% z  1.09 mean  -0.87 t -1.3 | peers hit 49.8% z -0.10 mean  -0.65 t -0.9 | coin +0.76, middle -0.29, up 48% | short after funding -0.88 t -1.2 | 25: 48% (488)  26: 55% (203)
+first month                           72h n=  691 | list hit 56.4% z  2.67 mean  -1.78 t -1.4 | peers hit 51.8% z  0.81 mean  -1.17 t -0.9 | coin +1.16, middle -2.92, up 43% | short after funding -1.53 t -1.1 | 25: 51% (488)  26: 54% (203)
+first month                          168h n=  691 | list hit 58.6% z  3.23 mean  -3.51 t -1.1 | peers hit 53.8% z  1.56 mean  -2.52 t -0.8 | coin +2.13, middle -6.68, up 39% | short after funding -2.98 t -1.0 | 25: 53% (488)  26: 55% (203)
+>> first month: FAILED: 53.8% of 691, z 1.56 against its peers after 7 days, 51.8% of 691 after 3 days, z 1.96 was asked
+
+== opened once, 2025-07-01 to 2026-12-01: second and third month ==
+second and third month                24h n= 1346 | list hit 54.2% z  2.82 mean  -0.44 t -1.6 | peers hit 51.1% z  0.73 mean  -0.34 t -1.2 | coin +0.28, middle -0.54, up 46% | short after funding -0.40 t -1.1 | 25: 51% (918)  26: 51% (428)
+second and third month                72h n= 1345 | list hit 53.2% z  1.72 mean  -0.87 t -1.2 | peers hit 51.8% z  1.12 mean  -0.54 t -0.8 | coin +0.35, middle -1.74, up 42% | short after funding -0.66 t -0.7 | 25: 52% (918)  26: 52% (427)
+second and third month               168h n= 1342 | list hit 55.1% z  2.45 mean  -3.47 t -1.7 | peers hit 51.1% z  0.66 mean  -2.55 t -1.4 | coin +2.09, middle -4.38, up 39% | short after funding -2.87 t -1.2 | 25: 51% (918)  26: 51% (424)
+>> second and third month: FAILED: 51.1% of 1342, z 0.66 against its peers after 7 days, 51.8% of 1345 after 3 days, z 1.96 was asked
+
+== all years: first month ==
+first month                           24h n= 1963 | list hit 57.9% z  6.04 mean  +0.08 t  0.3 | peers hit 54.8% z  3.80 mean  +0.10 t  0.3 | coin +0.01, middle -0.94, up 45% | short after funding -0.09 t -0.3 | 23: 57% (366)  24: 59% (474)  25: 52% (920)  26: 55% (203)
+first month                           72h n= 1963 | list hit 59.1% z  6.54 mean  +0.11 t  0.2 | peers hit 55.3% z  4.16 mean  +0.27 t  0.5 | coin -0.06, middle -2.58, up 42% | short after funding -0.15 t -0.2 | 23: 55% (366)  24: 61% (474)  25: 53% (920)  26: 54% (203)
+first month                          168h n= 1963 | list hit 61.8% z  7.04 mean  -0.10 t -0.1 | peers hit 57.6% z  5.09 mean  +0.10 t  0.1 | coin +0.33, middle -5.39, up 39% | short after funding -0.78 t -0.6 | 23: 58% (366)  24: 61% (474)  25: 56% (920)  26: 55% (203)
+>> rule 6, first month: good enough for a condition of its own: 55.3% of 1963 against its peers after 3 days, z 4.16
+  only what is on Hyperliquid now     24h n=  282 | list hit 59.2% z  3.10 mean  -0.03 t -0.1 | peers hit 53.9% z  1.31 mean  -0.13 t -0.2 | coin -0.36, middle -1.50, up 41% | short after funding +0.37 t 0.5 | 23: 64% (74)  24: 55% (100)  25: 47% (94)  26: 43% (14)
+  only what is on Hyperliquid now     72h n=  282 | list hit 59.2% z  3.03 mean  -1.20 t -0.8 | peers hit 54.6% z  1.49 mean  -0.77 t -0.5 | coin +0.73, middle -3.38, up 40% | short after funding -0.70 t -0.5 | 23: 64% (74)  24: 57% (100)  25: 47% (94)  26: 43% (14)
+  only what is on Hyperliquid now    168h n=  282 | list hit 59.2% z  3.05 mean  -3.17 t -1.3 | peers hit 56.7% z  2.22 mean  -3.09 t -1.2 | coin +2.71, middle -5.41, up 40% | short after funding -2.69 t -1.0 | 23: 55% (74)  24: 53% (100)  25: 60% (94)  26: 71% (14)
+  no older pair on the spot market    24h n= 1556 | list hit 56.9% z  4.79 mean  -0.02 t -0.1 | peers hit 54.0% z  2.83 mean  +0.08 t  0.2 | coin +0.06, middle -0.94, up 46% | short after funding -0.13 t -0.3 | 23: 54% (153)  24: 58% (344)  25: 52% (856)  26: 55% (203)
+  no older pair on the spot market    72h n= 1556 | list hit 58.6% z  5.54 mean  -0.17 t -0.2 | peers hit 54.9% z  3.37 mean  +0.16 t  0.2 | coin +0.06, middle -2.98, up 42% | short after funding -0.24 t -0.3 | 23: 56% (153)  24: 60% (344)  25: 53% (856)  26: 54% (203)
+  no older pair on the spot market   168h n= 1556 | list hit 60.2% z  5.63 mean  -0.83 t -0.5 | peers hit 56.3% z  3.69 mean  -0.42 t -0.3 | coin +0.67, middle -6.27, up 38% | short after funding -1.10 t -0.7 | 23: 50% (153)  24: 59% (344)  25: 57% (856)  26: 55% (203)
+  with an older pair there            24h n=  407 | list hit 61.9% z  4.52 mean  +0.47 t  1.1 | peers hit 58.0% z  3.03 mean  +0.20 t  0.5 | coin -0.19, middle -0.94, up 43% | short after funding +0.06 t 0.1 | 23: 60% (213)  24: 59% (130)  25: 50% (64)
+  with an older pair there            72h n=  407 | list hit 60.9% z  4.10 mean  +1.20 t  1.8 | peers hit 56.8% z  2.60 mean  +0.69 t  1.1 | coin -0.54, middle -1.53, up 43% | short after funding +0.22 t 0.2 | 23: 54% (213)  24: 65% (130)  25: 48% (64)
+  with an older pair there           168h n=  407 | list hit 67.8% z  5.37 mean  +2.72 t  2.5 | peers hit 62.7% z  4.53 mean  +2.11 t  2.0 | coin -0.99, middle -2.99, up 42% | short after funding +0.43 t 0.3 | 23: 64% (213)  24: 65% (130)  25: 55% (64)
+  2 days old                          24h n=  502 | list hit 58.2% z  3.33 mean  -0.42 t -0.5 | peers hit 55.0% z  2.09 mean  -0.41 t -0.5 | coin +0.48, middle -1.70, up 44% | short after funding -0.64 t -0.8 | 23: 58% (96)  24: 65% (125)  25: 49% (230)  26: 53% (51)
+  2 days old                          72h n=  502 | list hit 62.4% z  5.13 mean  -0.06 t -0.0 | peers hit 57.4% z  3.18 mean  -0.39 t -0.3 | coin +0.15, middle -4.13, up 39% | short after funding -0.61 t -0.5 | 23: 57% (96)  24: 61% (125)  25: 57% (230)  26: 51% (51)
+  2 days old                         168h n=  502 | list hit 64.9% z  5.61 mean  +0.39 t  0.2 | peers hit 57.8% z  3.06 mean  +0.63 t  0.3 | coin -0.35, middle -8.30, up 36% | short after funding -0.63 t -0.3 | 23: 63% (96)  24: 62% (125)  25: 54% (230)  26: 57% (51)
+  9 days old                          24h n=  500 | list hit 58.6% z  3.81 mean  +0.57 t  1.1 | peers hit 57.2% z  3.21 mean  +0.58 t  1.1 | coin -0.47, middle -1.36, up 44% | short after funding +0.37 t 0.7 | 23: 60% (93)  24: 58% (125)  25: 58% (231)  26: 49% (51)
+  9 days old                          72h n=  500 | list hit 61.2% z  4.52 mean  +0.49 t  0.5 | peers hit 57.6% z  3.23 mean  +0.82 t  0.7 | coin -0.40, middle -3.01, up 41% | short after funding +0.23 t 0.2 | 23: 56% (93)  24: 65% (125)  25: 54% (231)  26: 59% (51)
+  9 days old                         168h n=  500 | list hit 66.0% z  5.63 mean  -1.64 t -0.4 | peers hit 62.6% z  4.47 mean  -1.51 t -0.4 | coin +1.79, middle -6.91, up 37% | short after funding -2.11 t -0.6 | 23: 60% (93)  24: 62% (125)  25: 66% (231)  26: 55% (51)
+  16 days old                         24h n=  488 | list hit 56.6% z  2.74 mean  -0.17 t -0.3 | peers hit 53.5% z  1.47 mean  -0.03 t -0.1 | coin +0.30, middle -0.28, up 49% | short after funding -0.36 t -0.6 | 23: 57% (91)  24: 59% (115)  25: 48% (232)  26: 58% (50)
+  16 days old                         72h n=  488 | list hit 54.1% z  1.81 mean  -0.03 t -0.0 | peers hit 51.8% z  0.79 mean  +0.47 t  0.6 | coin -0.08, middle -2.21, up 43% | short after funding -0.10 t -0.1 | 23: 52% (91)  24: 57% (115)  25: 50% (232)  26: 48% (50)
+  16 days old                        168h n=  488 | list hit 57.8% z  3.13 mean  -0.01 t -0.0 | peers hit 53.9% z  1.61 mean  +0.37 t  0.3 | coin +0.11, middle -3.71, up 41% | short after funding -0.48 t -0.3 | 23: 57% (91)  24: 56% (115)  25: 52% (232)  26: 52% (50)
+  23 days old                         24h n=  473 | list hit 58.4% z  3.49 mean  +0.35 t  0.8 | peers hit 53.5% z  1.46 mean  +0.29 t  0.6 | coin -0.28, middle -0.62, up 45% | short after funding +0.29 t 0.6 | 23: 53% (86)  24: 52% (109)  25: 53% (227)  26: 59% (51)
+  23 days old                         72h n=  473 | list hit 58.6% z  3.35 mean  +0.03 t  0.0 | peers hit 54.3% z  1.73 mean  +0.18 t  0.2 | coin +0.10, middle -1.56, up 44% | short after funding -0.10 t -0.1 | 23: 55% (86)  24: 61% (109)  25: 50% (227)  26: 59% (51)
+  23 days old                        168h n=  473 | list hit 58.1% z  3.16 mean  +0.93 t  0.7 | peers hit 56.0% z  2.37 mean  +0.98 t  0.7 | coin -0.28, middle -2.70, up 43% | short after funding +0.14 t 0.1 | 23: 52% (86)  24: 63% (109)  25: 54% (227)  26: 57% (51)
+
+== all years: second and third month ==
+second and third month                24h n= 3772 | list hit 53.8% z  4.11 mean  -0.10 t -0.8 | peers hit 51.5% z  1.61 mean  -0.09 t -0.7 | coin -0.16, middle -0.63, up 45% | short after funding +0.12 t 0.6 | 23: 55% (622)  24: 49% (914)  25: 51% (1808)  26: 51% (428)
+second and third month                72h n= 3771 | list hit 54.9% z  4.54 mean  +0.03 t  0.1 | peers hit 52.5% z  2.72 mean  +0.10 t  0.3 | coin -0.56, middle -1.91, up 42% | short after funding +0.46 t 1.0 | 23: 56% (622)  24: 50% (914)  25: 53% (1808)  26: 52% (427)
+second and third month               168h n= 3768 | list hit 57.3% z  5.61 mean  -0.67 t -0.8 | peers hit 53.2% z  3.44 mean  -0.47 t -0.7 | coin -0.25, middle -3.81, up 40% | short after funding -0.00 t -0.0 | 23: 55% (622)  24: 54% (914)  25: 53% (1808)  26: 51% (424)
+>> rule 6, second and third month: not good enough for a condition of its own: 52.5% of 3771 against its peers after 3 days, z 2.72
+  only what is on Hyperliquid now     24h n=  621 | list hit 54.2% z  1.97 mean  -0.18 t -0.6 | peers hit 52.3% z  1.10 mean  -0.27 t -1.0 | coin -0.32, middle -1.00, up 41% | short after funding +0.31 t 0.8 | 23: 61% (121)  24: 50% (205)  25: 52% (266)  26: 38% (29)
+  only what is on Hyperliquid now     72h n=  621 | list hit 57.2% z  3.46 mean  +0.07 t  0.1 | peers hit 53.3% z  1.64 mean  -0.24 t -0.5 | coin -1.07, middle -2.80, up 39% | short after funding +1.02 t 1.5 | 23: 53% (121)  24: 49% (205)  25: 58% (266)  26: 45% (29)
+  only what is on Hyperliquid now    168h n=  620 | list hit 58.2% z  3.58 mean  +0.37 t  0.4 | peers hit 52.9% z  1.42 mean  -0.16 t -0.2 | coin -1.69, middle -4.40, up 40% | short after funding +1.60 t 1.3 | 23: 52% (121)  24: 47% (205)  25: 56% (266)  26: 64% (28)
+  no older pair on the spot market    24h n= 2979 | list hit 54.5% z  4.38 mean  -0.16 t -1.0 | peers hit 51.4% z  1.39 mean  -0.15 t -1.0 | coin -0.16, middle -0.78, up 44% | short after funding +0.11 t 0.5 | 23: 56% (251)  24: 50% (610)  25: 51% (1690)  26: 51% (428)
+  no older pair on the spot market    72h n= 2978 | list hit 55.2% z  4.32 mean  -0.06 t -0.2 | peers hit 52.9% z  2.73 mean  +0.03 t  0.1 | coin -0.69, middle -2.24, up 41% | short after funding +0.57 t 1.0 | 23: 59% (251)  24: 50% (610)  25: 53% (1690)  26: 52% (427)
+  no older pair on the spot market   168h n= 2975 | list hit 57.5% z  5.14 mean  -0.93 t -0.9 | peers hit 52.9% z  2.70 mean  -0.68 t -0.8 | coin -0.48, middle -4.75, up 38% | short after funding +0.15 t 0.1 | 23: 56% (251)  24: 52% (610)  25: 53% (1690)  26: 51% (424)
+  with an older pair there            24h n=  793 | list hit 51.2% z  0.60 mean  +0.14 t  0.8 | peers hit 51.7% z  0.89 mean  +0.17 t  1.0 | coin -0.17, middle -0.23, up 48% | short after funding +0.17 t 0.6 | 23: 55% (371)  24: 46% (304)  25: 55% (118)
+  with an older pair there            72h n=  793 | list hit 53.7% z  1.65 mean  +0.36 t  1.1 | peers hit 51.3% z  0.69 mean  +0.36 t  1.1 | coin -0.07, middle -1.11, up 45% | short after funding +0.08 t 0.1 | 23: 54% (371)  24: 50% (304)  25: 47% (118)
+  with an older pair there           168h n=  793 | list hit 56.5% z  2.86 mean  +0.32 t  0.6 | peers hit 54.4% z  2.31 mean  +0.32 t  0.6 | coin +0.61, middle -0.96, up 45% | short after funding -0.58 t -0.5 | 23: 54% (371)  24: 56% (304)  25: 50% (118)
+
+== all years: fourth to sixth month ==
+fourth to sixth month                 24h n= 4614 | list hit 52.2% z  2.89 mean  +0.05 t  0.4 | peers hit 50.2% z  0.20 mean  +0.03 t  0.2 | coin -0.12, middle -0.36, up 46% | short after funding +0.09 t 0.5 | 23: 54% (554)  24: 51% (1230)  25: 50% (2019)  26: 48% (811)
+fourth to sixth month                 72h n= 4612 | list hit 51.8% z  2.23 mean  -0.19 t -1.0 | peers hit 49.5% z -0.59 mean  -0.21 t -1.1 | coin -0.07, middle -0.85, up 45% | short after funding +0.00 t 0.0 | 23: 53% (554)  24: 52% (1230)  25: 48% (2019)  26: 48% (809)
+fourth to sixth month                168h n= 4611 | list hit 53.0% z  3.20 mean  -0.01 t -0.0 | peers hit 48.9% z -1.28 mean  +0.08 t  0.2 | coin -0.42, middle -2.46, up 42% | short after funding +0.27 t 0.3 | 23: 51% (554)  24: 49% (1230)  25: 48% (2019)  26: 49% (808)
+>> rule 6, fourth to sixth month: not good enough for a condition of its own: 49.5% of 4612 against its peers after 3 days, z -0.59
+  only what is on Hyperliquid now     24h n=  873 | list hit 51.5% z  0.88 mean  +0.17 t  0.9 | peers hit 49.9% z -0.03 mean  +0.09 t  0.5 | coin -0.16, middle -0.40, up 47% | short after funding +0.13 t 0.5 | 23: 58% (113)  24: 48% (310)  25: 50% (341)  26: 45% (109)
+  only what is on Hyperliquid now     72h n=  873 | list hit 53.3% z  1.90 mean  -0.07 t -0.2 | peers hit 47.9% z -1.25 mean  -0.24 t -0.8 | coin +0.05, middle -0.89, up 47% | short after funding -0.11 t -0.2 | 23: 57% (113)  24: 44% (310)  25: 49% (341)  26: 48% (109)
+  only what is on Hyperliquid now    168h n=  873 | list hit 54.0% z  2.24 mean  -0.34 t -0.6 | peers hit 50.2% z  0.10 mean  -0.56 t -1.0 | coin +0.40, middle -2.57, up 43% | short after funding -0.54 t -0.5 | 23: 54% (113)  24: 47% (310)  25: 51% (341)  26: 51% (109)
+  no older pair on the spot market    24h n= 3578 | list hit 52.3% z  2.61 mean  +0.02 t  0.2 | peers hit 49.8% z -0.23 mean  +0.01 t  0.1 | coin -0.12, middle -0.40, up 46% | short after funding +0.08 t 0.4 | 23: 56% (247)  24: 50% (767)  25: 50% (1753)  26: 48% (811)
+  no older pair on the spot market    72h n= 3576 | list hit 52.1% z  2.16 mean  -0.33 t -1.4 | peers hit 48.5% z -1.67 mean  -0.33 t -1.5 | coin +0.05, middle -0.95, up 46% | short after funding -0.15 t -0.3 | 23: 53% (247)  24: 50% (767)  25: 47% (1753)  26: 48% (809)
+  no older pair on the spot market   168h n= 3575 | list hit 53.5% z  3.25 mean  -0.16 t -0.4 | peers hit 49.1% z -0.98 mean  -0.04 t -0.1 | coin -0.40, middle -2.64, up 42% | short after funding +0.16 t 0.2 | 23: 50% (247)  24: 51% (767)  25: 48% (1753)  26: 49% (808)
+  with an older pair there            24h n= 1036 | list hit 52.0% z  1.20 mean  +0.13 t  0.9 | peers hit 51.4% z  0.83 mean  +0.07 t  0.5 | coin -0.11, middle -0.24, up 47% | short after funding +0.14 t 0.6 | 23: 52% (307)  24: 51% (463)  25: 52% (266)
+  with an older pair there            72h n= 1036 | list hit 51.1% z  0.62 mean  +0.28 t  0.8 | peers hit 53.0% z  1.61 mean  +0.19 t  0.5 | coin -0.47, middle -0.68, up 45% | short after funding +0.54 t 0.8 | 23: 53% (307)  24: 55% (463)  25: 50% (266)
+  with an older pair there           168h n= 1036 | list hit 51.3% z  0.68 mean  +0.50 t  1.0 | peers hit 48.5% z -0.87 mean  +0.50 t  0.9 | coin -0.48, middle -1.99, up 43% | short after funding +0.65 t 0.7 | 23: 52% (307)  24: 45% (463)  25: 49% (266)
+first month, price after 24 h: lowest -47.5%, tenth -11.9%, quarter -6.2%, middle -0.9%, three quarters +4.1%, nine tenths +11.9%, highest +186.7% | 20% or more higher 4.6%, 20% or more lower 2.4%
+first month, price after 72 h: lowest -67.1%, tenth -19.9%, quarter -11.3%, middle -2.6%, three quarters +6.5%, nine tenths +19.8%, highest +362.9% | 20% or more higher 9.9%, 20% or more lower 9.8%
+first month, price after 168 h: lowest -76.4%, tenth -30.1%, quarter -17.7%, middle -5.4%, three quarters +8.0%, nine tenths +29.4%, highest +1673.6% | 20% or more higher 14.4%, 20% or more lower 21.7%
+
+######## counted a second time with other code (young_recount.py, run 53083035140)
+
+first month, before                    |  24h n= 1272 | list 60.9% z 6.68 | peers 57.5% z 4.85
+first month, before                    |  72h n= 1272 | list 60.5% z 6.21 | peers 57.2% z 4.64
+first month, before                    | 168h n= 1272 | list 63.5% z 6.32 | peers 59.7% z 5.14
+first month, since                     |  24h n=  691 | list 52.4% z 1.09 | peers 49.8% z -0.10
+first month, since                     |  72h n=  691 | list 56.4% z 2.67 | peers 51.8% z 0.81
+first month, since                     | 168h n=  691 | list 58.6% z 3.23 | peers 53.8% z 1.56
+first month, all years                 |  24h n= 1963 | list 57.9% z 6.04 | peers 54.8% z 3.80
+first month, all years                 |  72h n= 1963 | list 59.1% z 6.54 | peers 55.3% z 4.16
+first month, all years                 | 168h n= 1963 | list 61.8% z 7.04 | peers 57.6% z 5.09
+second and third month, before         |  24h n= 2426 | list 53.5% z 3.03 | peers 51.6% z 1.48
+second and third month, before         |  72h n= 2426 | list 55.9% z 4.39 | peers 52.9% z 2.58
+second and third month, before         | 168h n= 2426 | list 58.5% z 5.14 | peers 54.4% z 3.95
+second and third month, since          |  24h n= 1346 | list 54.2% z 2.82 | peers 51.1% z 0.73
+second and third month, since          |  72h n= 1345 | list 53.2% z 1.72 | peers 51.8% z 1.12
+second and third month, since          | 168h n= 1342 | list 55.1% z 2.45 | peers 51.1% z 0.66
+second and third month, all years      |  24h n= 3772 | list 53.8% z 4.11 | peers 51.5% z 1.61
+second and third month, all years      |  72h n= 3771 | list 54.9% z 4.54 | peers 52.5% z 2.72
+second and third month, all years      | 168h n= 3768 | list 57.3% z 5.61 | peers 53.2% z 3.44
+fourth to sixth month, before          |  24h n= 2799 | list 52.0% z 1.94 | peers 50.7% z 0.69
+fourth to sixth month, before          |  72h n= 2799 | list 52.1% z 1.89 | peers 50.5% z 0.50
+fourth to sixth month, before          | 168h n= 2799 | list 53.2% z 2.54 | peers 49.3% z -0.65
+fourth to sixth month, since           |  24h n= 1815 | list 52.6% z 2.23 | peers 49.4% z -0.53
+fourth to sixth month, since           |  72h n= 1813 | list 51.5% z 1.19 | peers 48.1% z -1.49
+fourth to sixth month, since           | 168h n= 1812 | list 52.7% z 1.93 | peers 48.3% z -1.18
+fourth to sixth month, all years       |  24h n= 4614 | list 52.2% z 2.89 | peers 50.2% z 0.20
+fourth to sixth month, all years       |  72h n= 4612 | list 51.8% z 2.23 | peers 49.5% z -0.59
+fourth to sixth month, all years       | 168h n= 4611 | list 53.0% z 3.20 | peers 48.9% z -1.28
