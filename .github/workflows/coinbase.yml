@@ -30,6 +30,7 @@ jobs:
         with: { path: 'cb-${{ matrix.part }}.bin', key: "coinbase-${{ matrix.part }}-${{ hashFiles('research/coinbase_fetch.mjs') }}" }
   grade:
     name: graded, and counted again with other code
+    if: false   # done on 1 January, runs 53102760065 (check and pick) and 53104454917 (confirm, site, all), research/results/36
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

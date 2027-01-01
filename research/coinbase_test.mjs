@@ -32,6 +32,9 @@
 //    52.8% of 6,584 times after 3 days (z 3.9), behind its peers 51.8%. A rush on Coinbase says something for a day only (57 and 58% after 24 h, 51 and 53% after 3 days, 50% after 7). Dearer on Coinbase says nothing (48.7 to
 //    52% after 7 days), nor does a larger part of the trading there (50 to 53%), nor a rise that Coinbase takes part in (43 to 50%). So rule 3 asks for z >= 1.96.
 //    Coin by coin the premium is tiny: on nine of ten coin days the mean of 24 hours is less than 0.04% above the middle coin's.
+//
+// RESULT (2027-01-01, run 53104454917): it held up by rule 3, just (51.6% of 4,402, z 2.08), and stops at rule 4: with none of the site's conditions on it is right 50.9% of 9,848 times against its peers, 49.6% since July 2025.
+//    Nothing goes on the site but the record. coinbase_recount.py gives the same on all lines. Numbers: results/36.
 import fs from 'node:fs';
 import { read as readBithumb } from './bithumb_test.mjs';
 
