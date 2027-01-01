@@ -623,7 +623,7 @@ const BUY={held:1e6,flow:.05,px:.02,vol:2e6};
 const isStrong=ks=>ks.length>1||ks.includes('nl');
 function sigs(x,o={}){
   const P=x.px,S=x.S||Z7,gross=S[2]+S[3],loc=locOf(P,o.r90),fw=o.fw,dp=o.px7?P/o.px7-1:null;
-  let flow=null,br=null,no=isTrad(x.c)?'trad':x.c==='PAXG'||o.av<BUY.vol?'thin':gross<BUY.held?'held':'rec';
+  let flow=null,br=null,no=isTrad(x.c)?'trad':x.out?'out':x.c==='PAXG'||o.av<BUY.vol?'thin':gross<BUY.held?'held':'rec';
   if(gross>=BUY.held&&fw&&dp!=null){
     flow=fw[1]*P;const up=fw[2],dn=fw[3],parts=fw.slice(11,15).map(v=>v*P);   // in $: longs added, shorts closed, longs cut, shorts added
     const cover=flow>0&&parts[1]>parts[0];   // mostly shorts being closed: lifts the net, but nobody is stocking up
@@ -637,7 +637,7 @@ function sigs(x,o={}){
   return {acc,no,down,strong:isStrong(down.map(r=>r[1])),flow,dp,gross,br,loc,high:isHigh(loc)};
 }
 // a coin is listed when either group holds at least $1M in it, or when it meets one of the conditions that need no wallets
-const held=c=>c.S[2]+c.S[3]>=1e6||c.L[2]+c.L[3]>=1e6,listed=c=>held(c)||pastOf(c,optsOf(c)).length>0;
+const held=c=>!c.out&&(c.S[2]+c.S[3]>=1e6||c.L[2]+c.L[3]>=1e6),listed=c=>held(c)||pastOf(c,optsOf(c)).length>0;
 // what the scorecard logs: 매집 (A), each condition, and two or more of them at once
 const keysOf=s=>[s.acc&&'A',...s.down.map(r=>r[1]).filter(k=>k in TESTED),s.down.length>1&&'two'].filter(Boolean);
 /* </signal-rules> */

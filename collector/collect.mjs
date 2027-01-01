@@ -2,7 +2,7 @@
 // Runs on GitHub Actions with plain Node (18+), no dependencies.
 // Usage: node collector/collect.mjs <dataDir>
 // Writes into <dataDir>:
-//   index.json          one row per tracked coin: market, cohort positions now, 6h / 24h / 7d ago, same-wallet flows
+//   index.json          one row per tracked coin: market, cohort positions now, 6h / 24h / 7d ago, same-wallet flows; in `out` the coins that are not on Hyperliquid, without wallets
 //   h/<coin>.json       hourly history per coin (30 days)
 //   latest/<coin>.json  every cohort position in the coin right now (for holder table, liquidation map)
 //   m/<coin>.json       wallets that changed the most over 24h and 7d, and same-wallet flows
@@ -14,7 +14,7 @@
 //   nl.json             when each coin began to trade on Bithumb and on Coinbase
 //   kr.json             what Upbit and Bithumb put a mark on (투자유의, 입금량 급등, ...), since when, every mark that has ended, and what Bithumb said it is going to list
 //   score.json          every signal from the moment it first showed, and how the coin did afterwards
-//   snap/...            position snapshots used to compute changes (rolling)
+//   snap/...            position snapshots used to compute changes (rolling), and hourly prices of the coins that are not on Hyperliquid
 //
 // Flows compare each wallet with itself: wallets that joined or left a cohort since the older snapshot are
 // left out, so leaderboard churn never reads as buying or selling. A short that the same wallet covers with
@@ -110,6 +110,26 @@ async function pool(items, n, fn) {
   return out;
 }
 
+/* ---------- the other exchanges ---------- */
+const paced = (base, gap) => { let slot = 0; return async q => {   // gap: ms between two requests
+  for (let i = 0; ; i++) {
+    const t = Math.max(Date.now(), slot); slot = t + gap; await sleep(t - Date.now());
+    try { return await getJSON(base + q, {}, 15000); } catch (e) { if (i >= 2 || e.status === 400 || e.status === 404) throw e; await sleep(1500 * (i + 1)); }
+  }
+}; };
+const BIT = 'https://api.bithumb.com/v1/', upGet = paced('https://api.upbit.com/v1/', 125), bitGet = paced(BIT, 40);   // Upbit allows ten calls a second, Bithumb far more
+// prices of many markets there. One that it does not know spoils the whole answer, and a market can be on the list before it is open: then each half is asked for by itself
+async function bitTickers(m) {
+  try { return m.length ? await bitGet('ticker?markets=' + m.join(',')) : []; }
+  catch (e) { if (e.status !== 400 && e.status !== 404) throw e; const k = m.length >> 1; return k ? [...await bitTickers(m.slice(0, k)), ...await bitTickers(m.slice(k))] : []; }
+}
+const SPOT = 'https://data-api.binance.vision/api/v3/';   // serves market data only, and answers machines in the US as well
+async function spGet(q) { for (let i = 0; ; i++) try { return await getJSON(SPOT + q, {}, 20000); } catch (e) { if (i >= 2) throw e; await sleep(1500 * (i + 1)); } }
+// What every market there costs now and has traded in the last 24 hours. More than one part needs these lists, so each is asked for once in a run
+const once = f => { let p = null; return () => p ??= f().catch(e => { p = null; throw e; }); };
+const upAll = once(() => upGet('ticker/all?quote_currencies=KRW')), spPairs = once(() => spGet('ticker/24hr?type=MINI'));
+const bitAll = once(async () => { const m = (await bitGet('market/all')).map(x => x.market).filter(x => x.startsWith('KRW-')), out = []; for (let i = 0; i < m.length; i += 100) out.push(...await bitTickers(m.slice(i, i + 100))); return out; });
+
 /* ---------- 1. who to watch ---------- */
 // The list comes from two files of Hyperliquid's website that its documentation does not mention. When they are gone or hold nonsense, the run goes on with
 // the wallets of the last one, and the page says how old the list is
@@ -159,6 +179,27 @@ for (const t of smeta.tokens) {
   const c = ex ? ex[0] : (/^Unit /.test(t.fullName || '') && /^U[A-Z0-9]+$/.test(t.name) ? t.name.slice(1) : null);
   if (c && mkt[c]) spotMap[t.index] = [c, ex ? ex[1] : 1];
 }
+
+/* ---------- 2b. coins that are not on Hyperliquid ---------- */
+// The conditions that need no wallets were right more often on them, 61 times out of 100 against 55 (research/away_test.mjs on the branch "backtest"). Hyperliquid has no price for them, and Binance's futures, which have them all, turn
+// this machine away. So those are followed whose price is told somewhere else: by their USDT pair on Binance's spot market, or else by Upbit, or else by Bithumb. Nothing is known about wallets on them, and there is no 숏 쏠림, which needs the
+// funding of the futures. What stands under a name here need not be the coin that the futures trade under it: that is settled below (6b), once it is known which of them trade enough.
+const PEGGED = /^USD|USD$|^A?EUR|^(DAI|PAXG|XAUT|U)$/;   // dollars, euros and gold
+const korea = (name, get, all) => ({ name, list: async () => (await all()).map(t => [t.market, t.market.slice(4), t.trade_price, t.acc_trade_price_24h]),
+  bars: async (id, n, unit) => (await get(`candles/${unit === 'h' ? 'minutes/60' : 'days'}?market=${id}&count=${n}`)).filter(k => k.candle_acc_trade_volume > 0).reverse().map(k => [Date.parse(k.candle_date_time_utc + 'Z'), k.opening_price, k.high_price, k.low_price, k.trade_price]) });
+// list: [market, coin, price, traded in 24 hours, price 24 hours ago] of every market there; bars: [start, open, high, low, close] of the last n days or hours, oldest first, without those in which nothing was traded
+const HOME = {
+  bn: { name: 'Binance spot', list: async () => (await spPairs()).filter(t => t.symbol.endsWith('USDT') && +t.quoteVolume > 0).map(t => [t.symbol, t.symbol.slice(0, -4), +t.lastPrice, +t.quoteVolume, +t.openPrice]),
+    bars: async (id, n, unit) => (await spGet(`klines?symbol=${id}&interval=1${unit}&limit=${n}`)).map(k => k.slice(0, 6).map(Number)).filter(k => k[5] > 0) },
+  up: korea('Upbit', upGet, upAll), bit: korea('Bithumb', bitGet, bitAll) };
+const others = {};   // { coin: { src: a key of HOME, id: its market there, k: what its prices there have to be multiplied with, px, p24, vol } }
+if (R) for (const x in HOME) try {
+  const X = HOME[x], all = await X.list(), rate = x === 'bn' ? 1 : all.find(t => t[1] === 'BTC')?.[2] / mkt.BTC.px; if (!(rate > 0)) throw new Error('no price of BTC');   // won per dollar
+  for (const [id, n, p, v, p24] of all) {
+    const b = n.replace(/^1000(?=[A-Z])/, ''); if (!(p > 0) || !/^[A-Z0-9]+$/.test(n) || PEGGED.test(b) || [b, 'k' + b, 'xyz:' + b].some(c => mkt[c])) continue;
+    for (const [c, k] of b !== n ? [['k' + b, 1]] : /^[A-Z]/.test(n) ? [[n, 1], ['k' + n, 1000]] : [[n, 1]]) others[c] ??= { src: x, id, k: k / rate, px: p * k / rate, p24: p24 > 0 ? p24 * k / rate : null, vol: v / rate };   // the futures may count it in thousands, as Hyperliquid does
+  }
+} catch (e) { console.log(`::warning::prices of ${HOME[x].name}: ${e.message}`); }
 
 /* ---------- 3. positions, spot that mirrors a perp, staked HYPE ---------- */
 const posAll = await pool(wallets, 4, async w => {
@@ -245,20 +286,21 @@ const tracked = new Set(fs.existsSync(hDir) ? fs.readdirSync(hDir).map(f => rd('
 let bn = rd('bn.json', { d: '', c: {}, late: [] });
 const coin = c => !isTrad(c) && c !== 'PAXG';   // PAXG follows the gold price, so it was left out of the test
 const FLOOR = R ? Math.min(...Object.values(R.TESTED)) : Infinity;
-const traded = c => bn.v?.c[c] ?? bn.v?.old[c] ?? 0, tested = (min = FLOOR) => Object.keys(mkt).filter(c => traded(c) >= min);
+const traded = c => bn.v?.c[c] ?? bn.v?.old[c] ?? 0, tested = (min = FLOOR) => Object.keys(mkt).filter(c => traded(c) >= min);   // without those not on Hyperliquid until 6b has found out which they are
 async function readVolumes() {
   const d = new Date(NOW), m = iso(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).slice(0, 7), days = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 0)).getUTCDate();
   const file = c => `monthly/klines/${bnSym(c)}/1d/${bnSym(c)}-1d-${m}.zip`, neu = bn.v?.m !== m;
   if (neu) { if (!await csv(file('BTC'))) return; bn.v = { m, c: {}, old: bn.v?.c || {} }; }   // BTC's file tells whether last month is out
-  const v = bn.v, had = new Set(tested(R.TESTED.cx)), until = Date.now() + 9e4;   // a slow archive must not hold up the scan; the next run goes on with the rest
-  await pool(Object.keys(mkt).filter(c => coin(c) && v.c[c] == null), 6, async c => {
+  const v = bn.v, names = [...Object.keys(mkt).filter(coin), ...Object.keys(others)], big = () => Object.keys({ ...v.old, ...v.c }).filter(c => traded(c) >= R.TESTED.cx), had = new Set(big());
+  const until = Date.now() + 9e4;   // a slow archive must not hold up the scan; the next run goes on with the rest
+  await pool(names.filter(c => v.c[c] == null), 16, async c => {   // some 1,600 small files when a month is over, most of them not there
     if (Date.now() > until) return;
     const f = await csv(file(c)), q = (f || []).filter(l => +l[0] > 0).map(l => +l[7]);
     if (!f && v.old[c] > 0 && d.getUTCDate() <= 10) return;   // it had one a month ago: probably not out yet
     v.c[c] = q.length >= days * .95 ? +(q.reduce((a, b) => a + b, 0) / days / 1e6).toPrecision(4) : 0;
   });
-  if (Object.keys(mkt).every(c => !coin(c) || v.c[c] != null)) v.old = {};
-  bn.late = [...new Set([...bn.late, ...tested(R.TESTED.cx).filter(c => !had.has(c))])];   // new among those whose ratios count: the day's are still to be read
+  if (names.every(c => v.c[c] != null)) v.old = {};
+  bn.late = [...new Set([...bn.late, ...big().filter(c => !had.has(c))])];   // new among those whose ratios count: the day's are still to be read
   if (neu) console.log(`Binance ${m}: volume of ${Object.keys(v.c).length} coins, ${tested().length} trade enough`);
   wr('bn.json', bn);
 }
@@ -267,6 +309,38 @@ for (const c of tested()) tracked.add(c);
 const byOi = Object.entries(mkt).map(([c, m]) => [c, m.oi * m.px]).sort((a, b) => b[1] - a[1]).slice(0, 40).map(x => x[0]);
 for (const c of byOi) tracked.add(c);
 for (const [c, A] of Object.entries(agg)) if (A.S.ln + A.S.sn + A.L.ln + A.L.sn >= 1e5) tracked.add(c);
+
+/* ---------- 6b. which of the coins not on Hyperliquid to follow ---------- */
+// The same condition as above: enough trading on Binance's futures last month. A coin that falls short of it later stays until the last signal on it has been graded. Once a day its candles are read for the 90-day range, and the last day of
+// the contract that the archive has: if the two did not trade at the same price on that day, the name stands for another coin there.
+// snap/out.json: { c: { coin: { src, d: the day this was read, ok: is it the coin of the contract, hi, lo, n: as in rng.json, last: when it traded enough last } }, h: { hour: { coin: its price } } }
+const dayN = Math.floor(NOW / DAY), away = rd('snap/out.json', { c: {}, h: {} }), outs = [];
+async function readOthers() {
+  const until = Date.now() + 6e4, L = Object.keys(others).filter(c => traded(c) >= FLOOR || away.c[c]?.last >= NOW - 8 * DAY), file = (c, d) => csv(`daily/klines/${bnSym(c)}/1d/${bnSym(c)}-1d-${iso(d * DAY)}.zip`);
+  const newest = once(async () => { for (let d = dayN - 1; d > dayN - 10; d--) if (await file('BTC', d)) return d; throw new Error('no daily files'); });   // yesterday's are out around 09:20 UTC
+  async function look(c, o, s) {
+    const days = await HOME[o.src].bars(o.id, 90, 'd'), d = await newest(); let z = null, k = null;
+    for (const t of [d, d - 1]) { z = (await file(c, t))?.find(l => +l[0] > 0)?.map(Number); if (z) { k = days.find(k => Math.round(k[0] / DAY) === t); break; } }   // Bithumb's day begins nine hours earlier
+    // no file: the contract is gone. No candle of that day: it was not there yet, and the price of now has to do. On a wild day two coins can touch, so the middles of the two days have to fit as well
+    const mid = k && z && Math.sqrt(k[2] * k[3] / z[2] / z[3]) * o.k, ok = !!z && (k ? k[2] * o.k * 1.1 >= z[3] && k[3] * o.k <= z[2] * 1.1 && mid > 2 / 3 && mid < 3 / 2 : Math.abs(o.px / z[4] - 1) < 1 / 3);
+    return { src: o.src, d: dayN, ok, hi: Math.max(...days.map(k => k[2])) * o.k, lo: Math.min(...days.map(k => k[3])) * o.k, n: days.length, last: s?.last };
+  }
+  await pool(L, 4, async c => {
+    const o = others[c]; let s = away.c[c];
+    if (!(s?.d === dayN && s.src === o.src) && Date.now() < until) try { s = away.c[c] = await look(c, o, s); } catch { /* what was found yesterday still stands; the next run asks again */ }
+    if (!s?.ok || s.src !== o.src) return;
+    // the exchanges in Korea do not tell the price of 24 hours ago, and where a pair is younger than that, Binance's spot market tells its first one
+    if (!o.p24 || s.n < 3) { const t = HOUR - DAY, b = (await HOME[o.src].bars(o.id, 26, 'h').catch(() => [])).filter(k => k[0] <= t).at(-1); o.p24 = b ? (b[0] === t ? b[1] : b[4]) * o.k : null; }
+    if (traded(c) >= FLOOR) s.last = NOW; s.hi = n6(Math.max(s.hi, o.px)); s.lo = n6(Math.min(s.lo, o.px));
+    mkt[c] = { px: o.px, p24: o.p24, vol: o.vol, out: o.src }; outs.push(c); tracked.delete(c);   // it is among those when Hyperliquid has had it before
+  });
+  for (const c in away.c) if (away.c[c].d < dayN - 10) delete away.c[c];
+  for (const t in away.h) if (t < HOUR - 9 * DAY) delete away.h[t];
+  away.h[HOUR] = Object.fromEntries(outs.map(c => [c, n6(mkt[c].px)]));
+  const not = L.filter(c => away.c[c] && !away.c[c].ok); console.log(`not on Hyperliquid: ${Object.keys(others).length} names, ${L.length} trade enough on Binance's futures, ${outs.length} followed (${Object.keys(HOME).map(x => `${HOME[x].name} ${outs.filter(c => mkt[c].out === x).length}`).join(', ')})${not.length ? '; another coin of the same name, or no contract any more: ' + not.join(' ') : ''}`);
+  wr('snap/out.json', away);
+}
+if (R) try { await readOthers(); } catch (e) { console.log('::warning::coins not on Hyperliquid: ' + e.message); }
 
 /* ---------- 7. same-wallet flows ---------- */
 // directional size: a short counts only for the part the same wallet does not cover with spot
@@ -301,7 +375,6 @@ function flows(c, old) {
 /* ---------- 7b. 90-day price range ---------- */
 // one daily-candle request per coin per day; the oldest entries go first, so a run never adds more than about a minute
 const rng = rd('rng.json', {});
-const dayN = Math.floor(NOW / 864e5);
 const size = c => { const A = agg[c]; return A ? A.S.ln + A.S.sn + A.L.ln + A.L.sn : 0; };
 const stale = [...tracked].filter(c => mkt[c] && (rng[c]?.d ?? 0) < dayN).sort((a, b) => (rng[a]?.d ?? 0) - (rng[b]?.d ?? 0) || size(b) - size(a)).slice(0, Object.keys(rng).length ? RNG_PER_RUN : tracked.size);
 await pool(stale, 3, async c => {
@@ -360,25 +433,13 @@ const bnOf = c => NOW <= Date.parse(bn.d + 'T00:00Z') + 2.5 * DAY ? bn.c[c] || n
 // rush of yesterday does not count as usual. It comes from the daily candles, read once a day for the coins the condition was tested on. Upbit's days are those of UTC, Bithumb's begin at midnight in Seoul.
 // ub.json: { t: when Upbit last answered, m: { coin: [the day it was read, won on a usual day, the same for the next day, the first hour of trading when that was yesterday or today] } }
 // bt.json: the same of Bithumb, without the first hour, which 7f finds
-const paced = (base, gap) => { let slot = 0; return async q => {   // gap: ms between two requests
-  for (let i = 0; ; i++) {
-    const t = Math.max(Date.now(), slot); slot = t + gap; await sleep(t - Date.now());
-    try { return await getJSON(base + q, {}, 15000); } catch (e) { if (i >= 2 || e.status === 400 || e.status === 404) throw e; await sleep(1500 * (i + 1)); }
-  }
-}; };
-const BIT = 'https://api.bithumb.com/v1/', upGet = paced('https://api.upbit.com/v1/', 125), bitGet = paced(BIT, 40);   // Upbit allows ten calls a second, Bithumb far more
-// prices of many markets there. One that it does not know spoils the whole answer, and a market can be on the list before it is open: then each half is asked for by itself
-async function bitTickers(m) {
-  try { return m.length ? await bitGet('ticker?markets=' + m.join(',')) : []; }
-  catch (e) { if (e.status !== 400 && e.status !== 404) throw e; const k = m.length >> 1; return k ? [...await bitTickers(m.slice(0, k)), ...await bitTickers(m.slice(k))] : []; }
-}
 const ub = rd('ub.json', { t: 0, m: {} }), bt = rd('bt.json', { t: 0, m: {} }), onUpbit = {}, onBithumb = {};
 let krBack = false;   // one of them answers again after more than a day, or for the first time
-const WON = {   // tickers: of the markets of these coins
-  up: { name: 'Upbit', file: 'ub.json', mem: ub, on: onUpbit, off: 0, get: upGet, tickers: () => upGet('ticker/all?quote_currencies=KRW') },
-  bit: { name: 'Bithumb', file: 'bt.json', mem: bt, on: onBithumb, off: 9 * 36e5, get: bitGet, tickers: async L => { const all = new Set((await bitGet('market/all')).map(x => x.market)); return bitTickers(L.map(n => 'KRW-' + n).filter(n => all.has(n))); } } };
+const WON = {
+  up: { name: 'Upbit', file: 'ub.json', mem: ub, on: onUpbit, off: 0, get: upGet, all: upAll },
+  bit: { name: 'Bithumb', file: 'bt.json', mem: bt, on: onBithumb, off: 9 * 36e5, get: bitGet, all: bitAll } };
 async function readWon(x) {
-  const X = WON[x], mem = X.mem, names = tested(R.TESTED.ub).map(c => [c, c.replace(/^k(?=[A-Z])/, '')]), T = Object.fromEntries((await X.tickers(names.map(n => n[1]))).map(t => [t.market, t])), today = Math.floor((NOW + X.off) / DAY), until = Date.now() + 6e4;
+  const X = WON[x], mem = X.mem, names = tested(R.TESTED.ub).map(c => [c, c.replace(/^k(?=[A-Z])/, '')]), T = Object.fromEntries((await X.all()).map(t => [t.market, t])), today = Math.floor((NOW + X.off) / DAY), until = Date.now() + 6e4;
   // [start, won traded] of the last candles
   const candles = async (kind, name, count) => (await X.get(`candles/${kind}?market=KRW-${name}&count=${count}`)).map(k => [Date.parse(k.candle_date_time_utc + 'Z'), k.candle_acc_trade_price]);
   let L = names.map(([c, name]) => { const t = T['KRW-' + name]; return t && mkt[c].px > 0 ? { c, name, q: t.acc_trade_price_24h, won: t.trade_price * (name === c ? 1 : 1000) / mkt[c].px } : null; }).filter(o => o?.won > 0);
@@ -402,13 +463,12 @@ async function readWon(x) {
 if (R) for (const x in WON) try { await readWon(x); } catch (e) { console.log(`::warning::${WON[x].name}: ${e.message}`); }
 
 /* ---------- 7e. trading on Binance's spot market ---------- */
-// The same for the coin's USDT pair on Binance's spot market. This address serves market data only, and answers machines in the US as well.
+// The same for the coin's USDT pair on Binance's spot market.
 // bs.json: { t: when it last answered, m: { coin: [the UTC day it was read, dollars on a usual day, the same for the next day, the first hour of trading as above] } }
-const SPOT = 'https://data-api.binance.vision/api/v3/', bs = rd('bs.json', { t: 0, m: {} }), onSpot = {};
+const bs = rd('bs.json', { t: 0, m: {} }), onSpot = {};
 let bsBack = false;   // as krBack
-async function spGet(q) { for (let i = 0; ; i++) try { return await getJSON(SPOT + q, {}, 20000); } catch (e) { if (i >= 2) throw e; await sleep(1500 * (i + 1)); } }
 async function readSpot() {
-  const T = Object.fromEntries((await spGet('ticker/24hr?type=MINI')).map(x => [x.symbol, x])), today = Math.floor(NOW / DAY), until = Date.now() + 6e4;
+  const T = Object.fromEntries((await spPairs()).map(x => [x.symbol, x])), today = Math.floor(NOW / DAY), until = Date.now() + 6e4;
   // the pair has the coin's name; a coin counted in thousands is there by the piece or by the thousand. Where the price is far off, the same name stands for another coin
   const L = tested().map(c => {
     const k = /^k[A-Z]/.test(c) && c.slice(1), hit = (k ? [[k, 1000], ['1000' + k, 1]] : [[c, 1]]).find(([n, m]) => T[n + 'USDT']?.quoteVolume > 0 && Math.abs(T[n + 'USDT'].lastPrice * m / mkt[c].px - 1) < .2);
@@ -484,7 +544,7 @@ async function readMarks(x) {
     for (const o of L) { const r = P[o.m] * o.k / won / mkt[o.c].px; if (!(r > 0) && kr.on[o.c]) unsure.add(o.c); else if (r > 2 / 3 && r < 3 / 2) now[o.c] = got[o.m]; }
   }
   const since = NOW - (kr.t[x] || 0) <= 6 * 36e5 ? NOW : 0;   // after a longer silence nobody knows when a mark was set; one that is gone was last seen before it
-  for (const c in kr.on) { if (unsure.has(c)) continue; for (const k in kr.on[c]) if (k[0] === x && !now[c]?.has(k[1])) { kr.log.push([c, k, kr.on[c][k], since || kr.t[x]]); delete kr.on[c][k]; } if (!Object.keys(kr.on[c]).length) delete kr.on[c]; }
+  for (const c in kr.on) { if (unsure.has(c) || !mkt[c]) continue; for (const k in kr.on[c]) if (k[0] === x && !now[c]?.has(k[1])) { kr.log.push([c, k, kr.on[c][k], since || kr.t[x]]); delete kr.on[c][k]; } if (!Object.keys(kr.on[c]).length) delete kr.on[c]; }
   for (const c in now) for (const k of now[c]) (kr.on[c] ??= {})[x + k] ??= since;
   kr.t[x] = NOW; console.log(`${X.name}: marks on ${Object.keys(got).length} markets, ${Object.keys(now).length} of our coins: ${Object.keys(now).map(c => c + ' ' + [...now[c]].join('')).join(', ') || 'none'}`);
 }
@@ -514,7 +574,7 @@ if (R) try { await readSoon(); } catch (e) { console.log('::warning::notices of 
 kr.so = Object.fromEntries(Object.entries(kr.so).filter(([, s]) => s[0] >= NOW - 400 * DAY)); wr('kr.json', kr);
 // what a row says: [when it begins, the notice], until the first hour of trading is over and 새 상장 takes its place. A start that was put off is in the title soon; three hours after it nothing is told any more
 const soonOf = c => { const s = kr.so[c], f = nl.bit?.[c]; return s && (f === undefined || f > 0 && NOW - f < 36e5) && NOW < (s[1] || s[0] + 36 * 36e5) + 3 * 36e5 ? [s[1], s[2]] : null; };
-console.log('about to be listed on Bithumb: ' + ([...tracked].filter(c => soonOf(c)).map(c => c + ' ' + (soonOf(c)[0] ? new Date(soonOf(c)[0]).toISOString() : 'no hour')).join(', ') || 'none'));
+console.log('about to be listed on Bithumb: ' + ([...tracked, ...outs].filter(c => soonOf(c)).map(c => c + ' ' + (soonOf(c)[0] ? new Date(soonOf(c)[0]).toISOString() : 'no hour')).join(', ') || 'none'));
 // what a row says: only marks of an exchange that answered within the last hours
 const marksOf = c => { const m = Object.entries(kr.on[c] || {}).filter(([k]) => NOW - kr.t[k[0]] <= 6 * 36e5); return m.length ? Object.fromEntries(m) : null; };
 
@@ -539,6 +599,8 @@ function movers(c, old) {
   return out.sort((x, y) => Math.abs(y[5]) - Math.abs(x[5])).slice(0, 15);
 }
 
+// what a row says besides the market and the wallets: everything the conditions need
+const extra = c => ({ cx: bnOf(c), ub: onUpbit[c] || null, bt: onBithumb[c] || null, bs: onSpot[c] || null, nl: newOn[c] || null, kr: marksOf(c), so: soonOf(c), bv: traded(c) || null });
 const index = [], hist = {};
 for (const c of tracked) {
   const m = mkt[c]; if (!(m?.px > 0)) continue;   // a price of zero would stay in the history and in the scorecard for good
@@ -570,18 +632,21 @@ for (const c of tracked) {
     hq: [n6(A.S.hq), n6(A.L.hq)],
     spot: A.S.sph ? { h: A.S.sph, q: n6(A.S.spq), v: Math.round(A.S.spq * m.px) } : null,
     lspot: A.L.sph ? { h: A.L.sph, q: n6(A.L.spq) } : null,
-    fw, av: rng[c]?.v ?? Math.round(m.vol), r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), ub: onUpbit[c] || null, bt: onBithumb[c] || null, bs: onSpot[c] || null, nl: newOn[c] || null, kr: marksOf(c), so: soonOf(c), bv: traded(c) || null,
+    fw, av: rng[c]?.v ?? Math.round(m.vol), r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), ...extra(c),
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
-wr('index.json', { ver: 2, t: NOW, wl: listed, first: last?.first || NOW, runs: (last?.runs || 0) + 1, nS: group('S'), nL: group('L'), mm: mmCount, failed, cols: COLS, coins: index });
-console.log(`wrote ${index.length} coins`);
+// those not on Hyperliquid; out: where the price is from
+const out = outs.map(c => { const m = mkt[c], s = away.c[c]; return { c, k: key(c), px: n6(m.px), p24: n6(m.p24), vol: Math.round(m.vol), r90: [s.hi, s.lo, s.n], ...extra(c), out: m.out }; });
+const here = new Set(index.map(x => x.c)); for (const t of Object.keys(away.h).sort((a, b) => a - b)) for (const c in away.h[t]) if (!here.has(c)) (hist[c] ??= []).push([+t, away.h[t][c]]);
+wr('index.json', { ver: 2, t: NOW, wl: listed, first: last?.first || NOW, runs: (last?.runs || 0) + 1, nS: group('S'), nL: group('L'), mm: mmCount, failed, cols: COLS, coins: index, out });
+console.log(`wrote ${index.length} coins and ${out.length} that are not on Hyperliquid`);
 
 /* ---------- 9. scorecard ---------- */
 // Logs a signal when it first shows on a coin, then how the coin did 24 h, 3 days and 7 days later next to the middle
 // (median) one of the other coins on the list. The median, because a few coins that shoot up pull the average above most of the list.
 // score.json: { v, t, live, ev: [{ t, c, k: key from keysOf(), y: the conditions that were on, hi: was the price in the upper third of its 90-day range (neither for 매집),
-//               px, r24, r72, r168: [coin, middle], now: [coin, middle] }],
+//               px, r24, r72, r168: [coin, middle], now: [coin, middle], o: 1 when the coin was not on Hyperliquid }],
 //               on: { coin|key: [since when, 0 when nobody saw it come on, when it was on last] }, of the last 24 hours }
 const RULES = 7;   // raise it when the signal rules change, and say below what happens to the events of the old ones
 const AFTER = [24, 72, 168], QUIET = 24 * 36e5, SCORE_KEEP = 365 * DAY;
@@ -596,16 +661,18 @@ function scorecard() {
   // When nobody was watching (the first run, a day without runs, or without an answer from Upbit, Bithumb or Binance's spot market for what they are part of, a signal that looks
   // back three or seven days on a coin that is new here), a signal that is on began at an unknown time, so it is noted but not logged
   const LOOKS = { A: 8, sp: 4 }, looks = (k, s) => LOOKS[k === 'two' && !twice(s.down.map(r => r[1])) ? 'sp' : k] || 0;
-  const watched = (x, k, s) => old && NOW - old.t <= QUIET && !(krBack && (k === 'ub' || k === 'two')) && !(bsBack && k === 'two') && !(NOW - x.first < looks(k, s) * DAY);
+  // A coin that is not on Hyperliquid comes here when its name is found somewhere, or again after its price could not be read for a day. Only 새 상장 tells by itself since when it is on
+  const unseen = (x, k) => x.out && !hist[x.c].some(r => r[0] < HOUR && r[0] >= HOUR - QUIET) && !(k === 'nl' && Object.values(x.nl).some(h => h >= 1 && h <= 3));
+  const watched = (x, k, s) => old && NOW - old.t <= QUIET && !(krBack && (k === 'ub' || k === 'two')) && !(bsBack && k === 'two') && !(NOW - x.first < looks(k, s) * DAY) && !unseen(x, k);
 
   // a signal that stays on, or flickers, counts once: it is new only after a day without it
   let added = 0; const since = {};
-  for (const x of index) {
+  for (const x of [...index, ...out]) {
     if (!R.listed(x)) continue;
     const s = R.sigs(x, R.optsOf(x));
     for (const k of R.keysOf(s)) {
       const id = `${x.c}|${k}`;
-      if (!(on[id] >= NOW - QUIET)) { const sure = watched(x, k, s); since[id] = sure ? NOW : 0; if (sure) { S.ev.push({ t: NOW, c: x.c, k, ...(k !== 'A' && { y: s.down.map(r => r[1]), hi: s.high }), px: x.px }); added++; } }
+      if (!(on[id] >= NOW - QUIET)) { const sure = watched(x, k, s); since[id] = sure ? NOW : 0; if (sure) { S.ev.push({ t: NOW, c: x.c, k, ...(k !== 'A' && { y: s.down.map(r => r[1]), hi: s.high }), px: x.px, ...(x.out && { o: 1 }) }); added++; } }
       on[id] = NOW;
     }
   }
@@ -616,13 +683,14 @@ function scorecard() {
   // results
   const row = (c, t) => { let b = null, d = 3 * 36e5 + 1; for (const r of hist[c] || []) { const e = Math.abs(r[0] - t); if (e < d) { d = e; b = r; } } return b; };   // closest run, at most 3 h away
   const wide = new Set(tested()), counts = (c, r) => wide.has(c) || r[6] + r[7] >= 1e6 || r[13] + r[14] >= 1e6, memo = {};
-  // the middle of the other coins: with the coin itself among them, a random pick would come out right a little less than half of the time
-  const middle = (t0, t1, me) => {
-    const all = memo[`${t0}|${t1}|${isTrad(me)}`] ??= Object.keys(hist).filter(c => isTrad(c) === isTrad(me)).map(c => { const a = row(c, t0), b = row(c, t1); return a && b && counts(c, a) && a[1] > 0 ? [c, b[1] / a[1] - 1] : null; }).filter(Boolean).sort((p, q) => p[1] - q[1]);
+  // the middle of the other coins: with the coin itself among them, a random pick would come out right a little less than half of the time. As on the past data, a coin of Hyperliquid is held against the others there, and one that is
+  // not there (o) against all coins
+  const middle = (t0, t1, me, o) => {
+    const all = memo[`${t0}|${t1}|${isTrad(me)}|${o}`] ??= Object.keys(hist).filter(c => isTrad(c) === isTrad(me) && (o || !mkt[c]?.out)).map(c => { const a = row(c, t0), b = row(c, t1); return a && b && counts(c, a) && a[1] > 0 ? [c, b[1] / a[1] - 1] : null; }).filter(Boolean).sort((p, q) => p[1] - q[1]);
     const v = all.filter(x => x[0] !== me).map(x => x[1]);
     return v.length < 5 ? null : (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2;
   };
-  const perf = (e, t1) => { const b = row(e.c, t1), m = middle(Math.floor(e.t / 36e5) * 36e5, t1, e.c); return b && m != null && e.px > 0 ? [+(b[1] / e.px - 1).toFixed(4), +m.toFixed(4)] : null; };
+  const perf = (e, t1) => { const b = row(e.c, t1), m = middle(Math.floor(e.t / 36e5) * 36e5, t1, e.c, e.o); return b && m != null && e.px > 0 ? [+(b[1] / e.px - 1).toFixed(4), +m.toFixed(4)] : null; };
   for (const e of S.ev) {
     const t0 = Math.floor(e.t / 36e5) * 36e5;
     for (const h of AFTER) {
