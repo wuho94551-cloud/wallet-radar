@@ -4,6 +4,8 @@
 // the rate is (P + clamp(0.01% - P, -0.05%, 0.05%)) / (8 / N). Per year that is (P + clamp(...)) * 1095 whatever N is. The archive gives open, high, low and close of the premium for every 1, 5, ... minutes (IV).
 // VALUE: what stands for the samples of such a stretch: ohlc, the middle of the four (tried first, run 53141838869: 99.2% of the days with -20% or less are found, but only 67.7% of those found are such days, because the lows reach further down than
 // the highs reach up, and the worked-out rate comes out too low); close, the last one of it; oc, the middle of the first and the last.
+// CHOSEN by how close they come to the payments of November 2026 (run 53142051624), not by what any coin did afterwards: every minute, oc, and 4 hours between two payments for every contract (99.3% the same answer, 96.1% of the paid days found,
+// 95.6% of those found are such days). Whether that holds is then asked of two months that had no part in the choice, September and October 2026.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 

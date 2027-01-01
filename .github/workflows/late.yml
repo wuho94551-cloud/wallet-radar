@@ -22,8 +22,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
         with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
-      - run: MONTH=2026-11 IV=5m VALUE=ohlc,close,oc node research/late_same.mjs hist.bin
-      - run: MONTH=2026-11 IV=1m VALUE=ohlc,close,oc node research/late_same.mjs hist.bin
+      # November with six readings: run 53142051624
+      - run: for m in 2026-10 2026-09; do MONTH=$m IV=1m VALUE=oc node research/late_same.mjs hist.bin; done
+      - run: |
+          curl -s 'https://api-futures.kucoin.com/api/v1/contracts/active' > kc.json; node -e "const d=JSON.parse(require('fs').readFileSync('kc.json')).data; console.log('ROW', require('fs').statSync('kc.json').size, JSON.stringify(d.find(x=>x.symbol==='SHELLUSDTM'))); console.log('OPEN', JSON.stringify(d.reduce((a,x)=>{const k=[x.status,x.type,x.quoteCurrency,x.isInverse].join('/');a[k]=(a[k]||0)+1;return a},{}))); console.log('THOUSANDS', d.filter(x=>/^1/.test(x.symbol)).map(x=>x.symbol+':'+x.baseCurrency).join(' '))"
   grade:
     name: ${{ matrix.what }}
     if: false   # done on 1 January (run 53141838869), results/46
