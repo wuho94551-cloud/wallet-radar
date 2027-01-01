@@ -19,6 +19,7 @@ jobs:
       - name: At past listings
         run: node try/new_there.mjs src/collector/collect.mjs res/research/listings.json
   try:
+    if: false   # done on 1 January
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -79,3 +80,22 @@ jobs:
           for e in s['ev']:
               if k(e) not in was: print('new', day(e['t']), e['c'], e['k'], e.get('y'), e['px'], e.get('r24'), e.get('r72'), e.get('r168'), e.get('now'))
           P
+  usual:   # the usual day on Bithumb from candles of hours, every hour once, next to the one from candles of days
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Usual days
+        run: |
+          cat > u.mjs <<'P'
+          const H = 36e5, DAY = 864e5, K = 9 * H, T = Date.now(), nap = ms => new Promise(r => setTimeout(r, ms)), S = t => new Date(t + K).toISOString().slice(0, 19), at = x => Date.parse(x.candle_date_time_utc + 'Z');
+          const get = async q => { for (let i = 0; ; i++) { await nap(70); const r = await fetch('https://api.bithumb.com/v1/' + q); if (r.ok) return r.json(); if (i > 3) throw new Error(q + ' ' + r.status); await nap(1000 * (i + 1)); } };
+          const day = Math.floor((T + K) / DAY), a = (day - 31) * DAY - K, b = a + 30 * DAY, sum = L => L.reduce((s, x) => s + x[1], 0) / 30; let bad = 0;
+          for (const m of ['PUMP', 'STX', 'SYRUP', 'CHIP', 'TIA', 'ETHFI', 'RENDER', 'CRV', 'PROVE', 'MINA', 'BTC', 'STRK']) {
+            const D = (await get(`candles/days?market=KRW-${m}&count=40`)).map(x => [at(x), x.candle_acc_trade_price]).filter(x => x[0] >= a && x[0] < b), h = new Map(), all = []; let pages = 0;
+            for (let to = b; to > a; to -= 200 * H) { pages++; for (const x of await get(`candles/minutes/60?market=KRW-${m}&count=200&to=${S(to)}`)) { all.push([at(x), x.candle_acc_trade_price]); h.set(at(x), x.candle_acc_trade_price); } }
+            const once = [...h].filter(x => x[0] >= a && x[0] < b), twice = all.filter(x => x[0] >= a && x[0] < b), d = sum(D) / sum(once) - 1; if (Math.abs(d) > .001) bad++;
+            console.log(`${m}: days ${D.length}, usual ${sum(D).toFixed(0)} | hours with a trade ${once.length} of 720, usual ${sum(once).toFixed(0)}, off by ${(d * 100).toFixed(3)}% | hours counted again where pages overlap: ${sum(twice).toFixed(0)}`);
+          }
+          console.log('coins that differ by more than 0.1%:', bad);
+          P
+          node u.mjs
