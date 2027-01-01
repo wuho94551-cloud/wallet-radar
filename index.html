@@ -703,9 +703,9 @@ const KR={u:'업비트',b:'빗썸'},KM={W:['유의 종목','거래소가 문제�
 const krBy=(o,k)=>Object.keys(KR).filter(x=>o?.[x+k]!=null),krFor=(o,k)=>{const t=Math.min(...krBy(o,k).map(x=>o[x+k])),h=Math.floor((Date.now()-t)/36e5);return !t?'':h<1?'방금 떴어요. ':h<48?h+'시간째예요. ':Math.floor(h/24)+'일째예요. '};
 const krLines=o=>Object.keys(KM).filter(k=>krBy(o,k).length).map(k=>`<li><b>${krBy(o,k).map(x=>KR[x]).join('·')} ${KM[k][0]}</b> <span class="mute">${krFor(o,k)}${KM[k][1]}</span></li>`).join('');
 /* What Bithumb has said it is going to list (kr.so in the collector). o.so: [when the trading is to begin, 0 when the title does not tell, the number of the notice]. No signal: when the notices of the past came
-   out is not known. Counted on the first trades there since 2023 (research/results/34): n, back: behind the middle of the other coins three days after the start, top: times out of 100 the highest price from 3 h
-   before until 3 days after came within 3 h of the start, with that coin and with the others at the same time */
-const SOON={n:91,back:65,top:[51.6,19.9]},soonOn=o=>!isTrad(o.c)&&!!o.so&&Date.now()<(o.so[0]||sgIdx.t+864e5)+3*36e5;
+   out is not known. Counted on the first trades there since 2023 (research/results/34): n, back: behind the middle of the other coins three days after the start, early: the same from two hours before the
+   start, top: times out of 100 the highest price from 3 h before until 3 days after came within 3 h of the start, with that coin and with the others at the same time */
+const SOON={n:91,back:65,early:61,top:[51.6,19.9]},soonOn=o=>!isTrad(o.c)&&!!o.so&&Date.now()<(o.so[0]||sgIdx.t+864e5)+3*36e5;
 const clock=t=>{const d=new Date(t),k=Math.round((new Date(t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return (k===1?'내일 ':k?d.toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+' ':'')+d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})};
 const soonTxt=o=>!o.so[0]?'빗썸이 상장을 예고했어요.':Date.now()<o.so[0]?`빗썸에서 ${clock(o.so[0])}에 거래가 시작될 예정이에요.`:`빗썸이 ${clock(o.so[0])}에 거래를 시작한다고 예고했어요.`,soonRec=`지난 4년 동안 빗썸에 상장한 ${SOON.n}번 중 ${SOON.back}번은 거래가 시작되고 3일 뒤 다른 코인들보다 뒤처졌어요.`;
 const soonTop=`거래 시작 3시간 전부터 사흘 뒤까지의 가장 높은 값이 시작 앞뒤 3시간 안에 나온 적은 100번 중 ${p0(SOON.top[0])}번이었어요(같은 때 다른 코인은 ${p0(SOON.top[1])}번).`;
@@ -1081,7 +1081,7 @@ ${D.live?'':stale(true,isTrad(c),'10px 0 0')}
 ${isTrad(c)?'<p class="small mute" style="margin:10px 0 0">주식·지수·원자재·외환은 2026년 기록에서 맞는 신호가 없어서 매집이나 고점을 판정하지 않고, 지갑들이 뭘 들고 있는지만 보여드려요. 장이 닫혀 있거나 막 열릴 때는 오라클과 가격이 벌어져 펀딩이 크게 튈 수 있어요.</p>':''}
 ${s.loc?`<div class="locrow"><span class="small mute">90일 저점</span><span class="lbar big"><i style="left:${(s.loc.p*100).toFixed(1)}%"></i></span><span class="small mute">90일 고점</span><span class="small">${esc(locTxt(s.loc))}</span></div>`:''}
 ${meters}
-${ir&&soonOn(ir)?`<ul class="krl small"><li><b>곧 상장</b> ${soonTxt(ir)} <span class="mute">${soonRec} ${soonTop} 이름만 같은 다른 코인일 수도 있으니 <a href="https://feed.bithumb.com/notice/${+ir.so[1]}" target="_blank" rel="noopener">공지</a>를 확인하세요.</span></li></ul>`:''}
+${ir&&soonOn(ir)?`<ul class="krl small"><li><b>곧 상장</b> ${soonTxt(ir)} <span class="mute">${soonRec} 시작 2시간 전 값에서 재도 ${SOON.early}번이었어요. ${soonTop} 이름만 같은 다른 코인일 수도 있으니 <a href="https://feed.bithumb.com/notice/${+ir.so[1]}" target="_blank" rel="noopener">공지</a>를 확인하세요.</span></li></ul>`:''}
 ${ir?.kr?`<ul class="krl small">${krLines(ir.kr)}<li class="mute">거래소가 알리는 그대로이고, 아직 채점하지 못해서 신호로 치지는 않아요.</li></ul>`:''}
 <div class="kpis" style="margin-top:12px">
 <div class="kpi"><div class="l">스마트 그룹 (${S[0]+S[1]}명)${hU>=1e4?' · 헤지 제외':''}</div><div class="v ${cls(sAdj)}">${usd(sAdj,1)}</div><div class="small mute">롱 ${S[0]}명 ${usd(S[2])} · 숏 ${S[1]}명 ${usd(S[3])}${hU>=1e4?` (현물 헤지 ${usd(hU)})`:''}</div>${ts&&ts.v>=.5?`<div class="small" style="color:#f2c94c;margin-top:4px">지갑 하나(${esc(short(ts.w))})가 이 그룹 포지션의 ${Math.round(ts.v*100)}%예요</div>`:''}</div>
