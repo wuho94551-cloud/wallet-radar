@@ -578,9 +578,10 @@ function crowdShift(at,ts){
   return out;
 }
 // what the rules look at in a row of index.json besides the row itself
-const optsOf=c=>({px7:c.a7?.px,fw:c.fw?.d7,av:c.av??c.vol,r90:c.r90,d3:c.d3,cx:c.cx,bv:c.bv,ub:c.ub,bs:c.bs,nl:c.nl});
+const optsOf=c=>({px7:c.a7?.px,fw:c.fw?.d7,av:c.av??c.vol,r90:c.r90,d3:c.d3,cx:c.cx,bv:c.bv,ub:c.ub,bt:c.bt,bs:c.bs,nl:c.nl});
 // Conditions that held up on four years of data (2023-01 to 2026-11, branch "backtest", research/): afterwards the coin fell behind the others 55 to 60 times
-// out of 100. They were picked on 2023-2024 and confirmed once on 2025-2026. Three of them come from Binance (backtest.mjs), the rush on Upbit from upbit_test.mjs.
+// out of 100. They were picked on 2023-2024 and confirmed once on 2025-2026. Three of them come from Binance (backtest.mjs), the rush on Upbit from upbit_test.mjs, that on Bithumb from
+// bithumb_test.mjs (picked until June 2025, confirmed once since).
 // A coin that has just been listed on another large exchange fell behind 70 times out of 100 (listing_test.mjs: picked until June 2025, confirmed once since).
 // Price against open interest, funding, the ratios by themselves and how much dearer a coin is on Upbit (김치 프리미엄) told nothing, a rush on Binance or Hyperliquid
 // too little by itself, and none of 22 ideas for finding accumulation held up, so 매집 rests on the wallets alone.
@@ -590,7 +591,7 @@ const TESTED={up:5,cx:20,sp:5,ub:5,nl:5};
 // where a coin can be new: Upbit, Bithumb, Coinbase and Binance's spot market
 const BOARD={up:'업비트',bit:'빗썸',cb:'코인베이스',bn:'바이낸스 현물'};
 // o.bv: what the coin traded there last month; o.d3: {px,f}: price three days ago and the average funding since (per year); o.cx: what crowdShift() found;
-// o.ub: {v,x}: dollars traded on Upbit in the last 24 hours and how many times the usual day that is; o.bs: the same for its USDT pair on Binance's spot market
+// o.ub: {v,x}: dollars traded on Upbit in the last 24 hours and how many times the usual day that is; o.bt: the same on Bithumb; o.bs: the same for its USDT pair on Binance's spot market
 // o.nl: {exchange: whole hours since its first trade there} for the keys of BOARD where it is that new
 // Returns [[text, key], ...]
 function pastOf(x,o){
@@ -599,9 +600,11 @@ function pastOf(x,o){
   if(on('up')&&r1!=null&&r1>=.15)out.push([`하루 만에 ${pct(r1)} 급등`,'up']);
   if(on('cx')&&o.cx){const k=new Date(o.cx[2]+324e5).toISOString();out.push([`바이낸스에서 하루 사이 개인은 롱으로 몰리고(롱 비율 ${pt(o.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(o.cx[1])}), ${+k.slice(5,7)}월 ${+k.slice(8,10)}일 ${+k.slice(11,13)}시`,'cx'])}
   if(on('sp')&&x.oi*P>=5e6&&r3!=null&&d3.f<=-.1&&Math.abs(r3)<=.05)out.push([`숏이 사흘째 돈을 내는데(평균 펀딩 하루 ${pct(d3.f/365)}) 가격은 3일 동안 ${pct(r3)}로 제자리`,'sp']);
-  if(on('ub')&&o.ub?.v>=5e6&&o.ub.x>=5)out.push([`업비트 하루 거래대금이 평소의 ${o.ub.x>=10?Math.round(o.ub.x):+o.ub.x.toFixed(1)}배(${usd(o.ub.v)})`,'ub']);
+  // a rush on either of Korea's two large exchanges. On both it still counts once. $2M are enough on Bithumb, where less is traded (bithumb_test.mjs)
+  const times=q=>`평소의 ${q.x>=10?Math.round(q.x):+q.x.toFixed(1)}배(${usd(q.v)})`,kr=[['업비트',o.ub,5e6],['빗썸',o.bt,2e6]].filter(([,q,v])=>q?.v>=v&&q.x>=5);
+  if(on('ub')&&kr.length)out.push([kr.map(([n,q])=>`${n} 하루 거래대금이 ${times(q)}`).join(', '),'ub']);
   // a rush on Binance's spot market says nothing by itself (53 times out of 100 since 2025), but these three were right more often together with it (spot_test.mjs)
-  if(out.some(r=>r[1]!=='ub')&&o.bs?.v>=5e6&&o.bs.x>=5)out.push([`바이낸스 현물 하루 거래대금도 평소의 ${o.bs.x>=10?Math.round(o.bs.x):+o.bs.x.toFixed(1)}배(${usd(o.bs.v)})`,'bs']);
+  if(out.some(r=>r[1]!=='ub')&&o.bs?.v>=5e6&&o.bs.x>=5)out.push([`바이낸스 현물 하루 거래대금도 ${times(o.bs)}`,'bs']);
   // from the end of the first hour of trading on, which is where the test began, and for half a day: after that little of it was left
   const nl=Object.keys(BOARD).filter(k=>o.nl?.[k]>=1&&o.nl[k]<=12);
   if(on('nl')&&nl.length)out.push([`${nl.map(k=>BOARD[k]).join(', ')}에 상장한 지 ${Math.min(...nl.map(k=>o.nl[k]))}시간`,'nl']);
@@ -640,20 +643,20 @@ const keysOf=s=>[s.acc&&'A',...s.down.map(r=>r[1]).filter(k=>k in TESTED),s.down
 /* </signal-rules> */
 /* How the signals did on past data (branch "backtest", research/): how many times out of 100 a signal was right after 24 h, 3 days and 7 days.
    Right means that the coin did better (매집, A) or worse (the conditions) than the middle one of the other coins, so a random pick gets 50. real: how often the price itself went that way.
-   A comes from a year of the wallets' positions (2026-01-01 to 2026-12-14, wallets_test.mjs), the rest from four years of Binance and Upbit data (2023-01 to 2026-11, coins from
-   TESTED up, at most 200 a month, listing_test.mjs, part "page"). hi: only when the price was in the upper third of its 90-day range, lo: only below it. bs: a rush on Binance's spot
+   A comes from a year of the wallets' positions (2026-01-01 to 2026-12-14, wallets_test.mjs), the rest from four years of Binance, Upbit and Bithumb data (2023-01 to 2026-11, coins
+   from TESTED up, at most 200 a month, bithumb_test.mjs, part "page"). hi: only when the price was in the upper third of its 90-day range, lo: only below it. bs: a rush on Binance's spot
    market while up, cx or sp was on. net: what a short made in 3 days after funding, %, on average; jump: how many times out of 100 the price was 20% or more higher by then */
 // Is it the top? How many times out of 100 the price went 10% down before it went 10% up within 30 days of the signal, and the same for the 20 coins that swung as much at that time (top_test.mjs, the
 // same four years). hi: all conditions in the upper third of the range (고점), lo: all of them below. Only nl, and sp a little, were different from those coins
-const DOWN1={hi:[51.1,51.7],lo:[51.3,49.6],up:[51.1,51.1],cx:[53,51.1],sp:[52.1,48.9],ub:[49.2,47.9],nl:[62.9,50.3],two:[52.2,50.8]};
+const DOWN1={hi:[51.1,51.6],lo:[51.2,49.5],up:[51.1,51.1],cx:[53,51.1],sp:[52.1,48.9],ub:[50,49.1],nl:[62.9,50.3],two:[52,50.9]};
 const PAST={
   A:{n:253,hit:[51,55.3,57.7],real:[42.3,45.1,45.1]},
   up:{n:11537,hit:[58.2,59,58.3],hi:[56,57.2,57.3],lo:[59.5,60.2,59.7],real:[59.9,60.7,60.9]},
   cx:{n:3108,hit:[55,55.4,55.7],hi:[54.7,55.7,55.1],lo:[54.8,55.4,55.9],real:[53.3,55.4,60.6]},
   sp:{n:6247,hit:[54.7,55.2,54.8],hi:[57.8,56.5,54.9],lo:[54.3,54.9,54.9],real:[55.8,57.5,57.7]},
-  ub:{n:1789,hit:[59.3,59.7,59.2],hi:[58.1,58.1,55.3],lo:[60.1,60.2,61.3],real:[60.9,58.7,57.2]},
+  ub:{n:2758,hit:[60.2,60.9,59.7],hi:[58.8,58.1,55.9],lo:[60.7,62.3,62.1],real:[61.1,59.1,58.6]},
   nl:{n:215,hit:[74,69.8,70.8],hi:[76.1,65.7,70.1],lo:[72.4,71.8,72.5],real:[68.8,68.4,72.2],net:2.9,jump:6},
-  two:{n:3637,hit:[61.3,61.9,62.4],hi:[59,60.4,60.1],lo:[63.2,63.2,64.5],real:[61,62.3,63.9]},
+  two:{n:3893,hit:[61.6,61.8,62],hi:[59.4,60.2,59.6],lo:[63.5,63.3,64.3],real:[61.3,61.8,63.6]},
   bs:{n:2087,hit:[61,63.1,62.8],hi:[59,61.1,60.6],lo:[64.6,66.1,66.6]}};
 // how often any coin on any day had risen 7 days later (the year of A), and how often it had fallen 3 days later (the four years)
 const ANY_UP=39.1,ANY_DOWN=53.7;
@@ -682,7 +685,7 @@ const PAST_OUT=[['스마트 그룹이 24시간 동안 삼',1,245,[49.8,52.2,51.8
 /* The down signals month by month (research/month_test.mjs): how many were right after 3 days, and how many there were, counting those whose 3 days were over by the end of the month.
    Until `last` the months were used to choose and confirm the rules. Every month after it is graded once, by criteria written down before, and goes in here whatever comes out.
    after: z of all of them together against a coin flip, and the conditions that fell 2 standard errors or more below their record.
-   새 상장 is not in here: it came after the months until `last`, and four a month among 200 coins are too few to say anything about a month */
+   새 상장 and the rush on Bithumb are not in here: they came after the months until `last`. ub is Upbit alone, and right it was 59.7 times out of 100 after 3 days (was) */
 const MONTHS={from:'2023-01',last:'2026-11',
   any:[[150,269],[140,220],[138,256],[89,140],[83,132],[138,223],[102,177],[76,155],[108,198],[108,194],[156,272],[182,314],[210,366],[131,214],[317,544],[175,315],[162,308],[121,208],[162,296],[245,442],[150,268],[158,260],[322,559],[361,626],[146,261],[269,516],[257,438],[266,507],[308,547],[257,440],[271,439],[238,382],[159,280],[288,516],[291,532],[273,473],[218,397],[271,504],[196,404],[244,437],[184,347],[266,469],[220,339],[231,396],[220,371],[159,283],[153,274]],
   up:[[106,181],[111,165],[75,149],[45,70],[27,42],[42,72],[58,81],[20,42],[45,68],[42,82],[105,179],[143,251],[173,285],[92,155],[276,475],[115,206],[98,194],[69,121],[100,182],[174,302],[94,162],[88,142],[285,496],[334,571],[92,152],[191,353],[149,248],[155,324],[244,412],[127,214],[189,288],[123,189],[96,159],[215,344],[209,335],[161,246],[151,254],[168,293],[111,198],[179,307],[128,228],[214,350],[175,253],[203,328],[185,311],[107,185],[99,176]],
@@ -690,11 +693,12 @@ const MONTHS={from:'2023-01',last:'2026-11',
   sp:[[32,72],[20,33],[62,108],[40,61],[50,78],[77,119],[45,88],[54,114],[68,141],[45,76],[14,27],[12,17],[35,60],[15,25],[3,8],[52,83],[59,96],[32,53],[57,107],[79,141],[58,109],[58,100],[16,33],[28,53],[36,74],[101,189],[99,175],[125,229],[105,183],[133,228],[82,137],[109,176],[61,123],[129,234],[127,249],[157,285],[99,196],[142,274],[112,238],[87,157],[56,114],[95,172],[61,103],[52,91],[36,61],[58,97],[68,112]],
   ub:[[40,76],[16,25],[9,13],[15,18],[11,13],[27,46],[27,43],[10,12],[18,30],[30,49],[38,52],[29,40],[19,27],[19,32],[37,60],[9,18],[12,23],[5,9],[14,21],[15,26],[19,34],[16,23],[64,113],[17,35],[13,24],[8,23],[13,25],[23,35],[23,40],[7,18],[34,60],[11,28],[13,20],[17,31],[23,33],[19,27],[28,46],[27,43],[20,36],[25,43],[17,38],[20,28],[17,20],[16,46],[34,64],[26,39],[6,12]],
   two:[[58,102],[50,65],[27,43],[32,42],[21,26],[35,50],[44,64],[21,45],[45,58],[35,66],[61,88],[60,86],[46,63],[46,81],[78,132],[22,32],[30,67],[20,33],[22,46],[36,48],[29,48],[28,44],[105,156],[48,78],[19,39],[30,72],[40,69],[38,73],[70,109],[31,54],[61,91],[35,66],[34,59],[79,123],[70,116],[59,86],[51,86],[55,88],[47,77],[48,83],[33,73],[58,86],[39,50],[49,90],[43,83],[42,61],[33,46]],
+  was:{ub:['업비트 급증',59.7]},
   after:[]};
 const p0=v=>Math.ceil(v-.5);   // halves go down: nothing should look better than it was
 // k: [name, 1 when the coin should do better than the others or -1 when worse, what it is, hours after which it is judged]
 const SC={A:['매집',1,'스마트 그룹이 일주일 동안 사들였는데 값은 아직 안 오름',168],up:['급등',-1,'하루 만에 15% 이상 오름',72],cx:['개인 몰림',-1,'개인은 롱으로 몰리고 상위 트레이더는 줄임',72],
-  sp:['숏 쏠림',-1,'숏이 사흘째 돈을 내는데 가격은 제자리',72],ub:['업비트 급증',-1,'업비트 하루 거래대금이 평소의 5배 이상',72],nl:['새 상장',-1,'업비트·빗썸·코인베이스·바이낸스 현물에 상장한 지 1~12시간 (강함)',72],
+  sp:['숏 쏠림',-1,'숏이 사흘째 돈을 내는데 가격은 제자리',72],ub:['업비트·빗썸 급증',-1,'업비트나 빗썸의 하루 거래대금이 평소의 5배 이상',72],nl:['새 상장',-1,'업비트·빗썸·코인베이스·바이낸스 현물에 상장한 지 1~12시간 (강함)',72],
   two:['둘 이상 겹침',-1,'위의 조건이 둘 이상 뜨거나, 바이낸스 현물 거래도 같이 급증함 (강함)',72]};
 /* What Upbit and Bithumb put a mark on, as they publish it (kr.json in the collector). A fact, no signal: neither gives the past, so it could not be graded yet.
    o.kr: {mark: since when, 0 when it was there before anyone looked}, the mark being u (Upbit) or b (Bithumb) and one of these letters */
@@ -788,7 +792,7 @@ function renderSgList(){
     return {c,s,g:c.S[2]+c.S[3],k:(s.acc?1e3:0)+(n?(s.high?100:0)+n:0)}});   // 매집, 고점, 하락 주의, then the rest by size
   rows.sort((x,y)=>y.k-x.k||y.g-x.g);
   const sN=c=>(c.S[4]+(c.hq?.[0]||0))*c.px;
-  const names=f=>rows.filter(r=>f(r.s)).map(r=>r.c.c),onUp=sgIdx.coins.filter(c=>c.bv>=TESTED.ub&&c.ub).length;
+  const names=f=>rows.filter(r=>f(r.s)).map(r=>r.c.c),onUp=sgIdx.coins.filter(c=>c.bv>=TESTED.ub&&(c.ub||c.bt)).length;
   const lst=(t,a,n)=>`<span><b>${t}</b> ${!a.length?'<span class="mute">없음</span>':(n?`<span class="narrow">${a.length}개</span>`:'')+`<span${n?' class="wide"':''}>${a.slice(0,8).map(coinLink).join(', ')}${a.length>8?` 외 ${a.length-8}개`:''}</span>`}</span>`;
   const soon=sgIdx.coins.filter(soonOn).sort((a,b)=>(a.so[0]||9e15)-(b.so[0]||9e15));
   // what Upbit and Bithumb warn of, every coin of it: eight names, three where there is little room, the rest on a click
@@ -806,9 +810,9 @@ ${rows.slice(0,80).map(({c,s})=>{const lN=c.L[4]*c.px,h=(c.hq?.[0]||0)*c.px,cost
 <details class="out"><summary>${x?'이 표를 읽는 방법':'신호를 정하는 방법'}</summary><ul class="why">
 ${x?`<li><b>스마트 그룹</b>은 누적 수익 상위 ${sgIdx.nS}개, <b>손실 그룹</b>은 누적 손실 상위 ${sgIdx.nL}개 지갑이에요. 둘 중 하나가 $1M 이상 들고 있는 마켓이 나와요. 지금은 ${rows.length}개예요.</li>`
 :`<li><b>매집</b>은 누적 수익 상위 지갑들(스마트 그룹)이 일주일 동안 들고 있는 양의 5% 넘게 사들였는데 값은 2% 넘게 오르지 않은 코인이에요. 산 지갑이 여럿이고, 숏을 닫은 게 아니라 새 롱이어야 해요. 일주일에 다섯 번쯤 새로 뜨고, 하나도 없는 날이 절반쯤이에요.</li>
-<li><b>하락 주의</b>는 지난 4년 기록에서 맞았던 다섯 조건 중 하나에 걸린 코인이에요. 급등은 하루 15% 이상 오른 것, 개인 몰림은 바이낸스에서 개인이 롱으로 몰리는 사이 상위 트레이더는 롱을 줄인 것, 숏 쏠림은 숏이 사흘째 돈을 내는데 가격은 제자리인 것, 업비트 급증은 업비트 하루 거래대금이 지난 한 달 평균의 5배가 넘은 것($5M 이상), 새 상장은 업비트·빗썸·코인베이스·바이낸스 현물에서 거래가 시작된 지 1~12시간 된 것이에요. 둘 이상 겹치거나 새 상장이면 강함이고, 가격이 90일 범위의 위쪽 3분의 1에 있으면 <b>고점</b>이라고 적는데, 지금이 꼭대기라는 뜻은 아니에요.</li>
+<li><b>하락 주의</b>는 지난 4년 기록에서 맞았던 다섯 조건 중 하나에 걸린 코인이에요. 급등은 하루 15% 이상 오른 것, 개인 몰림은 바이낸스에서 개인이 롱으로 몰리는 사이 상위 트레이더는 롱을 줄인 것, 숏 쏠림은 숏이 사흘째 돈을 내는데 가격은 제자리인 것, 업비트·빗썸 급증은 업비트나 빗썸의 하루 거래대금이 지난 한 달 평균의 5배가 넘은 것(업비트 $5M, 빗썸 $2M 이상), 새 상장은 업비트·빗썸·코인베이스·바이낸스 현물에서 거래가 시작된 지 1~12시간 된 것이에요. 둘 이상 겹치거나 새 상장이면 강함이고, 가격이 90일 범위의 위쪽 3분의 1에 있으면 <b>고점</b>이라고 적는데, 지금이 꼭대기라는 뜻은 아니에요.</li>
 <li><b>곧 상장</b>은 빗썸이 공지로 예고했고 아직 거래가 시작되지 않은 코인이에요. 공지는 보통 시작 2~5시간 전에 나오고, 거래가 시작된 지 1시간이 지나면 새 상장으로 바뀌어요. 공지가 나온 때부터 채점해 본 것은 아니라서 신호로 치지는 않아요. 업비트는 공지를 프로그램에 공개하지 않아서 미리 알려 드리지 못해요.</li>
-<li>다섯 조건 모두 바이낸스 선물에서 지난달 하루 $${TESTED.up}M 넘게(개인 몰림은 $${TESTED.cx}M 넘게) 거래된 코인 ${sgIdx.coins.filter(c=>c.bv>=TESTED.up).length}개에서 찾아요.${onUp?` 업비트 급증은 그중 업비트에도 있는 ${onUp}개에서 봐요.`:''}</li>
+<li>다섯 조건 모두 바이낸스 선물에서 지난달 하루 $${TESTED.up}M 넘게(개인 몰림은 $${TESTED.cx}M 넘게) 거래된 코인 ${sgIdx.coins.filter(c=>c.bv>=TESTED.up).length}개에서 찾아요.${onUp?` 업비트·빗썸 급증은 그중 업비트나 빗썸에도 있는 ${onUp}개에서 봐요.`:''}</li>
 <li>급등, 개인 몰림, 숏 쏠림은 바이낸스 현물의 하루 거래대금도 평소의 5배가 넘으면($5M 이상) 하나만 떠도 강함으로 쳐요.</li>
 ${sgIdx.coins.some(c=>c.kr)?`<li><b>업비트·빗썸 표시</b>는 두 거래소가 공개하는 그대로예요. 유의 종목은 거래 지원이 끝날 수도 있어서 거래소가 살피는 코인, 입금량 급등은 평소보다 많은 코인이 거래소로 들어온 것, 소수 계정 집중은 몇몇 계정이 거래를 거의 다 하는 것이에요. 지난 기록을 주지 않아서 아직 채점하지 못했고, 신호로 치지 않아요.</li>
 `:''}<li>스마트 그룹이 파는 것과 하루 사이의 순매수는 2026년 기록에서 맞지 않아서 신호로 쓰지 않아요.</li>
@@ -862,19 +866,19 @@ function pastTable(){
   const tb=(rows,last)=>`<div class="scroll"><table class="sct fix">${scCols}<thead><tr><th>신호</th><th>뜬 횟수</th><th class="st">맞은 비율 (선은 50%)</th>${H.map(x=>`<th>${SC_H[x]}</th>`).join('')}<th>${last}</th></tr></thead><tbody>${rows.map(r=>
     `<tr><td class="nm">${r.nm}</td><td class="ct">${r.n.toLocaleString()}번</td><td class="st">${bar(r.hit[r.m],r.plain)}<span class="small mute nt">${SC_H[H[r.m]]} 100번 중 ${p0(r.hit[r.m])}번</span></td>${H.map((x,i)=>`<td data-h="${SC_H[x]}">${p0(r.hit[i])}%</td>`).join('')}<td class="vd" data-h="${last}">${r.end}</td></tr>`).join('')}</tbody></table></div>`;
   const row=k=>{const p=PAST[k],m=H.indexOf(SC[k][3]);return {nm:scName(k),m,...p,end:`${p0(p.real[m])}%<span class="small mute nt">${SC[k][1]>0?'오름':'내림'}</span>`}};
-  return `<h3 style="margin:16px 0 2px">지난 기록으로 채점한 성적</h3><p class="small mute" style="margin:0 0 4px">매집은 2026년 한 해 동안 지갑들이 들고 있던 양을 날마다 되살려서, 나머지는 바이낸스와 업비트(새 상장은 빗썸과 코인베이스도)의 2023~2026년 기록으로 같은 규칙을 돌려 봤어요. 매집은 다른 코인들의 중간보다 앞서면, 나머지는 뒤처지면 맞은 걸로 셌으니 아무렇게나 골라도 50%는 나와요.</p>
+  return `<h3 style="margin:16px 0 2px">지난 기록으로 채점한 성적</h3><p class="small mute" style="margin:0 0 4px">매집은 2026년 한 해 동안 지갑들이 들고 있던 양을 날마다 되살려서, 나머지는 바이낸스, 업비트, 빗썸(새 상장은 코인베이스도)의 2023~2026년 기록으로 같은 규칙을 돌려 봤어요. 매집은 다른 코인들의 중간보다 앞서면, 나머지는 뒤처지면 맞은 걸로 셌으니 아무렇게나 골라도 50%는 나와요.</p>
 ${tb(Object.keys(SC).map(row),'값이 실제로')}
 <ul class="why small mute"><li>매집이 떴다고 오르는 건 아니에요. 2026년은 내리는 장이라 아무 코인이나 고르면 7일 뒤 ${p0(ANY_UP)}%만 올라 있었고, 매집이 뜬 코인은 ${p0(PAST.A.real[2])}%였어요.</li>
 <li><b>고점은 꼭대기라는 뜻이 아니에요.</b> 신호가 뜬 값에서 10% 내린 것과 10% 오른 것 중 무엇이 먼저 왔는지 30일까지 세어 보면, 고점은 내린 쪽이 먼저인 적이 100번 중 ${p0(DOWN1.hi[0])}번이었어요. 비슷하게 출렁이는 다른 코인도 ${p0(DOWN1.hi[1])}번이라 반반이에요. 며칠 뒤에는 내려 있을 때가 더 많지만 가끔 크게 올라서 그래요. 새 상장만 ${p0(DOWN1.nl[0])}번(비슷한 코인 ${p0(DOWN1.nl[1])}번)으로 뚜렷했고, 숏 쏠림이 ${p0(DOWN1.sp[0])}번(${p0(DOWN1.sp[1])}번)으로 조금 나았어요.</li>
-<li>고점은 2025년부터 덜 맞아요. 2023~2024년에는 조건마다 100번 중 58~62번(둘 이상 겹치면 63번) 뒤처졌는데 2025~2026년에는 52~55번(겹치면 56번)이었어요. 하락 주의는 2025~2026년에도 55~61번(겹치면 62번)이에요. 새 상장은 고점권에서도 줄지 않았어요.</li>
-<li>하락 쪽 신호로 숏을 걸어도 남는 건 거의 없었어요. 3일 동안 숏이 낸 펀딩까지 셈하면 조건마다 평균 -0.2~+0.2%(둘 이상 겹치면 -0.2%)이고, 여기서 수수료가 더 빠져요. 아무 때나 골라도 3일 뒤 ${p0(ANY_DOWN)}%는 내려 있어요.</li>
+<li>고점은 2025년부터 덜 맞아요. 2023~2024년에는 조건마다 100번 중 58~61번(둘 이상 겹치면 63번) 뒤처졌는데 2025~2026년에는 52~55번(겹치면 55번)이었어요. 하락 주의는 2025~2026년에도 55~63번(겹치면 62번)이에요. 새 상장은 고점권에서도 줄지 않았어요.</li>
+<li>하락 쪽 신호로 숏을 걸어도 남는 건 거의 없었어요. 3일 동안 숏이 낸 펀딩까지 셈하면 조건마다 평균 -0.2~+0.2%(둘 이상 겹치면 -0.1%)이고, 여기서 수수료가 더 빠져요. 아무 때나 골라도 3일 뒤 ${p0(ANY_DOWN)}%는 내려 있어요.</li>
 <li>새 상장만은 평균 ${PAST.nl.net}%가 남았어요. 다만 4년 동안 ${PAST.nl.n}번뿐이고, 100번 중 ${PAST.nl.jump}번은 3일 뒤 오히려 20% 넘게 올라 있었어요. 이 사이트의 코인으로는 한 달에 두세 번 떠요. 상장 무렵이 곧 꼭대기인 때도 많았어요. 빗썸에 상장한 ${SOON.n}번을 보면 ${soonTop}</li></ul>
 <details class="out"><summary>시험해 보고 뺀 것</summary>${[[1,'매집으로 본 것','다른 코인보다 앞서면 맞음'],[-1,'고점·하락으로 본 것','다른 코인보다 뒤처지면 맞음']].map(([g,t,how])=>`<h4>${t}<span class="small mute">${how}</span></h4>${tb(PAST_OUT.filter(x=>x[1]===g).map(([nm,,n,hit,res])=>({nm:`<span class="wl">${nm}</span>`,m:1,n,hit,plain:!!res,end:res?`<span class="mute">${res}</span>`:off(hit[1])?'<span class="dn">반대로 감</span>':'<span class="mute">우연 범위</span>'})),'결과')}`).join('')}
 <ul class="why small mute"><li>'스마트 그룹' 셋은 2026년 지갑 기록, 나머지는 2023~2026년 바이낸스와 업비트 기록으로 채점했어요.</li>
 <li><b>지갑</b>: 지켜볼 지갑을 고르는 방법을 11가지로 바꿔 봐도 더 맞지 않았고, 주식·원자재에서는 일주일 순매수도 우연 범위였어요.</li>
 <li><b>지갑 없이 매집 찾기</b>: 시세와 거래 기록으로 찾는 조건을 55가지 시험했는데 통과한 게 없었어요. 매집봉이나 OBV가 뜬 코인은 오히려 뒤처진 적이 더 많았어요.</li>
 <li><b>선물로만 오름</b>: 사흘에 10% 넘게 오르는 동안 현물이 거래에서 차지한 몫이 평소의 77%에 못 미친 코인이에요. 급등 같은 조건과 겹치면 2023년부터는 더 잘 맞았지만, 2020~2022년 기록에서는 겹치나 안 겹치나 같아서 넣지 않았어요.</li>
-<li><b>거래 급증</b>: 업비트에서만 혼자서도 맞았어요. 바이낸스 현물은 2025년부터 100번 중 53번으로 떨어져서 다른 조건을 거들 때만 쓰고, 바이낸스 선물(하루 늦게 나오는 자료)과 하이퍼리퀴드에서는 통과하지 못했어요.</li>
+<li><b>거래 급증</b>: 업비트와 빗썸에서만 혼자서도 맞았어요. 바이낸스 현물은 2025년부터 100번 중 53번으로 떨어져서 다른 조건을 거들 때만 쓰고, 바이낸스 선물(하루 늦게 나오는 자료)과 하이퍼리퀴드에서는 통과하지 못했어요.</li>
 <li><b>김치 프리미엄</b>: 2025년에 절반만 맞았고, 시장 전체의 김치 프리미엄이나 원화 거래대금이 높은 날도 2018년부터 보면 그 뒤 한 달이 다른 날보다 나쁘지 않았어요.</li>
 <li><b>시장 전체의 과열</b>: 공포·탐욕 지수(alternative.me), 급등한 코인의 비율, 펀딩이 최근 1년의 위쪽 10%에 든 날을 2018년부터(펀딩은 2020년부터) 찾아봤어요. 그 뒤 한 달은 다른 날보다 나쁘지 않았고, 탐욕이 높은 날 뒤에는 오히려 가운데 코인이 6%p쯤 더 나았어요. 공포가 심한 날 뒤라고 더 오르지도 않았어요. 그래서 시장이 뜨겁다는 것만으로 고점이라고 적지 않아요.</li>
 <li><b>거래소 보유량</b>: 거래소 18곳이 공개한 지갑을 날마다 더한 기록(DefiLlama)으로 봤어요. 하루에 크게 빠져나간 코인은 7일 뒤 조금 더 자주 앞섰지만, 미리 정한 기준에 못 미쳤고 평균으로는 더 오르지도 않았어요.</li>
@@ -893,8 +897,8 @@ function monthsView(){
   const V=MONTHS.any.map(sh),B=Math.min(45,Math.floor(Math.min(...V))-2),T=Math.max(66,Math.ceil(Math.max(...V))+4),y=v=>(v-B)/(T-B)*100,line=(v,c='')=>`<span class="gl${c}" style="bottom:${y(v).toFixed(1)}%"><em>${v}%</em></span>`;
   const bars=MONTHS.any.map((x,i)=>{const a=y(Math.min(50,V[i])),b=y(Math.max(50,V[i]));return `<i title="${at(i)} · ${of(x)} 맞음 (${p0(V[i])}%)"><b class="${V[i]>50?'u':'d'}${i<old?' past':''}" style="bottom:${a.toFixed(1)}%;height:${(b-a).toFixed(1)}%"></b></i>`}).join('');
   const years=MONTHS.any.map((_,i)=>(t0+i)%12?'':`<span style="${i/n>.94?'right:0':`left:${(i/n*100).toFixed(2)}%`}">${Math.floor((t0+i)/12)}</span>`).join('');
-  const row=k=>{const x=since(k);return `<tr><td>${SC[k][0]}</td><td>${old}달 중 ${won(k)}달</td>${aft?`<td>${x[1]<20?`<span class="mute">${x[1]?of(x):'없음'}</span>`:`${p0(sh(x))}%<span class="small mute nt">${of(x)}</span>`}</td>`:''}<td class="mute">${p0(PAST[k].hit[1])}%</td></tr>`},bad=(aft?.bad||[]).map(k=>SC[k][0]).join('·');
-  return `<h3 style="margin:20px 0 2px">달마다 본 성적</h3><p class="small mute" style="margin:0 0 10px">하락 쪽 신호(급등, 개인 몰림, 숏 쏠림, 업비트 급증)를 달마다 나누면 ${at(old-1)}까지 ${old}달 중 ${won('any')}달에서 절반 넘게 맞았어요.${aft?` ${span}은 규칙을 다 정한 뒤에 온 자료라 따로 채점했는데, ${of(now)}(${p0(sh(now))}%) 맞았어요. ${aft.z>=1.64?'우연으로 보기 어려운 차이예요.':'이것만으로는 우연과 구별되지 않아요.'}${bad?` ${neun(bad)} 지난 기록보다 뚜렷이 덜 맞아서, 다음 달에도 그러면 빼요.`:''}`:''}</p>
+  const nm=k=>MONTHS.was[k]?.[0]??SC[k][0],row=k=>{const x=since(k);return `<tr><td>${nm(k)}</td><td>${old}달 중 ${won(k)}달</td>${aft?`<td>${x[1]<20?`<span class="mute">${x[1]?of(x):'없음'}</span>`:`${p0(sh(x))}%<span class="small mute nt">${of(x)}</span>`}</td>`:''}<td class="mute">${p0(MONTHS.was[k]?.[1]??PAST[k].hit[1])}%</td></tr>`},bad=(aft?.bad||[]).map(nm).join('·');
+  return `<h3 style="margin:20px 0 2px">달마다 본 성적</h3><p class="small mute" style="margin:0 0 10px">하락 쪽 신호 넷(급등, 개인 몰림, 숏 쏠림, 업비트 급증)을 달마다 나누면 ${at(old-1)}까지 ${old}달 중 ${won('any')}달에서 절반 넘게 맞았어요.${aft?` ${span}은 규칙을 다 정한 뒤에 온 자료라 따로 채점했는데, ${of(now)}(${p0(sh(now))}%) 맞았어요. ${aft.z>=1.64?'우연으로 보기 어려운 차이예요.':'이것만으로는 우연과 구별되지 않아요.'}${bad?` ${neun(bad)} 지난 기록보다 뚜렷이 덜 맞아서, 다음 달에도 그러면 빼요.`:''}`:''} 빗썸 급증과 새 상장은 그 뒤에 넣어서 여기엔 없어요.</p>
 <div class="mc" role="img" aria-label="달마다 3일 뒤에 맞은 비율, ${at(0)}부터 ${at(n-1)}까지"><div class="mcp">${line(60)}${line(50,' z')}${bars}${aft?`<span class="now">${mon(n-1)} ${p0(V[n-1])}%</span>`:''}</div><div class="mcx">${years}</div></div>
 ${aft?'<p class="small mute" style="margin:4px 0 0">흐린 막대는 규칙을 고르고 확인하는 데 쓴 달, 진한 막대는 그 뒤에 온 달이에요.</p>':''}
 <table class="mt"><thead><tr><th>신호</th><th>절반 넘게 맞은 달</th>${aft?`<th>${span}</th>`:''}<th>4년 기록</th></tr></thead><tbody>${['up','cx','sp','ub','two'].map(row).join('')}</tbody></table>`;
@@ -1059,10 +1063,10 @@ function renderSgDetail(){
   const s=sigs({c,px:ctx.px,p24:ctx.p24,oi:ctx.oi,f:ctx.f,S,L,hq},ir?optsOf(ir):{fw:fw?.d7,px7:+cand(now-7*864e5)?.c||null,av:D.av,r90:D.r90,d3:c3&&f3.length>=24?{px:+c3.c,f:f3.reduce((a,v)=>a+v,0)/f3.length*8760}:null,cx:bn?.cx});
   // why condition k is not looked for on this coin: it is not one that k was tested on
   const off=k=>isTrad(c)||ir?.bv>=TESTED[k]||!sgIdx?.coins.some(x=>x.bv)?'':c==='PAXG'?'이 코인은 금값을 따라가는 토큰이라서':`이 코인은 바이낸스에서 지난달 하루 $${TESTED[k]}M 넘게 거래되지 않아서`;
-  const n=s.down.length,nl=s.down.some(r=>r[1]==='nl'),sym=c.split(':').pop(),cost=n?shortCost(ctx.f):'',ub=ir?.ub,bs=ir?.bs;
+  const n=s.down.length,nl=s.down.some(r=>r[1]==='nl'),sym=c.split(':').pop(),cost=n?shortCost(ctx.f):'',ub=ir?.ub,bt=ir?.bt,bs=ir?.bs,kx=ub?.x!=null||bt?.x!=null;
   const usual=x=>`평소의 ${x>=10?Math.round(x):+x.toFixed(1)}배`;
   // the conditions that were looked at when none of them is on, and why the others were not
-  const looked=()=>`${['급등',off('cx')?'':'개인 몰림','숏 쏠림',ub?.x!=null?'업비트 급증':'','새 상장'].filter(Boolean).join(', ')}에 걸리지 않았어요.${off('cx')?` ${off('cx')} 개인 몰림은 보지 않아요.`:''}${ub?.x!=null||!sgIdx?.coins.some(x=>x.ub)?'':` ${ub?'업비트의 평소 거래대금을 아직 몰라서':'업비트에 없는 코인이라'} 업비트 급증은 보지 않아요.`}${bs?.v>=5e6&&bs.x>=5?` 바이낸스 현물 거래대금이 ${usual(bs.x)}로 늘었지만, 이것만으로는 신호로 보지 않아요.`:''}`;
+  const looked=()=>`${['급등',off('cx')?'':'개인 몰림','숏 쏠림',kx?'업비트·빗썸 급증':'','새 상장'].filter(Boolean).join(', ')}에 걸리지 않았어요.${off('cx')?` ${off('cx')} 개인 몰림은 보지 않아요.`:''}${kx||!sgIdx?.coins.some(x=>x.ub||x.bt)?'':` ${ub||bt?'평소 거래대금을 아직 몰라서':'두 거래소에 없는 코인이라'} 업비트·빗썸 급증은 보지 않아요.`}${bs?.v>=5e6&&bs.x>=5?` 바이낸스 현물 거래대금이 ${usual(bs.x)}로 늘었지만, 이것만으로는 신호로 보지 않아요.`:''}`;
   // how good the evidence was on past data; for the conditions, in the part of the 90-day range where the coin is now
   const rec=k=>`<span class="small mute nt">지난 기록${s.loc?` (${s.high?'고점권':'고점권 아래'})`:''}: ${k==='bs'?'이렇게 겹치면 ':''}3일 뒤 100번 중 ${p0((s.loc?s.high?PAST[k].hi:PAST[k].lo:PAST[k].hit)[1])}번은 다른 코인들보다 뒤처짐</span>`;
   const meter=(cl,label,v,li,note)=>`<div class="meter ${cl}"><div class="ml">${label}</div><div class="mv">${v}</div>${li.length?`<ul>${li.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${note.length?`<p class="small mute">${note.join(' ')}</p>`:''}</div>`;
@@ -1076,7 +1080,7 @@ ${n?meter(s.high?'top':'sell',downName(s.high),s.strong?'강함':'떴어요',s.d
   $('#sgDetail').innerHTML=sgBack+keep(`
 <div class="card">
 <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:24px">${esc(c)} <span class="mono" style="font-size:20px">${px(ctx.px)}</span> <span class="small ${cls(ctx.px-ctx.p24)}">${ctx.p24?pct(ctx.px/ctx.p24-1):''}</span></h2>
-<span class="small mute"><span title="연 ${pct(ctx.f*8760)}">펀딩 하루 ${perDay(ctx.f)}</span>${atBase(ctx.f)?' (기본값)':fpct!=null?` (30일 중 ${rk(fpct)})`:''} · 미결제약정 ${usd(ctx.oi*ctx.px)} · 24시간 거래 ${usd(ctx.vol)}${bs?` · 바이낸스 현물 ${usd(bs.v)}${bs.x?` (${usual(bs.x)})`:''}`:''}${ub?` · 업비트 ${usd(ub.v)}${ub.x?` (${usual(ub.x)})`:''}`:''}</span></div>
+<span class="small mute"><span title="연 ${pct(ctx.f*8760)}">펀딩 하루 ${perDay(ctx.f)}</span>${atBase(ctx.f)?' (기본값)':fpct!=null?` (30일 중 ${rk(fpct)})`:''} · 미결제약정 ${usd(ctx.oi*ctx.px)} · 24시간 거래 ${usd(ctx.vol)}${bs?` · 바이낸스 현물 ${usd(bs.v)}${bs.x?` (${usual(bs.x)})`:''}`:''}${[['업비트',ub],['빗썸',bt]].map(([k,q])=>q?` · ${k} ${usd(q.v)}${q.x?` (${usual(q.x)})`:''}`:'').join('')}</span></div>
 ${D.live?'':stale(true,isTrad(c),'10px 0 0')}
 ${isTrad(c)?'<p class="small mute" style="margin:10px 0 0">주식·지수·원자재·외환은 2026년 기록에서 맞는 신호가 없어서 매집이나 고점을 판정하지 않고, 지갑들이 뭘 들고 있는지만 보여드려요. 장이 닫혀 있거나 막 열릴 때는 오라클과 가격이 벌어져 펀딩이 크게 튈 수 있어요.</p>':''}
 ${s.loc?`<div class="locrow"><span class="small mute">90일 저점</span><span class="lbar big"><i style="left:${(s.loc.p*100).toFixed(1)}%"></i></span><span class="small mute">90일 고점</span><span class="small">${esc(locTxt(s.loc))}</span></div>`:''}

@@ -9,6 +9,7 @@
 //   rng.json            90-day high and low per coin, so the page can tell a top from a bounce in a downtrend, and dollars traded a day
 //   bn.json             from Binance: how much each coin trades, and where the crowd went long yesterday while the top traders cut their longs
 //   ub.json             from Upbit: what each coin trades there on a usual day
+//   bt.json             the same from Bithumb
 //   bs.json             from Binance's spot market: the same
 //   nl.json             when each coin began to trade on Bithumb and on Coinbase
 //   kr.json             what Upbit and Bithumb put a mark on (투자유의, 입금량 급등, ...), since when, every mark that has ended, and what Bithumb said it is going to list
@@ -354,47 +355,57 @@ if (R) try { await readBinance(); } catch (e) { console.log('::warning::Binance 
 // a day counts until the next one is out, and never longer than 36 hours
 const bnOf = c => NOW <= Date.parse(bn.d + 'T00:00Z') + 2.5 * DAY ? bn.c[c] || null : null;
 
-/* ---------- 7d. trading on Upbit ---------- */
-// One call gives what every coin traded there in won in the last 24 hours. The usual day is the average of the 30 whole days (UTC) that ended before yesterday, so that a
-// rush of yesterday does not count as usual. It comes from the daily candles, read once a day for the coins the condition was tested on.
-// ub.json: { t: when Upbit last answered, m: { coin: [the UTC day it was read, won on a usual day, the same for the next day, the first hour of trading when that was yesterday or today] } }
-const UPBIT = 'https://api.upbit.com/v1/', ub = rd('ub.json', { t: 0, m: {} }), onUpbit = {};
-let slot = 0, ubBack = false;   // ubBack: it answers again after more than a day, or for the first time
-async function upGet(q) {
+/* ---------- 7d. trading on Upbit and Bithumb ---------- */
+// One call gives what every coin traded there in won in the last 24 hours. The usual day is the average of the 30 whole days that ended before yesterday, so that a
+// rush of yesterday does not count as usual. It comes from the daily candles, read once a day for the coins the condition was tested on. Upbit's days are those of UTC, Bithumb's begin at midnight in Seoul.
+// ub.json: { t: when Upbit last answered, m: { coin: [the day it was read, won on a usual day, the same for the next day, the first hour of trading when that was yesterday or today] } }
+// bt.json: the same of Bithumb, without the first hour, which 7f finds
+const paced = (base, gap) => { let slot = 0; return async q => {   // gap: ms between two requests
   for (let i = 0; ; i++) {
-    const t = Math.max(Date.now(), slot); slot = t + 125; await sleep(t - Date.now());   // it allows ten calls a second
-    try { return await getJSON(UPBIT + q, {}, 15000); } catch (e) { if (i >= 2) throw e; await sleep(1500 * (i + 1)); }
+    const t = Math.max(Date.now(), slot); slot = t + gap; await sleep(t - Date.now());
+    try { return await getJSON(base + q, {}, 15000); } catch (e) { if (i >= 2 || e.status === 400 || e.status === 404) throw e; await sleep(1500 * (i + 1)); }
   }
+}; };
+const BIT = 'https://api.bithumb.com/v1/', upGet = paced('https://api.upbit.com/v1/', 125), bitGet = paced(BIT, 40);   // Upbit allows ten calls a second, Bithumb far more
+// prices of many markets there. One that it does not know spoils the whole answer, and a market can be on the list before it is open: then each half is asked for by itself
+async function bitTickers(m) {
+  try { return m.length ? await bitGet('ticker?markets=' + m.join(',')) : []; }
+  catch (e) { if (e.status !== 400 && e.status !== 404) throw e; const k = m.length >> 1; return k ? [...await bitTickers(m.slice(0, k)), ...await bitTickers(m.slice(k))] : []; }
 }
-// [start, won traded] of the last candles
-const upCandles = async (kind, name, count) => (await upGet(`candles/${kind}?market=KRW-${name}&count=${count}`)).map(k => [Date.parse(k.candle_date_time_utc + 'Z'), k.candle_acc_trade_price]);
-async function readUpbit() {
-  const T = Object.fromEntries((await upGet('ticker/all?quote_currencies=KRW')).map(x => [x.market, x])), today = Math.floor(NOW / DAY), until = Date.now() + 6e4;
-  let L = tested(R.TESTED.ub).map(c => { const k = /^k[A-Z]/.test(c), name = k ? c.slice(1) : c, x = T['KRW-' + name]; return x && mkt[c].px > 0 ? { c, name, q: x.acc_trade_price_24h, won: x.trade_price * (k ? 1000 : 1) / mkt[c].px } : null; }).filter(x => x?.won > 0);
+const ub = rd('ub.json', { t: 0, m: {} }), bt = rd('bt.json', { t: 0, m: {} }), onUpbit = {}, onBithumb = {};
+let krBack = false;   // one of them answers again after more than a day, or for the first time
+const WON = {   // tickers: of the markets of these coins
+  up: { name: 'Upbit', file: 'ub.json', mem: ub, on: onUpbit, off: 0, get: upGet, tickers: () => upGet('ticker/all?quote_currencies=KRW') },
+  bit: { name: 'Bithumb', file: 'bt.json', mem: bt, on: onBithumb, off: 9 * 36e5, get: bitGet, tickers: async L => { const all = new Set((await bitGet('market/all')).map(x => x.market)); return bitTickers(L.map(n => 'KRW-' + n).filter(n => all.has(n))); } } };
+async function readWon(x) {
+  const X = WON[x], mem = X.mem, names = tested(R.TESTED.ub).map(c => [c, c.replace(/^k(?=[A-Z])/, '')]), T = Object.fromEntries((await X.tickers(names.map(n => n[1]))).map(t => [t.market, t])), today = Math.floor((NOW + X.off) / DAY), until = Date.now() + 6e4;
+  // [start, won traded] of the last candles
+  const candles = async (kind, name, count) => (await X.get(`candles/${kind}?market=KRW-${name}&count=${count}`)).map(k => [Date.parse(k.candle_date_time_utc + 'Z'), k.candle_acc_trade_price]);
+  let L = names.map(([c, name]) => { const t = T['KRW-' + name]; return t && mkt[c].px > 0 ? { c, name, q: t.acc_trade_price_24h, won: t.trade_price * (name === c ? 1 : 1000) / mkt[c].px } : null; }).filter(o => o?.won > 0);
   if (!L.length) throw new Error('no coin found there');
   // won per dollar, going by most of the coins. Where it is far off, the same name stands for another coin
-  const won = L.map(x => x.won).sort((a, b) => a - b)[L.length >> 1]; L = L.filter(x => Math.abs(x.won / won - 1) < 1 / 3);
-  const m = ub.m; ub.m = Object.fromEntries(L.filter(x => m[x.c]).map(x => [x.c, m[x.c]])); ubBack = !(ub.t >= NOW - DAY); ub.t = NOW;
-  await pool(L.filter(x => m[x.c]?.[0] !== today), 3, async x => {
-    if (Date.now() > until) return;   // a slow Upbit must not hold up the scan; the next run goes on with the rest
-    const v = Object.fromEntries((await upCandles('days', x.name, 33)).map(([t, q]) => [t / DAY, q])), first = Math.min(...Object.keys(v));
+  const won = L.map(o => o.won).sort((a, b) => a - b)[L.length >> 1]; L = L.filter(o => Math.abs(o.won / won - 1) < 1 / 3);
+  const m = mem.m; mem.m = Object.fromEntries(L.filter(o => m[o.c]).map(o => [o.c, m[o.c]])); if (!(mem.t >= NOW - DAY)) krBack = true; mem.t = NOW;
+  await pool(L.filter(o => m[o.c]?.[0] !== today), 3, async o => {
+    if (Date.now() > until) return;   // a slow exchange must not hold up the scan; the next run goes on with the rest
+    const v = Object.fromEntries((await candles('days', o.name, 33)).map(([t, q]) => [(t + X.off) / DAY, q])), first = Math.min(...Object.keys(v));
     const usual = a => first < a ? n6(Array.from({ length: 30 }, (_, i) => v[a + i] || 0).reduce((p, q) => p + q, 0) / 30) : null;   // the day it was listed does not count
-    ub.m[x.c] = [today, usual(today - 31), usual(today - 30), ...(first >= today - 1 ? [Math.min(...(await upCandles('minutes/60', x.name, 48)).map(k => k[0]))] : [])];
+    mem.m[o.c] = [today, usual(today - 31), usual(today - 30), ...(x === 'up' && first >= today - 1 ? [Math.min(...(await candles('minutes/60', o.name, 48)).map(k => k[0]))] : [])];
   });
-  for (const x of L) {
-    const [d, a, b] = ub.m[x.c] || [], usual = d === today ? a : d === today - 1 ? b : null;
-    onUpbit[x.c] = { v: Math.round(x.q / won), ...(usual > 0 && { x: n6(x.q / usual) }) };
+  for (const o of L) {
+    const [d, a, b] = mem.m[o.c] || [], usual = d === today ? a : d === today - 1 ? b : null;
+    X.on[o.c] = { v: Math.round(o.q / won), ...(usual > 0 && { x: n6(o.q / usual) }) };
   }
-  console.log(`Upbit: ${L.length} coins, usual day known for ${Object.values(onUpbit).filter(o => o.x).length}, ${won.toFixed(0)} won a dollar`);
-  wr('ub.json', ub);
+  console.log(`${X.name}: ${L.length} coins, usual day known for ${Object.values(X.on).filter(o => o.x).length}, ${won.toFixed(0)} won a dollar`);
+  wr(X.file, mem);
 }
-if (R) try { await readUpbit(); } catch (e) { console.log('::warning::Upbit: ' + e.message); }
+if (R) for (const x in WON) try { await readWon(x); } catch (e) { console.log(`::warning::${WON[x].name}: ${e.message}`); }
 
 /* ---------- 7e. trading on Binance's spot market ---------- */
 // The same for the coin's USDT pair on Binance's spot market. This address serves market data only, and answers machines in the US as well.
 // bs.json: { t: when it last answered, m: { coin: [the UTC day it was read, dollars on a usual day, the same for the next day, the first hour of trading as above] } }
 const SPOT = 'https://data-api.binance.vision/api/v3/', bs = rd('bs.json', { t: 0, m: {} }), onSpot = {};
-let bsBack = false;   // as ubBack
+let bsBack = false;   // as krBack
 async function spGet(q) { for (let i = 0; ; i++) try { return await getJSON(SPOT + q, {}, 20000); } catch (e) { if (i >= 2) throw e; await sleep(1500 * (i + 1)); } }
 async function readSpot() {
   const T = Object.fromEntries((await spGet('ticker/24hr?type=MINI')).map(x => [x.symbol, x])), today = Math.floor(NOW / DAY), until = Date.now() + 6e4;
@@ -418,10 +429,10 @@ async function readSpot() {
 if (R) try { await readSpot(); } catch (e) { console.log('::warning::Binance spot: ' + e.message); }
 
 /* ---------- 7f. coins that are new on another exchange ---------- */
-// Upbit and Binance's spot market told it above. Of Bithumb and Coinbase nothing else is needed: one call tells which markets there are, and the candles are read once for
+// Upbit and Binance's spot market told it above. On Bithumb and Coinbase one call tells which markets there are, and the candles that show when one began are read once for
 // each coin. Nearly all were there long before, and those are never asked for again.
 // nl.json: { bit: { coin: the first hour of trading, or 0 when that was days before anyone looked }, cb: { the same } }
-const BIT = 'https://api.bithumb.com/v1/', CB = 'https://api.exchange.coinbase.com/products', nl = rd('nl.json', {});
+const CB = 'https://api.exchange.coinbase.com/products', nl = rd('nl.json', {});
 // gap: ms between two requests; ids: what the coin's market can be called; candles: [start, price, traded], of the last days or of the last hours. Bithumb's prices are in won
 const AWAY = {
   bit: { name: 'Bithumb', gap: 40, ids: n => ['KRW-' + n], markets: async get => (await get(BIT + 'market/all')).map(x => x.market),
@@ -459,17 +470,17 @@ console.log('listed within a day: ' + (Object.entries(newOn).map(([c, o]) => c +
 // mark: u (Upbit) or b (Bithumb), then W under review, D coins paid in, V trading, P price, G price against other countries, S few accounts, X few exchanges
 const MARK = { PRICE_FLUCTUATIONS: 'P', TRADING_VOLUME_SOARING: 'V', DEPOSIT_AMOUNT_SOARING: 'D', GLOBAL_PRICE_DIFFERENCES: 'G', CONCENTRATION_OF_SMALL_ACCOUNTS: 'S', PRICE_SUDDEN_FLUCTUATION: 'P',
   TRADING_VOLUME_SUDDEN_FLUCTUATION: 'V', DEPOSIT_AMOUNT_SUDDEN_FLUCTUATION: 'D', PRICE_DIFFERENCE_HIGH: 'G', SPECIFIC_ACCOUNT_HIGH_TRANSACTION: 'S', EXCHANGE_TRADING_CONCENTRATION: 'X' };
-const kr = rd('kr.json', { t: {}, on: {}, log: [] }), bitGet = async q => { for (let i = 0; ; i++) try { return await getJSON(BIT + q, {}, 15000); } catch (e) { if (i >= 2) throw e; await sleep(1500 * (i + 1)); } };
+const kr = rd('kr.json', { t: {}, on: {}, log: [] });
 // all marks there are: [market, letter]
 const MARKS = {
-  u: { name: 'Upbit', get: upGet, all: async () => { const r = (await upGet('market/all?is_details=true')).filter(x => x.market_event); if (!r.length) throw new Error('no marks in the answer'); return r.flatMap(x => [...(x.market_event.warning ? [[x.market, 'W']] : []), ...Object.entries(x.market_event.caution || {}).filter(e => e[1] === true).map(e => [x.market, MARK[e[0]]])]); } },
-  b: { name: 'Bithumb', get: bitGet, all: async () => { const r = (await bitGet('market/all?isDetails=true')).filter(x => x.market_warning); if (!r.length) throw new Error('no marks in the answer'); const w = await bitGet('market/virtual_asset_warning'); return [...r.filter(x => x.market_warning !== 'NONE').map(x => [x.market, 'W']), ...w.map(x => [x.market, MARK[x.warning_type]])]; } } };
+  u: { name: 'Upbit', tick: m => upGet('ticker?markets=' + m.join(',')), all: async () => { const r = (await upGet('market/all?is_details=true')).filter(x => x.market_event); if (!r.length) throw new Error('no marks in the answer'); return r.flatMap(x => [...(x.market_event.warning ? [[x.market, 'W']] : []), ...Object.entries(x.market_event.caution || {}).filter(e => e[1] === true).map(e => [x.market, MARK[e[0]]])]); } },
+  b: { name: 'Bithumb', tick: bitTickers, all: async () => { const r = (await bitGet('market/all?isDetails=true')).filter(x => x.market_warning); if (!r.length) throw new Error('no marks in the answer'); const w = await bitGet('market/virtual_asset_warning'); return [...r.filter(x => x.market_warning !== 'NONE').map(x => [x.market, 'W']), ...w.map(x => [x.market, MARK[x.warning_type]])]; } } };
 async function readMarks(x) {
   const X = MARKS[x], got = {}, now = {}, unsure = new Set(); for (const [m, k] of await X.all()) if (k && /^KRW-/.test(m)) (got[m] ??= new Set()).add(k);
   // the same name can stand for another coin, so the prices have to fit
   const L = Object.keys(got).map(m => { const n = m.slice(4), c = [n, 'k' + n].find(q => mkt[q]?.px > 0); return c && { m, c, k: c === n ? 1 : 1000 }; }).filter(Boolean);
   if (L.length) {
-    const P = Object.fromEntries((await X.get('ticker?markets=' + ['KRW-BTC', ...L.map(o => o.m).filter(m => m !== 'KRW-BTC')].join(','))).map(t => [t.market, t.trade_price])), won = P['KRW-BTC'] / mkt.BTC.px; if (!(won > 0)) throw new Error('no price of BTC');
+    const P = Object.fromEntries((await X.tick(['KRW-BTC', ...L.map(o => o.m).filter(m => m !== 'KRW-BTC')])).map(t => [t.market, t.trade_price])), won = P['KRW-BTC'] / mkt.BTC.px; if (!(won > 0)) throw new Error('no price of BTC');
     for (const o of L) { const r = P[o.m] * o.k / won / mkt[o.c].px; if (!(r > 0) && kr.on[o.c]) unsure.add(o.c); else if (r > 2 / 3 && r < 3 / 2) now[o.c] = got[o.m]; }
   }
   const since = NOW - (kr.t[x] || 0) <= 6 * 36e5 ? NOW : 0;   // after a longer silence nobody knows when a mark was set; one that is gone was last seen before it
@@ -559,7 +570,7 @@ for (const c of tracked) {
     hq: [n6(A.S.hq), n6(A.L.hq)],
     spot: A.S.sph ? { h: A.S.sph, q: n6(A.S.spq), v: Math.round(A.S.spq * m.px) } : null,
     lspot: A.L.sph ? { h: A.L.sph, q: n6(A.L.spq) } : null,
-    fw, av: rng[c]?.v ?? Math.round(m.vol), r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), ub: onUpbit[c] || null, bs: onSpot[c] || null, nl: newOn[c] || null, kr: marksOf(c), so: soonOf(c), bv: traded(c) || null,
+    fw, av: rng[c]?.v ?? Math.round(m.vol), r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), ub: onUpbit[c] || null, bt: onBithumb[c] || null, bs: onSpot[c] || null, nl: newOn[c] || null, kr: marksOf(c), so: soonOf(c), bv: traded(c) || null,
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
@@ -575,16 +586,16 @@ const RULES = 7;   // raise it when the signal rules change, and say below what 
 const AFTER = [24, 72, 168], QUIET = 24 * 36e5, SCORE_KEEP = 365 * DAY;
 function scorecard() {
   const old = rd('score.json', null), S = old || { live: NOW, ev: [] }, on = rd('snap/on.json', {});
-  // 7 (2027-01-01): 새 상장 became a signal of its own, on four exchanges. Until then only Upbit counted, next to another signal, and that had not come up yet. The other signals are
-  // the same. 둘 이상 겹침 had to wait four days on a coin that was new here even when 숏 쏠림 had no part in it, and coins come here because
+  // 7 (2027-01-01): 새 상장 became a signal of its own, on four exchanges. Until then only Upbit counted, next to another signal, and that had not come up yet. A rush on Bithumb
+  // counts like one on Upbit. The other signals are the same. 둘 이상 겹침 had to wait four days on a coin that was new here even when 숏 쏠림 had no part in it, and coins come here because
   // trading on them has jumped, so the strongest cases went missing. Each of them is in the log under one of its conditions, with what was on at that moment: they are added from there
   const twice = (y = []) => y.filter(k => k !== 'sp').length > 1;
   if (old && !(old.v >= 7)) for (const e of [...S.ev]) if (e.k !== 'A' && twice(e.y) && !S.ev.some(q => q.k === 'two' && q.c === e.c && Math.abs(q.t - e.t) <= QUIET)) S.ev.push({ ...e, k: 'two' });
   S.v = RULES;
-  // When nobody was watching (the first run, a day without runs, or without an answer from Upbit or from Binance's spot market for what they are part of, a signal that looks
+  // When nobody was watching (the first run, a day without runs, or without an answer from Upbit, Bithumb or Binance's spot market for what they are part of, a signal that looks
   // back three or seven days on a coin that is new here), a signal that is on began at an unknown time, so it is noted but not logged
   const LOOKS = { A: 8, sp: 4 }, looks = (k, s) => LOOKS[k === 'two' && !twice(s.down.map(r => r[1])) ? 'sp' : k] || 0;
-  const watched = (x, k, s) => old && NOW - old.t <= QUIET && !(ubBack && (k === 'ub' || k === 'two')) && !(bsBack && k === 'two') && !(NOW - x.first < looks(k, s) * DAY);
+  const watched = (x, k, s) => old && NOW - old.t <= QUIET && !(krBack && (k === 'ub' || k === 'two')) && !(bsBack && k === 'two') && !(NOW - x.first < looks(k, s) * DAY);
 
   // a signal that stays on, or flickers, counts once: it is new only after a day without it
   let added = 0;
