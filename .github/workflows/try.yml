@@ -19,6 +19,7 @@ jobs:
       - name: At past listings
         run: node try/new_there.mjs src/collector/collect.mjs res/research/listings.json
   try:
+    if: false   # the final collector twice in a row, done on 1 January: run 53107048646
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
