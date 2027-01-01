@@ -1,0 +1,29 @@
+# One-off research job: does it tell anything when HLP, the other side of everybody on Hyperliquid, is far long or short in a coin? Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: hlp
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/hlp_*', '.github/workflows/hlp.yml']
+permissions:
+  contents: read
+jobs:
+  positions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { child: [0, 1, 2, 3, 4, 5, 6, 7] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: node research/hlp_fetch.mjs child ${{ matrix.child }} hlp-${{ matrix.child }}.json.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: 'hlp-${{ matrix.child }}', path: 'hlp-*.json.gz', retention-days: 14 }
+  volume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: node research/hlp_fetch.mjs volume volume.json.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: volume, path: volume.json.gz, retention-days: 14 }
