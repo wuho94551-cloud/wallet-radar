@@ -44,6 +44,7 @@ jobs:
         run: TK=pick node --max-old-space-size=10000 research/backtest.mjs hist.bin none
   confirm:
     name: since July 2025, once
+    if: false   # done on 1 January: a rise without spot buyers held up, see RESULT in research/taker_test.mjs
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env: { NAMES: 'up without spot 3d 1.3;high, sold 7d 0.03', SHOW: 'bought 7d, flat 0.03;bought 30d, flat 0.03;bought 90d 0;sold 7d, holds 0.06;more than futures 7d 0.05;spot share up 7d 1.6;bigger trades 7d 1.35;매집봉 0.1;OBV high, price low 1;up without spot 3d 1.3;high, sold 7d 0.03;up on futures 3d 0.045' }
@@ -57,6 +58,7 @@ jobs:
         run: TK=confirm,all node --max-old-space-size=10000 research/backtest.mjs hist.bin none
   again:
     name: counted again
+    if: false   # done on 1 January: 68 of 72 lines the same, four differ by one case
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env: { NAMES: 'bought 7d, flat 0.03;bought 30d, flat 0.03;bought 90d 0;sold 7d, holds 0.06;more than futures 7d 0.05;spot share up 7d 1.6;bigger trades 7d 1.35;매집봉 0.1;OBV high, price low 1;up without spot 3d 1.3;high, sold 7d 0.03;up on futures 3d 0.045' }
@@ -71,3 +73,24 @@ jobs:
           python3 -m pip install -q --break-system-packages numpy pandas
           python3 research/taker_recount.py hist.bin taker.bin 2023-01-01 2026-12-02 "$NAMES" > all.txt & python3 research/taker_recount.py hist.bin taker.bin 2023-01-01 2025-07-01 "$NAMES" > first.txt & wait
           echo ALL; cat all.txt; echo FIRST; cat first.txt
+  site:
+    name: what the site can know, and next to its conditions
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { UP: none, SP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, LAST: ./taker_site.mjs, SPOT: spot.bin, UPBIT: 'up-0.bin,up-1.bin,up-2.bin' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: taker.bin, key: "taker-${{ hashFiles('research/taker_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Grade
+        run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none

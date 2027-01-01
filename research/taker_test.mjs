@@ -38,12 +38,18 @@
 //   only 42 to 45), OBV at its high with a low price (48 to 49). Most are a little under one half, none is above it with z 1 at every horizon.
 //   Of the tops two go on by rule 3: `up without spot 3d 1.3` (right 53.6% of 1,717 times against twins, z 2.8) and `high, sold 7d 0.03` (52.3% of 631, z 1.0). Both are weak.
 //   What stays behind is counted over all years for the page (SHOW), nothing can come back from that.
+//
+// RESULT (2027-01-01): one of the two held up. A rise without spot buyers (`up without spot 3d 1.3`: up 10% or more in 3 days while spot had at most 1/1.3 = 77% of its usual part
+//   of the trading) was followed by falling behind: right against its twins 55.4% of 775 times after 3 days (z 3.0), 55.2% after 24 h, 55.9% after 7 days, 55.5% until March 2026
+//   and 55.2% since. `high, sold 7d 0.03` did not (47.8% of 276). Over all years the first one is right 55.2% of 2,515 times against the coins of similar volatility (z 4.6)
+//   and 56.8% against the whole list. On average nothing is gained by it (0.4%, t 1.4): like the other signals it says "do not buy this now", not "go short".
+//   Counted again by taker_recount.py: 68 of 72 lines the same, four differ by one case that has another twin. Whether the site can use it: taker_site.mjs.
 import fs from 'node:fs';
 
-export default async function (ctx) {
-  const { T0, N, H, HZ, syms, D, list, grade, row, collect, FX, median, ratio, fill, split, SPLIT, I0 } = ctx, PARTS = (process.env.TK || 'check').split(','), DAY = 24, B = 2160;
+const B = 2160, pc = (v, d = 1) => (v * 100).toFixed(d) + '%';
+export function measure({ T0, N, D, fill, ratio }) {
   const fd = fs.openSync(process.env.TAKER), rd = (n, at) => { const b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, at); return b; }, hl = rd(4, 0).readUInt32LE(0), head = JSON.parse(rd(hl, 4)), K = head.cols.length; if (head.T0 !== T0 || head.N !== N) throw new Error('the spot table has other hours than the price table');
-  const pc = (v, d = 1) => (v * 100).toFixed(d) + '%', M = {};
+  const M = {};
   /* running sums: traded dollars, net taker buying, trades and hours there, on spot; traded dollars and net taker buying on futures */
   const cum = f => { const o = new Float64Array(N + 1); for (let i = 0; i < N; i++) { const v = f(i); o[i + 1] = o[i] + (v === v ? v : 0); } return o; };
   head.m.forEach(({ j }, n) => { const [px, qv, tb, cnt] = head.cols.map((_, c) => { const b = rd(N * 4, 4 + hl + (n * K + c) * N * 4); return new Float32Array(b.buffer, b.byteOffset, N); }); M[j] = { px, q: cum(i => qv[i]), n: cum(i => 2 * tb[i] - qv[i]), c: cum(i => cnt[i]), k: cum(i => qv[i] >= 0 ? 1 : NaN), Q: cum(i => D.qv[j][i]), F: cum(i => 2 * D.tb[j][i] - D.qv[j][i]), h: cum(i => D.qv[j][i] >= 0 && D.tb[j][i] >= 0 ? 1 : NaN),
@@ -57,6 +63,11 @@ export default async function (ctx) {
   const rush = (s, i) => { const m = M[s]; return i >= 744 ? win(m.q, i, 24) / (win(m.q, i - 24, 720) / 30) : NaN; }, wick = (s, i) => { let h = 0; for (let k = i - 23; k <= i; k++) if (D.hi[s][k] > h) h = D.hi[s][k]; return h / fill[s][i - 24] - 1; };
   // on-balance volume, day by day back from this hour: added when the coin closed the day higher, taken off when lower. Which share of the 90 days stood no higher than today
   const obv = (s, i) => { const m = M[s], p = m.px; if (i < B + 24) return NaN; let o = 0, c = 1, k = 1; for (let d = 0; d < 89; d++) { const a = p[i - d * 24], b = p[i - d * 24 - 24]; if (!(a > 0 && b > 0)) continue; o -= Math.sign(a - b) * win(m.q, i - d * 24, 24); k++; c += o <= 0; } return k >= 60 ? c / k : NaN; };
+  return { head, M, win, xS, xF, T, net, part, rS, ok, flat, rush, wick, obv };
+}
+
+export default async function (ctx) {
+  const { T0, N, H, HZ, syms, D, list, grade, row, collect, FX, median, ratio, fill, split, SPLIT, I0 } = ctx, PARTS = (process.env.TK || 'check').split(','), { head, M, win, xS, xF, T, net, part, rS, ok, flat, rush, wick, obv } = measure(ctx);
   const low = (s, i) => FX.loc90(s, i) <= .5, high = (s, i) => FX.loc90(s, i) >= 2 / 3, up = (n, x) => (s, i) => ratio(fill[s], i, n) >= x;
   // [family, direction, judged after, what has to be so, what is measured (more is stronger), thresholds]
   const A = [
