@@ -7,8 +7,10 @@ on:
     paths: ['research/hlp_*', '.github/workflows/hlp.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   positions:
+    if: false   # done on 1 January, run 53083497541 keeps the files until 15 January
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -20,6 +22,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'hlp-${{ matrix.child }}', path: 'hlp-*.json.gz', retention-days: 14 }
   volume:
+    if: false   # the same
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -27,3 +30,16 @@ jobs:
       - run: node research/hlp_fetch.mjs volume volume.json.gz
       - uses: actions/upload-artifact@v4
         with: { name: volume, path: volume.json.gz, retention-days: 14 }
+  look:
+    name: first look
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/download-artifact@v4
+        with: { path: hlp, merge-multiple: true, run-id: 53083497541, github-token: '${{ github.token }}' }
+      - name: Look
+        env: { HLP: hlp, ALSO: ./hlp_test.mjs, HP: check, SPLIT: 2025-07-01, UP: none, SP: none, TOP: 200 }
+        run: ls -l hlp; node --max-old-space-size=12000 research/backtest.mjs hist.bin none
