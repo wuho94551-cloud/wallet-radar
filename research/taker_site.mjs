@@ -17,11 +17,20 @@
 //   d. It makes 강함 together with another one, like the others do, only if the cases in which exactly one of the four is on and `late` too are right (i) against the whole list at
 //      least as often as 강함 is now (61.7%), give or take 3 points, (ii) against the coins of similar volatility more often than the same single ones without it by 2 standard
 //      errors, (iii) since July 2025 at least 55% of the time against the whole list. If not, it counts only where nothing else is on.
+//
+// RESULT (2027-01-01, results/24): a, b and d hold, c does not. While none of the four is on, `late` is right 52.6% of the time against the coins of similar volatility (2,231 cases,
+// 53% was asked) and since July 2025 50.3% against its twins. So it is NOT a fifth condition. What d says is something else: next to exactly one of the four it was right 61.8% of
+// the time against the whole list (904 cases, 64.5% of 355 since July 2025), and against the coins of similar volatility 59.7%, where the single ones without it have 54.5%.
+// What to do when c fails and d holds had not been written down, so d by itself does not put it on the site either. See taker_old.mjs.
 import { measure } from './taker_test.mjs';
 
+export const forms = ({ fill, ratio }, { rS, ok }, X = 1.3) => {   // live: as it was tested, late: as the site can know it
+  const day = i => Math.floor((i - 10) / 24) * 24, up = (s, i) => ratio(fill[s], i, 72) >= .1;
+  return { live: (s, i) => ok(s, i) && up(s, i) && 1 / rS(s, i, 72) >= X, late: (s, i) => ok(s, i) && up(s, i) && 1 / rS(s, day(i), 72) >= X };
+};
+
 export default function (ctx) {
-  const { T0, N, H, HZ, syms, list, grade, row, events, collect, seen, spot, split, SPLIT, I0, fill, ratio, FX } = ctx, { rS, ok } = measure(ctx), pc = v => (v * 100).toFixed(1) + '%', day = i => Math.floor((i - 10) / 24) * 24, X = 1.3;
-  const up = (s, i) => ratio(fill[s], i, 72) >= .1, live = (s, i) => ok(s, i) && up(s, i) && 1 / rS(s, i, 72) >= X, late = (s, i) => ok(s, i) && up(s, i) && 1 / rS(s, day(i), 72) >= X;
+  const { T0, N, H, HZ, syms, list, grade, row, events, collect, seen, spot, split, SPLIT, I0, FX } = ctx, known = measure(ctx), { ok } = known, { live, late } = forms(ctx, known), pc = v => (v * 100).toFixed(1) + '%';
   const on = syms.map(() => new Uint8Array(N)), KEY = { up: 1, cx: 2, sp: 4, ub: 8 }; events(false, (s, i, q) => { if (q.down.length) { let b = q.down.length > 1 ? 128 : 64; for (const [, k] of q.down) b |= KEY[k] || 0; on[s][i] = b; } }, seen, spot);
   const show = (n, e) => { const o = {}; for (const h of HZ) { o[h] = grade(e, -1, h); console.log(row(n, h, o[h])); } return o; }, se = g => Math.max(.5 / Math.sqrt(g.n), g.z ? Math.abs((g.hit - .5) / g.z) : 0), since = e => e.filter(x => x[1] >= split), before = e => e.filter(x => x[1] < split), alone = e => e.filter(([s, i]) => !on[s][i]), single = (s, i) => (on[s][i] & 192) === 64;
   const num = (g, k) => g?.[k] ? `${pc(g[k].hit)} of ${g[k].n}, z ${g[k].z.toFixed(2)}` : 'none', far = (a, b) => (a.hit - b.hit) / Math.hypot(se(a), se(b)), says = (k, yes, why) => console.log(`>> ${k}: ${yes ? 'holds' : 'does NOT hold'}: ${why}`), R = {};

@@ -75,9 +75,68 @@ jobs:
           echo ALL; cat all.txt; echo FIRST; cat first.txt
   site:
     name: what the site can know, and next to its conditions
+    if: false   # done on 1 January: not a condition of its own, but next to one of the four it makes them more right, see RESULT in research/taker_site.mjs
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env: { UP: none, SP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, LAST: ./taker_site.mjs, SPOT: spot.bin, UPBIT: 'up-0.bin,up-1.bin,up-2.bin' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: taker.bin, key: "taker-${{ hashFiles('research/taker_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Grade
+        run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+  old:
+    name: 2020 to 2022, once
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: { SP: none, ALSO: ./spot_test.mjs, LAST: ./taker_old.mjs, SPOT: spot.bin }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        id: old
+        with: { path: old.bin, key: hist2020-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf }
+      - name: Gather the futures of 2020 to 2022 again
+        if: steps.old.outputs.cache-hit != 'true'
+        run: node --max-old-space-size=12000 research/fetch.mjs old.bin
+        env: { FROM: 2020-01, TO: 2022-12 }
+      - uses: actions/cache/save@v4
+        if: steps.old.outputs.cache-hit != 'true'
+        with: { path: old.bin, key: hist2020-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf }
+      - uses: actions/cache/restore@v4
+        id: spot
+        with: { path: spot.bin, key: spot-old-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58 }
+      - name: Gather spot by the hour
+        if: steps.spot.outputs.cache-hit != 'true'
+        run: node --max-old-space-size=10000 research/spot_fetch.mjs old.bin spot.bin
+      - uses: actions/cache/save@v4
+        if: steps.spot.outputs.cache-hit != 'true'
+        with: { path: spot.bin, key: spot-old-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58 }
+      - uses: actions/cache/restore@v4
+        id: taker
+        with: { path: taker.bin, key: "taker-old-${{ hashFiles('research/taker_fetch.mjs') }}" }
+      - name: Gather who takes on spot
+        if: steps.taker.outputs.cache-hit != 'true'
+        run: node --max-old-space-size=12000 research/taker_fetch.mjs old.bin taker.bin
+      - uses: actions/cache/save@v4
+        if: steps.taker.outputs.cache-hit != 'true'
+        with: { path: taker.bin, key: "taker-old-${{ hashFiles('research/taker_fetch.mjs') }}" }
+      - name: Grade
+        run: node --max-old-space-size=10000 research/backtest.mjs old.bin none
+  beside:
+    name: next to each of the four, 2023 to 2026
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { UP: none, SP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, LAST: ./taker_old.mjs, SPOT: spot.bin, UPBIT: 'up-0.bin,up-1.bin,up-2.bin' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
