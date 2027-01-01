@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   short:   # 숏 쏠림 from 20% a year on: what it does to the live log, and twice in a row
+    if: false   # done on 1 January (run 53137659916): 56 records become 49, ten 숏 쏠림 go and three 둘 이상 겹침 come, no result changed; nothing more the second time
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
