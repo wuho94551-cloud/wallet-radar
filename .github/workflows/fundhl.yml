@@ -1,0 +1,114 @@
+# One-off research job: 숏 쏠림 counted with Hyperliquid's own funding (fund_hl_test.mjs). Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: fundhl
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/fund_hl_*', '.github/workflows/fundhl.yml']
+permissions:
+  contents: read
+jobs:
+  gather:
+    name: gather ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+    steps:
+      - uses: actions/checkout@v4
+      - id: kept
+        uses: actions/cache@v4
+        with: { path: 'hf-${{ matrix.part }}.json.gz', key: "fund-hl-${{ matrix.part }}-${{ hashFiles('research/fund_hl_fetch.mjs') }}" }
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: node research/fund_hl_fetch.mjs hf-${{ matrix.part }}.json.gz ${{ matrix.part }}/10
+  grade:
+    name: ${{ matrix.what }}
+    needs: gather
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { what: [test, again test] }
+    env:
+      BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin'
+      UPBIT: 'up-0.bin,up-1.bin,up-2.bin'
+      SPOT: spot.bin
+      LISTINGS: research/listings.json
+      HLD: 'hd-0.json.gz,hd-1.json.gz,hd-2.json.gz,hd-3.json.gz'
+      HF: 'hf-0.json.gz,hf-1.json.gz,hf-2.json.gz,hf-3.json.gz,hf-4.json.gz,hf-5.json.gz,hf-6.json.gz,hf-7.json.gz,hf-8.json.gz,hf-9.json.gz'
+      TOP: 200
+      SPLIT: 2025-07-01
+      UP: none
+      SP: none
+      ALSO: ./upbit_test.mjs
+      THEN: ./spot_test.mjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-0.bin, key: "bithumb-0-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-1.bin, key: "bithumb-1-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-2.bin, key: "bithumb-2-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-3.bin, key: "bithumb-3-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-0.json.gz, key: "chart-hl-0-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-1.json.gz, key: "chart-hl-1-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-2.json.gz, key: "chart-hl-2-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hd-3.json.gz, key: "chart-hl-3-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hf-0.json.gz, key: "fund-hl-0-${{ hashFiles('research/fund_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hf-1.json.gz, key: "fund-hl-1-${{ hashFiles('research/fund_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hf-2.json.gz, key: "fund-hl-2-${{ hashFiles('research/fund_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hf-3.json.gz, key: "fund-hl-3-${{ hashFiles('research/fund_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hf-4.json.gz, key: "fund-hl-4-${{ hashFiles('research/fund_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hf-5.json.gz, key: "fund-hl-5-${{ hashFiles('research/fund_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hf-6.json.gz, key: "fund-hl-6-${{ hashFiles('research/fund_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hf-7.json.gz, key: "fund-hl-7-${{ hashFiles('research/fund_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hf-8.json.gz, key: "fund-hl-8-${{ hashFiles('research/fund_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hf-9.json.gz, key: "fund-hl-9-${{ hashFiles('research/fund_hl_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Only the coins on Hyperliquid, with the funding paid there
+        run: node research/here_cut.mjs hist.bin "$HLD" here.bin && rm hist.bin && node --max-old-space-size=13000 research/fund_hl_cut.mjs here.bin "$HF" "$HLD" hl.bin && rm here.bin && python3 -m pip install -q --break-system-packages numpy pandas
+      - name: ${{ matrix.what }}
+        env: { WHAT: '${{ matrix.what }}' }
+        run: |
+          go() { env PAGE=research/rules_next.txt "$@" node --max-old-space-size=13000 research/backtest.mjs hl.bin none; }
+          none() { printf '%s' '{"m":[],"cols":["px","qv","tb","cnt"]}  ' > none.json; python3 -c 'import struct; b=open("none.json","rb").read(); b+=b" "*(-(4+len(b))%4); open("none.bin","wb").write(struct.pack("<I",len(b))+b)'; }
+          case "$WHAT" in
+            test) go ALSO=./fund_hl_test.mjs THEN=;;
+            'again test') none; go ALSO=./fund_hl_test.mjs THEN= CASES=js.json > /dev/null; python3 research/fund_hl_recount.py hl.bin py.json js.json; export CASES=py.json; N="@single as on the page;@single HL, Binance's OI;@single HL, neither;@single the record;@single record, same hours;@single BN, HL volume"; python3 research/taker_recount.py hl.bin none.bin 2023-01-01 2026-12-02 "$N"; python3 research/taker_recount.py hl.bin none.bin 2025-07-01 2026-12-02 "$N";;
+            page) go BT=page LAST=./bithumb_test.mjs;;
+            half) go BT=page SPLIT=2025-01-01 LAST=./bithumb_test.mjs;;
+            top) go LAST=./top_test.mjs;;
+            age) go LAST=./age_test.mjs;;
+            any) go LAST=./here_any.mjs;;
+            months) SERIES=1 LAST=./month_test.mjs node --max-old-space-size=13000 research/backtest.mjs hl.bin none; python3 research/here_months.py hl.bin 5,20,5,5 "$UPBIT" spot.bin;;
+            'again more') JOIN=1 python3 research/here_more.py hl.bin 5,20,5,5,5 "$UPBIT" spot.bin;;
+            again) JOIN=1 python3 research/bithumb_recount.py hl.bin 5,20,5,5,5 "$UPBIT" spot.bin;;
+            'again top') JOIN=1 CASES_FROM=bithumb_recount.py python3 research/top_recount.py hl.bin 5,20,5,5,5 "$UPBIT" spot.bin;;
+            'again age') python3 research/age_recount.py hl.bin 5,20,5,5,5 "$UPBIT" spot.bin;;
+          esac
