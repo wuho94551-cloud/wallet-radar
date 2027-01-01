@@ -650,7 +650,7 @@ console.log(`wrote ${index.length} coins and ${out.length} that are not on Hyper
 // score.json: { v, t, live, ev: [{ t, c, k: key from keysOf(), y: the conditions that were on, hi: was the price in the upper third of its 90-day range (neither for 매집),
 //               px, r24, r72, r168: [coin, middle], now: [coin, middle], o: 1 when the coin was not on Hyperliquid }],
 //               on: { coin|key: [since when, 0 when nobody saw it come on, when it was on last] }, of the last 24 hours }
-const RULES = 7;   // raise it when the signal rules change, and say below what happens to the events of the old ones
+const RULES = 8;   // raise it when the signal rules change, and say below what happens to the events of the old ones
 const AFTER = [24, 72, 168], QUIET = 24 * 36e5, SCORE_KEEP = 365 * DAY;
 function scorecard() {
   const old = rd('score.json', null), S = old || { live: NOW, ev: [] }, on = rd('snap/on.json', {});
@@ -658,7 +658,31 @@ function scorecard() {
   // counts like one on Upbit. The other signals are the same. 둘 이상 겹침 had to wait four days on a coin that was new here even when 숏 쏠림 had no part in it, and coins come here because
   // trading on them has jumped, so the strongest cases went missing. Each of them is in the log under one of its conditions, with what was on at that moment: they are added from there
   const twice = (y = []) => y.filter(k => k !== 'sp').length > 1;
-  if (old && !(old.v >= 7)) for (const e of [...S.ev]) if (e.k !== 'A' && twice(e.y) && !S.ev.some(q => q.k === 'two' && q.c === e.c && Math.abs(q.t - e.t) <= QUIET)) S.ev.push({ ...e, k: 'two' });
+  const fill = () => { for (const e of [...S.ev]) if (e.k !== 'A' && twice(e.y) && !S.ev.some(q => q.k === 'two' && q.c === e.c && Math.abs(q.t - e.t) <= QUIET)) S.ev.push({ ...e, k: 'two' }); };
+  if (old && !(old.v >= 7)) fill();
+  // 8 (2027-01-01): 숏 쏠림 asks the shorts for 20% a year, until then it was 10% (fund_strength_test.mjs). What came up with less than that goes out of the log, told by the funding in the stored rows and not by what came
+  // of it. A coin is new again when it gets to 20%, also if it was on with less today. 둘 이상 겹침 goes too when it was not two without it; if another condition made it two later on, it is added from there, and if
+  // not, nobody knows since when it is on should it be on now
+  const since = {}, unsure = new Set(), lost = {};
+  if (old && !(old.v >= 8)) {
+    const paid = (c, t) => { const v = (hist[c] || []).filter(r => r[0] > t - 3 * DAY && r[0] <= t && r[3] != null); return v.length >= 24 ? v.reduce((a, r) => a + r[3], 0) / v.length * 8760 : null; };
+    S.ev = S.ev.flatMap(e => {
+      const f = e.y?.includes('sp') ? paid(e.c, Math.floor(e.t / 36e5) * 36e5) : null; if (f == null || f <= -.2) return [e];
+      let y = e.y.filter(k => k !== 'sp'); if (!y.some(k => k === 'up' || k === 'cx')) y = y.filter(k => k !== 'bs');   // the rush on Binance's spot market only counts next to these
+      if (e.k === 'two' && y.length < 2) lost[e.c] = e.t;
+      return e.k === 'sp' || (e.k === 'two' && y.length < 2) ? [] : [{ ...e, y }];
+    });
+    fill();
+    for (const c in lost) { const id = c + '|two', t = S.ev.reduce((a, e) => e.k === 'two' && e.c === c && e.t > lost[c] ? Math.max(a, e.t) : a, 0); if (!on[id]) continue; if (t) since[id] = t; else { delete on[id]; unsure.add(id); } }
+    for (const id in on) if (id.endsWith('|sp')) {
+      const c = id.slice(0, -3), rows = (hist[c] || []).filter(r => r[0] < HOUR); let first = 0, last = 0;
+      for (const r of rows) {
+        const t = r[0], b = rows.reduce((a, q) => Math.abs(q[0] - t + 3 * DAY) < Math.abs((a?.[0] ?? 0) - t + 3 * DAY) ? q : a, null), f = paid(c, t);
+        if (b && Math.abs(b[0] - t + 3 * DAY) <= 9 * 36e5 && f != null && f <= -.2 && Math.abs(r[1] / b[1] - 1) <= .05 && r[2] * r[1] >= 5e6) { if (t - last > QUIET) first = t; last = t; }
+      }
+      if (NOW - last <= QUIET) { on[id] = last; since[id] = first - rows[0][0] > 4 * DAY ? first : 0; } else delete on[id];
+    }
+  }
   S.v = RULES;
   // When nobody was watching (the first run, a day without runs, or without an answer from Upbit, Bithumb or Binance's spot market for what they are part of, a signal that looks
   // back three or seven days on a coin that is new here), a signal that is on began at an unknown time, so it is noted but not logged
@@ -668,13 +692,13 @@ function scorecard() {
   const watched = (x, k, s) => old && NOW - old.t <= QUIET && !(krBack && (k === 'ub' || k === 'two')) && !(bsBack && k === 'two') && !(NOW - x.first < looks(k, s) * DAY) && !unseen(x, k);
 
   // a signal that stays on, or flickers, counts once: it is new only after a day without it
-  let added = 0; const since = {};
+  let added = 0;
   for (const x of [...index, ...out]) {
     if (!R.listed(x)) continue;
     const s = R.sigs(x, R.optsOf(x));
     for (const k of R.keysOf(s)) {
       const id = `${x.c}|${k}`;
-      if (!(on[id] >= NOW - QUIET)) { const sure = watched(x, k, s); since[id] = sure ? NOW : 0; if (sure) { S.ev.push({ t: NOW, c: x.c, k, ...(k !== 'A' && { y: s.down.map(r => r[1]), hi: s.high }), px: x.px, ...(x.out && { o: 1 }) }); added++; } }
+      if (!(on[id] >= NOW - QUIET)) { const sure = watched(x, k, s) && !unsure.has(id); since[id] = sure ? NOW : 0; if (sure) { S.ev.push({ t: NOW, c: x.c, k, ...(k !== 'A' && { y: s.down.map(r => r[1]), hi: s.high }), px: x.px, ...(x.out && { o: 1 }) }); added++; } }
       on[id] = NOW;
     }
   }

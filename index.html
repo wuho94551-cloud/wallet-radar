@@ -583,6 +583,8 @@ const optsOf=c=>({px7:c.a7?.px,fw:c.fw?.d7,av:c.av??c.vol,r90:c.r90,d3:c.d3,cx:c
 // Conditions that held up on four years of data (2023-01 to 2026-11, branch "backtest", research/): afterwards the coin fell behind the others 55 to 60 times
 // out of 100. They were picked on 2023-2024 and confirmed once on 2025-2026. Three of them come from Binance (backtest.mjs), the rush on Upbit from upbit_test.mjs, that on Bithumb from
 // bithumb_test.mjs (picked until June 2025, confirmed once since).
+// Shorts paying (sp) asked for 10% a year until January 2027. Counted again with the funding that this page reads, which is Hyperliquid's (fund_hl_test.mjs), 10 to 20% was right as often as a coin flip (50.4% of 1,628). That
+// was seen on these coins and could not prove itself there, so it went to the coins Hyperliquid does not have, where nobody had looked (fund_strength_test.mjs, criteria first): 20% and more was right more often there too.
 // A coin that has just been listed on another large exchange fell behind 70 times out of 100 (listing_test.mjs: picked until June 2025, confirmed once since).
 // Price against open interest, funding, the ratios by themselves and how much dearer a coin is on Upbit (김치 프리미엄) told nothing, a rush on Binance or Hyperliquid
 // too little by itself, and none of 22 ideas for finding accumulation held up, so 매집 rests on the wallets alone.
@@ -600,7 +602,7 @@ function pastOf(x,o){
   const r1=x.p24?P/x.p24-1:null,d3=o.d3,r3=d3&&d3.px?P/d3.px-1:null,pt=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%p';
   if(on('up')&&r1!=null&&r1>=.15)out.push([`하루 만에 ${pct(r1)} 급등`,'up']);
   if(on('cx')&&o.cx){const k=new Date(o.cx[2]+324e5).toISOString();out.push([`바이낸스에서 하루 사이 개인은 롱으로 몰리고(롱 비율 ${pt(o.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(o.cx[1])}), ${+k.slice(5,7)}월 ${+k.slice(8,10)}일 ${+k.slice(11,13)}시`,'cx'])}
-  if(on('sp')&&x.oi*P>=5e6&&r3!=null&&d3.f<=-.1&&Math.abs(r3)<=.05)out.push([`숏이 사흘째 돈을 내는데(평균 펀딩 하루 ${pct(d3.f/365)}) 가격은 3일 동안 ${pct(r3)}로 제자리`,'sp']);
+  if(on('sp')&&x.oi*P>=5e6&&r3!=null&&d3.f<=-.2&&Math.abs(r3)<=.05)out.push([`숏이 사흘째 돈을 내는데(평균 펀딩 하루 ${pct(d3.f/365)}) 가격은 3일 동안 ${pct(r3)}로 제자리`,'sp']);
   // a rush on either of Korea's two large exchanges. On both it still counts once. $2M are enough on Bithumb, where less is traded (bithumb_test.mjs)
   const times=q=>`평소의 ${q.x>=10?Math.round(q.x):+q.x.toFixed(1)}배(${usd(q.v)})`,kr=[['업비트',o.ub,5e6],['빗썸',o.bt,2e6]].filter(([,q,v])=>q?.v>=v&&q.x>=5);
   if(on('ub')&&kr.length)out.push([kr.map(([n,q])=>`${n} 하루 거래대금이 ${times(q)}`).join(', '),'ub']);
@@ -647,20 +649,21 @@ const keysOf=s=>[s.acc&&'A',...s.down.map(r=>r[1]).filter(k=>k in TESTED),s.down
    A comes from two years of the wallets' positions (2025-01-01 to 2026-12-14, wallets_test.mjs; by: 2025 and 2026 apart. The rule was picked on 2026, nothing was taken from 2025, buying_year.mjs), the rest from four years of Binance, Upbit and Bithumb data (2023-01 to 2026-11, coins
    from TESTED up, at most 200 a month, bithumb_test.mjs, part "page"), counted only on coins that were on Hyperliquid at that time (here_cut.mjs, research/results/40). On the
    coins that Binance has and Hyperliquid has not the conditions were right more often, so those have a record of their own, AWAY: until January 2027 the two were counted together and the page said up to 4 too many. hi: only when the price was in the upper third of its 90-day range, lo: only below it. bs: a rush on Binance's spot
-   market while up, cx or sp was on. net: what a short made in 3 days after funding, %, on average; jump: how many times out of 100 the price was 20% or more higher by then */
+   market while up, cx or sp was on. net: what a short made in 3 days after funding, %, on average; jump: how many times out of 100 the price was 20% or more higher by then
+   sp, two and bs: with Hyperliquid's funding and 20% a year (fund_strength_recount.py, research/results/44). much: only when the shorts paid 50% a year or more, 691 times */
 // Is it the top? How many times out of 100 the price went 10% down before it went 10% up within 30 days of the signal, and the same for the 20 coins that swung as much at that time (top_test.mjs, the
 // same four years). hi: all conditions in the upper third of the range (고점), lo: all of them below. Only nl, and sp a little, were different from those coins
 // out: the same for the coins that are not on Hyperliquid (away_more.mjs). Only 60 new listings there
-const DOWN1={hi:[51.1,51.9],lo:[51,50.2],up:[50.9,52],cx:[53.8,52.2],sp:[51.4,49.7],ub:[49.1,48.2],nl:[64.4,52.3],two:[51,50.7],out:{hi:[52.4,51.7],lo:[52.4,49.2],nl:[58.3,44.9]}};
+const DOWN1={hi:[50.9,51.7],lo:[51.3,50.7],up:[50.9,52],cx:[53.8,52.2],sp:[53.9,50.7],ub:[49.1,48.2],nl:[64.4,52.3],two:[51.3,50.5],out:{hi:[52.4,51.7],lo:[52.4,49.2],nl:[58.3,44.9]}};
 const PAST={
   A:{n:644,hit:[51.4,53.6,55],real:[45.3,48.4,47],by:[53.2,57.7]},
   up:{n:5480,hit:[56.1,56.8,55.5],hi:[55.3,55.8,53.5],lo:[57.1,57.8,57.5],real:[58.2,58.5,58.8]},
   cx:{n:1749,hit:[55.2,54.6,55.3],hi:[55.8,54.6,55.1],lo:[54.6,54.3,55.3],real:[53.1,54.9,60.2]},
-  sp:{n:4061,hit:[53.4,53.9,52.7],hi:[58,53.8,52.2],lo:[52.9,53.7,52.8],real:[54.6,56.8,56.3]},
+  sp:{n:1467,hit:[57.3,56.6,56.1],hi:[63.6,58.2,58.2],lo:[56.7,56.1,56.3],real:[59.3,60.3,58.9],much:[57.6,59.6,59.8]},
   ub:{n:1669,hit:[59.3,59.5,57.8],hi:[58.1,57.1,53.8],lo:[59.9,60.4,60.4],real:[59.7,56.8,56.5]},
   nl:{n:136,hit:[73.5,72.8,70.6],hi:[83.3,69,69],lo:[68.5,72.2,72.2],real:[69.1,69.1,73.5],net:3,jump:3},
-  two:{n:1973,hit:[59.9,58.7,58],hi:[58.4,57.9,54.6],lo:[62.4,59.9,61.7],real:[59.1,58.3,59]},
-  bs:{n:1023,hit:[58.8,58.8,58.7],hi:[56.9,56.9,55.6],lo:[63.7,62.3,64]}};
+  two:{n:1739,hit:[59.8,59.3,58.6],hi:[58,57.7,54.5],lo:[63,61.1,63.5],real:[59.6,58.6,59.6]},
+  bs:{n:991,hit:[59.6,59.4,58.9],hi:[57.1,57.1,55.7],lo:[65.5,63.4,64.9]}};
 /* The coins that are not on Hyperliquid (away_test.mjs, away_more.mjs, research/results/42 and 43): only those whose price the collector can read, with a pair on Binance's spot market or a market on Upbit or Bithumb. Held against
    the middle of all coins that trade enough on Binance's futures. There are no wallets to see, so no 매집, and Binance's funding does not reach the collector, so no 숏 쏠림. base: how often they were behind with no signal at all */
 const AWAY={base:51.1,
@@ -707,7 +710,8 @@ const CHART=[['일봉 RSI 30 이하',1,3556,[51.2,51.7,51.4]],['4시간봉 RSI 3
    Until `last` the months were used to choose and confirm the rules. Every month after it is graded once, by criteria written down before, and goes in here whatever comes out.
    Like PAST these are the coins that were on Hyperliquid. The criteria were written for all coins that trade enough on Binance's futures, so a month is judged by those (after): all, how many of them were right
    and how many there were, z of them against a coin flip, y the same for the coins on the page alone, and bad, the conditions that fell 2 standard errors or more below their record.
-   새 상장 and the rush on Bithumb are not in here: they came after the months until `last`. ub is Upbit alone, two the same without the rush on Bithumb; was: how often they were right after 3 days */
+   새 상장 and the rush on Bithumb are not in here: they came after the months until `last`. ub is Upbit alone, two the same without the rush on Bithumb; was: how often they were right after 3 days.
+   sp was still counted from 10% a year on, with Binance's funding. The months are left as they were graded */
 const MONTHS={from:'2023-01',last:'2026-11',
   any:[[59,117],[48,84],[60,112],[22,41],[26,53],[59,108],[48,88],[48,87],[43,92],[50,105],[79,143],[93,168],[121,213],[56,95],[168,297],[95,171],[104,194],[76,129],[98,181],[168,304],[100,184],[101,182],[198,378],[223,375],[84,160],[177,347],[169,291],[177,356],[179,337],[165,275],[167,276],[144,236],[78,134],[160,293],[161,307],[161,275],[109,206],[140,268],[101,208],[82,149],[85,156],[112,200],[69,112],[88,157],[100,170],[76,136],[68,117],[103,194]],
   up:[[44,81],[37,59],[26,50],[12,21],[7,10],[7,22],[27,40],[9,19],[9,20],[17,37],[54,92],[73,134],[95,162],[38,68],[135,251],[57,101],[58,118],[33,61],[51,97],[112,195],[63,107],[52,95],[164,328],[193,330],[52,95],[117,225],[87,148],[96,218],[134,240],[75,119],[111,172],[68,97],[34,59],[92,155],[99,169],[56,88],[65,108],[64,108],[24,43],[35,57],[38,72],[65,96],[37,47],[67,113],[77,133],[39,69],[28,38],[62,112]],
@@ -715,12 +719,12 @@ const MONTHS={from:'2023-01',last:'2026-11',
   sp:[[15,31],[8,18],[33,60],[7,17],[20,38],[38,66],[24,43],[38,70],[39,80],[25,50],[6,16],[6,9],[19,33],[6,11],[3,5],[36,60],[40,63],[24,37],[44,79],[59,107],[36,76],[34,67],[12,23],[19,32],[12,30],[71,129],[73,129],[93,178],[66,119],[88,155],[49,86],[73,117],[30,53],[88,170],[101,193],[122,210],[60,131],[94,196],[85,170],[46,89],[42,78],[67,119],[25,54],[24,43],[16,28],[32,49],[42,75],[47,88]],
   ub:[[18,42],[5,7],[4,5],[4,6],[4,5],[13,22],[12,23],[7,9],[7,13],[17,28],[22,32],[21,31],[11,15],[6,12],[23,35],[2,4],[7,13],[2,2],[7,10],[8,17],[13,21],[12,17],[49,87],[9,20],[7,15],[6,11],[9,16],[13,22],[20,30],[6,15],[27,46],[8,20],[11,17],[13,24],[17,23],[14,18],[20,33],[18,31],[11,21],[16,29],[12,25],[13,20],[9,12],[26,41],[22,40],[12,22],[3,7],[13,21]],
   two:[[25,49],[12,16],[12,18],[3,4],[4,4],[10,17],[17,27],[8,22],[13,18],[13,27],[30,44],[28,46],[24,33],[20,36],[33,66],[10,14],[18,40],[3,6],[10,24],[18,25],[15,27],[14,25],[68,112],[26,42],[7,19],[16,38],[24,39],[24,48],[42,69],[16,30],[39,62],[16,31],[8,22],[38,64],[44,73],[31,43],[25,44],[27,50],[17,29],[18,30],[20,40],[31,40],[11,13],[30,53],[28,49],[14,26],[13,20],[20,30]],
-  was:{ub:['업비트 급증',59.4],two:['둘 이상 겹침',58.5]},
+  was:{sp:['숏 쏠림',53.9],ub:['업비트 급증',59.4],two:['둘 이상 겹침',58.5]},
   after:[{z:2.6,y:0.69,bad:[],all:[243,418],bt:[8,12],nl:[1,2]}]};
 const p0=v=>Math.ceil(v-.5);   // halves go down: nothing should look better than it was
 // k: [name, 1 when the coin should do better than the others or -1 when worse, what it is, hours after which it is judged]
 const SC={A:['매집',1,'스마트 그룹이 일주일 동안 사들였는데 값은 아직 안 오름',168],up:['급등',-1,'하루 만에 15% 이상 오름',72],cx:['개인 몰림',-1,'개인은 롱으로 몰리고 상위 트레이더는 줄임',72],
-  sp:['숏 쏠림',-1,'숏이 사흘째 돈을 내는데 가격은 제자리',72],ub:['업비트·빗썸 급증',-1,'업비트나 빗썸의 하루 거래대금이 평소의 5배 이상',72],nl:['새 상장',-1,'업비트·빗썸·코인베이스·바이낸스 현물에 상장한 지 1~12시간 (강함)',72],
+  sp:['숏 쏠림',-1,'숏이 사흘째 연 20% 넘게 내는데 가격은 제자리',72],ub:['업비트·빗썸 급증',-1,'업비트나 빗썸의 하루 거래대금이 평소의 5배 이상',72],nl:['새 상장',-1,'업비트·빗썸·코인베이스·바이낸스 현물에 상장한 지 1~12시간 (강함)',72],
   two:['둘 이상 겹침',-1,'위의 조건이 둘 이상 뜨거나, 바이낸스 현물 거래도 같이 급증함 (강함)',72]};
 /* What Upbit and Bithumb put a mark on, as they publish it (kr.json in the collector). A fact, no signal: neither gives the past, so it could not be graded yet.
    o.kr: {mark: since when, 0 when it was there before anyone looked}, the mark being u (Upbit) or b (Bithumb) and one of these letters */
@@ -738,10 +742,10 @@ const soonTxt=o=>!o.so[0]?'빗썸이 상장을 예고했어요.':Date.now()<o.so
 const soonTop=R=>`거래 시작 3시간 전부터 사흘 뒤까지의 가장 높은 값이 시작 앞뒤 3시간 안에 나온 적은 100번 중 ${p0(R.top[0])}번이었어요(같은 때 다른 코인은 ${p0(R.top[1])}번).`;
 const BESIDE={bs:'현물 급증'};   // only counts next to a condition
 /* Since when a signal is on and when it went off: sgSc.on (score.json), { coin|signal: [since when, 0 when nobody saw it come on, when it was on last] }, of the last 24 hours.
-   AGE: what it was worth by then, times out of 100 behind the middle of the others 3 days later (the same coins and years as PAST, research/results/40). sp: shorts paying for a day already, the
-   other conditions did about as well then as in their first hour. gone: none of them on any more, for 1 to 12 hours. 강함 that had gone off was no better than that on these coins (55 to 56).
+   AGE: what it was worth by then, times out of 100 behind the middle of the others 3 days later (the same coins and years as PAST, research/results/44). sp: shorts paying for two days already; after one
+   day it did about as well as in its first hour, like the other conditions. gone: none of them on any more, for 1 to 12 hours. 강함 that had gone off was hardly better than that on these coins (56).
    out: the coins that are not on Hyperliquid (results/43). on: after a day. There 강함 was still worth more when it had gone off (strong) */
-const AGE={sp:51.9,gone:53.6,out:{on:61.1,gone:56.8,strong:63}},onLog=(c,k)=>sgSc?.on?.[c+'|'+k],offAgo=h=>h<1?'방금':h+'시간 전';
+const AGE={sp:52.4,gone:54.4,out:{on:61.1,gone:56.8,strong:63}},onLog=(c,k)=>sgSc?.on?.[c+'|'+k],offAgo=h=>h<1?'방금':h+'시간 전';
 // hours since it came on; a signal that the collector has not seen within a day came on after its last look. null: not known
 const ageOf=(c,k)=>{if(!sgSc?.on||k in BESIDE)return null;const e=onLog(c,k);return !e?0:e[0]?hAgo(e[0]):null};
 const whys=(ks,c)=>ks.map(k=>{const t=BESIDE[k]||SC[k]?.[0],h=c?ageOf(c,k):null;return t&&`<span class="nw">${t}${h==null?'':h<1?' 방금':` ${forTxt(h)}째`}</span>`}).filter(Boolean).join(' · ');
@@ -848,8 +852,8 @@ ${rows.slice(0,80).map(({c,s})=>{const lN=c.L[4]*c.px,h=(c.hq?.[0]||0)*c.px,cost
 <details class="out"><summary>${x?'이 표를 읽는 방법':'신호를 정하는 방법'}</summary><ul class="why">
 ${x?`<li><b>스마트 그룹</b>은 누적 수익 상위 ${sgIdx.nS}개, <b>손실 그룹</b>은 누적 손실 상위 ${sgIdx.nL}개 지갑이에요. 둘 중 하나가 $1M 이상 들고 있는 마켓이 나와요. 지금은 ${rows.length}개예요.</li>`
 :`<li><b>매집</b>은 누적 수익 상위 지갑들(스마트 그룹)이 일주일 동안 들고 있는 양의 5% 넘게 사들였는데 값은 2% 넘게 오르지 않은 코인이에요. 산 지갑이 여럿이고, 숏을 닫은 게 아니라 새 롱이어야 해요. 일주일에 여섯 번쯤 새로 뜨고, 하나도 없는 날이 절반쯤이에요.</li>
-<li><b>하락 주의</b>는 지난 4년 기록에서 맞았던 다섯 조건 중 하나에 걸린 코인이에요. 급등은 하루 15% 이상 오른 것, 개인 몰림은 바이낸스에서 개인이 롱으로 몰리는 사이 상위 트레이더는 롱을 줄인 것, 숏 쏠림은 숏이 사흘째 돈을 내는데 가격은 제자리인 것, 업비트·빗썸 급증은 업비트나 빗썸의 하루 거래대금이 지난 한 달 평균의 5배가 넘은 것(업비트 $5M, 빗썸 $2M 이상), 새 상장은 업비트·빗썸·코인베이스·바이낸스 현물에서 거래가 시작된 지 1~12시간 된 것이에요. 둘 이상 겹치거나 새 상장이면 강함이고, 가격이 90일 범위의 위쪽 3분의 1에 있으면 <b>고점</b>이라고 적는데, 지금이 꼭대기라는 뜻은 아니에요.</li>
-<li>신호 옆의 시간은 처음 뜬 때부터예요. 숏 쏠림은 뜬 지 하루가 지나면 힘이 빠져서 거의 반반이 되고, 나머지는 하루가 지나도 비슷했어요.</li>
+<li><b>하락 주의</b>는 지난 4년 기록에서 맞았던 다섯 조건 중 하나에 걸린 코인이에요. 급등은 하루 15% 이상 오른 것, 개인 몰림은 바이낸스에서 개인이 롱으로 몰리는 사이 상위 트레이더는 롱을 줄인 것, 숏 쏠림은 숏이 사흘째 하루 0.055%(연 20%) 넘게 내는데 가격은 제자리인 것, 업비트·빗썸 급증은 업비트나 빗썸의 하루 거래대금이 지난 한 달 평균의 5배가 넘은 것(업비트 $5M, 빗썸 $2M 이상), 새 상장은 업비트·빗썸·코인베이스·바이낸스 현물에서 거래가 시작된 지 1~12시간 된 것이에요. 둘 이상 겹치거나 새 상장이면 강함이고, 가격이 90일 범위의 위쪽 3분의 1에 있으면 <b>고점</b>이라고 적는데, 지금이 꼭대기라는 뜻은 아니에요.</li>
+<li>신호 옆의 시간은 처음 뜬 때부터예요. 뜬 지 하루가 지나도 비슷하게 맞았는데, 숏 쏠림은 이틀이 지나면 힘이 빠져서 거의 반반이 됐어요.</li>
 <li><b>곧 상장</b>은 빗썸이 공지로 예고했고 아직 거래가 시작되지 않은 코인이에요. 공지는 보통 시작 2~5시간 전에 나오고, 거래가 시작된 지 1시간이 지나면 새 상장으로 바뀌어요. 공지가 나온 때부터 채점해 본 것은 아니라서 신호로 치지는 않아요. 업비트는 공지를 프로그램에 공개하지 않아서 미리 알려 드리지 못해요.</li>
 <li>다섯 조건 모두 바이낸스 선물에서 지난달 하루 $${TESTED.up}M 넘게(개인 몰림은 $${TESTED.cx}M 넘게) 거래된 코인 ${sgIdx.coins.filter(c=>c.bv>=TESTED.up).length}개에서 찾아요.${nOut?` 그중 ${nOut}개는 하이퍼리퀴드에 없는 코인이라 지갑 자료가 없고, 매집과 숏 쏠림을 뺀 네 조건 중 하나가 뜰 때만 목록에 나와요. 지난 기록에서는 새 상장만 빼고 이런 코인에서 조건이 더 자주 맞았어요.`:''}${onUp?` 업비트·빗썸 급증은 그중 업비트나 빗썸에도 있는 ${onUp}개에서 봐요.`:''}</li>
 <li>급등, 개인 몰림, 숏 쏠림은 바이낸스 현물의 하루 거래대금도 평소의 5배가 넘으면($5M 이상) 하나만 떠도 강함으로 쳐요.</li>
@@ -909,9 +913,10 @@ function pastTable(){
 ${tb(Object.keys(SC).map(k=>row(k,PAST)),'값이 실제로')}
 <ul class="why small mute"><li>매집이 떴다고 오르는 건 아니에요. 아무 코인이나 고르면 7일 뒤 ${p0(ANY_UP)}%만 올라 있었고, 매집이 뜬 코인은 ${p0(PAST.A.real[2])}%였어요. 다른 코인들보다 나은 정도도 작아요. 규칙을 고른 2026년에는 100번 중 ${p0(PAST.A.by[1])}번이었는데, 고르는 데 쓰지 않은 2025년에는 ${p0(PAST.A.by[0])}번이었어요. 두 해를 합쳐야 우연으로 보기 어려운 정도예요.</li>
 <li><b>고점은 꼭대기라는 뜻이 아니에요.</b> 신호가 뜬 값에서 10% 내린 것과 10% 오른 것 중 무엇이 먼저 왔는지 30일까지 세어 보면, 고점은 내린 쪽이 먼저인 적이 100번 중 ${p0(DOWN1.hi[0])}번이었어요. 비슷하게 출렁이는 다른 코인도 ${p0(DOWN1.hi[1])}번이라 반반이에요. 며칠 뒤에는 내려 있을 때가 더 많지만 가끔 크게 올라서 그래요. 새 상장만 ${p0(DOWN1.nl[0])}번(비슷한 코인 ${p0(DOWN1.nl[1])}번)으로 뚜렷했어요.</li>
-<li>고점은 2025년부터 조금 덜 맞았어요. 2023~2024년에는 100번 중 56번(둘 이상 겹치면 59번) 뒤처졌는데 2025~2026년에는 54번(겹치면 56번)이었어요. 하락 주의는 54번(59번)에서 55번(60번)으로 비슷했어요.</li>
-<li>이 성적은 신호가 처음 뜬 때부터 잰 거예요. 늦게 봐도 비슷한지 4년 기록으로 다시 세어 보면, 숏 쏠림만 뜬 지 하루가 지나면 100번 중 ${p0(AGE.sp)}번으로 거의 반반이 됐고 나머지는 비슷했어요. 신호가 꺼진 뒤에도 12시간까지는 ${p0(AGE.gone)}번 뒤처졌고, 이틀이 지나면 반반이었어요.</li>
-<li>하락 쪽 신호로 숏을 걸어도 남는 건 없었어요. 3일 동안 숏이 낸 펀딩까지 셈하면 조건마다 평균 -0.4~+0.4%(둘 이상 겹치면 -0.9%)이고, 여기서 수수료가 더 빠져요. 아무 때나 골라도 3일 뒤 ${p0(ANY_DOWN)}%는 내려 있어요.</li>
+<li>고점은 2025년부터 조금 덜 맞았어요. 2023~2024년에는 100번 중 57번(둘 이상 겹치면 58번) 뒤처졌는데 2025~2026년에는 54번(겹치면 57번)이었어요. 하락 주의는 54번(60번)에서 57번(62번)으로 늘었어요.</li>
+<li>이 성적은 신호가 처음 뜬 때부터 잰 거예요. 늦게 봐도 비슷한지 4년 기록으로 다시 세어 보면, 뜬 지 하루가 지나도 비슷했고, 숏 쏠림만 이틀이 지나면 100번 중 ${p0(AGE.sp)}번으로 거의 반반이 됐어요. 신호가 꺼진 뒤에도 12시간까지는 ${p0(AGE.gone)}번 뒤처졌고, 이틀이 지나면 반반이었어요.</li>
+<li>숏 쏠림은 2027년 1월부터 숏이 연 20% 넘게 낼 때만 떠요. 전에는 연 10%부터 띄웠는데, 이 사이트가 보는 하이퍼리퀴드의 펀딩으로 다시 세어 보니 10~20%일 때는 1,628번 중 절반만 맞았어요. 그래서 아직 그렇게 나눠 본 적이 없는 하이퍼리퀴드 밖의 코인으로 시험했고, 거기서도 20% 넘게 낼 때가 더 맞았어요(100번 중 61번, 10~20%는 55번). 여기서 연 50% 넘게 낼 때만 세면 ${p0(PAST.sp.much[1])}번이에요. 새 기준에 못 미치는 옛 신호는 아래 성적에서도 뺐어요.</li>
+<li>하락 쪽 신호로 숏을 걸어도 남는 건 없었어요. 3일 동안 숏이 낸 펀딩까지 셈하면 조건마다 평균 -0.3~+0.5%(둘 이상 겹치면 -0.9%)이고, 여기서 수수료가 더 빠져요. 아무 때나 골라도 3일 뒤 ${p0(ANY_DOWN)}%는 내려 있어요.</li>
 <li>새 상장만은 평균 ${PAST.nl.net}%가 남았어요. 다만 4년 동안 ${PAST.nl.n}번, 한 달에 세 번쯤뿐이고, 100번 중 ${PAST.nl.jump}번은 3일 뒤 오히려 20% 넘게 올라 있었어요. 상장 무렵이 곧 꼭대기인 때도 많았어요. 빗썸에 상장한 ${SOON.n}번을 보면 ${soonTop(SOON)}</li></ul>
 <h3 style="margin:20px 0 2px">하이퍼리퀴드에 없는 코인의 성적</h3><p class="small mute" style="margin:0 0 4px">바이낸스 선물에서 많이 거래되면서 바이낸스 현물이나 업비트·빗썸에도 있는 코인만 셌어요. 규칙과 기간은 위와 같고, 많이 거래되는 모든 코인의 중간과 견줬어요. 매집은 지갑 자료가 없어서, 숏 쏠림은 자동 수집이 바이낸스 펀딩을 받을 수 없어서 빠졌어요.</p>
 ${tb(Object.keys(SC).filter(k=>AWAY[k]).map(k=>row(k,AWAY)),'값이 실제로')}
@@ -946,7 +951,7 @@ function monthsView(){
   const bars=MONTHS.any.map((x,i)=>{const a=y(Math.min(50,V[i])),b=y(Math.max(50,V[i]));return `<i title="${at(i)} · ${of(x)} 맞음 (${p0(V[i])}%)"><b class="${V[i]>50?'u':'d'}${i<old?' past':''}" style="bottom:${a.toFixed(1)}%;height:${(b-a).toFixed(1)}%"></b></i>`}).join('');
   const years=MONTHS.any.map((_,i)=>(t0+i)%12?'':`<span style="${i/n>.94?'right:0':`left:${(i/n*100).toFixed(2)}%`}">${Math.floor((t0+i)/12)}</span>`).join('');
   const nm=k=>MONTHS.was[k]?.[0]??SC[k][0],row=k=>{const x=since(k);return `<tr><td>${nm(k)}</td><td>${old}달 중 ${won(k)}달</td>${aft?`<td>${x[1]<20?`<span class="mute">${x[1]?of(x):'없음'}</span>`:`${p0(sh(x))}%<span class="small mute nt">${of(x)}</span>`}</td>`:''}<td class="mute">${p0(MONTHS.was[k]?.[1]??PAST[k].hit[1])}%</td></tr>`},bad=(aft?.bad||[]).map(nm).join('·'),few=(x,e)=>(x[1]?of(x)+' 맞았':'한 번도 없었')+e;
-  return `<h3 style="margin:20px 0 2px">달마다 본 성적</h3><p class="small mute" style="margin:0 0 10px">하이퍼리퀴드에 있는 코인의 하락 쪽 신호 넷(급등, 개인 몰림, 숏 쏠림, 업비트 급증)을 달마다 나누면 ${at(old-1)}까지 ${old}달 중 ${won('any')}달에서 절반 넘게 맞았어요.${aft?` ${mon(n-1)}은 규칙을 다 정한 뒤에 온 자료라 따로 채점했는데, ${of(MONTHS.any[n-1])}(${p0(V[n-1])}%) 맞았어요. ${aft.y>=1.64?'우연으로 보기 어려운 차이예요.':'하이퍼리퀴드에 있는 코인만으로는 우연과 구별되지 않아요.'} 미리 정한 기준대로 없는 코인까지 넣으면 ${of(aft.all)}(${p0(sh(aft.all))}%)으로, ${aft.z>=1.64?`${aft.y>=1.64?'이것도 ':''}우연으로 보기 어려운 차이예요.`:`${aft.y>=1.64?'':'역시 '}우연과 구별되지 않아요.`}${bad?` ${neun(bad)} 지난 기록보다 뚜렷이 덜 맞아서, 다음 달에도 그러면 빼요.`:''}`:''}${aft?.nl?` 빗썸 급증과 새 상장은 그 뒤에 찾아서 이 표에는 없어요. ${mon(n-1)}만 따로 세면 새 상장은 ${few(aft.nl,'고')}, 업비트에서는 안 뜨고 빗썸에서만 급증한 코인은 ${few(aft.bt,'어요')}.`:' 빗썸 급증과 새 상장은 그 뒤에 넣어서 여기엔 없어요.'}</p>
+  return `<h3 style="margin:20px 0 2px">달마다 본 성적</h3><p class="small mute" style="margin:0 0 10px">하이퍼리퀴드에 있는 코인의 하락 쪽 신호 넷(급등, 개인 몰림, 숏 쏠림, 업비트 급증)을 달마다 나누면 ${at(old-1)}까지 ${old}달 중 ${won('any')}달에서 절반 넘게 맞았어요. 숏 쏠림은 그때 기준대로 연 10%부터 센 거예요.${aft?` ${mon(n-1)}은 규칙을 다 정한 뒤에 온 자료라 따로 채점했는데, ${of(MONTHS.any[n-1])}(${p0(V[n-1])}%) 맞았어요. ${aft.y>=1.64?'우연으로 보기 어려운 차이예요.':'하이퍼리퀴드에 있는 코인만으로는 우연과 구별되지 않아요.'} 미리 정한 기준대로 없는 코인까지 넣으면 ${of(aft.all)}(${p0(sh(aft.all))}%)으로, ${aft.z>=1.64?`${aft.y>=1.64?'이것도 ':''}우연으로 보기 어려운 차이예요.`:`${aft.y>=1.64?'':'역시 '}우연과 구별되지 않아요.`}${bad?` ${neun(bad)} 지난 기록보다 뚜렷이 덜 맞아서, 다음 달에도 그러면 빼요.`:''}`:''}${aft?.nl?` 빗썸 급증과 새 상장은 그 뒤에 찾아서 이 표에는 없어요. ${mon(n-1)}만 따로 세면 새 상장은 ${few(aft.nl,'고')}, 업비트에서는 안 뜨고 빗썸에서만 급증한 코인은 ${few(aft.bt,'어요')}.`:' 빗썸 급증과 새 상장은 그 뒤에 넣어서 여기엔 없어요.'}</p>
 <div class="mc" role="img" aria-label="달마다 3일 뒤에 맞은 비율, ${at(0)}부터 ${at(n-1)}까지"><div class="mcp">${line(60)}${line(50,' z')}${bars}${aft?`<span class="now">${mon(n-1)} ${p0(V[n-1])}%</span>`:''}</div><div class="mcx">${years}</div></div>
 ${aft?'<p class="small mute" style="margin:4px 0 0">흐린 막대는 규칙을 고르고 확인하는 데 쓴 달, 진한 막대는 그 뒤에 온 달이에요.</p>':''}
 <table class="mt"><thead><tr><th>신호</th><th>절반 넘게 맞은 달</th>${aft?`<th>${span}</th>`:''}<th>4년 기록</th></tr></thead><tbody>${['up','cx','sp','ub','two'].map(row).join('')}</tbody></table>`;
@@ -1134,7 +1139,7 @@ function renderSgDetail(){
   const bn=bnCtx(D.bn),t3=now-72*36e5,c3=cand(t3),f3=D.fund.filter(r=>r.time>t3).map(r=>+r.fundingRate);
   if(ir&&bn?.cx)ir.cx=bn.cx;   // the collector knows Binance only up to yesterday; what is found here goes to the list as well
   // judged on what the list uses, so both say the same; a coin the collector does not follow is judged on its candles
-  const s=sigs({c,out,px:ctx.px,p24:ctx.p24,oi:ctx.oi,f:ctx.f,S,L,hq},ir?optsOf(ir):out?{r90:D.r90}:{fw:fw?.d7,px7:+cand(now-7*864e5)?.c||null,av:D.av,r90:D.r90,d3:c3&&f3.length>=24?{px:+c3.c,f:f3.reduce((a,v)=>a+v,0)/f3.length*8760}:null,cx:bn?.cx});
+  const opt=ir?optsOf(ir):out?{r90:D.r90}:{fw:fw?.d7,px7:+cand(now-7*864e5)?.c||null,av:D.av,r90:D.r90,d3:c3&&f3.length>=24?{px:+c3.c,f:f3.reduce((a,v)=>a+v,0)/f3.length*8760}:null,cx:bn?.cx},s=sigs({c,out,px:ctx.px,p24:ctx.p24,oi:ctx.oi,f:ctx.f,S,L,hq},opt);
   // why condition k is not looked for on this coin: it is not one that k was tested on
   const off=k=>isTrad(c)||ir?.bv>=TESTED[k]||!sgIdx?.coins.some(x=>x.bv)?'':c==='PAXG'?'이 코인은 금값을 따라가는 토큰이라서':`이 코인은 바이낸스에서 지난달 하루 $${TESTED[k]}M 넘게 거래되지 않아서`;
   const n=s.down.length,nl=s.down.some(r=>r[1]==='nl'),sym=c.split(':').pop(),cost=n?shortCost(ctx.f):'',ub=ir?.ub,bt=ir?.bt,bs=ir?.bs,kx=ub?.x!=null||bt?.x!=null;
@@ -1142,7 +1147,7 @@ function renderSgDetail(){
   // the conditions that were looked at when none of them is on, and why the others were not
   const looked=()=>`${['급등',off('cx')?'':'개인 몰림',out?'':'숏 쏠림',kx?'업비트·빗썸 급증':'','새 상장'].filter(Boolean).join(', ')}에 걸리지 않았어요.${off('cx')?` ${off('cx')} 개인 몰림은 보지 않아요.`:''}${kx||!sgIdx?.coins.some(x=>x.ub||x.bt)?'':` ${ub||bt?'평소 거래대금을 아직 몰라서':'두 거래소에 없는 코인이라'} 업비트·빗썸 급증은 보지 않아요.`}${bs?.v>=5e6&&bs.x>=5?` 바이낸스 현물 거래대금이 ${usual(bs.x)}로 늘었지만, 이것만으로는 신호로 보지 않아요.`:''}`;
   // how good the evidence was on past data; for the conditions, in the part of the 90-day range where the coin is now
-  const aged=k=>ir?ageOf(c,k):null,came=k=>{const h=aged(k);return h==null?'':`${h<1?'방금':forTxt(h)+' 전에'} 떴어요. `},rec=k=>`<span class="small mute nt">${came(k)}${k==='sp'&&aged(k)>=24?`지난 기록: 뜬 지 하루가 지나면 3일 뒤 100번 중 ${p0(AGE.sp)}번만 뒤처져서 거의 반반`:`지난 기록${s.loc?` (${s.high?'고점권':'고점권 아래'})`:''}: ${k==='bs'?'이렇게 겹치면 ':''}3일 뒤 100번 중 ${p0((s.loc?s.high?R[k].hi:R[k].lo:R[k].hit)[1])}번은 다른 코인들보다 뒤처짐`}</span>`;
+  const aged=k=>ir?ageOf(c,k):null,came=k=>{const h=aged(k);return h==null?'':`${h<1?'방금':forTxt(h)+' 전에'} 떴어요. `},rec=k=>`<span class="small mute nt">${came(k)}${k==='sp'&&aged(k)>=48?`지난 기록: 뜬 지 이틀이 지나면 3일 뒤 100번 중 ${p0(AGE.sp)}번만 뒤처져서 거의 반반`:k==='sp'&&opt.d3.f<=-.5?`지난 기록: 숏이 연 50% 넘게 낼 때는 3일 뒤 100번 중 ${p0(PAST.sp.much[1])}번은 다른 코인들보다 뒤처짐`:`지난 기록${s.loc?` (${s.high?'고점권':'고점권 아래'})`:''}: ${k==='bs'?'이렇게 겹치면 ':''}3일 뒤 100번 중 ${p0((s.loc?s.high?R[k].hi:R[k].lo:R[k].hit)[1])}번은 다른 코인들보다 뒤처짐`}</span>`;
   // what went off within 12 hours, the latest first
   const gone=ir&&sgSc?.on?Object.keys(TESTED).map(k=>[k,onLog(c,k)?.[1]]).filter(x=>x[1]&&hAgo(x[1])<12&&!s.down.some(r=>r[1]===x[0])).sort((a,b)=>b[1]-a[1]):[];
   const meter=(cl,label,v,li,note)=>`<div class="meter ${cl}"><div class="ml">${label}</div><div class="mv">${v}</div>${li.length?`<ul>${li.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${note.length?`<p class="small mute">${note.join(' ')}</p>`:''}</div>`;
