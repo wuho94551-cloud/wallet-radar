@@ -16,6 +16,12 @@
 //    against the whole list after 3 days (강함 less 3 points). `새 상장` becomes a condition of its own if, while none of the four is on, the listings on the exchanges that held up and on Upbit together are
 //    right at least 53% of the time against the coins of similar volatility after 3 days with z >= 2 and at least 50 cases, and more than half of the time since July 2025.
 // 6. If nothing holds up, nothing changes on the site but the record of what was tried.
+//
+// The record (2027-01-01, research/listings.json, gathered before anything was graded): of the coins on the list 93 had their first trade on Bithumb, 44 on Coinbase, 18 on Binance's spot market. Markets that
+// Bithumb has taken down are missing. An hour after the first trade the middle coin was up 6%, 3% and 13% on the day.
+//
+// PICKED (after the months until June 2025 had been graded and before the later ones were opened): `bithumb` (right against its twins after 24 h 65.1% of 63, z 2.4; after 3 days 61.9%) and `any of them`
+// (64.4% of 101, z 2.9; 65.3%) go on. `coinbase` (64.3% of 28) and `binance` (60.0% of 10) have fewer than 30 cases and stay behind by themselves, inside `any of them` they still count.
 import fs from 'node:fs';
 
 export default function (ctx) {

@@ -9,11 +9,11 @@ permissions:
   contents: read
 env: { LISTINGS: research/listings.json, TOP: 200, SPLIT: 2025-07-01, UP: none, SP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, LAST: ./listing_test.mjs, SPOT: spot.bin, UPBIT: 'up-0.bin,up-1.bin,up-2.bin' }
 jobs:
-  pick:
-    name: until June 2025
+  confirm:
+    name: since July 2025, once
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env: { LI: pick }
+    env: { LI: confirm, NAMES: 'bithumb;any of them' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
