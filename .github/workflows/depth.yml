@@ -7,9 +7,34 @@ on:
     paths: ['research/depth_*', '.github/workflows/depth.yml']
 permissions:
   contents: read
+env: { DEPTH: 'dp-0.bin,dp-1.bin,dp-2.bin,dp-3.bin,dp-4.bin,dp-5.bin', ALSO: ./depth_test.mjs, SPLIT: 2025-07-01, UP: none, SP: none, TOP: 200 }
 jobs:
+  look:
+    name: how the readings are spread
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { DP: check }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: dp-0.bin, key: depth-0-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: dp-1.bin, key: depth-1-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: dp-2.bin, key: depth-2-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: dp-3.bin, key: depth-3-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: dp-4.bin, key: depth-4-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: dp-5.bin, key: depth-5-4110568e67acf2ad0ee0de50d8940f94525c8b95fbe065dfda80d5ce7c528a9e, fail-on-cache-miss: true }
+      - name: Look
+        run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
   books:
     name: how thick the books were
+    if: false   # gathered on 1 January, run 53089811171, kept in the cache
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
