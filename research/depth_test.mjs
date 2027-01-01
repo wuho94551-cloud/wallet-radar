@@ -31,14 +31,17 @@
 //    side go on: few bids 51.3%, fewer than usual 52.2%, high with bids leaving 54.0% of 1,338, thinner 52.3%. One thing had not been asked: what waits in the book next to what the coin trades in a day had by far the
 //    clearest correlation with what came next (+0.037 after 3 days, t 8.2, +0.046 after 7 days, t 7.2). So two more families are asked by the same rules: down, a book that is thin for what the coin trades in a day
 //    (average of 30 days); up, a book that is deep for it. Up to six go on now, and with more than five rule 5 asks z >= 2.5 of each.
+// A FLAW IN THE FILES, FOUND BEFORE ANY LATER MONTH WAS OPENED (run 53091043184): for more than thirty days in April and May 2025 every coin has the very same reading each day. The files repeat one state of the book. So a
+//    reading that is exactly the last one is no reading. The first stretch is counted once more with that, and what goes on is taken from there.
 import fs from 'node:fs';
 
 export default async function (ctx) {
   const { T0, N, H, HZ, syms, D, list, grade, row, collect, FX, median, ret, twins, split, SPLIT, I0 } = ctx, PARTS = (process.env.DP || 'check').split(','), pc = v => (v * 100).toFixed(1) + '%', LATE = +(process.env.LATE || 1);
-  const M = {}; let D0, ND;
+  const M = {}, froze = {}; let D0, ND;
   for (const f of process.env.DEPTH.split(',')) {
     const b = fs.readFileSync(f), l = b.readUInt32LE(0), h = JSON.parse(b.subarray(4, 4 + l)), W = h.cols.length, x = new Float32Array(b.buffer.slice(b.byteOffset + 4 + l, b.byteOffset + b.length)), at = Object.fromEntries(h.cols.map((c, k) => [c, k])); D0 = h.D0; ND = h.ND;
-    h.m.forEach(([j, s], k) => { if (syms[j] !== s) throw new Error('the depth belongs to another table'); const g = c => Float64Array.from({ length: ND }, (_, d) => { const o = (k * ND + d) * W; return x[o + at.n] >= 20 && x[o + at.b5] > 0 && x[o + at.a5] > 0 ? x[o + at[c]] : NaN; }); M[j] = { b: g('b5'), a: g('a5'), b1: g('b1'), a1: g('a1') }; });
+    h.m.forEach(([j, s], k) => { if (syms[j] !== s) throw new Error('the depth belongs to another table'); const g = c => Float64Array.from({ length: ND }, (_, d) => { const o = (k * ND + d) * W; return x[o + at.n] >= 20 && x[o + at.b5] > 0 && x[o + at.a5] > 0 ? x[o + at[c]] : NaN; }); const m = M[j] = { b: g('b5'), a: g('a5'), b1: g('b1'), a1: g('a1') };
+      for (let d = 0, was = -1; d < ND; d++) if (m.b[d] === m.b[d]) { if (was >= 0 && m.b[d] === m.b[was] && m.a[d] === m.a[was]) { froze[d] = (froze[d] || 0) + 1; m.b[d] = m.a[d] = m.b1[d] = m.a1[d] = NaN; } else was = d; } });
   }
   const h0 = Math.round(D0 * 24 - T0 / H), nan = () => new Float64Array(ND).fill(NaN), before = a => { const o = nan(); for (let d = 1; d < ND; d++) { let s = 0, n = 0; for (let e = Math.max(0, d - 30); e < d; e++) if (a[e] === a[e]) { s += a[e]; n++; } if (n >= 20) o[d] = s / n; } return o; };
   for (const j in M) { const m = M[j], all = m.b.map((v, d) => v + m.a[d]); m.w = m.b.map((v, d) => v / all[d]); m.w1 = m.b1.map((v, d) => v / (v + m.a1[d])); m.all = all; const mw = before(m.w), mb = before(m.b), ma = before(m.a), mt = before(all); m.dw = m.w.map((v, d) => v - mw[d]); m.lb = m.b.map((v, d) => Math.log2(v / mb[d])); m.la = m.a.map((v, d) => Math.log2(v / ma[d])); m.lt = all.map((v, d) => Math.log2(v / mt[d])); }
@@ -48,6 +51,7 @@ export default async function (ctx) {
 
   if (PARTS.includes('check')) {
     console.log(`\n== check: ${Object.keys(M).length} coins ==`); const by = {};
+    { const day = d => new Date((D0 + d) * 864e5).toISOString().slice(0, 10), S = []; for (const d of Object.keys(froze).map(Number)) { const q = S.at(-1); if (q && d === q[1] + 1) { q[1] = d; q[2] = Math.max(q[2], froze[d]); q[3] = Math.min(q[3], froze[d]); } else S.push([d, d, froze[d], froze[d]]); } console.log(`readings that only repeat the last one and were thrown away: ${Object.values(froze).reduce((a, b) => a + b, 0)} | ${S.map(q => `${day(q[0])}${q[1] > q[0] ? ' to ' + day(q[1]) : ''} (${q[3] === q[2] ? q[2] : q[3] + ' to ' + q[2]} coins)`).join(', ') || 'none'}`); }
     for (let i = I0 + 1; i < N; i += 24) { const t = new Date(T0 + i * H), y = t.toISOString().slice(0, 4) + (t.getUTCMonth() < 6 ? 'a' : 'b'), o = by[y] ??= { n: 0, l: 0, h: 0, t: [], w: [], p: [] }; o.n++; o.l += list[i].length; for (const s of list[i]) if (has(s, i)) { o.h++; o.t.push(all(s, i)); o.w.push(w(s, i)); o.p.push(deep(s, i)); } }
     for (const [y, o] of Object.entries(by)) console.log(`${y}: on the list ${(o.l / o.n).toFixed(0)} coins a day, with a reading ${(o.h / o.n).toFixed(0)} | within 5% of the price, the middle coin $${(median(o.t) / 1e6).toFixed(2)}M, ${pc(median(o.p))} of a usual day's trading | part of the bids, the middle ${pc(median(o.w))}`);
     const q = (name, f) => { const v = []; for (let i = A; i < split; i += 24) for (const s of list[i]) { const x = f(s, i + 1); if (Number.isFinite(x)) v.push(x); } v.sort((a, b) => a - b); console.log(name.padEnd(30) + `${v.length} days of a coin | ` + [.01, .02, .05, .1, .25, .5, .75, .9, .95, .98, .99].map(p => `${p * 100}%: ${v[Math.floor(p * (v.length - 1))]?.toFixed(3)}`).join('  ')); }, top = (s, i) => FX.loc90(s, i) >= 2 / 3;
@@ -93,5 +97,16 @@ export default async function (ctx) {
     console.log(`\n== tried once, ${SPLIT} to the end: ${k} ==`); const e = collect(C[k][2], split, N), dir = C[k][1], h = dir > 0 ? 168 : 72, g = show(k, dir, e, N), a = show('  until 2026-03', dir, e.filter(x => x[1] < nx), N), b = show('  since 2026-04', dir, e.filter(x => x[1] >= nx), N), o = HZ.filter(x => x !== h);
     console.log(`>> rule 5, ${k}: ${g[h] && g[h].twin.z >= Z && o.every(x => g[x].twin.hit > .5) && a[h]?.twin?.hit > .5 && b[h]?.twin?.hit > .5 ? 'HELD UP' : 'did not hold up'}: ${g[h] ? `right ${pc(g[h].twin.hit)} of ${g[h].n}, z ${g[h].twin.z.toFixed(2)}; at the other horizons ${o.map(x => pc(g[x].twin.hit)).join(' and ')}; before and since April 2026 ${pc(a[h]?.twin?.hit)} and ${pc(b[h]?.twin?.hit)}` : 'no cases'}`);
     for (const q of C[k][3]) show('(' + q + ')', dir, collect(C[q][2], split, N), N);
+  }
+  if (PARTS.includes('site')) {   // rule 6, with LATE=35 and PAGE=research/rules_next.txt: the way the site could have it, next to the five conditions it has (새 상장 included)
+    const { seen, spot, events } = ctx, L = JSON.parse(fs.readFileSync(process.env.LISTINGS)), key = { bit: 'bithumb', cb: 'coinbase', bn: 'binance' }, born = {}; if (L.T0 !== T0) throw new Error('the listing times belong to another table'); for (const k in key) born[k] = new Map(L[key[k]].map(o => [o.j, Math.round((o.first - T0) / H) + 1]));
+    const where = (s, i) => { const o = {}, u = seen(s, i)?.h; if (u) o.up = u; for (const k in key) { const a = i - born[k].get(s) + 1; if (a >= 1) o[k] = a; } return o; }, on = syms.map(() => new Uint8Array(N)); events(false, (s, i, q) => { on[s][i] = q.down.length; }, seen, spot, where);
+    const se = g => Math.max(.5 / Math.sqrt(g.n), g.z ? Math.abs((g.hit - .5) / g.z) : 0), num = g => g ? `${pc(g.hit)} of ${g.n}, z ${g.z.toFixed(2)}` : 'none';
+    for (const k of NAMES) {
+      const [, dir, f] = C[k], h = dir > 0 ? 168 : 72; console.log(`\n== rule 6, a reading is used from ${LATE} hours after it was taken: ${k} ==`); const e = collect(f, A), all = show(k, dir, e, N), free = dir > 0 ? all : show('  nothing else on', dir, e.filter(([s, i]) => !on[s][i]), N), p = free[h]?.peer;
+      console.log(`>> rule 6, ${k}: ${p && p.hit >= .53 && p.z >= 2 ? 'BECOMES A SIGNAL' : 'does not become a signal'}: ${num(p)} against coins of similar volatility`); if (dir > 0) continue;
+      const a = show('  one condition on, with it', dir, collect((s, i) => on[s][i] === 1 && f(s, i), A), N), b = show('  one condition on, without', dir, collect((s, i) => on[s][i] === 1 && has(s, i) && !f(s, i), A), N), x = a[h]?.peer, y = b[h]?.peer, d = x && y ? (x.hit - y.hit) / Math.hypot(se(x), se(y)) : NaN;
+      console.log(`>> rule 6, ${k}: ${d >= 2 ? 'MAY SUPPORT THE OTHERS' : 'does not support the others'}: ${num(x)} with it, ${num(y)} without, ${d.toFixed(1)} standard errors apart`);
+    }
   }
 }

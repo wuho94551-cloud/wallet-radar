@@ -20,6 +20,9 @@
 //
 // SEEN BEFORE THE FIRST GRADING (run 53090818768, the series by themselves): DefiLlama's sum of all stablecoins is only complete from the spring of 2020 on. Before that it jumps whenever a coin is added to it (36 days
 //    with more than 5% until April 2020, and $1.8B in July 2019 when Tether alone had more than that). So `mint` begins on 1 June 2020, and its two parts are those of `pay`. Fear and greed is there from February 2018 on.
+//
+// RESULT (run 53091043174, research/results/31): none of the nine. After days of high greed and after days on which many coins jumped the market did better in both parts (+6.4 and +10.1 points over 30 days), the other way
+//    round than believed. That was not asked and may only be asked on days from December 2026 on.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 

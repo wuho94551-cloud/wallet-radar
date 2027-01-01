@@ -1,6 +1,6 @@
 # Counts conditions of depth_test.mjs again, written apart from it: how often each came up and how often it was right, against the middle of the list, its twins and its peers.
 # Usage: depth_recount.py <hist.bin> <the files of depth_fetch.mjs, with commas> <first day> <day after the last> '<name;name;...>'        names as in depth_test.mjs
-import sys, json, calendar, numpy as np, pandas as pd
+import os, sys, json, calendar, numpy as np, pandas as pd
 np.seterr(all='ignore')
 def table(f):
     raw = open(f, 'rb').read(); n = int.from_bytes(raw[:4], 'little'); return json.loads(raw[4:4 + n]), np.frombuffer(raw, dtype='<f4', offset=4 + n)
@@ -16,13 +16,14 @@ for m in range(1, len(h['uni'])):
 P = np.full((S, N), np.nan); born = np.zeros(S, int)
 for s in range(S): p = F(s, 'px'); ok = p > 0; born[s] = ok.argmax(); j = np.maximum.accumulate(np.where(ok, hours, -1)); P[s] = np.where(j >= 0, p[np.maximum(j, 0)], np.nan); on[s] &= ok
 
-# the books: within 5% of the price, once a day, dollars of the bids and of the asks. The readings of a day are known at 01:00 UTC
+# the books: within 5% of the price, once a day, dollars of the bids and of the asks. The readings of a day are known at 01:00 UTC, or LATE hours after its midnight
 C = {}
 for f in sys.argv[2].split(','):
     g, x = table(f); W = len(g['cols']); x = x.reshape(len(g['m']), g['ND'], W); first, ND = g['D0'], g['ND']; c = {q: k for k, q in enumerate(g['cols'])}
     for (s, name), v in zip(g['m'], x):
-        assert syms[s] == name; v = v.astype('f8'); bid, ask = v[:, c['b5']].copy(), v[:, c['a5']].copy(); none = ~((v[:, c['n']] >= 20) & (bid > 0) & (ask > 0)); bid[none] = ask[none] = np.nan; C[s] = (bid, ask)
-off = round(first * 24 - T0 / H); last = np.minimum(ND - 1, np.floor((hours - off - 1) / 24).astype(int))
+        assert syms[s] == name; v = v.astype('f8'); bid, ask = v[:, c['b5']].copy(), v[:, c['a5']].copy(); none = ~((v[:, c['n']] >= 20) & (bid > 0) & (ask > 0)); bid[none] = ask[none] = np.nan
+        there = np.flatnonzero(~none); again = there[1:][(np.diff(bid[there]) == 0) & (np.diff(ask[there]) == 0)]; bid[again] = ask[again] = np.nan; C[s] = (bid, ask)   # a reading that only repeats the last one is none
+off = round(first * 24 - T0 / H); last = np.minimum(ND - 1, np.floor((hours - off - int(os.environ.get('LATE', 1))) / 24).astype(int))
 def usual(v):   # the average of the 30 days before, of which 20 must be there
     return np.array([np.nanmean(v[max(0, d - 30):d]) if np.isfinite(v[max(0, d - 30):d]).sum() >= 20 else np.nan for d in range(ND)])
 def state(s, name):   # on or off after the readings of each day; the price has its say at the hour itself
