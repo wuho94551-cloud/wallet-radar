@@ -32,7 +32,8 @@
 //    clearest correlation with what came next (+0.037 after 3 days, t 8.2, +0.046 after 7 days, t 7.2). So two more families are asked by the same rules: down, a book that is thin for what the coin trades in a day
 //    (average of 30 days); up, a book that is deep for it. Up to six go on now, and with more than five rule 5 asks z >= 2.5 of each.
 // A FLAW IN THE FILES, FOUND BEFORE ANY LATER MONTH WAS OPENED (run 53091043184): for more than thirty days in April and May 2025 every coin has the very same reading each day. The files repeat one state of the book. So a
-//    reading that is exactly the last one is no reading. The first stretch is counted once more with that, and what goes on is taken from there.
+//    reading that is exactly the last one is no reading. Counted once more with that (run 53091748963: 18 April to 19 May 2025, all coins, no other day), the same five go on: `bids only 0.51` (51.4%, z 1.7), `bids -0.063`
+//    (52.2%, z 3.3), `high, bids leaving 0.33` (53.9%, z 2.2), `thinner 0.45` (52.3%, z 3.2) and `thin book 0.012` (55.5%, z 3.7). Five, so rule 5 asks z >= 2.33 of each. Nothing since July 2025 has been looked at yet.
 import fs from 'node:fs';
 
 export default async function (ctx) {

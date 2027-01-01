@@ -10,10 +10,10 @@ permissions:
 env: { DEPTH: 'dp-0.bin,dp-1.bin,dp-2.bin,dp-3.bin,dp-4.bin,dp-5.bin', ALSO: ./depth_test.mjs, SPLIT: 2025-07-01, UP: none, SP: none, TOP: 200 }
 jobs:
   look:
-    name: until June 2025
+    name: since July 2025, once
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env: { DP: 'check,count,factor,pick' }
+    env: { DP: confirm, NAMES: 'bids only 0.51;bids -0.063;high, bids leaving 0.33;thinner 0.45;thin book 0.012' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        names: ['bids 0.68;bids 0.7;bids 0.73', 'bids +0.046;bids +0.062;bids +0.086', 'bids +0.046, price flat;bids +0.062, price flat;bids +0.086, price flat', 'thicker 0.34;thicker 0.54;thicker 0.85', 'bids only 0.53;bids only 0.51;bids only 0.48', 'bids -0.043;bids -0.063;bids -0.094', 'high, bids leaving 0.23;high, bids leaving 0.33;high, bids leaving 0.48', 'thinner 0.45;thinner 0.61;thinner 0.86', 'thin book 0.017;thin book 0.012;thin book 0.008', 'deep book 0.097;deep book 0.117;deep book 0.143']
+        names: ['bids only 0.53;bids only 0.51;bids only 0.48', 'bids -0.043;bids -0.063;bids -0.094', 'high, bids leaving 0.23;high, bids leaving 0.33;high, bids leaving 0.48', 'thinner 0.45;thinner 0.61', 'thin book 0.017;thin book 0.012;thin book 0.008']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -59,7 +59,7 @@ jobs:
       - name: Count
         run: |
           python3 -m pip install -q --break-system-packages numpy pandas
-          python3 research/depth_recount.py hist.bin "$DEPTH" 2023-02-01 2025-07-01 "${{ matrix.names }}"
+          python3 research/depth_recount.py hist.bin "$DEPTH" 2025-07-01 2026-12-02 "${{ matrix.names }}"
   books:
     name: how thick the books were
     if: false   # gathered on 1 January, run 53089811171, kept in the cache
