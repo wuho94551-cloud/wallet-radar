@@ -67,6 +67,7 @@ jobs:
           python3 research/year_recount.py n.json got/prices.json.gz got/pos-*.jsonl.gz
   # the same numbers with three decimals (the log of the first run says z +1.6, and 1.64 is asked for), and how much hangs on the wallets below the old bar
   again:
+    if: false   # done on 1 January, run 53120267933
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env: { COLLECTED: 53113677194 }   # its files are kept until 31 January

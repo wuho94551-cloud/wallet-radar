@@ -17,6 +17,9 @@
 // 5. What makes the past look better than it was: the wallets come from today's leaderboard. One that had earned a million by 2025 and has lost it since is only found if it traded $50M and more. The log counts how many of the group
 //    come from between $50M and the $200M that were asked for in 2026. If these are many, more are missing below, and the result has to be read with that in mind.
 // 6. Everything is counted a second time by the other code (year_recount.py).
+//
+// RESULT (runs 53113677194 and 53120267933, results/41; the second count is the same). 2025: 54.7% of 391 ahead of similar coins, z 1.634, random picks do as well in 4.6% of the draws: by the letter of 2 not confirmed on its own. Both years:
+//   55.9% of 644, z 2.7, so 매집 stays a signal by 3. Against the middle of the list, as on the page: 53.2% in 2025, 55.0% in both years. At most one wallet a month of the group comes from below the old bar, so 5 is no worry.
 import fs from 'node:fs';
 
 const [, , what, file] = process.argv, here = new URL('.', import.meta.url).pathname;

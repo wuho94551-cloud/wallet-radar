@@ -1,0 +1,89 @@
+매집 in 2025, a year on which nothing was chosen. Criteria: head of research/buying_year.mjs, written before anything was gathered (commit 76fdc19).
+Runs 53113677194 (gathering and grading) and 53120267933 (the same with three decimals, and without the wallets that the old bar would have missed), 2027-01-01.
+
+220 markets, 51 of them delisted, 95073 days
+leaderboard 48469 wallets without 9483 vaults, 14600 candidates, 7923 of them below the old bar
+positions, all eight parts: 14600 wallets looked at, 1766 could have been in the group (90 of them below the old bar), 93 market makers, 1317556 records, 0 failed
+
+coins with $2M a day: 78 63 66 55 55 73 58 75 68 69 78 72 (first of each month), stocks and FX: 0 0 0 0 0 0 0 0 0 0 0 0
+1766 wallets, 93 market makers, 42891 wallet and coin pairs; coins without a price: PAXG 5498, xyz:XYZ100 3895, xyz:NVDA 1406, xyz:GOOGL 993, xyz:TSLA 903, xyz:PLTR 486, vntl:SPACEX 482, flx:TSLA 402
+wallets in each group, by month (in brackets: held a perp in the month before)
+  site     282(159) 281(163) 273(155) 273(170) 272(173) 280(163) 276(151) 282(152) 279(149) 279(149) 274(164) 271(159)
+  site     BTC 144.6/287.4  ETH 805.0/705.8  SOL 78.9/89.7  HYPE 87.5/191.5  PUMP 1.0/4.5  ZEC 10.8/45.1
+ site 7d 사는 신호 (오르면 맞음), 7d later:  391 times: against all 53.2% (z +1.0, middle +0.5%), against similar 54.7% (z +1.6, middle +0.6%)
+      1d later:  391 times: against all 51.7% (z +0.7, middle +0.1%), against similar 49.4% (z -0.2, middle -0.0%)
+      3d later:  391 times: against all 52.4% (z +0.9, middle +0.2%), against similar 51.7% (z +0.6, middle +0.3%)
+      Jan-Jun  209 times: against all 54.5% (z +1.1, middle +0.5%), against similar 55.0% (z +1.4, middle +1.0%)
+      Jul-Dec  180 times: against all 51.1% (z +0.2, middle +0.3%), against similar 53.9% (z +0.9, middle +0.5%)
+ site buying : 391 signals, ahead of similar coins 54.7%; the coins that could have signalled 50.3% (n 6876); random picks do as well in 4.6% of the draws
+ later:
+   1 days: 391 signals, 49.4% ahead, middle -0.0%, average +0.7%; the coin itself rose 47.3%, middle -0.2%
+   3 days: 391 signals, 51.7% ahead, middle +0.3%, average +1.5%; the coin itself rose 50.6%, middle +0.0%
+   7 days: 391 signals, 54.7% ahead, middle +0.6%, average +3.0%; the coin itself rose 48.3%, middle -0.5%
+   14 days: 389 signals, 55.5% ahead, middle +1.6%, average +4.3%; the coin itself rose 39.6%, middle -4.6%
+ 66 coins; without any one coin between 53.7% (without BNB) and 55.4% (without BERA); most often: ENA 13/23, AAVE 10/19, DOGE 8/18, WLD 9/17, BTC 11/15, BNB 12/15, ETH 9/14, VIRTUAL 6/13, TAO 7/12, SOL 9/11, HYPE 8/11, FARTCOIN 6/11, XRP 9/11, SUI 6/10
+ by month: 25-01 26/41, 25-02 20/44, 25-03 23/37, 25-04 6/13, 25-05 17/30, 25-06 25/46, 25-07 12/32, 25-08 17/31, 25-09 24/32, 25-10 20/32, 25-11 14/33, 25-12 10/20
+ other limits (net buying in % of what they hold, price up at most):
+   3%, 2%: 403 signals, 54.3% ahead, middle +0.6%, average +2.9%; the coin itself rose 47.4%, middle -0.7%
+   5%, 2%: 391 signals, 54.7% ahead, middle +0.6%, average +3.0%; the coin itself rose 48.3%, middle -0.5%
+   8%, 2%: 366 signals, 55.2% ahead, middle +0.9%, average +3.2%; the coin itself rose 48.6%, middle -0.4%
+   12%, 2%: 317 signals, 55.5% ahead, middle +0.9%, average +3.4%; the coin itself rose 49.2%, middle -0.2%
+   5%, -5%: 259 signals, 53.7% ahead, middle +0.6%, average +2.8%; the coin itself rose 47.1%, middle -0.5%
+   5%, 0%: 353 signals, 54.4% ahead, middle +0.6%, average +2.9%; the coin itself rose 48.2%, middle -0.5%
+   5%, 5%: 432 signals, 56.0% ahead, middle +0.9%, average +2.9%; the coin itself rose 47.9%, middle -0.7%
+   5%, 10%: 472 signals, 55.3% ahead, middle +0.9%, average +2.7%; the coin itself rose 46.4%, middle -1.2%
+   5%, any: 562 signals, 54.8% ahead, middle +0.7%, average +2.8%; the coin itself rose 44.1%, middle -1.7%
+   5%, 2%, weak ones too: 865 signals, 50.1% ahead, middle +0.0%, average +1.6%; the coin itself rose 44.2%, middle -1.8%
+ upper third of the 90-day range, 1d later:   48 times: against all 54.2% (z +0.6, middle +0.4%), against similar 54.2% (z +0.6, middle +0.4%)
+ upper third of the 90-day range, 3d later:   48 times: against all 64.6% (z +2.0, middle +1.1%), against similar 60.4% (z +1.4, middle +0.7%)
+ upper third of the 90-day range, 7d later:   48 times: against all 72.9% (z +3.1, middle +2.8%), against similar 66.7% (z +2.2, middle +2.1%)
+ below it, 1d later:  335 times: against all 51.9% (z +0.7, middle +0.1%), against similar 49.0% (z -0.4, middle -0.0%)
+ below it, 3d later:  335 times: against all 50.4% (z +0.1, middle +0.0%), against similar 49.9% (z -0.1, middle -0.0%)
+ below it, 7d later:  335 times: against all 49.9% (z -0.0, middle +0.0%), against similar 52.2% (z +0.8, middle +0.4%)
+ lowest third, 1d later:  173 times: against all 54.9% (z +1.3, middle +0.3%), against similar 52.0% (z +0.5, middle +0.1%)
+ lowest third, 3d later:  173 times: against all 52.0% (z +0.5, middle +0.1%), against similar 50.9% (z +0.2, middle +0.0%)
+ lowest third, 7d later:  173 times: against all 48.6% (z -0.3, middle -0.0%), against similar 49.7% (z -0.1, middle -0.1%)
+ upper third against the rest: 66.7% (48) and 52.2% (335), z +2.0: one signal
+ any coin on any day: 1d later up 46.4%, middle -0.4%; 3d later up 43.8%, middle -1.3%; 7d later up 39.6%, middle -3.1%
+ signals a week: 7.5; days with one on: 56%
+
+counted again by the other code (times, right against the list, right against similar coins; signals, right, coins that could have signalled, right):
+[['site', 7, 'b', 7, 391, 208, 214]] [['site', 'b', 391, 214, 6876, 3458]]
+signals: 1 lines counted again, 0 different
+weekly signals against the coins that could have given one: 1 lines counted again, 0 different in all
+
+WITH THREE DECIMALS
+ site 7d 사는 신호 (오르면 맞음), 7d later:  391 times: against all 53.2% (z +1.011, middle +0.499%), against similar 54.7% (z +1.634, middle +0.634%)
+      1d later:  391 times: against all 51.7% (z +0.657, middle +0.122%), against similar 49.4% (z -0.245, middle -0.032%)
+      3d later:  391 times: against all 52.4% (z +0.860, middle +0.241%), against similar 51.7% (z +0.640, middle +0.261%)
+      Jan-Jun  209 times: against all 54.5% (z +1.148, middle +0.499%), against similar 55.0% (z +1.370, middle +0.957%)
+      Jul-Dec  180 times: against all 51.1% (z +0.227, middle +0.277%), against similar 53.9% (z +0.885, middle +0.538%)
+ site buying : 391 signals, ahead of similar coins 54.7%; the coins that could have signalled 50.3% (n 6876); random picks do as well in 4.6% of the draws
+
+HOW MANY OF THE GROUP COME FROM BELOW THE OLD BAR
+2025-01: 877 wallets with a profit of $1M and more, 282 in the group (the last one of the 300 had $3.2M), 1 of them below the old bar
+2025-02: 798 wallets with a profit of $1M and more, 281 in the group (the last one of the 300 had $3.1M), 1 of them below the old bar
+2025-03: 699 wallets with a profit of $1M and more, 273 in the group (the last one of the 300 had $2.7M), 0 of them below the old bar
+2025-04: 573 wallets with a profit of $1M and more, 273 in the group (the last one of the 300 had $2.1M), 1 of them below the old bar
+2025-05: 617 wallets with a profit of $1M and more, 272 in the group (the last one of the 300 had $2.5M), 0 of them below the old bar
+2025-06: 849 wallets with a profit of $1M and more, 280 in the group (the last one of the 300 had $3.5M), 0 of them below the old bar
+2025-07: 932 wallets with a profit of $1M and more, 276 in the group (the last one of the 300 had $4.1M), 0 of them below the old bar
+2025-08: 1005 wallets with a profit of $1M and more, 282 in the group (the last one of the 300 had $4.5M), 0 of them below the old bar
+2025-09: 1037 wallets with a profit of $1M and more, 279 in the group (the last one of the 300 had $4.8M), 0 of them below the old bar
+2025-10: 998 wallets with a profit of $1M and more, 279 in the group (the last one of the 300 had $4.5M), 0 of them below the old bar
+2025-11: 921 wallets with a profit of $1M and more, 274 in the group (the last one of the 300 had $4.5M), 0 of them below the old bar
+2025-12: 793 wallets with a profit of $1M and more, 271 in the group (the last one of the 300 had $3.7M), 0 of them below the old bar
+
+WITHOUT THEM
+ site 7d 사는 신호 (오르면 맞음), 7d later:  390 times: against all 53.1% (z +0.973, middle +0.442%), against similar 54.6% (z +1.600, middle +0.610%)
+      1d later:  390 times: against all 51.5% (z +0.608, middle +0.094%), against similar 49.2% (z -0.297, middle -0.032%)
+      3d later:  390 times: against all 52.3% (z +0.819, middle +0.207%), against similar 51.5% (z +0.593, middle +0.189%)
+      Jan-Jun  208 times: against all 54.3% (z +1.093, middle +0.442%), against similar 54.8% (z +1.325, middle +0.937%)
+      Jul-Dec  180 times: against all 51.1% (z +0.227, middle +0.277%), against similar 53.9% (z +0.885, middle +0.538%)
+ site buying : 390 signals, ahead of similar coins 54.6%; the coins that could have signalled 50.3% (n 6876); random picks do as well in 4.6% of the draws
+
+BOTH YEARS TOGETHER (rule 3, because 2025 by itself has z 1.634 and 1.64 was asked for), 7 days later:
+  against the coins that swing alike: 146 of 253 in 2026 and 214 of 391 in 2025, 360 of 644, 55.9%, z 2.7 (standard errors 7.95 and 11.32 cases)
+  against the middle of the list, as on the page: 146 of 253 and 208 of 391, 354 of 644, 55.0%, z 2.2
+  1 day 331 of 644 (51.4%), 3 days 345 of 644 (53.6%); the price itself was higher after 1, 3, 7 days in 45.3, 48.4, 47.0% of the cases, any coin on any day after 7 days 39.6% in 2025 and 39.1% in 2026
+  매집 stays a signal by rule 3. The page shows both years together and 2025 by itself.
