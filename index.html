@@ -667,7 +667,7 @@ const PAST={
   bs:{n:991,hit:[59.6,59.4,58.9],hi:[57.1,57.1,55.7],lo:[65.5,63.4,64.9]}};
 /* The coins that are not on Hyperliquid (away_test.mjs, away_more.mjs, late_site.mjs, research/results/42, 43 and 47): only those whose price the collector can read, with a pair on Binance's spot market or a market on Upbit or Bithumb. Held against
    the middle of all coins that trade enough on Binance's futures. There are no wallets to see, so no 매집. sp: with Binance's funding as its archive tells it, 9 to 35 hours old; known at once it would be 61 after three days.
-   base: how often they were behind with no signal at all */
+   base: how often they were behind on any day, whatever was on */
 const AWAY={base:51.1,
   up:{n:3937,hit:[61.2,62,61.9],hi:[58.9,61.7,63.2],lo:[62.7,62.9,62.3],real:[62.5,63.6,62.7]},
   cx:{n:1013,hit:[57,59,58.4],hi:[55.4,59.5,60.4],lo:[57,59.6,58.5],real:[54,56.1,62.7]},
@@ -923,7 +923,7 @@ ${tb(Object.keys(SC).map(k=>row(k,PAST)),'값이 실제로')}
 <li>새 상장만은 평균 ${PAST.nl.net}%가 남았어요. 다만 4년 동안 ${PAST.nl.n}번, 한 달에 세 번쯤뿐이고, 100번 중 ${PAST.nl.jump}번은 3일 뒤 오히려 20% 넘게 올라 있었어요. 상장 무렵이 곧 꼭대기인 때도 많았어요. 빗썸에 상장한 ${SOON.n}번을 보면 ${soonTop(SOON)}</li></ul>
 <h3 style="margin:20px 0 2px">하이퍼리퀴드에 없는 코인의 성적</h3><p class="small mute" style="margin:0 0 4px">바이낸스 선물에서 많이 거래되면서 바이낸스 현물이나 업비트·빗썸에도 있는 코인만 셌어요. 규칙과 기간은 위와 같고, 많이 거래되는 모든 코인의 중간과 견줬어요. 매집은 지갑 자료가 없어서 빠졌고, 숏 쏠림은 바이낸스가 하루 늦게 공개하는 자료로 판정한 성적이에요.</p>
 ${tb(Object.keys(SC).filter(k=>AWAY[k]).map(k=>row(k,AWAY)),'값이 실제로')}
-<ul class="why small mute"><li>같은 규칙인데 새 상장만 빼고 하이퍼리퀴드에 있는 코인보다 더 자주 맞았어요. 아무 신호가 없을 때도 이런 코인은 3일 뒤 100번 중 ${p0(AWAY.base)}번 뒤처졌으니, 그보다 얼마나 많은지를 보면 돼요.</li>
+<ul class="why small mute"><li>같은 규칙인데 새 상장만 빼고 하이퍼리퀴드에 있는 코인보다 더 자주 맞았어요. 신호와 상관없이 아무 때나 골라도 이런 코인은 3일 뒤 100번 중 ${p0(AWAY.base)}번 뒤처졌으니, 그보다 얼마나 많은지를 보면 돼요.</li>
 <li>여기서도 고점은 꼭대기라는 뜻이 아니에요. 10% 오르기 전에 10% 내린 적은 100번 중 ${p0(DOWN1.out.hi[0])}번이었고, 비슷하게 출렁이는 코인도 ${p0(DOWN1.out.hi[1])}번이었어요. 새 상장은 ${p0(DOWN1.out.nl[0])}번(비슷한 코인 ${p0(DOWN1.out.nl[1])}번)이었지만, 4년 동안 ${AWAY.nl.n}번뿐이라 정확하지 않아요.</li>
 <li>뜬 지 하루가 지나도 100번 중 ${p0(AGE.out.on)}번으로 비슷했고, 꺼진 뒤 12시간까지는 ${p0(AGE.out.gone)}번(강함이었으면 ${p0(AGE.out.strong)}번) 뒤처졌어요.</li>
 <li>여기서는 3일 동안 숏이 낸 펀딩까지 셈해도 급등은 평균 0.9%, 개인 몰림과 숏 쏠림은 0.6%, 업비트·빗썸 급증은 1.2%가 남았어요. 다만 업비트·빗썸 급증 말고는 우연으로도 나올 만한 크기이고, 수수료와 슬리피지를 빼기 전이에요. 100번 중 4~8번은 3일 뒤 20% 넘게 올라 있었어요. 새 상장은 남은 게 없었고, 20% 넘게 오른 적도 100번 중 ${AWAY.nl.jump}번이나 됐어요.</li></ul>
