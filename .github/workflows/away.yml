@@ -10,6 +10,7 @@ permissions:
 jobs:
   reach:
     name: where the prices are
+    if: false   # done on 1 January, research/results/42
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -17,6 +18,7 @@ jobs:
       - run: MONTH=2026-11 node research/away_reach.mjs
   away:
     name: ${{ matrix.what }}
+    if: false   # done on 1 January, run 53122872499, research/results/42
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:

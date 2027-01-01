@@ -1,0 +1,149 @@
+Coins that are not on Hyperliquid: should the site show them too? Criteria: head of research/away_test.mjs, written before anything was counted. Run 53122872499, 2027-01-01.
+"seen": the collector could read the price elsewhere (a pair on Binance's spot market, or a market on Upbit or Bithumb). "any" and "two" are counted without 숏 쏠림, whose funding cannot be read there.
+The second count (away_recount.py) gives the same six lines at the end, digit by digit.
+
+########## where the prices could be read today (away_reach.mjs; the list is that of November 2026 and still has stocks and metals in it, which were never part of the test) ##########
+
+1094 contracts in the archive, 901 traded in 2026-11, 200 of them enough; 69 are on Hyperliquid, 131 are not
+Binance spot  741 prices, 25 of the 131; by volume 0/30 4/30 21/71; the same name at another price: ANT 0.070, ANT 0.070
+Upbit         310 prices, 20 of the 131; by volume 0/30 4/30 16/71; the same name at another price: META 0.0000087, META 0.0000087, O 0.25, O 0.25
+Bithumb       HTTP 404: 
+OKX swaps     559 prices, 86 of the 131; by volume 27/30 18/30 41/71; the same name at another price: SNXX 6.4, SNXX 6.4, BTW 0.15, BTW 0.15, ANTHROPIC 0.11, ANTHROPIC 0.11, ON 7.0e+2, ON 7.0e+2, O 0.25, O 0.25
+Bitget swaps  927 prices, 113 of the 131; by volume 28/30 24/30 61/71; the same name at another price: EVAA 0.024, EVAA 0.024, SNXX 6.4, SNXX 6.4, BTW 0.15, BTW 0.15, ON 7.0e+2, ON 7.0e+2, O 0.25, O 0.25, MAGMA 12, MAGMA 12
+Gate swaps    1017 prices, 116 of the 131; by volume 27/30 25/30 64/71; the same name at another price: EVAA 0.024, EVAA 0.024, SNXX 6.4, SNXX 6.4, BTW 0.15, BTW 0.15, O 0.25, O 0.25, MAGMA 12, MAGMA 12
+KuCoin swaps  719 prices, 117 of the 131; by volume 27/30 27/30 63/71; the same name at another price: EVAA 0.024, EVAA 0.024, SNXX 6.4, SNXX 6.4, BTW 0.15, BTW 0.15, O 0.25, O 0.25, MAGMA 12, MAGMA 12
+MEXC swaps    1098 prices, 71 of the 131; by volume 10/30 17/30 44/71; the same name at another price: EVAA 0.024, EVAA 0.024, SNXX 6.4, SNXX 6.4, BTW 0.15, BTW 0.15, BULLA 0.098, BULLA 0.098, ANTHROPIC 0.11, ANTHROPIC 0.11, O 0.25, O 0.25, MAGMA 12, MAGMA 12
+
+Binance spot or Upbit or Bithumb: 32 of 131
+with OKX swaps as well: 105
+with Bitget swaps as well: 117
+with Gate swaps as well: 118
+with KuCoin swaps as well: 119
+with MEXC swaps as well: 71
+
+no pair on Binance spot nor on Upbit and Bithumb: SOXL 4602 OBGKM, XAU 2189 OBGM, SNDK 1855 OBGK, NVDA 1474 OBGK, SKHYNIX 1146 OBGK, SOXS 1082 OBGKM, SPCX 1000 OBGK, XAG 908 OBGK, MU 834 OBGK, ANT 807 BGK, KORU 735 OBGKM, CL 656 OBGK, SKHY 488 OBGK, QQQ 454 OBGK, BZ 445 OBGK, EVAA 400 , SNXX 385 , AKE 227 OBGKM, INTC 220 OBGK, GOOGL 220 OBGK, MSTR 217 OBGK, TQQQ 207 OBKM, JCT 202 OBGKM, AMD 188 OBGK, SPY 169 OBGKM, EWY 153 OBGKM, NBIS 153 OBGK, CRCL 144 OBGK, SAMSUNG 138 OBGK, DRAM 134 OBGKM, MUU 132 OBGKM, TSLA 127 OBGK, BLESS 107 BGKM, IDOL 105 BGKM, MRVL 98 OBGK, AAPL 85 OBGK, BTW 77 , LITE 74 OBGK, ARIA 74 BGKM, SQQQ 71 OBGKM, CRWV 71 OBGK, BULLA 69 , AGT 61 KM, NATGAS 53 BK, ANTHROPIC 53 , AIN 52 GKM, INTW 51 OBGKM, MVLL 51 OBGKM, FIGHT 50 BGKM, META 50 OBGK, COIN 48 OBGK, ESPORTS 45 GKM, ZHONGJI 45 OBGK, AAOI 43 OBGK, UAI 42 BGKM, UNITREE 41 OBGM, BE 40 OBGK, CBRS 37 OBGK, ZHIPU 37 OBGK, AVGO 33 OBGK, MSFT 33 OBGK, AMZN 30 OBGK, AIOT 30 GKM, ORCL 30 OBGK, CSOPSKHYNIX2L 30 OGKM, PLTR 29 OBGK, TSM 29 OBGK, UVXY 28 OBGKM, HOOD 27 OBGK, AXTI 27 OBGK, COHR 25 OBGK, CLANKER 25 BGKM, O 24 , RKLB 24 OBGK, BMNR 24 OBGK, IREN 24 OBGK, SKDD 24 OBGKM, MINIMAX 23 OBGK, MAGMA 21 , PIPPIN 21 OBGKM, LYN 20 , WDC 20 OBGK, ARM 19 OBGK, DELL 18 OBGK, Q 18 BGKM, BABA 17 BGK, SKUU 17 OBGKM, DODOX 17 , NVDL 16 OBGKM, QCOM 16 OBGK, APR 16 OBGKM, CXMT 15 OBG, COPPER 15 BKM, XPT 15 OBGKM, MRNA 15 OBGK, KGEN 14 OBGKM, LAB 13 OBGKM, TAG 13 BGKM, SKYAI 13 BGKM
+the others: MMT 120, PIEVERSE 111, ONE 63, QNT 44, BREV 43, ELSA 42, ICNT 42, XAUT 40, HOT 38, BARD 37, PORTAL 36, HUMA 36, ON 34, CYBER 32, LISTA 29, KAVA 26, IRYS 25, RARE 24, MANTRA 23, BEAMX 23, CAP 22, PROM 22, BMT 22, SSV 21, ERA 20, SHELL 19, BIRB 19, LSK 19, NIGHT 17, EUL 17, KERNEL 13, ENSO 12
+
+########## the record ##########
+
+== coins of the list that are not on Hyperliquid, a day: all, with a pair on Binance spot, only on Upbit or Bithumb, neither | seen ones with a condition on at 00:00 UTC ==
+2023: 98.3 = 97.8 + 0.0 + 0.5 | 2.6
+2024: 86.2 = 81.9 + 0.2 + 4.1 | 2.8
+2025: 76.4 = 53.9 + 3.0 + 19.5 | 2.6
+2026: 96.5 = 49.1 + 9.5 + 38.0 | 2.8
+
+== seen: behind the middle of the list after 24 h / 3 days / 7 days, z after 3 days | similar coins, twins after 3 days | since 2025-07-01 | the price itself no higher | 20% higher after 3 days ==
+any          n= 4919 | 59.8% / 61.1% / 60.5% z 11.7 | 59.5% z 10.9, 57.7% z 9.7 | 62.3% of 1529, similar 60.4% | 60.3% / 61.4% / 61.4% | 6.5%
+up           n= 3937 | 61.2% / 62.0% / 61.9% z 11.2 | 60.2% z 10.6, 58.2% z 9.6 | 63.7% of 1255, similar 61.4% | 62.5% / 63.6% / 62.7% | 7.5%
+cx           n= 1013 | 57.0% / 59.0% / 58.4% z 5.5 | 57.1% z 4.3, 57.8% z 4.7 | 60.4% of 407, similar 56.5% | 54.0% / 56.1% / 62.7% | 4.5%
+ub           n= 1090 | 61.5% / 65.6% / 64.2% z 9.2 | 64.8% z 8.7, 61.1% z 6.9 | 68.1% of 360, similar 66.7% | 63.2% / 62.8% / 61.9% | 5.2%
+nl           n=   62 | 71.0% / 69.4% / 73.3% z 3.0 | 66.1% z 2.5, 71.0% z 3.3 | 66.7% of 24, similar 62.5% | 66.1% / 64.5% / 66.7% | 14.5%
+two          n= 1329 | 64.5% / 67.2% / 68.2% z 9.8 | 65.9% z 9.2, 63.2% z 8.5 | 66.2% of 429, similar 62.9% | 65.6% / 66.1% / 69.0% | 8.3%
+any with sp  n= 5841 | 58.7% / 60.0% / 59.8% z 11.4 | 58.3% z 10.4, 57.0% z 9.1 | 59.8% of 1899, similar 58.2% | 59.3% / 60.0% / 60.0% | 5.8%
+sp           n= 1928 | 58.1% / 59.1% / 60.8% z 6.4 | 56.8% z 5.1, 57.4% z 5.6 | 58.8% of 839, similar 56.7% | 57.9% / 58.9% / 60.0% | 4.3%
+two with sp  n= 1685 | 64.5% / 66.2% / 67.1% z 10.5 | 65.0% z 9.9, 62.9% z 9.2 | 65.6% of 582, similar 63.1% | 64.4% / 65.6% / 68.2% | 7.2%
+
+== spot: behind the middle of the list after 24 h / 3 days / 7 days, z after 3 days | similar coins, twins after 3 days | since 2025-07-01 | the price itself no higher | 20% higher after 3 days ==
+any          n= 4616 | 59.7% / 61.1% / 60.6% z 11.3 | 59.4% z 10.6, 57.6% z 9.3 | 62.7% of 1266, similar 60.5% | 60.1% / 61.1% / 61.1% | 6.3%
+up           n= 3672 | 61.1% / 62.0% / 61.7% z 10.8 | 60.1% z 10.4, 57.9% z 9.3 | 64.3% of 1019, similar 61.7% | 62.4% / 63.4% / 62.4% | 7.2%
+cx           n=  951 | 57.1% / 58.8% / 58.7% z 5.2 | 56.9% z 4.1, 58.0% z 4.7 | 60.3% of 353, similar 56.1% | 54.0% / 56.1% / 62.6% | 4.4%
+ub           n= 1009 | 61.3% / 65.4% / 64.7% z 8.9 | 65.0% z 8.7, 60.8% z 6.6 | 68.5% of 298, similar 67.8% | 62.7% / 62.1% / 61.5% | 5.0%
+nl           n=   55 | 70.9% / 72.7% / 75.9% z 3.4 | 69.1% z 2.7, 74.5% z 3.5 | 77.8% of 18, similar 72.2% | 65.5% / 67.3% / 68.5% | 9.1%
+two          n= 1258 | 64.1% / 67.3% / 68.0% z 9.7 | 66.1% z 9.1, 63.0% z 8.2 | 66.4% of 369, similar 63.4% | 64.9% / 65.7% / 68.8% | 8.2%
+any with sp  n= 5493 | 58.6% / 59.9% / 59.7% z 11.0 | 58.2% z 10.0, 57.0% z 8.9 | 60.0% of 1607, similar 58.4% | 59.2% / 59.8% / 59.6% | 5.6%
+sp           n= 1824 | 57.9% / 58.8% / 60.5% z 6.2 | 56.5% z 4.8, 57.4% z 5.5 | 59.1% of 763, similar 57.0% | 57.9% / 58.6% / 59.5% | 3.9%
+two with sp  n= 1590 | 64.2% / 66.2% / 67.3% z 10.3 | 65.1% z 9.8, 62.6% z 8.9 | 65.9% of 504, similar 63.5% | 63.8% / 65.2% / 68.2% | 6.9%
+
+== krw: behind the middle of the list after 24 h / 3 days / 7 days, z after 3 days | similar coins, twins after 3 days | since 2025-07-01 | the price itself no higher | 20% higher after 3 days ==
+any          n=  303 | 60.6% / 62.3% / 59.9% z 4.1 | 61.3% z 3.7, 60.0% z 3.3 | 60.5% of 263, similar 59.7% | 63.0% / 64.7% / 66.6% | 9.7%
+up           n=  265 | 62.6% / 63.1% / 64.1% z 4.1 | 62.0% z 3.7, 61.6% z 3.6 | 61.4% of 236, similar 60.2% | 64.9% / 66.2% / 67.9% | 10.6%
+cx           n=   62 | 55.7% / 61.7% / 53.3% z 1.8 | 60.0% z 1.4, 55.0% z 0.7 | 61.1% of 54, similar 59.3% | 54.1% / 56.7% / 63.3% | 5.0%
+ub           n=   81 | 63.6% / 67.9% / 58.0% z 3.0 | 61.7% z 2.0, 65.4% z 2.6 | 66.1% of 62, similar 61.3% | 69.1% / 70.4% / 66.7% | 8.6%
+nl           n=    7 | 71.4% / 42.9% / 50.0% z -0.4 | 42.9% z -0.4, 42.9% z -0.4 | 33.3% of 6, similar 33.3% | 71.4% / 42.9% / 50.0% | 57.1%
+two          n=   71 | 70.0% / 65.7% / 71.0% z 2.5 | 61.4% z 1.8, 65.7% z 2.5 | 65.0% of 60, similar 60.0% | 77.1% / 74.3% / 72.5% | 10.0%
+any with sp  n=  348 | 59.9% / 61.4% / 60.5% z 4.1 | 60.9% z 3.9, 57.7% z 2.9 | 58.2% of 292, similar 57.5% | 60.9% / 63.5% / 65.7% | 9.3%
+sp           n=  104 | 60.6% / 63.5% / 66.0% z 2.5 | 62.5% z 2.3, 57.7% z 1.5 | 55.3% of 76, similar 53.9% | 56.7% / 64.4% / 68.9% | 9.6%
+two with sp  n=   95 | 69.1% / 67.0% / 63.0% z 3.0 | 62.8% z 2.2, 67.0% z 3.0 | 64.1% of 78, similar 60.3% | 73.4% / 72.3% / 69.6% | 12.8%
+
+== none: behind the middle of the list after 24 h / 3 days / 7 days, z after 3 days | similar coins, twins after 3 days | since 2025-07-01 | the price itself no higher | 20% higher after 3 days ==
+any          n= 2186 | 58.2% / 58.7% / 59.3% z 6.5 | 56.4% z 5.4, 55.7% z 4.9 | 58.8% of 1807, similar 56.4% | 59.1% / 60.5% / 61.7% | 14.2%
+up           n= 2121 | 58.9% / 59.6% / 59.9% z 6.9 | 57.1% z 5.8, 56.4% z 5.4 | 59.6% of 1772, similar 56.9% | 59.5% / 61.0% / 62.9% | 14.4%
+cx           n=  347 | 49.9% / 51.4% / 56.4% z 0.5 | 50.0% z 0.0, 50.9% z 0.3 | 51.9% of 264, similar 49.2% | 52.2% / 56.1% / 56.6% | 16.5%
+ub           n=    0 | none
+nl           n=   17 | 70.6% / 64.7% / 75.0% z 1.2 | 70.6% z 1.7, 76.5% z 2.2 | 60.0% of 15, similar 66.7% | 76.5% / 76.5% / 81.3% | 0.0%
+two          n=  165 | 59.4% / 59.8% / 62.8% z 2.3 | 57.9% z 1.9, 59.1% z 2.2 | 61.2% of 139, similar 58.3% | 57.0% / 62.2% / 65.9% | 19.5%
+any with sp  n= 2207 | 58.3% / 58.6% / 59.6% z 6.4 | 56.3% z 5.3, 55.6% z 4.9 | 58.5% of 1822, similar 56.1% | 59.0% / 60.3% / 61.9% | 13.7%
+sp           n=  259 | 58.7% / 57.1% / 62.2% z 2.3 | 54.8% z 1.6, 55.6% z 1.8 | 57.6% of 203, similar 55.2% | 57.9% / 57.5% / 63.7% | 14.7%
+two with sp  n=  235 | 58.3% / 61.1% / 66.2% z 3.1 | 58.5% z 2.5, 60.7% z 3.0 | 64.0% of 197, similar 59.9% | 57.4% / 63.7% / 68.4% | 17.1%
+
+== on Hyperliquid: behind the middle of the list after 24 h / 3 days / 7 days, z after 3 days | similar coins, twins after 3 days | since 2025-07-01 | the price itself no higher | 20% higher after 3 days ==
+any          n= 7151 | 55.7% / 55.8% / 54.4% z 7.2 | 54.1% z 5.9, 53.3% z 5.3 | 57.4% of 2287, similar 56.1% | 57.1% / 57.2% / 58.2% | 6.7%
+up           n= 5479 | 55.7% / 56.7% / 55.2% z 6.8 | 54.3% z 4.9, 53.3% z 4.5 | 60.0% of 1699, similar 57.7% | 58.2% / 58.5% / 58.8% | 8.2%
+cx           n= 1748 | 54.8% / 54.1% / 54.1% z 3.4 | 52.9% z 2.4, 52.8% z 2.3 | 54.1% of 693, similar 53.1% | 53.1% / 54.9% / 60.1% | 4.4%
+ub           n= 1668 | 59.3% / 57.8% / 56.8% z 5.7 | 57.6% z 6.2, 56.4% z 5.1 | 56.2% of 658, similar 56.7% | 59.7% / 56.7% / 56.5% | 6.8%
+nl           n=  136 | 75.7% / 70.6% / 69.1% z 4.6 | 64.7% z 3.4, 67.6% z 4.0 | 77.8% of 45, similar 73.3% | 69.1% / 69.1% / 73.5% | 2.9%
+two          n= 1587 | 58.8% / 58.3% / 57.7% z 5.6 | 56.6% z 4.8, 55.3% z 4.1 | 58.4% of 606, similar 57.4% | 59.2% / 58.3% / 59.3% | 11.1%
+any with sp  n= 9922 | 54.0% / 54.5% / 52.9% z 6.8 | 53.1% z 5.5, 53.0% z 5.6 | 54.1% of 3705, similar 53.3% | 56.0% / 56.8% / 57.3% | 5.4%
+sp           n= 4060 | 52.8% / 53.3% / 51.4% z 3.7 | 51.6% z 1.9, 52.9% z 3.5 | 52.6% of 2051, similar 51.1% | 54.6% / 56.8% / 56.3% | 3.3%
+two with sp  n= 1973 | 59.6% / 58.2% / 57.1% z 6.2 | 56.2% z 5.2, 54.9% z 4.1 | 58.3% of 792, similar 56.8% | 59.1% / 58.3% / 59.0% | 9.7%
+
+>> rule 3, any: IS SHOWN (61.1% of 4912, z 11.7; similar coins 59.5%, z 10.9; since 2025-07-01 62.3% of 1529)
+>> rule 3, up: IS SHOWN (62.0% of 3931, z 11.2; similar coins 60.2%, z 10.6; since 2025-07-01 63.7% of 1255)
+>> rule 3, cx: IS SHOWN (59.0% of 1010, z 5.5; similar coins 57.1%, z 4.3; since 2025-07-01 60.4% of 407)
+>> rule 3, ub: IS SHOWN (65.6% of 1090, z 9.2; similar coins 64.8%, z 8.7; since 2025-07-01 68.1% of 360)
+>> rule 3, nl: IS SHOWN (69.4% of 62, z 3.0; similar coins 66.1%, z 2.5; since 2025-07-01 66.7% of 24)
+>> rule 3, two: IS SHOWN (67.2% of 1328, z 9.8; similar coins 65.9%, z 9.2; since 2025-07-01 66.2% of 429)
+>> rule 4, any: no more often right where the coin cannot be seen (58.7% of 2177 against 61.1% of 4912, -1.5 standard errors)
+>> rule 4, up: no more often right where the coin cannot be seen (59.6% of 2112 against 62.0% of 3931, -1.4 standard errors)
+>> rule 4, cx: no more often right where the coin cannot be seen (51.4% of 346 against 59.0% of 1010, -2.3 standard errors)
+>> rule 4, two: no more often right where the coin cannot be seen (59.8% of 164 against 67.2% of 1328, -1.6 standard errors)
+
+== seen coins by place in the 90-day range, after 3 days: upper third | below ==
+any  60.9% of 1869, z 7.4 | 62.0% of 3670, z 11.0
+up   61.7% of 1664, z 7.1 | 62.9% of 2613, z 10.3
+cx   59.5% of 222, z 2.8 | 59.6% of 909, z 5.5
+ub   63.5% of 471, z 5.7 | 66.2% of 862, z 8.2
+nl   70.0% of 20, z 1.8 | 74.5% of 51, z 3.5
+two  65.0% of 708, z 6.4 | 69.8% of 821, z 9.3
+
+== seen coins by year, after 3 days ==
+any  2023: 62.2% of 1198 | 2024: 59.4% of 1570 | 2025: 61.9% of 1132 | 2026: 61.7% of 1012
+up   2023: 62.1% of 845 | 2024: 60.6% of 1331 | 2025: 63.6% of 879 | 2026: 62.6% of 876
+cx   2023: 62.3% of 244 | 2024: 55.7% of 230 | 2025: 58.0% of 326 | 2026: 60.5% of 210
+ub   2023: 67.9% of 312 | 2024: 62.9% of 302 | 2025: 63.1% of 241 | 2026: 68.5% of 235
+nl   2023: 82.4% of 17 | 2024: 36.4% of 11 | 2025: 81.0% of 21 | 2026: 61.5% of 13
+two  2023: 70.3% of 400 | 2024: 67.3% of 373 | 2025: 65.5% of 275 | 2026: 64.6% of 280
+
+== what the funding does to it: a short held for so long, in % of the position ==
+up          24h n= 3937 | funding average -0.27, middle +0.03, worst tenth -0.81, pays more than 0.3% in 16% | lead over the others +0.95 (t 4.9), after funding +0.67 (t 3.5), with the others' funding too +0.67 (t 3.4) | short alone after funding +0.61 (t 2.0)
+up          72h n= 3931 | funding average -0.52, middle +0.08, worst tenth -1.50, pays more than 0.3% in 20% | lead over the others +1.56 (t 4.8), after funding +1.04 (t 3.2), with the others' funding too +1.02 (t 3.2) | short alone after funding +0.93 (t 1.8)
+up         168h n= 3926 | funding average -0.84, middle +0.17, worst tenth -2.38, pays more than 0.3% in 23% | lead over the others +2.08 (t 3.1), after funding +1.24 (t 1.8), with the others' funding too +1.19 (t 1.7) | short alone after funding +0.45 (t 0.4)
+cx          24h n= 1011 | funding average -0.24, middle +0.02, worst tenth -0.60, pays more than 0.3% in 16% | lead over the others +0.30 (t 0.8), after funding +0.06 (t 0.2), with the others' funding too +0.07 (t 0.2) | short alone after funding -0.45 (t -1.0)
+cx          72h n= 1010 | funding average -0.57, middle +0.04, worst tenth -1.42, pays more than 0.3% in 23% | lead over the others +1.92 (t 4.8), after funding +1.35 (t 3.5), with the others' funding too +1.37 (t 3.5) | short alone after funding +0.58 (t 1.1)
+cx         168h n= 1010 | funding average -1.12, middle +0.10, worst tenth -2.92, pays more than 0.3% in 29% | lead over the others +2.77 (t 4.7), after funding +1.65 (t 2.8), with the others' funding too +1.70 (t 2.9) | short alone after funding +1.39 (t 1.7)
+ub          24h n= 1090 | funding average -0.56, middle -0.01, worst tenth -1.57, pays more than 0.3% in 29% | lead over the others +1.32 (t 3.9), after funding +0.76 (t 2.2), with the others' funding too +0.76 (t 2.2) | short alone after funding +0.85 (t 2.4)
+ub          72h n= 1090 | funding average -1.02, middle +0.01, worst tenth -2.78, pays more than 0.3% in 33% | lead over the others +2.53 (t 5.7), after funding +1.51 (t 3.5), with the others' funding too +1.49 (t 3.4) | short alone after funding +1.22 (t 2.2)
+ub         168h n= 1089 | funding average -1.44, middle +0.07, worst tenth -3.68, pays more than 0.3% in 34% | lead over the others +3.35 (t 5.3), after funding +1.91 (t 3.0), with the others' funding too +1.86 (t 2.9) | short alone after funding +1.14 (t 1.2)
+nl          24h n=   62 | funding average -2.04, middle -0.43, worst tenth -6.04, pays more than 0.3% in 60% | lead over the others +2.56 (t 1.5), after funding +0.52 (t 0.3), with the others' funding too +0.54 (t 0.3) | short alone after funding -0.32 (t -0.2)
+nl          72h n=   62 | funding average -2.96, middle -0.64, worst tenth -8.94, pays more than 0.3% in 66% | lead over the others +4.65 (t 2.1), after funding +1.68 (t 0.7), with the others' funding too +1.72 (t 0.7) | short alone after funding -0.20 (t -0.1)
+nl         168h n=   60 | funding average -3.97, middle -0.80, worst tenth -10.63, pays more than 0.3% in 63% | lead over the others +8.62 (t 2.8), after funding +4.65 (t 1.5), with the others' funding too +4.68 (t 1.5) | short alone after funding +1.84 (t 0.5)
+two         24h n= 1328 | funding average -0.63, middle -0.00, worst tenth -2.06, pays more than 0.3% in 30% | lead over the others +1.58 (t 4.1), after funding +0.95 (t 2.5), with the others' funding too +0.94 (t 2.4) | short alone after funding +0.84 (t 2.1)
+two         72h n= 1328 | funding average -1.14, middle +0.03, worst tenth -3.37, pays more than 0.3% in 34% | lead over the others +2.48 (t 3.1), after funding +1.33 (t 1.6), with the others' funding too +1.30 (t 1.6) | short alone after funding +1.03 (t 1.1)
+two        168h n= 1326 | funding average -1.80, middle +0.09, worst tenth -5.23, pays more than 0.3% in 35% | lead over the others +2.43 (t 1.1), after funding +0.63 (t 0.3), with the others' funding too +0.56 (t 0.2) | short alone after funding -0.09 (t -0.0)
+
+급등 by the contract's price: on at the same hour by the spot price in 97.5% of 3672, not within 3 hours after either in 1.3%
+
+PAGE {"any":{"n":4919,"hit":[59.8,61.1,60.5],"hi":[57.8,60.9,62.2],"lo":[60.9,62,60.6],"real":[60.3,61.4,61.4],"since":[62.3,1529],"jump":6.5},"up":{"n":3937,"hit":[61.2,62,61.9],"hi":[58.9,61.7,63.2],"lo":[62.7,62.9,62.3],"real":[62.5,63.6,62.7],"since":[63.7,1255],"jump":7.5},"cx":{"n":1013,"hit":[57,59,58.4],"hi":[55.4,59.5,60.4],"lo":[57,59.6,58.5],"real":[54,56.1,62.7],"since":[60.4,407],"jump":4.5},"ub":{"n":1090,"hit":[61.5,65.6,64.2],"hi":[59.9,63.5,61.4],"lo":[62,66.2,65],"real":[63.2,62.8,61.9],"since":[68.1,360],"jump":5.2},"nl":{"n":62,"hit":[71,69.4,73.3],"hi":[60,70,75],"lo":[76.5,74.5,73.5],"real":[66.1,64.5,66.7],"since":[66.7,24],"jump":14.5},"two":{"n":1329,"hit":[64.5,67.2,68.2],"hi":[62.1,65,66.1],"lo":[66.7,69.8,70.9],"real":[65.6,66.1,69],"since":[66.2,429],"jump":8.3}}
+
+AWAY any  n=4919 | 59.8 / 61.1 / 60.5 | since 62.3 of 1529 | high 57.8 / 60.9 / 62.2 | below 60.9 / 62.0 / 60.6 | no higher itself 60.3 / 61.4 / 61.4
+AWAY up   n=3937 | 61.2 / 62.0 / 61.9 | since 63.7 of 1255 | high 58.9 / 61.7 / 63.2 | below 62.7 / 62.9 / 62.3 | no higher itself 62.5 / 63.6 / 62.7
+AWAY cx   n=1013 | 57.0 / 59.0 / 58.4 | since 60.4 of 407 | high 55.4 / 59.5 / 60.4 | below 57.0 / 59.6 / 58.5 | no higher itself 54.0 / 56.1 / 62.7
+AWAY ub   n=1090 | 61.5 / 65.6 / 64.2 | since 68.1 of 360 | high 59.9 / 63.5 / 61.4 | below 62.0 / 66.2 / 65.0 | no higher itself 63.2 / 62.8 / 61.9
+AWAY nl   n=62 | 71.0 / 69.4 / 73.3 | since 66.7 of 24 | high 60.0 / 70.0 / 75.0 | below 76.5 / 74.5 / 73.5 | no higher itself 66.1 / 64.5 / 66.7
+AWAY two  n=1329 | 64.5 / 67.2 / 68.2 | since 66.2 of 429 | high 62.1 / 65.0 / 66.1 | below 66.7 / 69.8 / 70.9 | no higher itself 65.6 / 66.1 / 69.0
+
+########## December ##########
+
+December 2026 alone, all four old conditions, after 3 days, from the cases in the log of run 53120139708 (on Hyperliquid by today's list of its coins), everything against the middle of the whole list:
+  any  on Hyperliquid 109 of 194 (56.2%) | not there 134 of 224 (59.8%, z 1.97)
+  up   66 of 112 | 120 of 202     cx 11 of 24 | 10 of 19     sp 48 of 88 | 11 of 19     ub (Upbit alone) 13 of 21 | 18 of 26     two 20 of 30 | 24 of 33

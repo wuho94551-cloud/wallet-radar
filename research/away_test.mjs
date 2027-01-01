@@ -12,6 +12,11 @@
 //    z >= 2. 새 상장 has few cases: it is shown when it was right more than half of the time over all years and since July 2025, and the page says how few there were. The numbers on the page are those of the seen coins, whatever they are.
 // 4. If the coins that cannot be seen were right more often than the seen ones by 2 standard errors, the good record belongs to them in part, and that is told to the user.
 // 5. For the record: what a short keeps after funding, how often a coin was 20% higher after 3 days, by year, by place in the 90-day range, and how many rows the list would get. Nothing is picked by that.
+//
+// RESULT (run 53122872499, results/42; away_recount.py counts the same): everything is shown. On the seen coins any condition was right 61.1% of 4,912 times after 3 days (z 11.7; similar coins 59.5%, since July 2025 62.3%), 급등 62.0%, 개인 몰림 59.0%,
+//   업비트·빗썸 급증 65.6% (since July 2025 68.1% of 360), 새 상장 69.4% of 62, 둘 이상 겹침 67.2% of 1,328. Rule 4: the coins that cannot be seen were right less often (58.7%). Of the 97 away coins a day in 2026, 49 have a pair on Binance spot,
+//   10 only a market in Korea and 38 neither. A short held for 3 days next to the average of the others kept 1.0% on 급등 (t 3.2) and 1.5% on 업비트·빗썸 급증 (t 3.5) after funding, before fees; on the coins of the site nothing was left.
+// Put right afterwards: the two shares of December above are measured with two yardsticks. Against the middle of the whole list it was 134 of 224 on coins that are not there and 109 of 194 on those that are.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { read as readBithumb } from './bithumb_test.mjs';
