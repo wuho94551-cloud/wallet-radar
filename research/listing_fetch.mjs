@@ -1,5 +1,6 @@
 // When the coins of the futures table of fetch.mjs began to trade on Bithumb (won), on Coinbase (dollars) and on Binance's spot market (USDT), to the hour. For research/listing_test.mjs.
 // node research/listing_fetch.mjs <hist.bin> <out.json>        with ONLY=bithumb the others stay as they are in <out.json>
+//                                                             with DAILY=1 Binance's files of single days are read too, where there is none of a whole month yet
 //
 // A listing is the first candle there ever was under that name or an older one of the same coin. The price of its first days is held against the contract's, so that another coin of the same
 // name is not taken for it. Bithumb does not answer for markets it has taken down, so coins that go by another name today (OLD) are left out there. Coinbase and Binance's archive do answer.
@@ -56,9 +57,10 @@ if (ONLY.includes('coinbase')) {   // three hundred days at a time until there i
 }
 if (ONLY.includes('binance')) {   // the first file of each pair
   out.binance = []; const first = new Map(), file = {};
-  await each(ask, async n => { const x = (await get(`${LIST}?delimiter=/&prefix=${encodeURIComponent(`data/spot/monthly/klines/${n}USDT/1h/`)}&max-keys=5`, 0, 'text')).toString(), k = [...x.matchAll(/<Key>([^<]+\.zip)<\/Key>/g)].map(m => m[1]).sort()[0]; if (k) { file[n] = k; first.set(n, Date.parse(k.slice(-11, -4) + '-01T00:00Z')); } }, 24);
+  const zips = async (n, kind) => { const x = (await get(`${LIST}?delimiter=/&prefix=${encodeURIComponent(`data/spot/${kind}/klines/${n}USDT/1h/`)}&max-keys=8`, 0, 'text')).toString(); return [...x.matchAll(/<Key>([^<]+\.zip)<\/Key>/g)].map(m => m[1]).sort(); };
+  await each(ask, async n => { let k = (await zips(n, 'monthly')).slice(0, 1), t = k[0]?.slice(-11, -4) + '-01'; if (!k.length && process.env.DAILY) { k = (await zips(n, 'daily')).slice(0, 3); t = k[0]?.slice(-14, -4); } if (k.length) { file[n] = k; first.set(n, Date.parse(t + 'T00:00Z')); } }, 24);   // DAILY=1: the files of the last month are not out yet, those of its days are
   const L = fresh(first); say('binance', first, L);
-  await each(L, async n => { const b = await get(BASE + file[n], 0, 'zip'), cd = b.readUInt32LE(b.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6])) + 16), p = 30 + b.readUInt16LE(26) + b.readUInt16LE(28), raw = b.subarray(p, p + b.readUInt32LE(cd + 20)), c = (b.readUInt16LE(8) ? zlib.inflateRawSync(raw) : raw).toString('latin1').split('\n').map(l => l.split(',')).filter(v => +v[0] > 1e12 && +v[7] > 0).map(v => [+v[0] > 1e14 ? v[0] / 1e3 : +v[0], +v[4]]); if (!c.length) return lost.push(`binance ${n}: no trades in ${file[n]}`); put('binance', n, c[0][0], c.slice(0, 200), () => 1); }, 16);
+  await each(L, async n => { const c = []; for (const f of file[n]) { const b = await get(BASE + f, 0, 'zip'), cd = b.readUInt32LE(b.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6])) + 16), p = 30 + b.readUInt16LE(26) + b.readUInt16LE(28), raw = b.subarray(p, p + b.readUInt32LE(cd + 20)); c.push(...(b.readUInt16LE(8) ? zlib.inflateRawSync(raw) : raw).toString('latin1').split('\n').map(l => l.split(',')).filter(v => +v[0] > 1e12 && +v[7] > 0).map(v => [+v[0] > 1e14 ? v[0] / 1e3 : +v[0], +v[4]])); } if (!c.length) return lost.push(`binance ${n}: no trades in ${file[n]}`); put('binance', n, c[0][0], c.slice(0, 200), () => 1); }, 16);
 }
 for (const x of ['bithumb', 'coinbase', 'binance']) out[x].sort((a, b) => a.first - b.first);
 out.lost = [...(out.lost || []).filter(t => !ONLY.includes(t.split(' ')[0])), ...lost]; fs.writeFileSync(OUT, JSON.stringify(out)); console.log('requests', JSON.stringify(count), '\nleft out:', lost.join('; ') || 'none');
