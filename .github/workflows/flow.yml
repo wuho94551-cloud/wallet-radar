@@ -1,0 +1,16 @@
+# One-off research job: can past transfers to and from exchange wallets be read for free? They would show coins being taken off the exchanges, a thing no test here has looked at yet.
+# Runs only when its files change on the `backtest` branch. It has no schedule and writes nothing to the repository.
+name: flow
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/flow_*', '.github/workflows/flow.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node research/flow_probe.mjs
