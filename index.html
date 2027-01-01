@@ -915,7 +915,7 @@ ${j?k('마지막으로 뛴 날',utcDay(j[0]),`하루에 ${upct(j[1])}${s.big&&s.
 ${s.due?k('다음에 뛸 차례',utcDay(s.due[0])+'쯤',`${upct(s.due[1])} · ${s.due[0]<Date.now()-DAY?'아직 자료에 안 보여요':'석 달 내리 이맘때 늘었어요'}`):''}
 </div>
 <svg id="sgSup" width="100%" height="130" style="display:block;margin-top:12px"></svg>
-<p class="small mute" style="margin:10px 0 0">${s.cut?`${utcDay(s.cut[0])}에 ${upct(-s.cut[1]).slice(1)} 줄어든 것은 코인을 태웠거나 세는 방법이 바뀌었기 때문일 수 있어요. `:''}언락으로 물량이 풀리면 계단처럼 뛰어요(세는 방법이 바뀌어서 뛸 때도 있어요). ${s.due?'이렇게 짐작한 날은 지난 4년 동안 100번 중 83번 맞았어요. ':''}언락만 보고는 언제 떨어질지 맞히지 못했어요(뛴 뒤 3일 동안 100번 중 ${p0(UNLOCK[1])}번 뒤처짐). 다만 유통량이 꾸준히 많이 느는 코인은 천천히 뒤처지는 편이에요. ${src}</p></div>`;
+<p class="small mute" style="margin:10px 0 0">${s.cut?`${utcDay(s.cut[0])}에 ${upct(-s.cut[1]).slice(1)} 줄어든 것은 코인을 태웠거나 세는 방법이 바뀌었기 때문일 수 있어요. `:''}언락으로 물량이 풀리면 계단처럼 뛰어요(세는 방법이 바뀌어서 뛸 때도 있어요). ${s.due?'이렇게 짐작한 날은 지난 4년 동안 100번 중 85번 맞았어요. ':''}언락만 보고는 언제 떨어질지 맞히지 못했어요(뛴 뒤 3일 동안 100번 중 ${p0(UNLOCK[1])}번 뒤처짐). 다만 유통량이 꾸준히 많이 느는 코인은 천천히 뒤처지는 편이에요. ${src}</p></div>`;
 }
 const sgBack='<div class="row sgback"><a class="btn" href="#signals" data-back>← 목록</a></div>';
 async function sgOpen(c,quiet){
