@@ -1,16 +1,26 @@
-# One-off: shows the waiting time set on the environment `pause`. Changes nothing.
-name: try-look
+# One-off: looks up which of Binance's public files for December 2026 are out. Changes nothing.
+name: try-list
 on:
   push:
     branches: [try-collector]
-permissions:
-  actions: read
+permissions: {}
 jobs:
-  look:
+  list:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
-      - name: Environments
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/${GITHUB_REPOSITORY}/environments" --jq '.environments[] | [.name, .updated_at, ([.protection_rules[] | "\(.type) \(.wait_timer)"] | join(",")), (.deployment_branch_policy | tostring)] | @tsv'
+      - name: Files
+        run: |
+          python3 - <<'P'
+          import urllib.request, urllib.parse, re
+          L='https://s3-ap-northeast-1.amazonaws.com/data.binance.vision'
+          def ls(prefix, marker='', d=False):
+              u=f'{L}?delimiter=/&prefix={urllib.parse.quote(prefix)}' + (f'&marker={urllib.parse.quote(marker)}' if marker else '')
+              x=urllib.request.urlopen(u,timeout=30).read().decode()
+              return re.findall(r'<Key>([^<]+)</Key>\s*<LastModified>([^<]+)</LastModified>',x), re.findall(r'<Prefix>([^<]+/)</Prefix>',x)
+          for m in ('futures/um','spot'):
+              print(m,'daily kinds',[p.split('/')[-2] for p in ls(f'data/{m}/daily/')[1]],'| monthly kinds',[p.split('/')[-2] for p in ls(f'data/{m}/monthly/')[1]])
+          for s in ('BTCUSDT','WLDUSDT'):
+              for k,mk in ((f'data/futures/um/monthly/klines/{s}/1h/{s}-1h-','2026-1'),(f'data/futures/um/monthly/fundingRate/{s}/{s}-fundingRate-','2026-1'),(f'data/futures/um/daily/klines/{s}/1h/{s}-1h-','2026-12-2'),(f'data/futures/um/daily/metrics/{s}/{s}-metrics-','2026-12-2'),(f'data/futures/um/daily/premiumIndexKlines/{s}/1h/{s}-1h-','2026-12-2'),(f'data/spot/daily/klines/{s}/1h/{s}-1h-','2026-12-2'),(f'data/spot/monthly/klines/{s}/1h/{s}-1h-','2026-1')):
+                  a=[(x.split('/')[-1],t) for x,t in ls(k+mk)[0] if x.endswith('.zip')]; print(k.split('data/')[1].split(s)[0],s,len(a),a[-2:])
+          P
