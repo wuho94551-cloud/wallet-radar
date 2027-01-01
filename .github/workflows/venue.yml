@@ -17,6 +17,7 @@ jobs:
       - run: node research/venue_probe.mjs
   gather:
     name: gather ${{ matrix.part }}
+    if: false   # done on 1 January, kept in the caches venue-kc-0 to 9
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -34,7 +35,7 @@ jobs:
         run: node research/venue_fetch.mjs hist.bin kc-${{ matrix.part }}.json.gz ${{ matrix.part }}/10
   grade:
     name: ${{ matrix.what }}
-    needs: gather
+    if: false   # done on 1 January (run 53139378718), results/45
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:

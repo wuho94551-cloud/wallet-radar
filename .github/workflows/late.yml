@@ -1,0 +1,16 @@
+# One-off research job: 숏 쏠림 on coins that are not on Hyperliquid, with the funding that Binance's public archive tells a day late. Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: late
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/late_*', '.github/workflows/late.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node research/late_probe.mjs
