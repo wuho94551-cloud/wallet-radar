@@ -11,6 +11,7 @@
 //   ub.json             from Upbit: what each coin trades there on a usual day
 //   bs.json             from Binance's spot market: the same
 //   nl.json             when each coin began to trade on Bithumb and on Coinbase
+//   kr.json             what Upbit and Bithumb put a mark on (투자유의, 입금량 급등, ...), since when, and every mark that has ended
 //   score.json          every signal from the moment it first showed, and how the coin did afterwards
 //   snap/...            position snapshots used to compute changes (rolling)
 //
@@ -450,6 +451,37 @@ const newOn = {}, born = (x, c, first) => { const h = Math.floor((NOW - first) /
 for (const c in ub.m) born('up', c, ub.m[c][3]); for (const c in bs.m) born('bn', c, bs.m[c][3]); for (const x in nl) for (const c in nl[x]) born(x, c, nl[x][c]);
 console.log('listed within a day: ' + (Object.entries(newOn).map(([c, o]) => c + ' ' + Object.entries(o).map(a => a.join(' ')).join(', ')).join('; ') || 'none'));
 
+/* ---------- 7g. what Upbit and Bithumb put a mark on ---------- */
+// Both tell which coins are under review there and may be taken down (투자유의), and where something is out of the ordinary: far more coins paid in than usual, a few accounts doing most of
+// the trading, and so on. Neither gives the past, so nobody can say yet how a coin does after such a mark. It is shown as a fact, is no signal, and is written down here with its hours,
+// so that it can be graded once there is enough of it.
+// kr.json: { t: { u, b: when each of them last answered }, on: { coin: { mark: since when, 0 when it was there before anyone looked } }, log: [[coin, mark, from, to]] }
+// mark: u (Upbit) or b (Bithumb), then W under review, D coins paid in, V trading, P price, G price against other countries, S few accounts, X few exchanges
+const MARK = { PRICE_FLUCTUATIONS: 'P', TRADING_VOLUME_SOARING: 'V', DEPOSIT_AMOUNT_SOARING: 'D', GLOBAL_PRICE_DIFFERENCES: 'G', CONCENTRATION_OF_SMALL_ACCOUNTS: 'S', PRICE_SUDDEN_FLUCTUATION: 'P',
+  TRADING_VOLUME_SUDDEN_FLUCTUATION: 'V', DEPOSIT_AMOUNT_SUDDEN_FLUCTUATION: 'D', PRICE_DIFFERENCE_HIGH: 'G', SPECIFIC_ACCOUNT_HIGH_TRANSACTION: 'S', EXCHANGE_TRADING_CONCENTRATION: 'X' };
+const kr = rd('kr.json', { t: {}, on: {}, log: [] }), bitGet = async q => { for (let i = 0; ; i++) try { return await getJSON(BIT + q, {}, 15000); } catch (e) { if (i >= 2) throw e; await sleep(1500 * (i + 1)); } };
+// all marks there are: [market, letter]
+const MARKS = {
+  u: { name: 'Upbit', get: upGet, all: async () => { const r = (await upGet('market/all?is_details=true')).filter(x => x.market_event); if (!r.length) throw new Error('no marks in the answer'); return r.flatMap(x => [...(x.market_event.warning ? [[x.market, 'W']] : []), ...Object.entries(x.market_event.caution || {}).filter(e => e[1] === true).map(e => [x.market, MARK[e[0]]])]); } },
+  b: { name: 'Bithumb', get: bitGet, all: async () => { const r = (await bitGet('market/all?isDetails=true')).filter(x => x.market_warning); if (!r.length) throw new Error('no marks in the answer'); const w = await bitGet('market/virtual_asset_warning'); return [...r.filter(x => x.market_warning !== 'NONE').map(x => [x.market, 'W']), ...w.map(x => [x.market, MARK[x.warning_type]])]; } } };
+async function readMarks(x) {
+  const X = MARKS[x], got = {}, now = {}, unsure = new Set(); for (const [m, k] of await X.all()) if (k && /^KRW-/.test(m)) (got[m] ??= new Set()).add(k);
+  // the same name can stand for another coin, so the prices have to fit
+  const L = Object.keys(got).map(m => { const n = m.slice(4), c = [n, 'k' + n].find(q => mkt[q]?.px > 0); return c && { m, c, k: c === n ? 1 : 1000 }; }).filter(Boolean);
+  if (L.length) {
+    const P = Object.fromEntries((await X.get('ticker?markets=' + ['KRW-BTC', ...L.map(o => o.m).filter(m => m !== 'KRW-BTC')].join(','))).map(t => [t.market, t.trade_price])), won = P['KRW-BTC'] / mkt.BTC.px; if (!(won > 0)) throw new Error('no price of BTC');
+    for (const o of L) { const r = P[o.m] * o.k / won / mkt[o.c].px; if (!(r > 0) && kr.on[o.c]) unsure.add(o.c); else if (r > 2 / 3 && r < 3 / 2) now[o.c] = got[o.m]; }
+  }
+  const since = NOW - (kr.t[x] || 0) <= 6 * 36e5 ? NOW : 0;   // after a longer silence nobody knows when a mark was set; one that is gone was last seen before it
+  for (const c in kr.on) { if (unsure.has(c)) continue; for (const k in kr.on[c]) if (k[0] === x && !now[c]?.has(k[1])) { kr.log.push([c, k, kr.on[c][k], since || kr.t[x]]); delete kr.on[c][k]; } if (!Object.keys(kr.on[c]).length) delete kr.on[c]; }
+  for (const c in now) for (const k of now[c]) (kr.on[c] ??= {})[x + k] ??= since;
+  kr.t[x] = NOW; console.log(`${X.name}: marks on ${Object.keys(got).length} markets, ${Object.keys(now).length} of our coins: ${Object.keys(now).map(c => c + ' ' + [...now[c]].join('')).join(', ') || 'none'}`);
+}
+for (const x in MARKS) try { await readMarks(x); } catch (e) { console.log(`::warning::marks of ${MARKS[x].name}: ${e.message}`); }
+kr.log = kr.log.filter(r => r[3] >= NOW - 400 * DAY); wr('kr.json', kr);
+// what a row says: only marks of an exchange that answered within the last hours
+const marksOf = c => { const m = Object.entries(kr.on[c] || {}).filter(([k]) => NOW - kr.t[k[0]] <= 6 * 36e5); return m.length ? Object.fromEntries(m) : null; };
+
 /* ---------- 8. history, latest holders, movers, index ---------- */
 // S_hq / L_hq: shorts covered by the same wallet's spot; S_d1 / L_d1: same-wallet change since the previous run
 const COLS = ['t', 'px', 'oi', 'f', 'S_lc', 'S_sc', 'S_ln', 'S_sn', 'S_net', 'S_le', 'S_se', 'L_lc', 'L_sc', 'L_ln', 'L_sn', 'L_net', 'L_le', 'L_se', 'spotQ', 'S_hq', 'L_hq', 'L_spotQ', 'S_d1', 'L_d1'];
@@ -502,7 +534,7 @@ for (const c of tracked) {
     hq: [n6(A.S.hq), n6(A.L.hq)],
     spot: A.S.sph ? { h: A.S.sph, q: n6(A.S.spq), v: Math.round(A.S.spq * m.px) } : null,
     lspot: A.L.sph ? { h: A.L.sph, q: n6(A.L.spq) } : null,
-    fw, av: rng[c]?.v ?? Math.round(m.vol), r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), ub: onUpbit[c] || null, bs: onSpot[c] || null, nl: newOn[c] || null, bv: traded(c) || null,
+    fw, av: rng[c]?.v ?? Math.round(m.vol), r90: rng[c] ? [rng[c].hi, rng[c].lo, rng[c].n] : null, d3: three(h.rows), cx: bnOf(c), ub: onUpbit[c] || null, bs: onSpot[c] || null, nl: newOn[c] || null, kr: marksOf(c), bv: traded(c) || null,
     first: h.rows[0][0], a6: pick(at(h.rows, HOUR - 6 * 36e5)), a1: pick(at(h.rows, HOUR - 864e5)), a7: pick(at(h.rows, HOUR - 7 * 864e5)) });
 }
 index.sort((a, b) => (b.S[2] + b.S[3]) - (a.S[2] + a.S[3]));
