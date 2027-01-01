@@ -44,6 +44,7 @@ jobs:
         run: node --max-old-space-size=8000 research/young_test.mjs hist.bin young.bin pick
   confirm:
     name: opened once
+    if: false   # done on 1 January: both failed, see RESULT in research/young_test.mjs
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env: { NAMES: 'first month;second and third month' }
@@ -59,3 +60,15 @@ jobs:
         run: |
           git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
           HL=data/index.json node --max-old-space-size=8000 research/young_test.mjs hist.bin young.bin all
+  again:
+    name: counted again
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: young.bin, key: "young-${{ hashFiles('research/young_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Count
+        run: python3 -c 'import numpy' 2>/dev/null || pip install -q numpy; python3 research/young_recount.py hist.bin young.bin
