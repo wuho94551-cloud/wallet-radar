@@ -30,6 +30,13 @@
 //   day (rank correlation -0.021 after 3 days, t -4.5; -0.028 after 7 days, t -3.9). This is no signal, because it does not say when. It is counted once more on
 //   the later months together with the four: part `state`, every day the fifth of the coins whose number grew most in 30, 90 and 365 days. If the correlation of
 //   the 90 days with the 7 days after is below zero there too with t <= -2, the page may say next to the count that such coins fall behind slowly, and how often.
+//
+// RESULT (2027-01-01): none of the four held up. After 30 days of growth 50.8% of 307 were right (z 0.3), after a week of it 49.5% of 107, two weeks before a jump
+//   that was due 53.4% of 262 (z 1.1), after a jump of 1% in a day 52.1% of 637 (z 1.1); 2.33 was asked for. So nothing says when a coin will fall behind because of
+//   an unlock, and no signal comes of it. Whoever sells seems to do it before and after, a little every day, or the market has it in the price.
+//   The slow part did hold: the correlation of 90 days of growth with the next 7 days is -0.032 (t -3.5) since July 2025, -0.028 before. The fifth of the coins whose
+//   number grew most fell behind the middle of their twins 53.6% of the time in the 7 days after (0.9% on average, t 3.0), and 52.2% before (0.3%, t 1.5).
+//   Counted again by supply_recount.py: every line the same but one, where one case of 471 has another twin.
 import fs from 'node:fs';
 
 export default async function (ctx) {
