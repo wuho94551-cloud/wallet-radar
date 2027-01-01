@@ -6,6 +6,7 @@
 # A fifth number after the volumes, e.g. 5,20,5,5,5, makes a new listing on any of the four exchanges a condition of its own in the first 12 h (the rules of the page from January 2027 on).
 # With MORE=<more.json> (okx_fetch.mjs) as well, CASES also gets the first trades on OKX and Kraken that no other exchange had within 48 hours before, all of them and those with none of the conditions on (okx_test.mjs).
 # SHORTS=.2 for the rules since January 2027 (rules_strong.txt): the shorts have to pay 20% a year, not 10% (fund_strength_test.mjs).
+# LATE=1: the shorts' funding and the open interest are those of the last midnight whose files are out, today's from 12:00 UTC on (late_test.mjs), as the collector knows them for a coin that is not on Hyperliquid.
 # With MONTH=2026-12 in the environment only the cases that came up in that month, and only what was over by its end (month_test.mjs).
 import os, sys, json, calendar, numpy as np
 np.seterr(all='ignore')
@@ -70,6 +71,8 @@ for s in range(S):
     on[s] = ok & (vol >= min(lim.values()))
     fu = get(s, 'fund'); k = (~np.isnan(fu)).cumsum(); t = np.nan_to_num(fu).cumsum(); have = k - np.concatenate([np.zeros(72), k[:-72]]); paid = (t - np.concatenate([np.zeros(72), t[:-72]])) / 72
     c = {'up': px / back(px, 24) - 1 >= .15, 'sp': (have >= 65) & (paid <= -float(os.environ.get('SHORTS', .1))) & (abs(px / back(px, 72) - 1) <= .05) & (get(s, 'oi') * px >= 5e6)}
+    if os.environ.get('LATE') == '1':
+        eve = (hours - 12) // 24 * 24; then = lambda v: np.where(eve >= 0, v[np.maximum(eve, 0)], np.nan); c['sp'] = (then(have) >= 65) & (then(paid) <= -float(os.environ.get('SHORTS', .1))) & (abs(px / back(px, 72) - 1) <= .05) & (then(get(s, 'oi') * px) >= 5e6)
     g, p = get(s, 'gl'), get(s, 'tp'); g[~(g > 0)] = np.nan; p[~(p > 0)] = np.nan
     days = N // 24; hit = ((g - back(g, 24) >= .05) & (p - back(p, 24) <= -.03))[:days * 24].reshape(days, 24).any(1); d = (hours - 8) // 24 - 1   # yesterday's file is out by 08:00 UTC
     c['cx'] = np.where((d >= 0) & (d < days), hit[np.clip(d, 0, days - 1)], False)
