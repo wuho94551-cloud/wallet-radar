@@ -19,7 +19,6 @@ jobs:
       - name: At past listings
         run: node try/new_there.mjs src/collector/collect.mjs res/research/listings.json
   try:
-    if: false   # done on 1 January
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,19 +30,19 @@ jobs:
           cp -r data before; git -C src log -1 --format='collector of %H'; git -C before log -1 --format='data before: %H %s'
       - name: Collect
         run: time node src/collector/collect.mjs data
+      - name: Since when the signals are on, and once more
+        run: |
+          cat > on.mjs <<'P'
+          import fs from 'node:fs'; const s = JSON.parse(fs.readFileSync('data/score.json')), d = t => t ? new Date(t + 324e5).toISOString().slice(5, 16) : 'not known'; console.log(process.argv[2], 'run at', d(s.t), '|', Object.keys(s.on).length, 'on within a day, start not known for', Object.values(s.on).filter(v => !v[0]).length, '|', Object.entries(s.on).map(([k, v]) => `${k} ${d(v[0])}${v[1] === s.t ? '' : ' to ' + d(v[1])}`).join(', '));
+          P
+          node on.mjs first; cp data/score.json first.json; time node src/collector/collect.mjs data; node on.mjs second
+          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('first.json')),b=JSON.parse(fs.readFileSync('data/score.json'));const bad=Object.keys(a.on).filter(k=>b.on[k]&&b.on[k][0]!==a.on[k][0]);console.log('starts that moved between the two:',bad.length,bad.join(' '),'| left out:',Object.keys(a.on).filter(k=>!b.on[k]).join(' ')||'none','| new:',Object.keys(b.on).filter(k=>!a.on[k]).join(' ')||'none','| events',a.ev.length,b.ev.length)"
       - name: What was traded on Bithumb
         run: |
           cat > look.mjs <<'P'
           import fs from 'node:fs'; const H = 36e5, DAY = 864e5, K = 9 * H, rd = f => JSON.parse(fs.readFileSync('data/' + f)), bt = rd('bt.json'), ub = rd('ub.json'), ix = rd('index.json'), R = ix.coins.filter(c => c.bt), nap = ms => new Promise(r => setTimeout(r, ms));
           const big = ix.coins.filter(c => c.bv >= 5); console.log('coins with 5M', big.length, '| on Bithumb', R.length, '| on Upbit', ix.coins.filter(c => c.ub).length, '| on one of them', ix.coins.filter(c => c.ub || c.bt).length, '| usual day known', R.filter(c => c.bt.x).length, '| all rows have the field', ix.coins.every(c => c.bt !== undefined));
           console.log('not on Bithumb:', big.filter(c => !c.bt).map(c => c.c).join(' ')); console.log('at $2M and five times:', R.filter(c => c.bt.v >= 2e6 && c.bt.x >= 5).map(c => c.c).join(' ') || 'none', '| most:', [...R].filter(c => c.bt.x).sort((a, b) => b.bt.x - a.bt.x).slice(0, 8).map(c => `${c.c} ${c.bt.x} $${(c.bt.v / 1e6).toFixed(2)}M`).join(', '));
-          // the same from the candles of the hours: the 24 hours before now, and the 30 whole days in Seoul that ended before yesterday
-          const get = async q => { for (let i = 0; ; i++) { await nap(60); const r = await fetch('https://api.bithumb.com/v1/' + q); if (r.ok) return r.json(); if (i > 3) throw new Error(q + ' ' + r.status); await nap(1000 * (i + 1)); } };
-          const S = t => new Date(t + K).toISOString().slice(0, 19), T = ix.t, won = (await get('ticker?markets=KRW-USDT'))[0].trade_price; let n = 0, far = [], off = [];
-          for (const c of [...R].sort((a, b) => b.bt.v - a.bt.v).filter((_, i) => i % 5 === 0)) { const m = c.c.replace(/^k(?=[A-Z])/, ''), h = []; let to = Math.ceil(T / H) * H; for (let k = 0; k < 4; k++) { const p = await get(`candles/minutes/60?market=KRW-${m}&count=200&to=${S(to)}`); h.push(...p.map(x => [Date.parse(x.candle_date_time_utc + 'Z'), x.candle_acc_trade_price])); to -= 200 * H; }
-            const part = (T % H) / H, last = h.filter(x => x[0] > T - 24 * H).reduce((a, x) => a + x[1], 0) + (h.find(x => x[0] === Math.floor(T / H) * H - 24 * H)?.[1] || 0) * (1 - part), day = Math.floor((T + K) / DAY), a = (day - 31) * DAY - K, usual = h.filter(x => x[0] >= a && x[0] < a + 30 * DAY).reduce((s, x) => s + x[1], 0) / 30, x1 = last / usual; n++;
-            off.push(Math.abs(last / won / c.bt.v - 1)); if (Math.abs(bt.m[c.c][1] / usual - 1) > .01 && bt.m[c.c][0] === day) far.push(`${c.c} usual ${bt.m[c.c][1]} against ${usual.toFixed(0)}`); console.log(`${c.c}: $${(c.bt.v / 1e6).toFixed(2)}M, ${c.bt.x} times | from the hours $${(last / won / 1e6).toFixed(2)}M, ${x1.toFixed(3)} times`); }
-          console.log(n, 'coins read again, usual days that differ', far.length, far.join('; '), '| dollars of the last 24 hours: the middle is off by', (off.sort((a, b) => a - b)[off.length >> 1] * 100).toFixed(1) + '%, the worst by', (off.at(-1) * 100).toFixed(1) + '%');
           console.log('BTJSON ' + JSON.stringify(Object.fromEntries(R.map(c => [c.c, c.bt]))));
           P
           node look.mjs
@@ -81,6 +80,7 @@ jobs:
               if k(e) not in was: print('new', day(e['t']), e['c'], e['k'], e.get('y'), e['px'], e.get('r24'), e.get('r72'), e.get('r168'), e.get('now'))
           P
   usual:   # the usual day on Bithumb from candles of hours, every hour once, next to the one from candles of days
+    if: false   # done on 1 January
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
