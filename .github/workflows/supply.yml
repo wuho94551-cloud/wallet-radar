@@ -10,6 +10,7 @@ permissions:
 jobs:
   look:
     name: is the record good enough
+    if: false   # done on 1 January: 436 coins, their prices within 0.2% of the contracts', about 160 of the 200 coins on the list
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -27,3 +28,15 @@ jobs:
         with: { path: supply.bin, key: "supply-${{ hashFiles('research/supply_fetch.mjs') }}" }
       - name: Look
         run: SUPPLY=supply.bin ALSO=./supply_test.mjs SU=check SPLIT=2025-07-01 node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+  pick:
+    name: until June 2025
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: supply.bin, key: "supply-${{ hashFiles('research/supply_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Pick
+        run: SUPPLY=supply.bin ALSO=./supply_test.mjs SU=check,factor,pick SPLIT=2025-07-01 node --max-old-space-size=12000 research/backtest.mjs hist.bin none
