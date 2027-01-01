@@ -10,6 +10,7 @@ permissions:
 jobs:
   look:
     name: is the record good enough
+    if: false   # done on 1 January: read within three hours of midnight UTC, 57 coins a day until 2024 and about 140 since
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -27,3 +28,15 @@ jobs:
         with: { path: hold.bin, key: "hold-${{ hashFiles('research/holdings_fetch.mjs') }}" }
       - name: Look
         run: node research/holdings_look.mjs hist.bin hold.bin
+  pick:
+    name: until June 2025
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: hold.bin, key: "hold-${{ hashFiles('research/holdings_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Pick
+        run: HOLD=hold.bin ALSO=./holdings_test.mjs HO=check,factor,pick SPLIT=2025-07-01 node --max-old-space-size=12000 research/backtest.mjs hist.bin none
