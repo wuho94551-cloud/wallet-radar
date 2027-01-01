@@ -20,6 +20,16 @@
 //    more often with it by 2 standard errors.
 // 6. If nothing holds up, no signal comes of it. The count itself may still be shown as information, with this record next to it: it tells whether the coins that
 //    move in an alert came from an unlock. December 2026 is not in the table and stays closed.
+//
+// PICKED (2027-01-01, after the months until June 2025 had been graded and before the later ones were opened)
+//   By rule 3 four go on: `grew 30d 5%` (right 55.1% of 428 times against twins, z 2.0), `grew 7d 10%` (57.2% of 180, z 1.9), `due in 14d 1%` (56.3% of 215, z 1.8)
+//   and `grew 1d 1%` (52.5% of 992, z 1.6). All four are weak. In dollars against the trading, growth says nothing (51.4%), and two weeks after an unlock nothing
+//   turns for the better (45 to 49%). `Shrank` came out the other way round: 65 of 100 coins fell behind in the 7 days after, but only 49 after 3 days, so by
+//   rule 3 it does not go on in that direction either. The first birthday came up 47 times, too few.
+//   Clearer than any single day is the slow part: the more a coin's number grew in 90 days, the less it gained in the next days, compared among all coins of a
+//   day (rank correlation -0.021 after 3 days, t -4.5; -0.028 after 7 days, t -3.9). This is no signal, because it does not say when. It is counted once more on
+//   the later months together with the four: part `state`, every day the fifth of the coins whose number grew most in 30, 90 and 365 days. If the correlation of
+//   the 90 days with the 7 days after is below zero there too with t <= -2, the page may say next to the count that such coins fall behind slowly, and how often.
 import fs from 'node:fs';
 
 export default async function (ctx) {
@@ -63,11 +73,11 @@ export default async function (ctx) {
     console.log(`\nhow often each condition came up before ${SPLIT} and since`); for (const k in C) { const e = collect(C[k][2]), a = e.filter(x => x[1] < split); console.log(`${k.padEnd(26)} ${String(a.length).padStart(5)} ${String(e.length - a.length).padStart(5)}`); }
   }
 
-  if (PARTS.includes('factor')) {   // does more growth go with less gain? Rank correlation with what the coin made beyond its twins, one day at a time, before the split
-    console.log(`\n== growth against what came next, before ${SPLIT}: average daily rank correlation, t from whole stretches ==`);
+  for (const [part, from, to, name] of [['factor', I0, split, 'before'], ['factor2', split, N, 'since']]) if (PARTS.includes(part)) {   // does more growth go with less gain? Rank correlation with what the coin made beyond its twins, one day at a time
+    console.log(`\n== growth against what came next, ${name} ${SPLIT}: average daily rank correlation, t from whole stretches ==`);
     const rk = v => { const o = v.map((x, k) => [x, k]).sort((a, b) => a[0] - b[0]), r = new Float64Array(v.length); for (let a = 0; a < o.length;) { let b = a; while (b + 1 < o.length && o[b + 1][0] === o[a][0]) b++; for (let k = a; k <= b; k++) r[o[k][1]] = (a + b) / 2; a = b + 1; } return r; }, cor = (x, y) => { const a = rk(x), b = rk(y), m = (x.length - 1) / 2; let p = 0, q = 0, r = 0; for (let k = 0; k < a.length; k++) { p += (a[k] - m) * (b[k] - m); q += (a[k] - m) ** 2; r += (b[k] - m) ** 2; } return p / Math.sqrt(q * r); };
     for (const n of [7, 30, 90, 365]) console.log(`growth ${n}d`.padEnd(14) + HZ.map(h => {
-      const B = {}; for (let i = Math.ceil(I0 / 24) * 24 + 4; i + h < split; i += 24) { const x = [], y = []; for (const s of list[i]) { const v = g(n)(s, i); if (v !== v) continue; const w = twins(s, i); if (!w) continue; x.push(v); y.push(ret(s, i, h) - median(w.map(q => ret(q, i, h)))); } if (x.length < 20) continue; const c = cor(x, y); if (c === c) (B[Math.floor(i / h)] ??= []).push(c); }
+      const B = {}; for (let i = Math.ceil(from / 24) * 24 + 4; i + h < to; i += 24) { const x = [], y = []; for (const s of list[i]) { const v = g(n)(s, i); if (v !== v) continue; const w = twins(s, i); if (!w) continue; x.push(v); y.push(ret(s, i, h) - median(w.map(q => ret(q, i, h)))); } if (x.length < 20) continue; const c = cor(x, y); if (c === c) (B[Math.floor(i / h)] ??= []).push(c); }
       const b = Object.values(B).map(v => v.reduce((a, c) => a + c, 0) / v.length), m = b.reduce((a, c) => a + c, 0) / b.length, sd = Math.sqrt(b.reduce((a, c) => a + (c - m) ** 2, 0) / (b.length - 1)); return ` ${h}h ${m >= 0 ? '+' : ''}${m.toFixed(3)} t ${(m / sd * Math.sqrt(b.length)).toFixed(1)}`; }).join(' |'));
   }
   if (PARTS.includes('pick')) {
@@ -83,6 +93,10 @@ export default async function (ctx) {
     console.log(`\n== tried once, ${SPLIT} to the end: ${k} ==`); const e = collect(C[k][2], split, N), dir = C[k][1], h = C[k][4], r = show(k, dir, e, N), a = show(k + ', until 2026-03', dir, e.filter(x => x[1] < nx), N), b = show(k + ', since 2026-04', dir, e.filter(x => x[1] >= nx), N), o = HZ.filter(x => x !== h);
     console.log(`>> rule 4, ${k}: ${r[h] && r[h].twin.z >= 2.33 && o.every(x => r[x].twin.hit > .5) && a[h]?.twin?.hit > .5 && b[h]?.twin?.hit > .5 ? 'HELD UP' : 'did not hold up'}: ${r[h] ? `right ${pc(r[h].twin.hit)} of ${r[h].n}, z ${r[h].twin.z.toFixed(2)}; at the other horizons ${o.map(x => pc(r[x].twin.hit)).join(' and ')}; before and since April 2026 ${pc(a[h]?.twin?.hit)} and ${pc(b[h]?.twin?.hit)}` : 'no cases'}`);
     for (const q of C[k][3]) show('(' + q + ')', dir, collect(C[q][2], split, N), N);
+  }
+  if (PARTS.includes('state')) for (const [name, a, b] of [['before', I0, split], ['since', split, N]]) {   // every day the fifth of the coins whose number grew most, and the rest
+    console.log(`\n== once a day, ${name} ${SPLIT}: how often the coin fell behind ==`);
+    for (const n of [30, 90, 365]) for (const top of [true, false]) { const ev = []; for (let i = Math.ceil(a / 24) * 24 + 4; i < b; i += 24) { const L = list[i].map(s => [g(n)(s, i), s]).filter(x => x[0] === x[0]).sort((x, y) => y[0] - x[0]), k = Math.floor(L.length / 5); for (const x of top ? L.slice(0, k) : L.slice(k)) ev.push([x[1], i]); } show(`${n}d ${top ? 'top fifth' : 'the others'}`, -1, ev, b); }
   }
   if (PARTS.includes('all')) for (const k of NAMES) show(k + ', all years', C[k][1], collect(C[k][2]), N);
 }
