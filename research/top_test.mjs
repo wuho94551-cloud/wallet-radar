@@ -11,13 +11,20 @@
 // 4. The page gets, for every condition, how many times out of 100 the 10% down and the 10% up came first, next to those of similar coins, whatever they are. If rule 3 is not met the page says that
 //    it was no different from similar coins.
 // 5. Only described, not for the page unless rule 3 is met: 5% and 20% instead of 10%, and the highest and lowest price within 3, 7 and 30 days.
+//
+// RESULT (2027-01-01): the signals do not tell a top. In the upper third of the range, 고점, 10% down came before 10% up in 51.1% of 5,714 cases, and in 51.7% for coins that swing as much. Below it, 하락 주의,
+// 51.3% of 13,888 against 49.6% (t 2.8). By condition: 급등 51.1% against 51.1%, 개인 몰림 53.0% against 51.1% (t 1.9), 업비트 급증 49.2% against 47.9%, two at once 52.2% against 50.8%: no different.
+// 숏 쏠림 tells a little, 52.1% against 48.9% (t 5.1, in both stretches), and 새 상장 a lot: 62.9% of 210 against 50.3% (t 4.8, 62.6% until June 2025 and 63.3% since).
+// Falling behind most coins after a jump (58 to 59 times out of 100) is what coins do that swing a lot: many small losses and a few large gains. It is not a sign that the price has seen its top.
+// With 5% and 20% it is the same picture. Counted again with top_recount.py: the same. 고점 and 하락 주의 of all conditions together were added to this file after the first run, when only the second count had them.
 import fs from 'node:fs';
 
 export default function (ctx) {
   const { T0, N, H, syms, D, list, events, seen, spot, split, SPLIT, I0, peers, median, mean } = ctx, pc = (v, d = 1) => v === v ? (v * 100).toFixed(d) + '%' : '-';
   const L = JSON.parse(fs.readFileSync(process.env.LISTINGS)), key = { bit: 'bithumb', cb: 'coinbase', bn: 'binance' }, at = {}; for (const x of Object.values(key)) at[x] = new Map(L[x].map(o => [o.j, Math.round((o.first - T0) / H) + 1]));
   const where = (s, i) => { const o = {}, u = seen(s, i)?.h; if (u) o.up = u; for (const k in key) { const a = at[key[k]].get(s); if (a <= i) o[k] = i - a + 1; } return o; };
-  const ev = events(false, null, seen, spot, where), LONG = 720;
+  const LONG = 720, all = { 'any high': [], 'any below': [] }, last = { 'any high': {}, 'any below': {} };   // 고점 and 하락 주의, whichever condition it is
+  const ev = events(false, (s, i, q) => { if (!q.down.length) return; const k = q.high ? 'any high' : 'any below'; if (!(i - last[k][s] <= 24)) all[k].push([s, i]); last[k][s] = i; }, seen, spot, where); Object.assign(ev, all);
   // what came first within 30 days: 1 down, 0 up, .5 both in one hour or neither; and after how many hours
   const first = (s, i, b) => { const p = D.px[s][i], up = p * (1 + b), dn = p * (1 - b), hi = D.hi[s], lo = D.lo[s], e = Math.min(N - 1, i + LONG); for (let j = i + 1; j <= e; j++) { const u = hi[j] >= up, d = lo[j] <= dn; if (u || d) return [u && d ? .5 : d ? 1 : 0, j - i]; } return [.5, 0]; };
   const far = (s, i, w) => { const p = D.px[s][i], hi = D.hi[s], lo = D.lo[s]; let a = p, b = p; for (let j = i + 1; j <= i + w; j++) { if (hi[j] > a) a = hi[j]; if (lo[j] < b && lo[j] > 0) b = lo[j]; } return [a / p - 1, b / p - 1]; };
@@ -26,7 +33,7 @@ export default function (ctx) {
   const told = (E, b) => { const own = [], oth = [], d = [], when = [], hours = [], E1 = [], o1 = []; for (const [s, i] of E) { if (i + LONG >= N) continue; const w = other(s, i, b); if (!w) continue; const [v, h] = first(s, i, b); own.push(v); hours.push(h); E1.push(v); const m = mean(w.map(x => x[0])); oth.push(m); o1.push([w.filter(x => x[0] === 1).length / w.length, w.filter(x => x[0] === 0).length / w.length]); d.push(v - m); when.push(i); }
     const n = own.length; if (!n) return null; const [m, tt, se] = t(d, when), done = hours.filter(h => h > 0); return { n, down: own.filter(v => v === 1).length / n, up: own.filter(v => v === 0).length / n, pd: mean(o1.map(x => x[0])), pu: mean(o1.map(x => x[1])), m, t: tt, se, hours: median(done) }; };
   const line = (k, r) => console.log(r ? `${k.padEnd(30)} n=${String(r.n).padStart(5)} | down first ${pc(r.down)}, up first ${pc(r.up)}, neither ${pc(1 - r.down - r.up)} | similar coins ${pc(r.pd)}, ${pc(r.pu)}, ${pc(1 - r.pd - r.pu)} | ahead ${(r.m * 100).toFixed(1)} points, t ${r.t.toFixed(1)} | after ${r.hours} h` : `${k.padEnd(30)} none`);
-  const K = ['any', 'up', 'cx', 'sp', 'ub', 'nl', 'two'], PAGE = {};
+  const K = ['any', 'any high', 'any below', 'up', 'cx', 'sp', 'ub', 'nl', 'two'], PAGE = {};
   const any = []; for (let i = Math.ceil(I0 / 24) * 24; i + LONG < N; i += 24) for (const s of list[i]) any.push([s, i]);
   for (const b of [.1, .05, .2]) {
     console.log(`\n== which came first within 30 days, ${b * 100}% down or ${b * 100}% up ==`); { const v = any.map(([s, i]) => first(s, i, b)[0]), n = v.length; console.log(`any coin, once a day: ${n}, down first ${pc(v.filter(x => x === 1).length / n)}, up first ${pc(v.filter(x => x === 0).length / n)}`); }

@@ -17,6 +17,12 @@
 //    similar coins, because less is of no use to anybody. What holds up must do so with t >= 1.64 in 2020-04 to 2022-12 as well, with the same weights (open interest and the ratios are only
 //    there from December 2021 on).
 // 5. What passes both may go on the site. If nothing does, the page says that nothing in these numbers tells a top. Single measurements are shown for the first years only, to understand the score.
+//
+// RESULT (2027-01-01): nothing. It ended with the first step, 164,884 days of a coin from January 2023 to June 2025. Scored quarter by quarter with the weights of the others, the score had a daily rank
+// correlation of 0.004 with what came. The highest tenth went 10% down first in 51.4% of cases, similar coins 50.5% (t 1.6), and the lowest tenth, which should have gone up first, was not better either
+// (+0.6 points the wrong way). Four points were asked for, so the later months were not opened for this question and stay unseen for it, like 2020 to 2022.
+// Of the single measurements the largest are the lowest funding (1.7 points more often down first, t 2.6, the same thing as 숏 쏠림), retail longs that grew most in a week (1.1, t 2.8)
+// and the coins that fell most in a day (1.0, t 2.8). Out of 72 looked at, that is about what luck gives, and too little to act on.
 import fs from 'node:fs';
 
 export default function (ctx) {

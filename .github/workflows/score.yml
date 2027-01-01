@@ -11,6 +11,7 @@ env: { ALSO: ./score_test.mjs, TOP: 200, SPLIT: 2025-07-01, UP: none, SP: none }
 jobs:
   learn:
     name: until June 2025
+    if: false   # done on 1 January: the score told nothing, see RESULT in research/score_test.mjs
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
