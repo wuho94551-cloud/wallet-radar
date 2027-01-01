@@ -1,0 +1,57 @@
+# One-off research job: how long is a signal worth something, while it is on and after it has gone? Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: age
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/age_*', '.github/workflows/age.yml']
+permissions:
+  contents: read
+jobs:
+  age:
+    name: how long a signal is worth something, counted twice
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin'
+      UPBIT: 'up-0.bin,up-1.bin,up-2.bin'
+      SPOT: spot.bin
+      LISTINGS: research/listings.json
+      PAGE: research/rules_next.txt
+      TOP: 200
+      SPLIT: 2025-07-01
+      UP: none
+      SP: none
+      ALSO: ./upbit_test.mjs
+      THEN: ./spot_test.mjs
+      LAST: ./age_test.mjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-0.bin, key: "bithumb-0-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-1.bin, key: "bithumb-1-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-2.bin, key: "bithumb-2-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-3.bin, key: "bithumb-3-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Grade
+        run: CASES=js.json node --max-old-space-size=13000 research/backtest.mjs hist.bin none
+      - name: Count again
+        if: always()
+        run: |
+          python3 -m pip install -q --break-system-packages numpy pandas
+          CASES=py.json python3 research/age_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin
+          python3 -c 'import json; a, b = (json.load(open(f)) for f in ("js.json", "py.json")); d = {k: (len(set(map(tuple, v)) - set(map(tuple, b["single " + k]))), len(set(map(tuple, b["single " + k])) - set(map(tuple, v)))) for k, v in a.items()}; print("cases", sum(map(len, a.values())), "| only in the first, only in the second count:", {k: v for k, v in d.items() if v != (0, 0)})'
+          printf '%s' '{"m":[],"cols":["px","qv","tb","cnt"]}  ' > none.json; python3 -c 'import struct; b=open("none.json","rb").read(); b+=b" "*(-(4+len(b))%4); open("none.bin","wb").write(struct.pack("<I",len(b))+b)'
+          CASES=py.json python3 research/taker_recount.py hist.bin none.bin 2023-01-01 2026-12-02 '@single any on 0;@single any on 6;@single any on 12;@single any on 24;@single any gone 1;@single any gone 6;@single any gone 12;@single any gone 24'
