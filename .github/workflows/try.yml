@@ -1,11 +1,22 @@
-# One-off: runs the changed collector on the real sources and shows what it did to the scorecard. Publishes nothing.
-name: try-two-at-once
+# One-off: runs the changed collector on the real sources, and its new part at the time of past listings. Publishes nothing.
+name: try-new-listings
 on:
   push:
     branches: [try-collector]
 permissions:
   contents: read
 jobs:
+  past:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get collector and listing times
+        run: |
+          git clone -q --depth 1 --branch month-record "https://github.com/${GITHUB_REPOSITORY}.git" src
+          git clone -q --depth 1 --branch backtest "https://github.com/${GITHUB_REPOSITORY}.git" res
+      - name: At past listings
+        run: node try/new_there.mjs src/collector/collect.mjs res/research/listings.json
   try:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -14,6 +25,7 @@ jobs:
         run: |
           git clone -q --depth 1 --branch month-record "https://github.com/${GITHUB_REPOSITORY}.git" src
           git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          git clone -q --depth 1 --branch backtest "https://github.com/${GITHUB_REPOSITORY}.git" res
           cp -r data before; git -C src log -1 --format='collector of %H'; git -C before log -1 --format='data before: %H %s'
       - name: Collect
         run: time node src/collector/collect.mjs data
@@ -24,11 +36,17 @@ jobs:
           R = lambda d, f: json.load(open(f'{d}/{f}'))
           files = lambda d: {os.path.relpath(os.path.join(r, n), d) for r, _, ns in os.walk(d) for n in ns if '.git' not in r.split(os.sep)}
           a, b = files('before'), files('data'); print('files', len(a), len(b), '| added', sorted(b - a)[:8], '| gone', sorted(a - b)[:8])
-          x, y = R('before', 'index.json'), R('data', 'index.json')
+          x, y = R('before', 'index.json'), R('data', 'index.json'); n = R('data', 'nl.json'); day = lambda t: time.strftime('%Y-%m-%d %H:%M', time.gmtime(t / 1000 + 9 * 3600))
           print('wallets', x['nS'], x['nL'], '->', y['nS'], y['nL'], '| failed', y['failed'], '| coins', len(x['coins']), len(y['coins']))
+          big = [c['c'] for c in y['coins'] if (c.get('bv') or 0) >= 5]; print('coins with 5M', len(big), '| on Upbit', sum(1 for c in y['coins'] if c['ub']), '| Binance spot', sum(1 for c in y['coins'] if c['bs']))
+          for k in ('bit', 'cb'):
+              print(k, len(n[k]), 'known, old', sum(1 for v in n[k].values() if v == 0), '| new', {c: day(v) for c, v in n[k].items() if v}, '| 5M coins not there', ' '.join(sorted(set(big) - set(n[k]))))
+          print('rows that say new:', {c['c']: c['nl'] for c in y['coins'] if c['nl']}, '| an age left in ub:', [c['c'] for c in y['coins'] if (c['ub'] or {}).get('h')])
+          L = R('res/research', 'listings.json'); nm = lambda c: c[1:] if c[0] == 'k' and c[1:2].isupper() else c
+          for k, w in (('bit', 'bithumb'), ('cb', 'coinbase')): print(k, 'listed there before December by the record, but not among the markets now:', sorted({o['u'] for o in L[w]} & {nm(c) for c in big} - {nm(c) for c in n[k]}))
           p, s = R('before', 'score.json'), R('data', 'score.json'); k = lambda e: (e['t'], e['c'], e['k'], e['px']); m = {k(e): e for e in s['ev']}
           print('scorecard version', p['v'], '->', s['v'], '| events', len(p['ev']), len(s['ev']), '| lost', [k(e) for e in p['ev'] if k(e) not in m], '| results changed', [k(e) for e in p['ev'] if k(e) in m and any(e.get(f) is not None and e[f] != m[k(e)].get(f) for f in ('r24', 'r72', 'r168'))])
-          was = {k(q) for q in p['ev']}; day = lambda t: time.strftime('%m-%d %H:%M', time.gmtime(t / 1000 + 9 * 3600))
+          was = {k(q) for q in p['ev']}
           for e in s['ev']:
               if k(e) not in was: print('new', day(e['t']), e['c'], e['k'], e.get('y'), e['px'], e.get('r24'), e.get('r72'), e.get('r168'), e.get('now'))
           P
