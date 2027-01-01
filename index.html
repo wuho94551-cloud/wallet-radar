@@ -720,7 +720,7 @@ const krLines=o=>Object.keys(KM).filter(k=>krBy(o,k).length).map(k=>`<li><b>${kr
 /* What Bithumb has said it is going to list (kr.so in the collector). o.so: [when the trading is to begin, 0 when the title does not tell, the number of the notice]. No signal: when the notices of the past came
    out is not known. Counted on the first trades there since 2023 of coins that were on Hyperliquid (path_listing.mjs, research/results/40): n, back: behind the middle of the other coins three days after the start, early: the same from two hours before the
    start, top: times out of 100 the highest price from 3 h before until 3 days after came within 3 h of the start, with that coin and with the others at the same time */
-const SOON={n:53,back:36,early:64,top:[45.3,18.7]},soonOn=o=>!isTrad(o.c)&&!!o.so&&Date.now()<(o.so[0]||sgIdx.t+864e5)+3*36e5;
+const SOON={n:53,back:36,early:34,top:[45.3,18.7]},soonOn=o=>!isTrad(o.c)&&!!o.so&&Date.now()<(o.so[0]||sgIdx.t+864e5)+3*36e5;
 const clock=t=>{const d=new Date(t),k=Math.round((new Date(t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return (k===1?'내일 ':k?d.toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+' ':'')+d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})};
 const soonTxt=o=>!o.so[0]?'빗썸이 상장을 예고했어요.':Date.now()<o.so[0]?`빗썸에서 ${clock(o.so[0])}에 거래가 시작될 예정이에요.`:`빗썸이 ${clock(o.so[0])}에 거래를 시작한다고 예고했어요.`,soonRec=`지난 4년 동안 빗썸에 상장한 ${SOON.n}번 중 ${SOON.back}번은 거래가 시작되고 3일 뒤 다른 코인들보다 뒤처졌어요.`;
 const soonTop=`거래 시작 3시간 전부터 사흘 뒤까지의 가장 높은 값이 시작 앞뒤 3시간 안에 나온 적은 100번 중 ${p0(SOON.top[0])}번이었어요(같은 때 다른 코인은 ${p0(SOON.top[1])}번).`;
