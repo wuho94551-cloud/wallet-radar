@@ -1,0 +1,16 @@
+# One-off research job: what other futures exchanges can tell about coins that are not on Hyperliquid (venue_probe.mjs). Runs only when its files change on the `backtest` branch.
+# It has no schedule and writes nothing to the repository.
+name: venue
+on:
+  push:
+    branches: [backtest]
+    paths: ['research/venue_*', '.github/workflows/venue.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node research/venue_probe.mjs
