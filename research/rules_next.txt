@@ -16,10 +16,11 @@ function crowdShift(at,ts){
   return out;
 }
 // what the rules look at in a row of index.json besides the row itself
-const optsOf=c=>({px7:c.a7?.px,fw:c.fw?.d7,av:c.av??c.vol,r90:c.r90,d3:c.d3,cx:c.cx,bv:c.bv,ub:c.ub,bs:c.bs,nl:c.nl});
+const optsOf=c=>({px7:c.a7?.px,fw:c.fw?.d7,av:c.av??c.vol,r90:c.r90,d3:c.d3,cx:c.cx,bv:c.bv,ub:c.ub,bt:c.bt,bs:c.bs,nl:c.nl});
 // Conditions that held up on four years of data (2023-01 to 2026-11, branch "backtest", research/): afterwards the coin fell behind the others 55 to 60 times
-// out of 100. They were picked on 2023-2024 and confirmed once on 2025-2026. Three of them come from Binance (backtest.mjs), the rush on Upbit from upbit_test.mjs.
-// A coin that has just been listed on another large exchange fell behind 2 times out of 3 (listing_test.mjs: picked until June 2025, confirmed once since).
+// out of 100. They were picked on 2023-2024 and confirmed once on 2025-2026. Three of them come from Binance (backtest.mjs), the rush on Upbit from upbit_test.mjs, that on Bithumb from
+// bithumb_test.mjs (picked until June 2025, confirmed once since).
+// A coin that has just been listed on another large exchange fell behind 70 times out of 100 (listing_test.mjs: picked until June 2025, confirmed once since).
 // Price against open interest, funding, the ratios by themselves and how much dearer a coin is on Upbit (김치 프리미엄) told nothing, a rush on Binance or Hyperliquid
 // too little by itself, and none of 22 ideas for finding accumulation held up, so 매집 rests on the wallets alone.
 // TESTED: how much a coin has to trade ($M a day on Binance, the month before) for each of them. Below that they no longer held up or there were too few cases.
@@ -28,7 +29,7 @@ const TESTED={up:5,cx:20,sp:5,ub:5,nl:5};
 // where a coin can be new: Upbit, Bithumb, Coinbase and Binance's spot market
 const BOARD={up:'업비트',bit:'빗썸',cb:'코인베이스',bn:'바이낸스 현물'};
 // o.bv: what the coin traded there last month; o.d3: {px,f}: price three days ago and the average funding since (per year); o.cx: what crowdShift() found;
-// o.ub: {v,x}: dollars traded on Upbit in the last 24 hours and how many times the usual day that is; o.bs: the same for its USDT pair on Binance's spot market
+// o.ub: {v,x}: dollars traded on Upbit in the last 24 hours and how many times the usual day that is; o.bt: the same on Bithumb; o.bs: the same for its USDT pair on Binance's spot market
 // o.nl: {exchange: whole hours since its first trade there} for the keys of BOARD where it is that new
 // Returns [[text, key], ...]
 function pastOf(x,o){
@@ -37,9 +38,11 @@ function pastOf(x,o){
   if(on('up')&&r1!=null&&r1>=.15)out.push([`하루 만에 ${pct(r1)} 급등`,'up']);
   if(on('cx')&&o.cx){const k=new Date(o.cx[2]+324e5).toISOString();out.push([`바이낸스에서 하루 사이 개인은 롱으로 몰리고(롱 비율 ${pt(o.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(o.cx[1])}), ${+k.slice(5,7)}월 ${+k.slice(8,10)}일 ${+k.slice(11,13)}시`,'cx'])}
   if(on('sp')&&x.oi*P>=5e6&&r3!=null&&d3.f<=-.1&&Math.abs(r3)<=.05)out.push([`숏이 사흘째 돈을 내는데(평균 펀딩 하루 ${pct(d3.f/365)}) 가격은 3일 동안 ${pct(r3)}로 제자리`,'sp']);
-  if(on('ub')&&o.ub?.v>=5e6&&o.ub.x>=5)out.push([`업비트 하루 거래대금이 평소의 ${o.ub.x>=10?Math.round(o.ub.x):+o.ub.x.toFixed(1)}배(${usd(o.ub.v)})`,'ub']);
+  // a rush on either of Korea's two large exchanges. On both it still counts once. $2M are enough on Bithumb, where less is traded (bithumb_test.mjs)
+  const times=q=>`평소의 ${q.x>=10?Math.round(q.x):+q.x.toFixed(1)}배(${usd(q.v)})`,kr=[['업비트',o.ub,5e6],['빗썸',o.bt,2e6]].filter(([,q,v])=>q?.v>=v&&q.x>=5);
+  if(on('ub')&&kr.length)out.push([kr.map(([n,q])=>`${n} 하루 거래대금이 ${times(q)}`).join(', '),'ub']);
   // a rush on Binance's spot market says nothing by itself (53 times out of 100 since 2025), but these three were right more often together with it (spot_test.mjs)
-  if(out.some(r=>r[1]!=='ub')&&o.bs?.v>=5e6&&o.bs.x>=5)out.push([`바이낸스 현물 하루 거래대금도 평소의 ${o.bs.x>=10?Math.round(o.bs.x):+o.bs.x.toFixed(1)}배(${usd(o.bs.v)})`,'bs']);
+  if(out.some(r=>r[1]!=='ub')&&o.bs?.v>=5e6&&o.bs.x>=5)out.push([`바이낸스 현물 하루 거래대금도 ${times(o.bs)}`,'bs']);
   // from the end of the first hour of trading on, which is where the test began, and for half a day: after that little of it was left
   const nl=Object.keys(BOARD).filter(k=>o.nl?.[k]>=1&&o.nl[k]<=12);
   if(on('nl')&&nl.length)out.push([`${nl.map(k=>BOARD[k]).join(', ')}에 상장한 지 ${Math.min(...nl.map(k=>o.nl[k]))}시간`,'nl']);
@@ -54,7 +57,8 @@ const BUY={held:1e6,flow:.05,px:.02,vol:2e6};
 // o.fw: what the same wallets did in seven days, [t0,S_dq,S_up,S_dn,S_top,S_topWallet,L_dq,...(5),S_la,S_sc,S_lc,S_sa] from the collector; o.px7: the price then;
 // o.av: dollars traded a day; o.r90: [high,low,days]; the rest: see pastOf()
 // Returns acc: the reason for 매집, or null and in no why there is none. down: the conditions that say the coin is likely to fall behind the others, see pastOf().
-// They are called a top (고점) in the upper third of the 90-day range and 하락 주의 below it; two at once did worse than one, so that is 강함
+// They are called a top (고점) in the upper third of the 90-day range and 하락 주의 below it. Two at once did worse than one, and a new listing did worse still, so these are 강함
+const isStrong=ks=>ks.length>1||ks.includes('nl');
 function sigs(x,o={}){
   const P=x.px,S=x.S||Z7,gross=S[2]+S[3],loc=locOf(P,o.r90),fw=o.fw,dp=o.px7?P/o.px7-1:null;
   let flow=null,br=null,no=isTrad(x.c)?'trad':x.c==='PAXG'||o.av<BUY.vol?'thin':gross<BUY.held?'held':'rec';
@@ -67,7 +71,8 @@ function sigs(x,o={}){
       :flow<Math.max(25e4,o.av*.005)?'small':null;
   }
   const acc=no?null:`스마트 그룹이 7일 동안 ${usd(flow)} 순매수했는데 가격은 ${pct(dp)}`;
-  return {acc,no,down:pastOf(x,o),flow,dp,gross,br,loc,high:isHigh(loc)};
+  const down=pastOf(x,o);
+  return {acc,no,down,strong:isStrong(down.map(r=>r[1])),flow,dp,gross,br,loc,high:isHigh(loc)};
 }
 // a coin is listed when either group holds at least $1M in it, or when it meets one of the conditions that need no wallets
 const held=c=>c.S[2]+c.S[3]>=1e6||c.L[2]+c.L[3]>=1e6,listed=c=>held(c)||pastOf(c,optsOf(c)).length>0;

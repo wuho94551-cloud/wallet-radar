@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   fetch:
+    if: false   # gathered on 1 January, kept in the cache
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -29,7 +30,7 @@ jobs:
         with: { path: 'bt-${{ matrix.part }}.bin', key: "bithumb-${{ matrix.part }}-${{ hashFiles('research/bithumb_fetch.mjs') }}" }
   grade:
     name: graded, and counted again with other code
-    needs: fetch
+    if: false   # done on 1 January, runs 53097605507 (check and pick) and 53099568640 (confirm and site), research/results/35
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -77,3 +78,92 @@ jobs:
           printf '%s' '{"m":[],"cols":["px","qv","tb","cnt"]}  ' > none.json; python3 -c 'import struct; b=open("none.json","rb").read(); b+=b" "*(-(4+len(b))%4); open("none.bin","wb").write(struct.pack("<I",len(b))+b)'
           CASES=cases.json python3 research/bithumb_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin > /dev/null
           export CASES=cases.json; for d in '2023-01-01 2025-07-01' '2025-07-01 2026-12-02' '2023-01-01 2026-12-02'; do python3 research/taker_recount.py hist.bin none.bin $d "$WHAT" > "${d:0:7}-${d:11:7}.txt" & done; wait; cat 20*.txt
+  page:
+    name: for the page
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin'
+      UPBIT: 'up-0.bin,up-1.bin,up-2.bin'
+      SPOT: spot.bin
+      LISTINGS: research/listings.json
+      PAGE: research/rules_next.txt
+      TOP: 200
+      SPLIT: 2025-07-01
+      UP: none
+      SP: none
+      ALSO: ./upbit_test.mjs
+      THEN: ./spot_test.mjs
+      LAST: ./bithumb_test.mjs
+      BT: page
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-0.bin, key: "bithumb-0-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-1.bin, key: "bithumb-1-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-2.bin, key: "bithumb-2-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-3.bin, key: "bithumb-3-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Grade   # all conditions together, with 업비트·빗썸 급증 as one of them
+        run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+      - name: Count again
+        if: always()
+        run: |
+          python3 -c 'import numpy' 2>/dev/null || python3 -m pip install -q --break-system-packages numpy
+          JOIN=1 python3 research/bithumb_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin
+  top:
+    name: was it the top
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin'
+      UPBIT: 'up-0.bin,up-1.bin,up-2.bin'
+      SPOT: spot.bin
+      LISTINGS: research/listings.json
+      PAGE: research/rules_next.txt
+      TOP: 200
+      SPLIT: 2025-07-01
+      UP: none
+      SP: none
+      ALSO: ./upbit_test.mjs
+      THEN: ./spot_test.mjs
+      LAST: ./top_test.mjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-0.bin, key: upbit-0-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-1.bin, key: upbit-1-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: up-2.bin, key: upbit-2-eeb158e7915b71bb810d9a5e2d68d0a6c3b8276f1498f49ea65ce1b15562710b, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: spot.bin, key: spot-new-c5c3087fcdc3060a4a51a092f6b8624e6931172ac07c84ea3d0ee22b74c5de58, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-0.bin, key: "bithumb-0-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-1.bin, key: "bithumb-1-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-2.bin, key: "bithumb-2-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: bt-3.bin, key: "bithumb-3-${{ hashFiles('research/bithumb_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Grade
+        run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+      - name: Count again
+        if: always()
+        run: |
+          python3 -c 'import numpy' 2>/dev/null || python3 -m pip install -q --break-system-packages numpy
+          JOIN=1 CASES_FROM=bithumb_recount.py python3 research/top_recount.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin

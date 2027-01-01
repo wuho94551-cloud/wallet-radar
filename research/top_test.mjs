@@ -19,12 +19,13 @@
 // With 5% and 20% it is the same picture. Counted again with top_recount.py: the same. 고점 and 하락 주의 of all conditions together were added to this file after the first run, when only the second count had them.
 import fs from 'node:fs';
 
-export default function (ctx) {
+export default async function (ctx) {
   const { T0, N, H, syms, D, list, events, seen, spot, split, SPLIT, I0, peers, median, mean } = ctx, pc = (v, d = 1) => v === v ? (v * 100).toFixed(d) + '%' : '-';
   const L = JSON.parse(fs.readFileSync(process.env.LISTINGS)), key = { bit: 'bithumb', cb: 'coinbase', bn: 'binance' }, at = {}; for (const x of Object.values(key)) at[x] = new Map(L[x].map(o => [o.j, Math.round((o.first - T0) / H) + 1]));
   const where = (s, i) => { const o = {}, u = seen(s, i)?.h; if (u) o.up = u; for (const k in key) { const a = at[key[k]].get(s); if (a <= i) o[k] = i - a + 1; } return o; };
+  const bt = process.env.BITHUMB && (await import('./bithumb_test.mjs')).read(ctx).bt;   // with BITHUMB=<bt-0.bin,...> its rushes count as well, if the rules in PAGE know them
   const LONG = 720, all = { 'any high': [], 'any below': [] }, last = { 'any high': {}, 'any below': {} };   // 고점 and 하락 주의, whichever condition it is
-  const ev = events(false, (s, i, q) => { if (!q.down.length) return; const k = q.high ? 'any high' : 'any below'; if (!(i - last[k][s] <= 24)) all[k].push([s, i]); last[k][s] = i; }, seen, spot, where); Object.assign(ev, all);
+  const ev = events(false, (s, i, q) => { if (!q.down.length) return; const k = q.high ? 'any high' : 'any below'; if (!(i - last[k][s] <= 24)) all[k].push([s, i]); last[k][s] = i; }, seen, spot, where, bt); Object.assign(ev, all);
   // what came first within 30 days: 1 down, 0 up, .5 both in one hour or neither; and after how many hours
   const first = (s, i, b) => { const p = D.px[s][i], up = p * (1 + b), dn = p * (1 - b), hi = D.hi[s], lo = D.lo[s], e = Math.min(N - 1, i + LONG); for (let j = i + 1; j <= e; j++) { const u = hi[j] >= up, d = lo[j] <= dn; if (u || d) return [u && d ? .5 : d ? 1 : 0, j - i]; } return [.5, 0]; };
   const far = (s, i, w) => { const p = D.px[s][i], hi = D.hi[s], lo = D.lo[s]; let a = p, b = p; for (let j = i + 1; j <= i + w; j++) { if (hi[j] > a) a = hi[j]; if (lo[j] < b && lo[j] > 0) b = lo[j]; } return [a / p - 1, b / p - 1]; };

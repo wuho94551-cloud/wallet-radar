@@ -25,8 +25,9 @@
 // Markets that Bithumb has taken down do not answer and are missing. They are the ones that did worst, so that is rather too hard on a condition that says "falls behind".
 import fs from 'node:fs';
 
-export default function (ctx) {
-  const { T0, N, H, HZ, syms, list, grade, row, events, collect, seen, spot, split, SPLIT, I0, median } = ctx, DAY = 864e5, PARTS = (process.env.BT || 'check').split(','), pc = v => (v * 100).toFixed(1) + '%', day = i => new Date(T0 + i * H).toISOString().slice(0, 10), nan = () => new Float32Array(N).fill(NaN);
+// Bithumb's trading of every contract that has a market there, as the site can know it. bt(s, i): { v: dollars of the last 24 hours, x: how many times the usual day that is }, null where it is not traded
+export function read({ T0, N, H, syms, median }) {
+  const DAY = 864e5, pc = v => (v * 100).toFixed(1) + '%', nan = () => new Float32Array(N).fill(NaN);
   const M = []; let head; for (const f of process.env.BITHUMB.split(',')) {
     const raw = fs.readFileSync(f), hl = raw.readUInt32LE(0), h = JSON.parse(raw.subarray(4, 4 + hl)); let p = raw.byteOffset + 4 + hl; const take = n => { const a = new Float32Array(raw.buffer.slice(p, p + n * 4)); p += n * 4; return a; };
     if (h.T0 !== T0 || h.N !== N) throw new Error(f + ': other hours than the price table'); head ??= h; for (const m of h.m) M.push({ ...m, day: take(h.ND), px: take(N), qv: take(N), ix: m.on.map(() => take(N)) });
@@ -43,6 +44,12 @@ export default function (ctx) {
   const today = Int32Array.from({ length: N }, (_, i) => Math.floor((T0 + (i + 9) * H - D0) / DAY)), F = {};
   for (const j in of) { const { m } = of[j], c = new Float64Array(N + 1), k = new Int32Array(N + 1), d = new Float64Array(ND + 1), f = Math.round((m.first - D0) / DAY), v = nan(), x = nan(); for (let i = 0; i < N; i++) { const ok = m.qv[i] === m.qv[i]; c[i + 1] = c[i] + (ok ? m.qv[i] : 0); k[i + 1] = k[i] + ok; } for (let q = 0; q < ND; q++) d[q + 1] = d[q] + m.day[q];
     for (let i = 24; i < N; i++) { const n = k[i + 1] - k[i - 23]; if (n < 21.6) continue; const w = (c[i + 1] - c[i - 23]) / n * 24, b = today[i] - 1, a = b - 30; v[i] = w / won[i]; if (a >= 0 && a >= f + 1 && d[b] > d[a]) x[i] = w / ((d[b] - d[a]) / 30); } F[j] = { v, x }; }
+  return { M, of, no, F, bt: (s, i) => F[s] ? { v: F[s].v[i], x: F[s].x[i] } : null };
+}
+
+export default function (ctx) {
+  const { report, cost, T0, N, H, HZ, syms, list, grade, row, events, collect, seen, spot, split, SPLIT, I0, median } = ctx, PARTS = (process.env.BT || 'check').split(','), pc = v => (v * 100).toFixed(1) + '%', day = i => new Date(T0 + i * H).toISOString().slice(0, 10);
+  const { M, of, no, F, bt } = read(ctx);
   const there = (s, i) => F[s] && F[s].v[i] >= 0, rush = least => (s, i) => !!F[s] && F[s].v[i] >= least && F[s].x[i] >= 5;
 
   // Upbit's rush as the site knows it, now or within the last 24 hours; and whether any of the site's five conditions is on, with a new listing on any of the four exchanges among them
@@ -67,5 +74,6 @@ export default function (ctx) {
     const one = collect((s, i) => on[s][i] === 1), w = one.filter(([s, i]) => rush(C[k])(s, i)), o = one.filter(([s, i]) => there(s, i) && !rush(C[k])(s, i)), x = show(`${k}: single condition with it`, w)[72]?.peer, y = show('single condition without it, on Bithumb', o)[72]?.peer, se = g => g.z ? Math.abs((g.hit - .5) / g.z) : .5 / Math.sqrt(g.n); if (x && y) console.log(`>> ${k} next to one condition: ${pc(x.hit)} of ${x.n} with it, ${pc(y.hit)} of ${y.n} without, ${((x.hit - y.hit) / Math.hypot(se(x), se(y))).toFixed(1)} standard errors apart`);
     if (k === 'x5, $2M') { const big = cases(5e6, I0, N), more = e.filter(([s, i]) => !big.some(([t, r]) => t === s && Math.abs(r - i) <= 24)); for (const [n, a, b] of [['before', I0, split], ['since', split, N]]) console.log(`>> between $2M and $5M, ${n}: ${num(show(`between, ${n}`, more.filter(q => q[1] >= a && q[1] < b), b)[72], 'twin')} against twins after 3 days`); }
   }
+  if (PARTS.includes('page')) { const ev = events(false, null, seen, spot, where, bt); report(ev); cost(ev); }   // the numbers for the page, with the rules it gets (PAGE): 업비트·빗썸 급증 is one condition there
   if (process.env.CASES) fs.writeFileSync(process.env.CASES, JSON.stringify(Object.fromEntries(Object.keys(C).map(k => [k, cases(C[k], I0, N)]))));
 }

@@ -2,7 +2,7 @@
 # Usage: LISTINGS=<listings.json> top_recount.py <hist.bin> 5,20,5,5,5 <up-0.bin,up-1.bin,up-2.bin> <spot.bin>        the same arguments as recount_rules.py
 import os, sys, runpy, numpy as np
 np.seterr(all='ignore')
-g = runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recount_rules.py')); ev, on, P, get, N, S, at = (g[k] for k in ('ev', 'on', 'P', 'get', 'N', 'S', 'at')); DAYS = 720
+g = runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.environ.get('CASES_FROM', 'recount_rules.py'))); ev, on, P, get, N, S, at = (g[k] for k in ('ev', 'on', 'P', 'get', 'N', 'S', 'at')); DAYS = 720
 hours = np.arange(N); born = np.array([int((get(s, 'px') > 0).argmax()) for s in range(S)])
 # how much each coin swings: the spread of its hourly moves over seven days
 L = np.zeros((S, N)); L[:, 1:] = np.nan_to_num(np.log(P[:, 1:] / P[:, :-1])); a, b = np.cumsum(L, 1), np.cumsum(L * L, 1)

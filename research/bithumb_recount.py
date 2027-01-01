@@ -9,8 +9,10 @@ def put(text, old, new, times=1):
 block = re.search(r"^if len\(sys\.argv\) > 3 and sys\.argv\[3\]:\n(?:    .*\n)+", src, re.M).group(0)
 mine = put(put(put(put(block, "if len(sys.argv) > 3 and sys.argv[3]:", "bithumb = {}\nif True:"), "sys.argv[3].split(',')", "os.environ['BITHUMB'].split(',')"), "hours * H - D0) / 864e5)", "hours * H - D0 + 324e5) / 864e5)"), "upbit[s] = (", "bithumb[s] = (")
 src = put(src, "# Binance's spot market: where", mine + "# Binance's spot market: where")
+# With JOIN=1 Bithumb's rush (at least $2M) is part of the condition of Upbit's, as on the page, and this counts the page's numbers again
+if os.environ.get('JOIN'): src = put(src, "    for q in c: c[q] = c[q] & (vol >= lim[q])", "    if s in bithumb: c['ub'] = c.get('ub', np.zeros(N, bool)) | (bithumb[s][0] >= 2e6) & (bithumb[s][1] >= 5)\n    for q in c: c[q] = c[q] & (vol >= lim[q])")
 # 2. a case is the first hour of a rush (none within 24 hours before) if Upbit's was not on then nor within the 24 hours before
-src = put(src, "    c['two'] = many >= 2;", '''    if s in bithumb:
+else: src = put(src, "    c['two'] = many >= 2;", '''    if s in bithumb:
         here = on[s] & (hours >= at[3]); ub = np.cumsum(c['ub'] & here) if 'ub' in c else np.zeros(N, int); quiet = ub - np.concatenate([np.zeros(25, int), ub[:-25]]) == 0
         for most in (5, 2):
             r = (bithumb[s][0] >= most * 1e6) & (bithumb[s][1] >= 5); first = np.zeros(N, bool); was = -10**9
