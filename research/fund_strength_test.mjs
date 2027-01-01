@@ -17,6 +17,10 @@
 // 5. If the page goes over, its record is that of the new condition on its own coins with Hyperliquid's funding, and the notes say that the idea was found on them and what the new coins had. 둘 이상 겹침 is counted again with it; if it comes out
 //    lower than before by 2 standard errors, that is put to the user before anything changes.
 // 6. Everything is counted again with other code.
+//
+// RESULT (run 53135609247, results/44; fund_strength_recount.py counts the same cases): the page goes over to -20%. On the new coins strong was right 60.6% of 1,797 times (z 7.4; the 20 most alike 57.7%, z 5.7; before July 2025 60.8%, since
+//    60.4%), weak 55.2% of 1,107: 5.4 points apart, 3.2 standard errors. -50% or less 63.0% of 1,296 against 58.1% of 1,043 (2.7): told. On the coins of the page 56.6% of 1,461 against 50.4% of 1,628. 둘 이상 겹침 59.3% (59.1% before).
+//    The page's numbers: run 53136052830 with rules_strong.txt.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 

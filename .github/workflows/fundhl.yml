@@ -25,11 +25,12 @@ jobs:
         run: node research/fund_hl_fetch.mjs hf-${{ matrix.part }}.json.gz ${{ matrix.part }}/10
   grade:
     name: ${{ matrix.what }}
+    if: false   # done on 1 January, results/44
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      # the first run (53130396430) had [test, again test], the second (53135609247) [strength, again strength]
+      # the first run (53130396430) had [test, again test], the second (53135609247) [strength, again strength], the third (53136052830) the ones that stand here
       matrix: { what: [page, before, half, top, age, any, again, again more, again top, again age] }
     env:
       BITHUMB: 'bt-0.bin,bt-1.bin,bt-2.bin,bt-3.bin'

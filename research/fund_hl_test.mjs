@@ -18,6 +18,10 @@
 //    tells Binance's next rate for each of its coins (predictedFundings), which would have to be gathered for three days first. Until then the signal is off.
 // 5. If it stays, the numbers on the page that have 숏 쏠림 in them are those of "as on the page" from then on, better or worse, made by the same scripts as before and counted a second time with other code.
 // 6. Nothing else follows from this. How often the two fundings say the same, how it goes when only one of them says it, how it was in each year and how strong the funding was are reported. An idea that comes from there needs new data.
+//
+// RESULT (run 53130396430, results/44; fund_hl_recount.py counts the same cases): it stays a signal. As on the page 53.8% of 2,133 after 3 days (z 3.5), since July 2025 54.4% of 1,149, against the 20 most alike 52.5% (z 2.2). The record
+//    comes out as it was (53.9%; 4,051 cases with a result of 4,061). Told beside it: where Binance's funding says so too 56.2% of 1,310, where only Hyperliquid's does 50.1% of 823. By strength -10 to -20% 49.7% of 1,076, -20 to -50% 54.8%
+//    of 553, -50% or less 61.5% of 504, which went to fund_strength_test.mjs.
 import fs from 'node:fs';
 
 export default function (ctx) {
