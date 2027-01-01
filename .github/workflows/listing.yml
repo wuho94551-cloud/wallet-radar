@@ -9,11 +9,11 @@ permissions:
   contents: read
 env: { LISTINGS: research/listings.json, TOP: 200, SPLIT: 2025-07-01, UP: none, SP: none, ALSO: ./upbit_test.mjs, THEN: ./spot_test.mjs, LAST: ./listing_test.mjs, SPOT: spot.bin, UPBIT: 'up-0.bin,up-1.bin,up-2.bin' }
 jobs:
-  site:
-    name: on the site
+  page:
+    name: for the page
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env: { LI: 'site,all', NAMES: 'bithumb;any of them' }
+    env: { LI: page, PAGE: research/rules_next.txt }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -50,5 +50,5 @@ jobs:
       - name: Count
         run: |
           python3 -m pip install -q --break-system-packages numpy pandas
-          python3 research/recount_rules.py hist.bin 5,20,5,5 "$UPBIT" spot.bin | tail -c 2500
+          python3 research/recount_rules.py hist.bin 5,20,5,5 "$UPBIT" spot.bin > old.txt & CASES= python3 research/recount_rules.py hist.bin 5,20,5,5,5 "$UPBIT" spot.bin & wait
           for d in '2023-01-01 2025-07-01' '2025-07-01 2026-12-02' '2023-01-01 2026-12-02'; do python3 research/taker_recount.py hist.bin taker.bin $d "$WHAT" > "${d:0:7}-${d:11:7}.txt" & done; wait; cat 20*.txt

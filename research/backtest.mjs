@@ -11,8 +11,8 @@ const { T0, N, mStart, syms, F, uni } = head, H = 36e5, HZ = [24, 72, 168], WIN 
 const D = {}; { let p = 4 + hl; for (const f of F) D[f] = []; for (let s = 0; s < syms.length; s++) for (const f of F) { D[f].push(new Float32Array(raw.buffer.slice(raw.byteOffset + p, raw.byteOffset + p + N * 4))); p += N * 4; } }
 const I0 = Math.round((mStart[3] - T0) / H), split = Math.round((Date.parse(SPLIT + 'T00:00Z') - T0) / H), year = i => new Date(T0 + i * H).getUTCFullYear();   // three months of history first
 // The rules of index.html. Each condition is used on coins that traded enough ($M a day in the month before, see TESTED there), so the list ends where the last of
-// them does, except for `wide`, which looks further down
-const RULES = new Function('usd', 'pct', fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)[0] + ';return { sigs, keysOf, crowdShift, TESTED };')(String, String);
+// them does, except for `wide`, which looks further down. PAGE: another file with such a block, for rules that are not on the site yet
+const RULES = new Function('usd', 'pct', fs.readFileSync(process.env.PAGE || new URL('../index.html', import.meta.url), 'utf8').match(/\/\* <signal-rules>[\s\S]*?<\/signal-rules> \*\//)[0] + ';return { sigs, keysOf, crowdShift, TESTED };')(String, String);
 const daily = uni.map((u, m) => { if (!m) return new Map(); const a = Math.round((mStart[m - 1] - T0) / H) + 1, b = Math.round((mStart[m] - T0) / H); return new Map(u.map(s => { let q = 0; for (let i = a; i <= b; i++) if (D.qv[s][i] >= 0) q += D.qv[s][i]; return [s, q / (b - a + 1) * 24 / 1e6]; })); });
 const FLOOR = PARTS.includes('wide') ? 0 : Math.min(...Object.values(RULES.TESTED)); for (let m = 1; m < uni.length; m++) uni[m] = uni[m].filter(s => daily[m].get(s) >= FLOOR);
 const mon = new Uint8Array(N).fill(uni.length - 1); for (let m = 0; m < uni.length; m++) mon.fill(m, Math.round((mStart[m] - T0) / H), Math.min(N - 1, Math.round((mStart[m + 1] - T0) / H)));   // the month of each hour
@@ -93,12 +93,12 @@ const FX = {
 
 // The rules of index.html, run the way the site runs them. Binance's daily file with the long/short ratios comes out around 07:30 UTC the next day,
 // so from 08:00 on the site knows yesterday, and before that the day before. All of these say the coin will fall behind the others.
-function events(all, each, upbit, spot) {   // all: every condition on every coin, whatever it traded; each: called with what the rules say about every coin at every hour; upbit, spot: what the site knows of a coin there, see upbit_test.mjs and spot_test.mjs
+function events(all, each, upbit, spot, fresh) {   // all: every condition on every coin, whatever it traded; each: called with what the rules say about every coin at every hour; upbit, spot: what the site knows of a coin there, see upbit_test.mjs and spot_test.mjs; fresh: how long ago it was listed where, see listing_test.mjs
   const { sigs, keysOf, crowdShift } = RULES;
   const d0 = (24 - (T0 / H) % 24) % 24, shift = syms.map((_, s) => { const at = t => { const i = Math.round((t - T0) / H), g = D.gl[s][i], p = D.tp[s][i]; return g > 0 && p > 0 ? { g, p } : null; }, out = []; for (let a = d0; a + 24 <= N; a += 24) out.push(crowdShift(at, Array.from({ length: 24 }, (_, k) => T0 + (a + k) * H))); return out; });
   const last = {}, ev = {}, see = (k, s, i) => { const L = last[k] ??= new Int32Array(syms.length).fill(-1e6); if (i - L[s] > 24) (ev[k] ??= []).push([s, i]); L[s] = i; };
   for (let i = I0; i < N; i++) { const day = Math.floor((i - d0 - 8) / 24) - 1; for (const s of list[i]) {
-    const oi = D.oi[s][i], fa = D.fund[s][i], f3 = FX.fund3d(s, i), q = sigs({ c: syms[s], px: D.px[s][i], p24: D.px[s][i - 24], oi: oi > 0 ? oi : 0, f: fa === fa ? fa / 8760 : 1.25e-5 }, { r90: r90(s, i), d3: f3 === f3 ? { px: D.px[s][i - 72], f: f3 } : null, cx: shift[s][day], bv: all ? Infinity : daily[mon[i]].get(s), ub: upbit?.(s, i), bs: spot?.(s, i) }), w = q.high ? 'high' : 'below';
+    const oi = D.oi[s][i], fa = D.fund[s][i], f3 = FX.fund3d(s, i), q = sigs({ c: syms[s], px: D.px[s][i], p24: D.px[s][i - 24], oi: oi > 0 ? oi : 0, f: fa === fa ? fa / 8760 : 1.25e-5 }, { r90: r90(s, i), d3: f3 === f3 ? { px: D.px[s][i - 72], f: f3 } : null, cx: shift[s][day], bv: all ? Infinity : daily[mon[i]].get(s), ub: upbit?.(s, i), bs: spot?.(s, i), nl: fresh?.(s, i) }), w = q.high ? 'high' : 'below';
     each?.(s, i, q);
     for (const k of keysOf(q)) { see(k, s, i); see(k + ' ' + w, s, i); } if (q.down.length) see('any', s, i); for (const [, k] of q.down) if (!(k in RULES.TESTED)) { see(k, s, i); see(k + ' ' + w, s, i); }   // nl: just listed on Upbit, bs: a rush on Binance's spot market, both next to another condition
   } }

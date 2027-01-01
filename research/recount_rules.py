@@ -3,12 +3,13 @@
 # With taker.bin a rise that spot did not follow (`late` of taker_site.mjs) is known too: BESIDE=up,cx,sp names the conditions next to which it counts, and CASES=<file> writes down when one
 # of up, cx and sp was on by itself, with it and without it (taker_old.mjs), for taker_recount.py to grade against the other yardsticks. An empty name, '', stands for no file.
 # With LISTINGS=<listings.json> (listing_fetch.mjs) CASES also gets the first trades on other exchanges: listed <exchange>, listed any, next to one condition in the first 12 h, and with none on (listing_test.mjs).
+# A fifth number after the volumes, e.g. 5,20,5,5,5, makes a new listing on any of the four exchanges a condition of its own in the first 12 h (the rules of the page from January 2027 on).
 # With MONTH=2026-12 in the environment only the cases that came up in that month, and only what was over by its end (month_test.mjs).
 import os, sys, json, calendar, numpy as np
 np.seterr(all='ignore')
 raw = open(sys.argv[1], 'rb').read(); n = int.from_bytes(raw[:4], 'little'); h = json.loads(raw[4:4 + n]); N, S = h['N'], len(h['syms'])
 D = np.frombuffer(raw, dtype='<f4', offset=4 + n).reshape(S, len(h['F']), N); get = lambda s, f: D[s, h['F'].index(f)].astype('f8')
-lim = dict(zip(('up', 'cx', 'sp', 'ub'), map(float, sys.argv[2].split(',')))); at = [round((t - h['T0']) / 36e5) for t in h['mStart']]; hours = np.arange(N)
+lim = dict(zip(('up', 'cx', 'sp', 'ub', 'nl'), map(float, sys.argv[2].split(',')))); at = [round((t - h['T0']) / 36e5) for t in h['mStart']]; hours = np.arange(N)
 month = os.environ.get('MONTH'); began, over = [at[h['months'].index(month) + d] for d in (0, 1)] if month else (at[3], N)   # the month's rows; its last price is in row `over`
 def back(a, k): o = np.full(N, np.nan); o[k:] = a[:-k]; return o
 def window(a, k, best):   # highest or lowest of the last k hours, by doubling
@@ -72,13 +73,14 @@ for s in range(S):
     if s in upbit: c['ub'] = (upbit[s][0] >= 5e6) & (upbit[s][1] >= 5)
     for q in c: c[q] = c[q] & (vol >= lim[q])
     many = sum(c[q].astype(int) for q in c)
-    if s in upbit: c['nl'] = (many > 0) & upbit[s][2]
+    if 'nl' in lim: c['nl'] = np.any([(a >= 1) & (a <= 12) for a in [hours - v[s] + 1 for v in listed.values() if s in v] + ([upbit[s][3]] if s in upbit else [])] or [np.zeros(N, bool)], 0) & (vol >= lim['nl'])
+    elif s in upbit: c['nl'] = (many > 0) & upbit[s][2]
     if s in spot: c['bs'] = (c['up'] | c['cx'] | c['sp']) & spot[s]
     for q in ('nl', 'bs'): many = many + c.get(q, 0)
     if s in thin:
         late = thin[s][0] & thin[s][1] & (P[s] / back(P[s], 72) - 1 >= .1); single = (many == 1) & (c['up'] | c['cx'] | c['sp']); c['single with'] = single & late; c['single without'] = single & thin[s][1] & ~late
         if beside: c['fo'] = np.any([c[q] for q in beside if q in c], 0) & late; many = many + c['fo']
-    if listed:
+    if listed and 'nl' not in lim:
         known = (upbit[s][3] >= 1) & (upbit[s][3] <= 48) if s in upbit else np.zeros(N, bool); age = {x: hours - v[s] + 1 if s in v else np.zeros(N) for x, v in listed.items()}; new = {x: (a == 1) & ~known for x, a in age.items()}
         for x in new: c['single listed ' + x] = new[x]
         some = np.any(list(new.values()), 0); c['single listed any'] = some; c['single listed beside'] = (many == 1) & ~known & np.any([(a >= 1) & (a <= 12) for a in age.values()], 0)

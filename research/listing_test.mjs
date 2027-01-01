@@ -25,7 +25,7 @@
 import fs from 'node:fs';
 
 export default function (ctx) {
-  const { T0, N, H, HZ, syms, list, grade, row, events, collect, seen, spot, split, SPLIT, I0, median, ratio, fill } = ctx, PARTS = (process.env.LI || 'check').split(','), L = JSON.parse(fs.readFileSync(process.env.LISTINGS)), X = ['bithumb', 'coinbase', 'binance'], pc = v => (v * 100).toFixed(1) + '%', day = i => new Date(T0 + i * H).toISOString().slice(0, 10), name = s => syms[s].slice(0, -4);
+  const { T0, N, H, HZ, syms, list, grade, row, events, collect, seen, spot, split, SPLIT, I0, median, ratio, fill, report, cost } = ctx, PARTS = (process.env.LI || 'check').split(','), L = JSON.parse(fs.readFileSync(process.env.LISTINGS)), X = ['bithumb', 'coinbase', 'binance'], pc = v => (v * 100).toFixed(1) + '%', day = i => new Date(T0 + i * H).toISOString().slice(0, 10), name = s => syms[s].slice(0, -4);
   if (L.T0 !== T0) throw new Error('the listing times belong to another table');
   const at = {}; for (const x of X) at[x] = new Map(L[x].map(o => [o.j, Math.round((o.first - T0) / H) + 1]));   // the row in which the first hour has just ended
   const on = syms.map(() => new Uint8Array(N)); events(false, (s, i, q) => { on[s][i] = q.down.length; }, seen, spot);
@@ -55,6 +55,10 @@ export default function (ctx) {
     const e = collect((s, i) => !on[s][i] && (U(s, i) || fresh(xs, 1)(s, i))), a = show('nothing else on, with Upbit', e), c = show('the same, since', e.filter(q => q[1] >= split)), p = a[72]?.peer, yes = p?.n >= 50 && p.hit >= .53 && p.z >= 2 && c[72]?.peer?.hit > .5;
     console.log(`>> by itself: ${yes ? 'becomes a condition' : 'does NOT become a condition'}: ${num(a[72], 'peer')} against peers, since ${SPLIT} ${num(c[72], 'peer')}`);
     console.log('\n== how long does it last? =='); for (const h of [1, 2, 3, 6, 12, 18, 24, 48]) show(`${h} h after the first trade`, collect(fresh(xs, h)));
+  }
+  if (PARTS.includes('page')) {   // the numbers for the page, with the rules it gets (PAGE): `nl` is a fifth condition there, in the first 12 h on any of the four exchanges
+    const key = { bit: 'bithumb', cb: 'coinbase', bn: 'binance' }, where = (s, i) => { const o = {}, u = seen(s, i)?.h; if (u) o.up = u; for (const k in key) { const a = age(key[k], s, i); if (a >= 1) o[k] = a; } return o; };
+    const ev = events(false, null, seen, spot, where); report(ev); cost(ev);
   }
   if (PARTS.includes('all')) { console.log('\n== all years, for the page =='); for (const k in C) show(k, collect(C[k])); }
 }
