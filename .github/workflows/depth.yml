@@ -10,10 +10,10 @@ permissions:
 env: { DEPTH: 'dp-0.bin,dp-1.bin,dp-2.bin,dp-3.bin,dp-4.bin,dp-5.bin', ALSO: ./depth_test.mjs, SPLIT: 2025-07-01, UP: none, SP: none, TOP: 200 }
 jobs:
   look:
-    name: how the readings are spread
+    name: until June 2025
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env: { DP: check }
+    env: { DP: 'check,count,factor,pick' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -32,6 +32,12 @@ jobs:
         with: { path: dp-5.bin, key: "depth-5-${{ hashFiles('research/depth_fetch.mjs') }}", fail-on-cache-miss: true }
       - name: Look
         run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+      - name: Count again   # with code written apart
+        if: always()
+        run: |
+          python3 -m pip install -q --break-system-packages numpy pandas
+          N='bids 0.68;bids 0.7;bids 0.73|bids +0.046;bids +0.062;bids +0.086|bids +0.046, price flat;bids +0.062, price flat;bids +0.086, price flat|thicker 0.34;thicker 0.54;thicker 0.85|bids only 0.53;bids only 0.51;bids only 0.48|bids -0.043;bids -0.063;bids -0.094|high, bids leaving 0.23;high, bids leaving 0.33;high, bids leaving 0.48|thinner 0.45;thinner 0.61;thinner 0.86'
+          k=0; while read -r -d '|' names; do k=$((k+1)); python3 research/depth_recount.py hist.bin "$DEPTH" 2023-02-01 2025-07-01 "$names" > again-$k.txt & if [ $((k % 3)) = 0 ]; then wait; fi; done <<< "$N|"; wait; cat again-*.txt
   books:
     name: how thick the books were
     if: false   # gathered on 1 January, run 53089811171, kept in the cache
