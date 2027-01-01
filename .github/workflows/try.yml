@@ -6,6 +6,44 @@ on:
 permissions:
   contents: read
 jobs:
+  away:   # the coins that are not on Hyperliquid, twice in a row
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get collector and previous data
+        run: |
+          git clone -q --depth 1 --branch more-coins "https://github.com/${GITHUB_REPOSITORY}.git" src
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          cp -r data before; git -C src log -1 --format='collector of %H'; git -C before log -1 --format='data before: %H %s'
+      - name: Collect
+        run: time node src/collector/collect.mjs data
+      - name: What came of it
+        run: |
+          cat > look.mjs <<'P'
+          import fs from 'node:fs'; import zlib from 'node:zlib'; const rd = f => JSON.parse(fs.readFileSync('data/' + f)), ix = rd('index.json'), o = rd('snap/out.json'), sc = rd('score.json'), bn = rd('bn.json'), DAY = 864e5;
+          console.log('rows', ix.coins.length, '| out', ix.out?.length, '| bytes of out.json', fs.statSync('data/snap/out.json').size, '| bytes of index.json', fs.statSync('data/index.json').size, '| known', Object.keys(o.c).length, '| hours', Object.keys(o.h).length);
+          console.log('another coin, or no contract:', Object.entries(o.c).filter(([, v]) => !v.ok).map(([c, v]) => `${c} (${v.src}, ${v.lo} to ${v.hi}, ${v.n} days)`).join(', ') || 'none');
+          // against the contract itself: the last day its archive has
+          const unzip = b => { const e = b.lastIndexOf(Buffer.from('PK\x05\x06')), c = b.readUInt32LE(e + 16), h = b.readUInt32LE(c + 42), n = b.readUInt16LE(h + 26) + b.readUInt16LE(h + 28); return zlib.inflateRawSync(b.subarray(h + 30 + n, h + 30 + n + b.readUInt32LE(c + 20))).toString(); };
+          const sym = c => (/^k[A-Z]/.test(c) ? '1000' + c.slice(1) : c) + 'USDT', bad = [], R = [];
+          for (const x of ix.out || []) { let z = null; for (let d = 1; d < 4 && !z; d++) { const day = new Date(Date.now() - d * DAY).toISOString().slice(0, 10), r = await fetch(`https://data.binance.vision/data/futures/um/daily/klines/${sym(x.c)}/1d/${sym(x.c)}-1d-${day}.zip`); if (r.ok) z = unzip(Buffer.from(await r.arrayBuffer())).trim().split('\n').pop().split(','); } const q = z ? x.px / +z[4] : NaN; R.push(q); if (!(q > .8 && q < 1.25)) bad.push(x.c + ' ' + q.toFixed(3)); }
+          console.log('price now against the close of the contract\'s last day: middle', [...R].sort((a, b) => a - b)[R.length >> 1]?.toFixed(3), '| far off', bad.join(', ') || 'none');
+          for (const x of ix.out || []) console.log([x.c, x.out, x.px, x.p24 ? ((x.px / x.p24 - 1) * 100).toFixed(1) + '%' : 'no p24', '$' + (x.vol / 1e6).toFixed(1) + 'M', 'bv ' + x.bv, x.r90 ? `90 d ${x.r90[1]} to ${x.r90[0]} (${x.r90[2]})` : 'no range', x.cx ? 'CROWD' : '', x.ub ? `up ${x.ub.x}x` : '', x.bt ? `bit ${x.bt.x}x` : '', x.bs ? `spot ${x.bs.x}x` : '', x.nl ? JSON.stringify(x.nl) : '', x.kr ? Object.keys(x.kr).join(' ') : '', x.so ? 'SOON' : ''].filter(Boolean).join(' | '));
+          const away = new Set((ix.out || []).map(x => x.c)); console.log('on, of these:', Object.entries(sc.on).filter(([k]) => away.has(k.split('|')[0])).map(([k, v]) => k + ' ' + (v[0] ? new Date(v[0] + 324e5).toISOString().slice(5, 16) : '?')).join(', ') || 'none', '| events of these', sc.ev.filter(e => e.o).length, 'of', sc.ev.length, '| version', sc.v);
+          console.log('trade enough but not shown:', Object.entries(bn.v.c).filter(([c, v]) => v >= 5 && !away.has(c) && !ix.coins.some(x => x.c === c)).map(([c, v]) => c + ' ' + v).join(', ') || 'none');
+          if (process.argv[2]) { console.log('OUTJSON ' + JSON.stringify(ix.out)); console.log('ONJSON ' + JSON.stringify(Object.fromEntries(Object.entries(sc.on).filter(([k]) => away.has(k.split('|')[0]))))); }
+          P
+          node look.mjs; cp data/index.json first.json; cp data/score.json first-score.json
+      - name: Once more
+        run: time node src/collector/collect.mjs data
+      - name: What came of it the second time
+        run: |
+          node look.mjs all
+          node -e "const fs=require('fs'),a=JSON.parse(fs.readFileSync('first.json')),b=JSON.parse(fs.readFileSync('data/index.json')),n=x=>new Set((x.out||[]).map(c=>c.c)),A=n(a),B=n(b);console.log('gone the second time:',[...A].filter(c=>!B.has(c)).join(' ')||'none','| new:',[...B].filter(c=>!A.has(c)).join(' ')||'none');const p=JSON.parse(fs.readFileSync('before/score.json')),s=JSON.parse(fs.readFileSync('data/score.json')),k=e=>[e.t,e.c,e.k,e.px].join(),m=new Map(s.ev.map(e=>[k(e),e]));console.log('scorecard',p.v,'->',s.v,'events',p.ev.length,s.ev.length,'| lost',p.ev.filter(e=>!m.has(k(e))).length,'| results changed',p.ev.filter(e=>m.has(k(e))&&['r24','r72','r168'].some(f=>e[f]!=null&&String(e[f])!==String(m.get(k(e))[f]))).length)"
+      - name: May a page read Binance's spot data?
+        run: |
+          for u in "https://data-api.binance.vision/api/v3/klines?symbol=SHELLUSDT&interval=1h&limit=1" "https://data-api.binance.vision/api/v3/klines?symbol=SHELLUSDT&interval=1d&limit=2"; do curl -s -D - -H 'Origin: https://example.org' "$u" | grep -i "^HTTP\|allow-origin\|^\[" ; done
+          curl -s "https://api.bithumb.com/v1/candles/days?market=KRW-BTC&count=1"
   past:
     if: false   # done on 1 January
     runs-on: ubuntu-latest
