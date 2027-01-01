@@ -43,6 +43,7 @@ jobs:
         run: SUPPLY=supply.bin ALSO=./supply_test.mjs SU=check,factor,pick SPLIT=2025-07-01 node --max-old-space-size=12000 research/backtest.mjs hist.bin none
   confirm:
     name: since July 2025, once
+    if: false   # done on 1 January: none of the four held up, see RESULT in research/supply_test.mjs
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env: { NAMES: 'grew 30d 5%;grew 7d 10%;due in 14d 1%;grew 1d 1%' }
@@ -54,3 +55,19 @@ jobs:
         with: { path: supply.bin, key: "supply-${{ hashFiles('research/supply_fetch.mjs') }}", fail-on-cache-miss: true }
       - name: Confirm
         run: SUPPLY=supply.bin ALSO=./supply_test.mjs SU=confirm,factor2,state,all SPLIT=2025-07-01 node --max-old-space-size=12000 research/backtest.mjs hist.bin none
+  again:
+    name: counted again
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { NAMES: 'grew 1d 1%;grew 7d 10%;grew 30d 5%;due in 14d 1%;due in 7d 2%;shrank 30d 1%' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: hist.bin, key: hist200-8423fa46295db99ca8ad8b45d7c3f909e578888d5f2b9a349769253b3c6b5cbf, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with: { path: supply.bin, key: "supply-${{ hashFiles('research/supply_fetch.mjs') }}", fail-on-cache-miss: true }
+      - name: Both counts
+        run: |
+          python3 -m pip install -q --break-system-packages numpy
+          (SUPPLY=supply.bin ALSO=./supply_test.mjs SU=all node --max-old-space-size=7000 research/backtest.mjs hist.bin none > js.txt) &
+          python3 research/supply_recount.py hist.bin supply.bin 2023-01-01 2026-12-02 "$NAMES" > py.txt; python3 research/supply_recount.py hist.bin supply.bin 2025-07-01 2026-12-02 "$NAMES;top 90d" > py2.txt; wait; cat js.txt py.txt py2.txt
