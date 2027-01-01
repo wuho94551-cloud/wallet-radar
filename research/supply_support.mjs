@@ -14,6 +14,10 @@
 //   b. against the coins of similar volatility they are right more often than the ones that are not growing, by 2 standard errors;
 //   c. since July 2025 they are right at least 55% of the time against the whole list.
 // If only b and c hold, the page may name it next to a signal as one more reason, without calling the signal 강함. If b does not hold, nothing is added to the signals.
+//
+// RESULT (2027-01-01): b does not hold, so nothing is added. Against coins of similar volatility 54.8% of 3,832 growing ones were right after 3 days and 53.9% of the
+// 9,248 others, 0.8 standard errors apart. Against the whole list it is 56.6% and 55.2%. 2% and 10% look the same. After 7 days the gap is wider (55.1% and 51.9%),
+// which is the slow part of supply_test.mjs again, but 7 days is not what was asked.
 import fs from 'node:fs';
 
 export default function ({ T0, N, H, HZ, syms, list, grade, row, events, collect, seen, spot, split, SPLIT, I0 }) {
