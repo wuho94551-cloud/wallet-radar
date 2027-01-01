@@ -157,6 +157,7 @@ jobs:
         run: node --max-old-space-size=12000 research/backtest.mjs hist.bin none
   twice:
     name: next to another one, counted again
+    if: false   # done on 1 January: the same numbers
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env: { UPBIT: 'up-0.bin,up-1.bin,up-2.bin', WHAT: '@single with;@single without' }

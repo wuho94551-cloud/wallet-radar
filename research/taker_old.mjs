@@ -20,6 +20,10 @@
 // 5. Next to 업비트 급증 alone these years say nothing. There it counts only if in 2023 to 2026 those cases by themselves, which have not been looked at, are at least 100, are right at
 //    least 58.7% of the time against the whole list (강함 less 3 points) and more often than 업비트 급증 alone without it against the coins of similar volatility. Otherwise it counts
 //    next to the other three only.
+//
+// RESULT (2027-01-01, results/24): it does NOT hold up. In 2020 to 2022 the single conditions were right 52.9% of 819 times with it and 54.2% of 6,731 times without it against the coins
+// of similar volatility, 0.65 standard errors apart in the wrong direction, and 54.4% against the whole list. So it stays off the site, next to 업비트 급증 too (67.4% of 218 there in
+// 2023 to 2026, but that is where the idea came from). Counted again with other code: the same. By itself it was right 49.6% of 2,624 times in those years.
 import { measure } from './taker_test.mjs';
 import { forms } from './taker_site.mjs';
 
