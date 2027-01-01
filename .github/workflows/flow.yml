@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   probe:
+    if: false   # done: the dates are sold, the daily count of coins is free, see supply.yml
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
