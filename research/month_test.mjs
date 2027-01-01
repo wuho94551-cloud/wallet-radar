@@ -21,6 +21,9 @@
 //    used) is counted from this month on and looked at when there are 100 new cases.
 // 6. For comparison the numbers of the page are split by month (SERIES=1, on the long table): in how many months was each condition right more than half of the time?
 //    Nothing is decided by that.
+//
+// RESULT, December 2026 (read once on 2027-01-01, results/21): 2 is met, 243 of 418 right after 3 days (58.1%, z 2.60). 3: nothing failed (급등 59.2% of 314, 개인 몰림 48.8% of 43, 숏 쏠림 55.1% of 107, 업비트 급증 66.0% of 47,
+// 강함 69.8% of 63). So nothing changes. On the coins of the page alone 103 of 194 were right (53.1%, z 0.69), which by itself cannot be told from a coin flip; the page says so. 5: 2 of 2 (November 2 of 3).
 import fs from 'node:fs';
 
 export default function ({ T0, N, H, HZ, syms, D, list, mStart, mid, ret, grade, events, collect, seen, spot, times, B, I0 }) {

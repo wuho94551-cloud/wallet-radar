@@ -48,6 +48,7 @@ jobs:
   # tried on November on 1 January, once more the same afternoon because the grading code had been extended for other tests since, and a third time for the part at the end
   days:
     name: gathered by the day
+    if: false   # December was graded on 1 January (run 53120139708, research/results/21). For January: FROM 2026-09, TO and DAILY 2027-01, MONTH 2027-01, and Hyperliquid's candles gathered again (chart_hl_fetch.mjs)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env: { FROM: 2026-08, TO: 2026-12, DAILY: 2026-12, MONTH: '2026-11,2026-12', UPBIT: up.bin }

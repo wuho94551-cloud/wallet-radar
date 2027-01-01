@@ -1,0 +1,242 @@
+The down signals in single months: November 2026 (known already, to try the code out) and December 2026 (the first month on which nothing was chosen or confirmed).
+The criteria are in the heads of research/month_test.mjs (the four old conditions, the verdict) and research/month_new.mjs (새 상장 and Bithumb, added later). Both were written before any file of December was opened.
+"on the page" in these lines is the number for all coins that the criteria name (56.7, 59, 55.4, 55.2, 59.7, 61.7); the page itself now shows the numbers of its own coins (results/39).
+
+What came out of December: rule 2 met (243 of 418 right after 3 days, 58.1%, z 2.60), rule 3: nothing failed. So nothing changes on the site.
+On the page's own coins alone: 103 of 194 (53.1%, z 0.69), which cannot be told from a coin flip.
+Second count with other code (recount_rules.py and bithumb_recount.py, in the same runs): 48 lines for December, none different. For November three lines differ by how an exact half is rounded.
+
+
+########## DECEMBER 2026, run 53120139708, job "gathered by the day" ##########
+
+ALL COINS THAT TRADE ENOUGH ON BINANCE'S FUTURES (what the criteria ask for)
+
+== 2026-12: 200.0 coins an hour; cases whose time was over by 2027-01-01T00:00 UTC ==
+how much of it is there, for the 200 coins on the list when it began: px 100.0%, 200 at the end; oi 99.5%, 198 at the end; gl 99.5%, 198 at the end; tp 99.5%, 198 at the end; fund 99.5%, 198 at the end
+any coin, looked at once a day: no higher after 3 days in 56.1% of 5800, the middle coin made -1.8% in 3 days; BTC over the month -17.2%
+right after 24 h / 3 days / 7 days | after 3 days: on the page, how many standard errors apart, z against a coin flip | against coins that swing alike, against twins | how far behind: the middle case, on average | the price itself no higher
+any        came up 458, graded 418 | 57.8% / 58.1% / 56.2% | 56.7%, +0.6, z 2.6 (se 2.4%, 10 stretches) | 58.1%, 54.3% | 1.6%, -1.3% | 59.1%
+up         came up 339, graded 314 | 57.6% / 59.2% / 56.6% | 59%, +0.1, z 2.8 (se 2.8%, 10 stretches) | 59.9%, 56.7% | 3.0%, -2.7% | 59.2%
+cx         came up  47, graded  43 | 53.3% / 48.8% / 48.7% | 55.4%, -0.8, z -0.1 (se 8.5%, 10 stretches) | 48.8%, 51.2% | -0.6%, 0.9% | 58.1%
+sp         came up 118, graded 107 | 56.0% / 55.1% / 51.0% | 55.2%, -0.0, z 1.0 (se 4.8%, 10 stretches) | 54.2%, 46.7% | 0.5%, 1.7% | 58.9%
+ub         came up  51, graded  47 | 72.5% / 66.0% / 72.5% | 59.7%, +0.7, z 1.6 (se 9.5%, 9 stretches) | 66.0%, 68.1% | 4.0%, 5.2% | 68.1%
+two        came up  67, graded  63 | 69.7% / 69.8% / 61.4% | 61.7%, +1.3, z 2.5 (se 6.3%, 10 stretches) | 71.4%, 71.4% | 5.6%, 2.8% | 71.4%
+bs         came up  31, graded  28 | 75.9% / 82.1% / 70.8% | 63.1%, +2.0, z 2.5 (se 9.4%, 9 stretches) | 82.1%, 85.7% | 10.0%, 6.2% | 82.1%
+nl         came up 0, none graded
+up high    came up  50, graded  47 | 54.0% / 61.7% / 55.6% | z 1.4 (se 7.8%, 9 stretches) | 61.7%, 61.7% | 5.0%, -13.1% | 57.4%
+up below   came up 315, graded 292 | 56.9% / 57.9% / 55.8% | z 2.5 (se 2.9%, 10 stretches) | 59.2%, 55.1% | 2.6%, -4.2% | 58.6%
+cx high    came up   1, graded   1 | 0.0% / 0.0% / 0.0% | z -1.0 (se 50.0%, 1 stretches) | 0.0%, 0.0% | -21.5%, -22.7% | 0.0%
+cx below   came up  47, graded  43 | 53.3% / 48.8% / 48.7% | z -0.1 (se 8.5%, 10 stretches) | 48.8%, 51.2% | -0.6%, 0.9% | 58.1%
+sp high    came up   3, graded   3 | 33.3% / 66.7% / 66.7% | z 0.6 (se 33.3%, 3 stretches) | 66.7%, 66.7% | 12.3%, 20.9% | 100.0%
+sp below   came up 116, graded 105 | 57.0% / 55.2% / 51.1% | z 1.0 (se 4.9%, 10 stretches) | 54.3%, 46.7% | 0.5%, 1.7% | 58.1%
+ub high    came up   5, graded   5 | 60.0% / 80.0% / 100.0% | z 1.1 (se 22.4%, 4 stretches) | 80.0%, 80.0% | 24.7%, 19.1% | 80.0%
+ub below   came up  50, graded  46 | 74.0% / 67.4% / 71.8% | z 1.7 (se 9.6%, 9 stretches) | 67.4%, 69.6% | 4.1%, 5.7% | 69.6%
+two high   came up   8, graded   7 | 62.5% / 71.4% / 85.7% | z 0.8 (se 27.5%, 4 stretches) | 71.4%, 71.4% | 9.0%, 12.1% | 71.4%
+two below  came up  62, graded  58 | 72.1% / 70.7% / 59.6% | z 2.6 (se 6.6%, 10 stretches) | 72.4%, 72.4% | 5.5%, 2.2% | 72.4%
+
+>> rule 2: met (58.1% of 418, z 2.60)
+>> rule 3, up: held (59.2% of 314, 59% on the page, 0.1 standard errors)
+>> rule 3, cx: held (48.8% of 43, 55.4% on the page, -0.8 standard errors)
+>> rule 3, sp: held (55.1% of 107, 55.2% on the page, -0.0 standard errors)
+>> rule 3, ub: held (66.0% of 47, 59.7% on the page, 0.7 standard errors)
+>> rule 3, two: held (69.8% of 63, 61.7% on the page, 1.3 standard errors)
+rule 5, the count: a rush on spot of ten times or more with nothing else on came up 2 times, right 2 of 2 after 3 days
+
+== 2026-12 with the new rules: 133 of 200 coins on Bithumb ==
+right after 24 h / 3 days / 7 days | after 3 days: to go on the page, standard errors apart, z against a coin flip | against coins that swing alike, against twins | the price itself no higher
+any  came up 463, graded 423 | 57.8% / 58.2% / 56.7% | 56.8%, +0.6, z 2.7 (se 2.4%, 10 stretches) | 58.4%, 54.1% | 59.3%
+up   came up 339, graded 314 | 57.6% / 59.2% / 56.6% | 59%, +0.1, z 2.8 (se 2.8%, 10 stretches) | 59.9%, 56.7% | 59.2%
+cx   came up  47, graded  43 | 53.3% / 48.8% / 48.7% | 55.4%, -0.8, z -0.1 (se 8.5%, 10 stretches) | 48.8%, 51.2% | 58.1%
+sp   came up 118, graded 107 | 56.0% / 55.1% / 51.0% | 55.2%, -0.0, z 1.0 (se 4.8%, 10 stretches) | 54.2%, 46.7% | 58.9%
+ub   came up  75, graded  67 | 68.0% / 67.2% / 75.9% | 60.9%, +1.0, z 2.4 (se 6.5%, 10 stretches) | 68.7%, 68.7% | 71.6%
+bt   came up  29, graded  25 | 65.5% / 76.0% / 87.0% | 61.1%, +1.3, z 1.9 (se 11.7%, 9 stretches) | 80.0%, 72.0% | 80.0%
+nl   came up   5, graded   5 | 100.0% / 60.0% / 60.0% | 69.8%, -0.4, z 0.4 (se 24.0%, 3 stretches) | 80.0%, 80.0% | 80.0%
+two  came up  79, graded  74 | 67.9% / 68.9% / 62.7% | 61.8%, +1.2, z 2.7 (se 5.8%, 10 stretches) | 70.3%, 71.6% | 73.0%
+bs   came up  31, graded  28 | 75.9% / 82.1% / 70.8% | 63.1%, +2.0, z 2.5 (se 9.4%, 9 stretches) | 82.1%, 85.7% | 82.1%
+>> new rules, nl: too few cases (3 of 5 right, 69.8% to go on the page, -0.4 standard errors)
+>> new rules, ub: held (45 of 67 right, 60.9% to go on the page, 1.0 standard errors)
+>> new rules, bt: held (19 of 25 right, 61.1% to go on the page, 1.3 standard errors)
+>> new rules, two: held (51 of 74 right, 61.8% to go on the page, 1.2 standard errors)
+nl: BLESS 12-02T10 -23.2 (-7.8) -24.9 (-20.9) 0.4 (-16.4) bit1; MON 12-02T11 -11.8 (-7.4) -17.3 (-20.9) -23.0 (-15.3) bn1; FIGHT 12-03T06 -23.0 (-4.1) -15.9 (-18.1) 10.5 (-11.9) bit1; ACE 12-11T08 -2.0 (2.0) -4.9 (2.7) -10.3 (2.1) bit1; QNT 12-15T07 -1.2 (2.4) 3.3 (5.6) 1.3 (2.5) bit1
+bt: PARTI 12-03T09 -2.6 (-3.7) -1.0 (-16.8) -4.8 (-11.9); STRK 12-03T11 9.0 (-0.2) 105.9 (-12.4) 30.1 (-10.2); POL 12-03T15 -7.4 (-3.8) -14.4 (-12.7) -14.5 (-11.6); NEAR 12-03T19 -7.3 (-5.1) -12.3 (-10.3) -20.8 (-11.2); SOL 12-04T02 -19.8 (-19.6) -11.1 (-11.5) -15.0 (-12.3); O 12-05T02 8.1 (3.5) 13.6 (10.1) -13.2 (9.7); NEAR 12-05T13 15.5 (10.5) 16.3 (15.1) -0.8 (12.1); SUI 12-05T13 13.4 (10.5) 13.7 (15.1) 11.3 (12.1); HBAR 12-06T01 -6.1 (6.7) -10.5 (7.6) -11.1 (7.5); CYBER 12-10T20 -1.6 (-0.5) -10.2 (-0.1) -6.7 (1.6); BARD 12-11T20 4.8 (0.5) -10.2 (-1.5) 0.2 (2.0); ZKC 12-12T02 -2.3 (0.2) -10.4 (-5.3) -9.1 (3.4); APE 12-12T09 -4.3 (0.5) -11.7 (-5.5) 1.6 (4.5); PONS 12-13T00 -2.1 (-0.2) -7.3 (-5.1) 4.4 (3.9); BR 12-14T19 -15.2 (-2.9) -3.6 (2.9) -15.7 (-0.7); LISTA 12-18T15 -9.9 (4.0) -22.2 (-1.3) -28.1 (3.0); MMT 12-19T16 -31.0 (-2.4) -29.7 (-6.3) -25.9 (-2.1); INIT 12-20T01 16.0 (-3.9) -34.9 (-3.6) -35.2 (-3.0); CYS 12-20T09 -25.6 (-3.7) -32.4 (-2.9) -25.4 (-1.0); USELESS 12-20T13 -5.7 (-3.4) -14.1 (-1.7) -1.4 (0.0); Q 12-24T01 -6.9 (2.3) -9.8 (0.3) -10.3 (2.2); APE 12-24T02 0.0 (2.4) -4.5 (0.4) -2.8 (1.5); BIRB 12-24T14 13.3 (0.7) -5.2 (-0.9) -14.3 (-0.2); MAGMA 12-27T05 55.7 (-2.3) 1202.1 (-2.7) -; THE 12-28T01 -11.5 (-2.0) -12.0 (2.4) -; ICNT 12-29T05 -3.2 (-1.3) - -; HAEDAL 12-30T05 -2.8 (4.6) - -; YB 12-30T07 -18.4 (2.5) - -; KGEN 12-30T10 17.4 (1.0) - -
+
+ONLY THE COINS ON THE PAGE, those that were on Hyperliquid when the month began (here_cut.mjs; this is what the page shows)
+
+129 of 345 contracts are on Hyperliquid at some time (another price: none); coins on the list, before and now: 2026-11 200 106, 2026-12 200 98
+345 coins, 2026-11-01 to 2027-01-01, 101.9 coins an hour
+
+== 2026-12: 98.0 coins an hour; cases whose time was over by 2027-01-01T00:00 UTC ==
+how much of it is there, for the 98 coins on the list when it began: px 100.0%, 98 at the end; oi 100.0%, 98 at the end; gl 100.0%, 98 at the end; tp 100.0%, 98 at the end; fund 100.0%, 98 at the end
+any coin, looked at once a day: no higher after 3 days in 56.4% of 2842, the middle coin made -1.7% in 3 days; BTC over the month -17.2%
+right after 24 h / 3 days / 7 days | after 3 days: on the page, how many standard errors apart, z against a coin flip | against coins that swing alike, against twins | how far behind: the middle case, on average | the price itself no higher
+any        came up 214, graded 194 | 55.2% / 53.1% / 50.8% | 56.7%, -0.8, z 0.7 (se 4.2%, 10 stretches) | 51.5%, 47.4% | 0.5%, -0.3% | 59.8%
+up         came up 121, graded 112 | 58.5% / 55.4% / 50.9% | 59%, -0.8, z 1.1 (se 4.7%, 10 stretches) | 52.7%, 50.0% | 1.2%, -0.5% | 58.9%
+cx         came up  25, graded  24 | 45.8% / 41.7% / 52.4% | 55.4%, -1.2, z -0.8 (se 11.3%, 9 stretches) | 45.8%, 41.7% | -1.4%, -3.7% | 62.5%
+sp         came up  97, graded  88 | 50.5% / 53.4% / 47.5% | 55.2%, -0.3, z 0.6 (se 5.5%, 10 stretches) | 53.4%, 46.6% | 0.3%, 0.7% | 59.1%
+ub         came up  23, graded  21 | 87.0% / 61.9% / 68.4% | 59.7%, +0.2, z 1.1 (se 10.9%, 8 stretches) | 66.7%, 61.9% | 4.0%, 2.5% | 71.4%
+two        came up  32, graded  30 | 74.2% / 66.7% / 51.9% | 61.7%, +0.5, z 1.8 (se 9.1%, 8 stretches) | 70.0%, 60.0% | 3.0%, -0.9% | 70.0%
+bs         came up  15, graded  14 | 78.6% / 78.6% / 63.6% | 63.1%, +1.2, z 2.0 (se 13.4%, 6 stretches) | 85.7%, 71.4% | 6.8%, -1.5% | 78.6%
+nl         came up 0, none graded
+up high    came up   5, graded   4 | 80.0% / 75.0% / 75.0% | z 1.0 (se 25.0%, 4 stretches) | 75.0%, 75.0% | 25.3%, 13.2% | 75.0%
+up below   came up 118, graded 110 | 57.4% / 54.5% / 50.0% | z 1.0 (se 4.8%, 10 stretches) | 51.8%, 49.1% | 0.9%, -1.1% | 58.2%
+cx high    came up 0, none graded
+cx below   came up  25, graded  24 | 45.8% / 41.7% / 52.4% | z -0.8 (se 11.3%, 9 stretches) | 45.8%, 41.7% | -1.4%, -3.7% | 62.5%
+sp high    came up 0, none graded
+sp below   came up  97, graded  88 | 50.5% / 53.4% / 47.5% | z 0.6 (se 5.5%, 10 stretches) | 53.4%, 46.6% | 0.3%, 0.7% | 59.1%
+ub high    came up   1, graded   1 | 100.0% / 100.0% / 100.0% | z 1.0 (se 50.0%, 1 stretches) | 100.0%, 100.0% | 24.9%, 26.3% | 100.0%
+ub below   came up  24, graded  22 | 87.5% / 63.6% / 70.0% | z 1.3 (se 10.7%, 8 stretches) | 68.2%, 63.6% | 4.6%, 3.3% | 72.7%
+two high   came up   1, graded   1 | 100.0% / 100.0% / 100.0% | z 1.0 (se 50.0%, 1 stretches) | 100.0%, 100.0% | 24.9%, 26.3% | 100.0%
+two below  came up  31, graded  29 | 73.3% / 65.5% / 50.0% | z 1.7 (se 9.3%, 8 stretches) | 69.0%, 58.6% | 2.8%, -1.8% | 69.0%
+
+>> rule 2: NOT met (53.1% of 194, z 0.69)
+>> rule 3, up: held (55.4% of 112, 59% on the page, -0.8 standard errors)
+>> rule 3, cx: held (41.7% of 24, 55.4% on the page, -1.2 standard errors)
+>> rule 3, sp: held (53.4% of 88, 55.2% on the page, -0.3 standard errors)
+>> rule 3, ub: held (61.9% of 21, 59.7% on the page, 0.2 standard errors)
+>> rule 3, two: held (66.7% of 30, 61.7% on the page, 0.5 standard errors)
+rule 5, the count: a rush on spot of ten times or more with nothing else on came up 1 times, right 1 of 1 after 3 days
+345 coins, 2026-11-01 to 2027-01-01, 101.9 coins an hour
+
+== 2026-12 with the new rules: 83 of 98 coins on Bithumb ==
+right after 24 h / 3 days / 7 days | after 3 days: to go on the page, standard errors apart, z against a coin flip | against coins that swing alike, against twins | the price itself no higher
+any  came up 218, graded 198 | 55.1% / 53.0% / 51.4% | 56.8%, -1.0, z 0.8 (se 3.7%, 10 stretches) | 52.5%, 48.0% | 60.1%
+up   came up 121, graded 112 | 58.5% / 55.4% / 50.9% | 59%, -0.8, z 1.1 (se 4.7%, 10 stretches) | 52.7%, 50.0% | 58.9%
+cx   came up  25, graded  24 | 45.8% / 41.7% / 52.4% | 55.4%, -1.2, z -0.8 (se 11.3%, 9 stretches) | 45.8%, 41.7% | 62.5%
+sp   came up  97, graded  88 | 50.5% / 53.4% / 47.5% | 55.2%, -0.3, z 0.6 (se 5.5%, 10 stretches) | 53.4%, 46.6% | 59.1%
+ub   came up  34, graded  32 | 76.5% / 62.5% / 73.3% | 60.9%, +0.2, z 1.4 (se 8.8%, 9 stretches) | 71.9%, 65.6% | 71.9%
+bt   came up  12, graded  12 | 58.3% / 66.7% / 83.3% | 61.1%, +0.3, z 1.2 (se 17.2%, 6 stretches) | 83.3%, 75.0% | 75.0%
+nl   came up   2, graded   2 | 100.0% / 50.0% / 100.0% | 69.8%, -0.4, z 0.0 (se 50.0%, 2 stretches) | 50.0%, 50.0% | 100.0%
+two  came up  37, graded  35 | 75.0% / 65.7% / 59.4% | 61.8%, +0.5, z 1.9 (se 8.5%, 9 stretches) | 68.6%, 60.0% | 71.4%
+bs   came up  15, graded  14 | 78.6% / 78.6% / 63.6% | 63.1%, +1.2, z 2.0 (se 13.4%, 6 stretches) | 85.7%, 71.4% | 78.6%
+>> new rules, nl: too few cases (1 of 2 right, 69.8% to go on the page, -0.4 standard errors)
+>> new rules, ub: held (20 of 32 right, 60.9% to go on the page, 0.2 standard errors)
+>> new rules, bt: too few cases (8 of 12 right, 61.1% to go on the page, 0.3 standard errors)
+>> new rules, two: held (23 of 35 right, 61.8% to go on the page, 0.5 standard errors)
+nl: MON 12-02T11 -11.8 (-7.7) -17.3 (-20.5) -23.0 (-16.0) bn1; ACE 12-11T08 -2.0 (2.1) -4.9 (3.2) -10.3 (4.0) bit1
+bt: STRK 12-03T11 9.0 (0.2) 105.9 (-10.6) 30.1 (-10.3); POL 12-03T15 -7.4 (-3.7) -14.4 (-12.5) -14.5 (-12.8); NEAR 12-03T19 -7.3 (-5.2) -12.3 (-10.1) -20.8 (-11.3); SOL 12-04T02 -19.8 (-20.1) -11.1 (-11.3) -15.0 (-13.8); NEAR 12-05T13 15.5 (12.6) 16.3 (13.4) -0.8 (9.5); SUI 12-05T13 13.4 (12.6) 13.7 (13.4) 11.3 (9.4); HBAR 12-06T01 -6.1 (5.7) -10.5 (4.6) -11.1 (3.1); APE 12-12T09 -4.3 (1.4) -11.7 (-5.0) 1.6 (7.3); PONS 12-13T00 -2.1 (0.4) -7.3 (-3.9) 4.4 (7.2); INIT 12-20T01 16.0 (-3.9) -34.9 (-4.9) -35.2 (-4.3); USELESS 12-20T13 -5.7 (-4.0) -14.1 (-3.2) -1.4 (-1.0); APE 12-24T02 0.0 (2.6) -4.5 (0.4) -2.8 (2.4)
+
+########## WHAT THE SITE ITSELF HAD LOGGED, next to the same hours in the files (until 31 December, log of 1 January 17:59 KST) ##########
+
+what the site has logged, looked up in the files:
+  up: same hour 17; within a day 1 (INIT 12-24 03:45); within 3 h 3 (JTO 12-24 03:45, ZEC 12-25 11:47, NEAR 12-31 12:09); not on there 2 (USELESS 12-26 06:44, INIT 12-28 00:35); not on the list 2 (ME 12-26 14:14, ZEN 12-31 09:27)
+  sp: same hour 10; within 3 h 1 (WLFI 12-23 17:01); not on there 4 (AAVE 12-23 21:51, AERO 12-24 11:47, XMR 12-28 09:41, AVAX 12-31 05:41); within a day 3 (kPEPE 12-24 03:45, ADA 12-27 10:30, WLD 12-27 17:44)
+  cx: same hour 2; within 3 h 2 (BIGTIME 12-28 16:12, BCH 12-31 15:58)
+  ub: same hour 2; not on the list 1 (ME 12-26 12:57); within 3 h 2 (PENGU 12-30 12:09, TAO 12-30 15:14)
+results after 3 days there are on both sides for 28: the same verdict in 28; right on the site 15, in the files 15
+and the other way round, coins that are in the collection today:
+  up: 20 came up, 19 logged, 0 were on from before, 1 not logged: INIT 12-31 04:00 (3 h)
+  ub: 4 came up, 4 logged, 0 were on from before, 0 not logged: 
+  cx: 5 came up, 4 logged, 0 were on from before, 1 not logged: INIT 12-23 17:00 (48 h)
+  sp: 23 came up, 12 logged, 2 were on from before, 9 not logged: INIT 12-25 03:00 (1 h), GALA 12-25 03:00 (1 h), GALA 12-26 18:00 (2 h), POL 12-29 00:00 (8 h), DOT 12-29 13:00 (2 h), FET 12-29 13:00 (2 h), ATOM 12-29 13:00 (45 h), STRK 12-30 01:00 (15 h), FET 12-30 20:00 (2 h)
+(up 급등, sp 숏 쏠림, cx 개인 몰림, ub 업비트 급증. The site takes price and funding from Hyperliquid and looks about once an hour, the files are Binance's and show every hour.)
+
+########## NOVEMBER 2026, run 53111197959, the same job a few hours before ##########
+
+The run on December printed November again (55.0% of 291). Those lines are left out because they are not right: in that run signals can only be seen from 1 November 00:00 on, so what had been on before counts as having come up
+in that hour (17 graded cases too many). A month is graded right when the tables start four months before it, as they do here for November and above for December.
+
+ALL COINS THAT TRADE ENOUGH ON BINANCE'S FUTURES (what the criteria ask for)
+
+== 2026-11: 200.0 coins an hour; cases whose time was over by 2026-12-01T00:00 UTC ==
+how much of it is there, for the 200 coins on the list when it began: px 100.0%, 200 at the end; oi 99.5%, 199 at the end; gl 99.5%, 199 at the end; tp 99.5%, 199 at the end; fund 99.5%, 199 at the end
+any coin, looked at once a day: no higher after 3 days in 69.8% of 5600, the middle coin made -3.2% in 3 days; BTC over the month -23.1%
+right after 24 h / 3 days / 7 days | after 3 days: on the page, how many standard errors apart, z against a coin flip | against coins that swing alike, against twins | how far behind: the middle case, on average | the price itself no higher
+any        came up 306, graded 274 | 60.3% / 55.8% / 53.7% | 56.7%, -0.3, z 1.7 (se 3.3%, 10 stretches) | 56.6%, 55.8% | 1.1%, -2.2% | 67.5%
+up         came up 193, graded 176 | 64.5% / 56.3% / 55.7% | 59%, -0.6, z 1.2 (se 5.0%, 10 stretches) | 56.3%, 56.8% | 3.1%, -3.1% | 68.2%
+cx         came up  56, graded  50 | 52.8% / 64.0% / 62.5% | 55.4%, +1.2, z 1.8 (se 7.1%, 8 stretches) | 68.0%, 62.0% | 1.4%, 2.5% | 74.0%
+sp         came up 123, graded 112 | 59.2% / 60.7% / 57.3% | 55.2%, +1.1, z 1.8 (se 5.2%, 9 stretches) | 59.8%, 59.8% | 1.1%, 2.5% | 70.5%
+ub         came up  13, graded  12 | 69.2% / 50.0% / 60.0% | 59.7%, -0.6, z 0.0 (se 16.7%, 8 stretches) | 58.3%, 58.3% | 1.7%, 4.1% | 66.7%
+two        came up  50, graded  46 | 77.6% / 71.7% / 79.5% | 61.7%, +1.4, z 2.7 (se 7.4%, 9 stretches) | 76.1%, 78.3% | 9.3%, 11.5% | 87.0%
+bs         came up  15, graded  13 | 80.0% / 76.9% / 80.0% | 63.1%, +1.0, z 1.5 (se 13.9%, 7 stretches) | 84.6%, 84.6% | 11.8%, 17.0% | 84.6%
+nl         came up   2, graded   2 | 100.0% / 100.0% / - | 72.5%, +0.8, z 1.4 (se 35.4%, 2 stretches) | 100.0%, 100.0% | 22.3%, 23.6% | 100.0%
+up high    came up  48, graded  42 | 55.3% / 52.4% / 50.0% | z 0.3 (se 7.7%, 9 stretches) | 47.6%, 47.6% | 0.5%, -1.3% | 54.8%
+up below   came up 169, graded 153 | 66.0% / 58.2% / 57.4% | z 1.6 (se 4.5%, 10 stretches) | 58.2%, 58.8% | 3.3%, -3.4% | 71.2%
+cx high    came up   4, graded   2 | 33.3% / 50.0% / 50.0% | z 0.0 (se 50.0%, 2 stretches) | 100.0%, 100.0% | 19.7%, 20.0% | 100.0%
+cx below   came up  55, graded  49 | 53.8% / 65.3% / 63.8% | z 1.9 (se 7.1%, 8 stretches) | 67.3%, 61.2% | 1.4%, 2.5% | 73.5%
+sp high    came up   3, graded   2 | 50.0% / 50.0% / 50.0% | z 0.0 (se 50.0%, 2 stretches) | 50.0%, 50.0% | 0.2%, 0.5% | 100.0%
+sp below   came up 121, graded 111 | 58.8% / 60.4% / 57.8% | z 1.7 (se 5.2%, 9 stretches) | 59.5%, 59.5% | 1.1%, 2.5% | 69.4%
+ub high    came up   3, graded   3 | 66.7% / 100.0% / 100.0% | z 1.7 (se 28.9%, 3 stretches) | 100.0%, 100.0% | 17.0%, 14.8% | 100.0%
+ub below   came up  13, graded  12 | 69.2% / 41.7% / 60.0% | z -0.6 (se 14.4%, 8 stretches) | 50.0%, 58.3% | -0.9%, 2.8% | 66.7%
+two high   came up   7, graded   5 | 50.0% / 80.0% / 80.0% | z 1.3 (se 22.4%, 4 stretches) | 80.0%, 80.0% | 21.5%, 19.2% | 80.0%
+two below  came up  46, graded  43 | 80.4% / 72.1% / 80.6% | z 2.6 (se 7.6%, 9 stretches) | 76.7%, 79.1% | 9.4%, 11.4% | 88.4%
+
+>> rule 2: met (55.8% of 274, z 1.65)
+>> rule 3, up: held (56.3% of 176, 59% on the page, -0.6 standard errors)
+>> rule 3, cx: held (64.0% of 50, 55.4% on the page, 1.2 standard errors)
+>> rule 3, sp: held (60.7% of 112, 55.2% on the page, 1.1 standard errors)
+>> rule 3, ub: too few cases (50.0% of 12, 59.7% on the page, -0.6 standard errors)
+>> rule 3, two: held (71.7% of 46, 61.7% on the page, 1.4 standard errors)
+rule 5, the count: a rush on spot of ten times or more with nothing else on came up 3 times, right 2 of 3 after 3 days
+
+== 2026-11 with the new rules: 147 of 200 coins on Bithumb ==
+right after 24 h / 3 days / 7 days | after 3 days: to go on the page, standard errors apart, z against a coin flip | against coins that swing alike, against twins | the price itself no higher
+any  came up 312, graded 280 | 60.5% / 55.4% / 54.0% | 56.8%, -0.4, z 1.5 (se 3.4%, 10 stretches) | 55.4%, 55.7% | 67.9%
+up   came up 193, graded 176 | 64.5% / 56.3% / 55.7% | 59%, -0.6, z 1.2 (se 5.0%, 10 stretches) | 56.3%, 56.8% | 68.2%
+cx   came up  56, graded  50 | 52.8% / 64.0% / 62.5% | 55.4%, +1.2, z 1.8 (se 7.1%, 8 stretches) | 68.0%, 62.0% | 74.0%
+sp   came up 123, graded 112 | 59.2% / 60.7% / 57.3% | 55.2%, +1.1, z 1.8 (se 5.2%, 9 stretches) | 59.8%, 59.8% | 70.5%
+ub   came up  29, graded  28 | 72.4% / 64.3% / 72.0% | 60.9%, +0.4, z 1.5 (se 9.4%, 9 stretches) | 60.7%, 67.9% | 78.6%
+bt   came up  16, graded  16 | 75.0% / 75.0% / 80.0% | 61.1%, +1.1, z 2.0 (se 12.5%, 7 stretches) | 62.5%, 75.0% | 87.5%
+nl   came up   5, graded   5 | 80.0% / 60.0% / 50.0% | 69.8%, -0.4, z 0.4 (se 22.4%, 4 stretches) | 60.0%, 60.0% | 80.0%
+two  came up  54, graded  50 | 75.5% / 70.0% / 76.2% | 61.8%, +1.2, z 2.5 (se 7.1%, 9 stretches) | 74.0%, 76.0% | 84.0%
+bs   came up  15, graded  13 | 80.0% / 76.9% / 80.0% | 63.1%, +1.0, z 1.5 (se 13.9%, 7 stretches) | 84.6%, 84.6% | 84.6%
+>> new rules, nl: too few cases (3 of 5 right, 69.8% to go on the page, -0.4 standard errors)
+>> new rules, ub: held (18 of 28 right, 60.9% to go on the page, 0.4 standard errors)
+>> new rules, bt: too few cases (12 of 16 right, 61.1% to go on the page, 1.1 standard errors)
+>> new rules, two: held (35 of 50 right, 61.8% to go on the page, 1.2 standard errors)
+nl: MAGMA 11-05T10 -15.6 (-4.1) -38.9 (-7.3) -30.0 (-11.5) bit1; HYPE 11-10T07 -4.0 (-1.8) -3.8 (-4.6) -6.6 (-13.6) up1; ON 11-24T06 -23.4 (-5.1) -22.7 (0.5) - up1; HAEDAL 11-27T04 -5.3 (-1.7) -23.6 (-3.9) - up1; BTW 11-27T14 31.4 (-5.2) 39.2 (-5.3) - bit1
+bt: RSR 11-01T00 -2.2 (-0.2) -5.6 (-2.6) 2.3 (-6.2); HAEDAL 11-03T02 -2.6 (-0.1) -4.8 (-2.4) -16.6 (-5.0); HUMA 11-04T08 -15.1 (0.7) -32.3 (-3.6) -53.3 (-8.4); IN 11-08T02 -5.8 (-2.1) -5.4 (-2.6) -19.8 (-18.8); INIT 11-10T01 11.7 (-0.6) -42.3 (-3.2) -48.4 (-14.3); CHIP 11-10T04 -1.9 (0.0) -7.5 (-6.1) -15.6 (-12.7); XPL 11-11T02 -2.3 (-2.0) -5.0 (-5.1) -12.7 (-12.6); PHA 11-16T17 4.6 (-1.4) -3.0 (-2.0) -1.5 (-2.9); HUMA 11-16T21 -25.1 (0.3) -11.9 (-1.6) -15.9 (-5.5); LIT 11-17T00 -2.7 (1.6) -7.1 (-1.5) -18.2 (-5.6); WLFI 11-17T17 -0.6 (-0.2) -2.2 (-7.6) -11.6 (-8.0); HUMA 11-19T08 11.8 (-3.6) 2.8 (-9.6) -11.5 (-6.9); BIRB 11-19T09 -8.1 (-4.3) -18.1 (-8.8) -25.4 (-6.7); ERA 11-19T16 -2.9 (-7.7) 3.7 (-5.6) -0.3 (-5.8); HUMA 11-20T18 -7.3 (1.6) -9.0 (5.7) -26.8 (3.8); HAEDAL 11-27T06 -25.1 (-3.9) -34.0 (-4.6) -
+
+ONLY THE COINS ON THE PAGE, those that were on Hyperliquid when the month began (here_cut.mjs; this is what the page shows)
+
+128 of 346 contracts are on Hyperliquid at some time (another price: none); coins on the list, before and now: 2026-10 200 110, 2026-11 200 106
+346 coins, 2026-10-01 to 2026-12-01, 108.0 coins an hour
+
+== 2026-11: 106.0 coins an hour; cases whose time was over by 2026-12-01T00:00 UTC ==
+how much of it is there, for the 106 coins on the list when it began: px 100.0%, 106 at the end; oi 100.0%, 106 at the end; gl 100.0%, 106 at the end; tp 100.0%, 106 at the end; fund 100.0%, 106 at the end
+any coin, looked at once a day: no higher after 3 days in 72.0% of 2968, the middle coin made -3.2% in 3 days; BTC over the month -23.1%
+right after 24 h / 3 days / 7 days | after 3 days: on the page, how many standard errors apart, z against a coin flip | against coins that swing alike, against twins | how far behind: the middle case, on average | the price itself no higher
+any        came up 132, graded 117 | 57.5% / 58.1% / 60.8% | 56.7%, +0.3, z 1.6 (se 5.5%, 10 stretches) | 59.8%, 57.3% | 1.0%, 1.9% | 71.8%
+up         came up  40, graded  38 | 76.3% / 73.7% / 84.6% | 59%, +1.8, z 2.4 (se 8.1%, 10 stretches) | 73.7%, 73.7% | 7.7%, 6.0% | 81.6%
+cx         came up  32, graded  30 | 51.6% / 53.3% / 60.7% | 55.4%, -0.2, z 0.4 (se 9.1%, 8 stretches) | 66.7%, 50.0% | 0.7%, 1.3% | 70.0%
+sp         came up  85, graded  75 | 51.8% / 56.0% / 59.4% | 55.2%, +0.1, z 1.0 (se 6.8%, 9 stretches) | 54.7%, 56.0% | 0.5%, 1.4% | 70.7%
+ub         came up   8, graded   7 | 87.5% / 42.9% / 60.0% | 59.7%, -0.9, z -0.4 (se 18.9%, 6 stretches) | 42.9%, 42.9% | -1.6%, 7.3% | 71.4%
+two        came up  22, graded  20 | 77.3% / 65.0% / 86.7% | 61.7%, +0.3, z 1.3 (se 11.2%, 7 stretches) | 70.0%, 70.0% | 11.0%, 12.1% | 90.0%
+bs         came up   8, graded   6 | 75.0% / 100.0% / 100.0% | 63.1%, +1.8, z 1.9 (se 20.4%, 4 stretches) | 100.0%, 100.0% | 26.7%, 25.1% | 100.0%
+nl         came up 0, none graded
+up high    came up   2, graded   2 | 50.0% / 100.0% / 100.0% | z 1.4 (se 35.4%, 2 stretches) | 100.0%, 100.0% | 23.0%, 22.7% | 100.0%
+up below   came up  40, graded  38 | 76.3% / 73.7% / 84.6% | z 2.4 (se 8.1%, 10 stretches) | 73.7%, 73.7% | 7.7%, 6.0% | 81.6%
+cx high    came up   2, graded   2 | 50.0% / 50.0% / 50.0% | z 0.0 (se 50.0%, 2 stretches) | 100.0%, 100.0% | 19.5%, 19.9% | 100.0%
+cx below   came up  31, graded  29 | 53.3% / 55.2% / 63.0% | z 0.6 (se 9.3%, 8 stretches) | 65.5%, 48.3% | 0.9%, 1.2% | 69.0%
+sp high    came up 0, none graded
+sp below   came up  85, graded  75 | 51.8% / 56.0% / 59.4% | z 1.0 (se 6.8%, 9 stretches) | 54.7%, 56.0% | 0.5%, 1.4% | 70.7%
+ub high    came up 0, none graded
+ub below   came up   8, graded   7 | 87.5% / 42.9% / 60.0% | z -0.4 (se 18.9%, 6 stretches) | 42.9%, 42.9% | -1.6%, 7.3% | 71.4%
+two high   came up   1, graded   1 | 0.0% / 100.0% / 100.0% | z 1.0 (se 50.0%, 1 stretches) | 100.0%, 100.0% | 40.9%, 40.9% | 100.0%
+two below  came up  22, graded  20 | 81.8% / 65.0% / 86.7% | z 1.3 (se 11.2%, 7 stretches) | 70.0%, 70.0% | 11.0%, 11.8% | 90.0%
+
+>> rule 2: NOT met (58.1% of 117, z 1.59)
+>> rule 3, up: held (73.7% of 38, 59% on the page, 1.8 standard errors)
+>> rule 3, cx: held (53.3% of 30, 55.4% on the page, -0.2 standard errors)
+>> rule 3, sp: held (56.0% of 75, 55.2% on the page, 0.1 standard errors)
+>> rule 3, ub: too few cases (42.9% of 7, 59.7% on the page, -0.9 standard errors)
+>> rule 3, two: held (65.0% of 20, 61.7% on the page, 0.3 standard errors)
+rule 5, the count: a rush on spot of ten times or more with nothing else on came up 3 times, right 2 of 3 after 3 days
+346 coins, 2026-10-01 to 2026-12-01, 108.0 coins an hour
+
+== 2026-11 with the new rules: 91 of 106 coins on Bithumb ==
+right after 24 h / 3 days / 7 days | after 3 days: to go on the page, standard errors apart, z against a coin flip | against coins that swing alike, against twins | the price itself no higher
+any  came up 136, graded 121 | 58.0% / 57.0% / 60.4% | 56.8%, +0.0, z 1.4 (se 5.6%, 10 stretches) | 57.9%, 57.0% | 72.7%
+up   came up  40, graded  38 | 76.3% / 73.7% / 84.6% | 59%, +1.8, z 2.4 (se 8.1%, 10 stretches) | 73.7%, 73.7% | 81.6%
+cx   came up  32, graded  30 | 51.6% / 53.3% / 60.7% | 55.4%, -0.2, z 0.4 (se 9.1%, 8 stretches) | 66.7%, 50.0% | 70.0%
+sp   came up  85, graded  75 | 51.8% / 56.0% / 59.4% | 55.2%, +0.1, z 1.0 (se 6.8%, 9 stretches) | 54.7%, 56.0% | 70.7%
+ub   came up  14, graded  13 | 78.6% / 53.8% / 63.6% | 60.9%, -0.5, z 0.3 (se 13.9%, 7 stretches) | 46.2%, 61.5% | 84.6%
+bt   came up   6, graded   6 | 66.7% / 66.7% / 66.7% | 61.1%, +0.3, z 0.8 (se 20.4%, 3 stretches) | 50.0%, 83.3% | 100.0%
+nl   came up   1, graded   1 | 100.0% / 0.0% / 0.0% | 69.8%, -1.4, z -1.0 (se 50.0%, 1 stretches) | 0.0%, 0.0% | 100.0%
+two  came up  23, graded  21 | 78.3% / 66.7% / 81.3% | 61.8%, +0.4, z 1.5 (se 10.9%, 7 stretches) | 71.4%, 71.4% | 90.5%
+bs   came up   8, graded   6 | 75.0% / 100.0% / 100.0% | 63.1%, +1.8, z 1.9 (se 20.4%, 4 stretches) | 100.0%, 100.0% | 100.0%
+>> new rules, nl: too few cases (0 of 1 right, 69.8% to go on the page, -1.4 standard errors), more often wrong than right
+>> new rules, ub: too few cases (7 of 13 right, 60.9% to go on the page, -0.5 standard errors)
+>> new rules, bt: too few cases (4 of 6 right, 61.1% to go on the page, 0.3 standard errors)
+>> new rules, two: held (14 of 21 right, 61.8% to go on the page, 0.4 standard errors)
+nl: HYPE 11-10T07 -4.0 (-1.9) -3.8 (-5.3) -6.6 (-14.5) up1
+bt: RSR 11-01T00 -2.2 (-0.2) -5.6 (-2.3) 2.3 (-5.8); INIT 11-10T01 11.7 (-0.9) -42.3 (-3.6) -48.4 (-14.7); CHIP 11-10T04 -1.9 (-0.2) -7.5 (-6.5) -15.6 (-13.4); XPL 11-11T02 -2.3 (-1.7) -5.0 (-5.6) -12.7 (-13.1); LIT 11-17T00 -2.7 (1.9) -7.1 (-2.6) -18.2 (-6.5); WLFI 11-17T17 -0.6 (-0.8) -2.2 (-9.0) -11.6 (-9.2)

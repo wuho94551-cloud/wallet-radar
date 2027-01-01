@@ -10,6 +10,9 @@
 //    it is further below. Fewer than 20 cases say nothing either way. 새 상장 comes up two or three times a month, so for it the month will most likely be a mere count.
 // 3. What follows. Fewer than 20 cases: nothing, the count is told as it is. Failed: as in rule 4 of month_test.mjs, it stays until January has been graded and goes if it fails again. Wrong more often than right with z <= -2:
 //    it does not go on the site now. Wrong more often than right at all: the user hears of it before they decide.
+//
+// RESULT, December 2026 (read once on 2027-01-01, results/21): nl 3 of 5 right (too few), ub 45 of 67 held, bt 19 of 25 held, two 51 of 74 held. Nothing stands in the way of putting them on the site.
+// On the coins of the page alone: nl 1 of 2, ub 20 of 32, bt 8 of 12, two 23 of 35.
 import fs from 'node:fs';
 import { read as readBithumb } from './bithumb_test.mjs';
 
