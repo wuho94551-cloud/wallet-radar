@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   vol:   # the last 24 hours of Binance's futures from two public lists: do they answer here, how fresh, for how many coins
+    if: false   # done on 2 January (run 53246937634): CoinGecko has all 174 coins, 1.4 minutes old, 37 compared within 0.3% of Binance's own number; CoinPaprika 148 of them, 1 to 7% lower
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
