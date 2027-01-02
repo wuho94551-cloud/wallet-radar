@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   mail:   # the mail about new signals: a real collection, then the text of the issue and of the comment. Nothing is published and nothing sent
+    if: false   # done on 2 January (run 53265771838): the text of the issue came out right in Korean time, nothing was new in that collection
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
