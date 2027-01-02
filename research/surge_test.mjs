@@ -30,6 +30,8 @@
 // 4a: 54.4% of 351 and 58.8% of 396 where two at once have 59.3 and 66.6: does not count. 4b: 57.7% of 809 and 66.3% of 626: passes by the rule.
 // What speaks against using what has passed: it comes up by itself on 0.3 to 0.4 coins a day in 2026, in four years it would have added 26 signals to 8,094 on the coins of the page and 58 to 5,684 on the others, and next to a rush in Korea it is no more often right
 //    than that one is anyway (59.5% and 65.6%). Calling that 강함 would promise something that is not there. For this the collector would have to read some 280 more files a day and depend on one more source.
+// 6, December 2026 (run 53264552992, both counts the same): right 40 of 55 times after 3 days, by itself 7 of 10, next to another condition 33 of 45, two at once as they are today 46 of 67. All coins together, because the table that tells
+//    which of them are on Hyperliquid ends in November, so "seen" in that output is everything. Too few to decide anything, and it does not go against the rest. It changes nothing.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { read as readBithumb } from './bithumb_test.mjs';
