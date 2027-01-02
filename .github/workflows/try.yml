@@ -6,7 +6,14 @@ on:
 permissions:
   contents: read
 jobs:
-  notices:   # are the ends of trading announced the way the starts are? (try/notices.mjs)
+  feed:   # does the page of a notice say when the trading ends, and may a program read it? (try/feed.mjs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: git clone -q --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+      - run: node try/feed.mjs
+  notices:   # are the ends of trading announced the way the starts are? (try/notices.mjs) Yes: category 거래지원종료, the title names the coins, not the day
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
