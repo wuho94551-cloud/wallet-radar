@@ -84,7 +84,6 @@ jobs:
             *) node --max-old-space-size=13000 research/backtest.mjs $FILE none;;
           esac
   december:
-    if: false   # the same run
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env: { FROM: 2026-08, TO: 2026-12, DAILY: 2026-12, MONTH: 2026-12, UPBIT: up.bin, BITHUMB: bt.bin, LISTINGS: listings.json, WHERE: both }
@@ -95,7 +94,7 @@ jobs:
       - name: Spot, Upbit, Bithumb, listings
         run: |
           node research/spot_fetch.mjs hist.bin spot.bin; python3 -m pip install -q --break-system-packages numpy; python3 research/month_ready.py hist.bin spot.bin
-          env -u UPBIT node research/upbit_fetch.mjs hist.bin up.bin; node research/bithumb_fetch.mjs hist.bin bt.bin; node research/listing_fetch.mjs hist.bin listings.json
+          env -u UPBIT node research/upbit_fetch.mjs hist.bin up.bin; env -u BITHUMB node research/bithumb_fetch.mjs hist.bin bt.bin; env -u BITHUMB node research/listing_fetch.mjs hist.bin listings.json
       - uses: actions/cache/restore@v4
         with: { path: hd-0.json.gz, key: "chart-hl-0-${{ hashFiles('research/chart_hl_fetch.mjs') }}", fail-on-cache-miss: true }
       - uses: actions/cache/restore@v4
