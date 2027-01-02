@@ -1,0 +1,266 @@
+# 선물 거래 급증, a fivefold rush on Binance's futures, now that it can be known at once (surge_test.mjs), run 53247452564, 2 January 2027
+
+== the coins of the page, with the funding paid on Hyperliquid ==
+fu                        24h n=  1474 | list hit 57.5% z   5.5 mean  +0.04 t   0.1 | peers hit 55.8% z   4.3 mean  +0.01 t   0.0 med  +0.83 | twins hit 55.2% z   3.9 mean  +0.04 t   0.1 | coin +0.40 up 44% | 23: 59% +0.3 (319)  24: 52% -0.7 (446)  25: 58% +0.4 (343)  26: 56% +0.3 (366)
+fu                        72h n=  1472 | list hit 58.6% z   5.9 mean  +0.14 t   0.3 | peers hit 56.7% z   4.8 mean  +0.15 t   0.3 med  +1.39 | twins hit 56.3% z   4.7 mean  +0.31 t   0.7 | coin +0.86 up 43% | 23: 59% +0.1 (319)  24: 56% -0.3 (446)  25: 51% -0.8 (343)  26: 62% +1.6 (364)
+fu                       168h n=  1469 | list hit 59.6% z   6.0 mean  -0.04 t  -0.1 | peers hit 55.6% z   3.8 mean  -0.03 t  -0.0 med  +1.48 | twins hit 55.4% z   3.8 mean  +0.50 t   0.8 | coin +1.35 up 43% | 23: 58% +0.4 (319)  24: 51% -2.0 (446)  25: 53% -0.1 (343)  26: 61% +2.0 (361)
+                         before 2025-07-01 56.2%, since 62.4% of 551, against similar coins since then 59.2% (z 3.7) | 20% higher after 3 days 10.0%
+fu alone                  24h n=   385 | list hit 55.3% z   2.1 mean  -0.23 t  -0.5 | peers hit 53.0% z   1.2 mean  -0.28 t  -0.6 med  +0.32 | twins hit 52.5% z   1.0 mean  -0.26 t  -0.6 | coin +0.78 up 49% | 23: 55% -0.7 (121)  24: 52% -0.2 (123)  25: 57% +1.3 (60)  26: 49% -1.0 (81)
+fu alone                  72h n=   385 | list hit 56.1% z   2.4 mean  -0.37 t  -0.5 | peers hit 55.1% z   2.0 mean  -0.26 t  -0.4 med  +0.62 | twins hit 55.1% z   2.0 mean  -0.30 t  -0.4 | coin +1.51 up 47% | 23: 56% -1.6 (121)  24: 54% +0.6 (123)  25: 50% -0.4 (60)  26: 58% +0.5 (81)
+fu alone                 168h n=   384 | list hit 57.3% z   2.8 mean  -0.48 t  -0.4 | peers hit 52.3% z   0.9 mean  -0.48 t  -0.4 med  +0.92 | twins hit 52.9% z   1.1 mean  -0.19 t  -0.2 | coin +1.96 up 49% | 23: 60% -0.6 (121)  24: 48% -0.9 (123)  25: 43% +1.1 (60)  26: 55% -0.9 (80)
+                         before 2025-07-01 55.3%, since 58.2% of 110, against similar coins since then 55.5% (z 1.1) | 20% higher after 3 days 10.4%
+fu with                   24h n=  1089 | list hit 58.3% z   5.2 mean  +0.13 t   0.3 | peers hit 56.8% z   4.4 mean  +0.11 t   0.3 med  +1.12 | twins hit 56.1% z   4.0 mean  +0.14 t   0.4 | coin +0.26 up 42% | 23: 61% +0.9 (198)  24: 52% -1.0 (323)  25: 59% +0.1 (283)  26: 58% +0.7 (285)
+fu with                   72h n=  1087 | list hit 59.4% z   5.8 mean  +0.32 t   0.5 | peers hit 57.3% z   4.5 mean  +0.30 t   0.5 med  +1.69 | twins hit 56.7% z   4.4 mean  +0.53 t   1.0 | coin +0.63 up 42% | 23: 60% +1.1 (198)  24: 56% -0.6 (323)  25: 51% -0.9 (283)  26: 63% +2.0 (283)
+fu with                  168h n=  1085 | list hit 60.5% z   5.6 mean  +0.11 t   0.1 | peers hit 56.8% z   4.0 mean  +0.13 t   0.1 med  +2.01 | twins hit 56.3% z   3.8 mean  +0.74 t   0.9 | coin +1.13 up 41% | 23: 58% +1.0 (198)  24: 53% -2.4 (323)  25: 55% -0.3 (283)  26: 63% +2.8 (281)
+                         before 2025-07-01 56.7%, since 63.5% of 441, against similar coins since then 60.1% (z 3.7) | 20% higher after 3 days 9.8%
+fu high                   24h n=   822 | list hit 55.7% z   3.2 mean  -0.07 t  -0.2 | peers hit 55.1% z   2.9 mean  -0.22 t  -0.5 med  +0.91 | twins hit 54.4% z   2.5 mean  -0.17 t  -0.4 | coin +0.57 up 43% | 23: 54% -0.4 (192)  24: 53% -0.7 (286)  25: 56% -0.8 (142)  26: 58% +1.0 (202)
+fu high                   72h n=   822 | list hit 55.8% z   3.2 mean  -0.91 t  -1.2 | peers hit 53.9% z   2.0 mean  -1.01 t  -1.3 med  +0.85 | twins hit 53.0% z   1.7 mean  -0.64 t  -0.9 | coin +2.10 up 43% | 23: 54% -1.1 (192)  24: 54% -0.7 (286)  25: 42% -5.4 (142)  26: 62% +1.7 (202)
+fu high                  168h n=   822 | list hit 56.1% z   3.0 mean  -1.84 t  -1.4 | peers hit 52.2% z   1.1 mean  -2.02 t  -1.6 med  +0.62 | twins hit 51.8% z   1.0 mean  -1.17 t  -1.1 | coin +3.89 up 45% | 23: 52% -2.1 (192)  24: 49% -3.2 (286)  25: 48% -4.9 (142)  26: 60% +1.8 (202)
+                         before 2025-07-01 53.8%, since 59.5% of 294, against similar coins since then 55.8% (z 1.9) | 20% higher after 3 days 11.6%
+fu below                  24h n=   962 | list hit 58.6% z   5.2 mean  +0.35 t   0.8 | peers hit 57.1% z   4.2 mean  +0.49 t   1.1 med  +0.97 | twins hit 56.5% z   4.0 mean  +0.49 t   1.2 | coin +0.14 up 44% | 23: 58% +0.6 (194)  24: 54% -0.1 (250)  25: 59% +0.8 (274)  26: 57% +0.7 (244)
+fu below                  72h n=   960 | list hit 60.6% z   5.8 mean  +0.86 t   1.5 | peers hit 58.6% z   5.0 mean  +1.08 t   2.0 med  +1.78 | twins hit 58.9% z   5.3 mean  +1.09 t   2.2 | coin +0.17 up 43% | 23: 59% +0.5 (194)  24: 58% +0.4 (250)  25: 54% +0.3 (274)  26: 64% +3.1 (242)
+fu below                 168h n=   957 | list hit 61.5% z   5.9 mean  +0.92 t   1.2 | peers hit 58.0% z   4.3 mean  +1.21 t   1.7 med  +2.20 | twins hit 58.0% z   4.3 mean  +1.37 t   1.9 | coin +0.13 up 43% | 23: 61% -0.4 (194)  24: 56% -0.2 (250)  25: 55% +1.6 (274)  26: 61% +3.5 (239)
+                         before 2025-07-01 57.2%, since 65.7% of 385, against similar coins since then 63.4% (z 4.4) | 20% higher after 3 days 9.6%
+a                         24h n=   351 | list hit 59.3% z   3.4 mean  -0.28 t  -0.3 | peers hit 56.7% z   2.5 mean  -0.25 t  -0.3 med  +1.30 | twins hit 58.1% z   3.0 mean  -0.25 t  -0.3 | coin +0.62 up 40% | 23: 48% -1.2 (52)  24: 53% -0.6 (106)  25: 65% +0.4 (105)  26: 57% -0.1 (88)
+a                         72h n=   351 | list hit 54.4% z   1.7 mean  -2.54 t  -1.7 | peers hit 52.7% z   1.0 mean  -2.46 t  -1.7 med  +1.33 | twins hit 52.1% z   0.8 mean  -2.08 t  -1.5 | coin +2.80 up 42% | 23: 40% -6.9 (52)  24: 52% -1.5 (106)  25: 55% -4.4 (105)  26: 58% +1.4 (88)
+a                        168h n=   351 | list hit 56.7% z   2.5 mean  -1.19 t  -0.8 | peers hit 52.4% z   0.9 mean  -1.16 t  -0.7 med  +1.13 | twins hit 55.3% z   2.0 mean  -0.66 t  -0.4 | coin +1.63 up 41% | 23: 40% -5.1 (52)  24: 51% -0.7 (106)  25: 59% -0.6 (105)  26: 53% -0.0 (88)
+                         before 2025-07-01 51.2%, since 59.3% of 140, against similar coins since then 58.6% (z 1.9) | 20% higher after 3 days 12.5%
+b                         24h n=   810 | list hit 57.3% z   4.0 mean  +0.41 t   1.3 | peers hit 55.9% z   3.1 mean  +0.41 t   1.3 med  +0.84 | twins hit 56.4% z   3.5 mean  +0.49 t   1.6 | coin +0.12 up 43% | 23: 62% +1.0 (157)  24: 54% +0.1 (242)  25: 54% +0.3 (186)  26: 56% +0.5 (225)
+b                         72h n=   809 | list hit 57.7% z   4.0 mean  +0.58 t   1.0 | peers hit 54.5% z   2.6 mean  +0.57 t   1.0 med  +0.98 | twins hit 55.0% z   2.8 mean  +0.71 t   1.4 | coin +0.71 up 44% | 23: 60% +1.3 (157)  24: 52% -0.3 (242)  25: 48% -0.2 (186)  26: 59% +1.6 (224)
+b                        168h n=   807 | list hit 57.0% z   3.6 mean  -0.77 t  -0.7 | peers hit 53.5% z   1.9 mean  -0.70 t  -0.6 med  +1.06 | twins hit 53.2% z   1.7 mean  -0.30 t  -0.3 | coin +2.35 up 43% | 23: 52% +1.2 (157)  24: 51% -5.0 (242)  25: 50% -0.4 (186)  26: 60% +2.4 (222)
+                         before 2025-07-01 55.1%, since 61.7% of 324, against similar coins since then 56.2% (z 2.2) | 20% higher after 3 days 8.3%
+two now                   24h n=  1739 | list hit 59.8% z   7.6 mean  +0.17 t   0.6 | peers hit 57.8% z   6.1 mean  +0.18 t   0.6 med  +1.24 | twins hit 57.4% z   6.1 mean  +0.31 t   1.2 | coin +0.10 up 40% | 23: 59% +0.5 (304)  24: 57% -0.4 (507)  25: 58% +0.2 (533)  26: 58% +0.7 (395)
+two now                   72h n=  1738 | list hit 59.3% z   7.1 mean  +0.18 t   0.5 | peers hit 58.0% z   6.3 mean  +0.19 t   0.5 med  +1.61 | twins hit 57.7% z   6.3 mean  +0.54 t   1.7 | coin +0.53 up 41% | 23: 59% +0.2 (304)  24: 60% -0.4 (507)  25: 55% +0.1 (533)  26: 59% +1.0 (394)
+two now                  168h n=  1734 | list hit 58.6% z   6.1 mean  -0.03 t  -0.0 | peers hit 55.4% z   4.2 mean  -0.13 t  -0.2 med  +1.76 | twins hit 56.6% z   4.9 mean  +0.81 t   1.5 | coin +1.02 up 40% | 23: 55% -0.9 (304)  24: 53% -1.6 (507)  25: 56% +0.4 (533)  26: 58% +1.6 (390)
+                         before 2025-07-01 58.3%, since 60.8% of 683, against similar coins since then 59.3% (z 4.3) | 20% higher after 3 days 10.4%
+any now                   24h n=  8087 | list hit 55.8% z   8.9 mean  +0.19 t   1.9 | peers hit 54.7% z   7.8 mean  +0.20 t   2.2 med  +0.41 | twins hit 54.7% z   8.2 mean  +0.23 t   2.6 | coin -0.10 up 43% | 23: 53% -0.1 (1081)  24: 56% +0.3 (2667)  25: 54% +0.2 (2827)  26: 56% +0.1 (1512)
+any now                   72h n=  8083 | list hit 56.2% z   8.8 mean  +0.30 t   1.9 | peers hit 54.6% z   7.3 mean  +0.28 t   2.2 med  +0.64 | twins hit 54.5% z   7.6 mean  +0.41 t   3.6 | coin -0.19 up 43% | 23: 53% -0.3 (1081)  24: 55% +0.4 (2667)  25: 55% +0.3 (2827)  26: 55% +0.4 (1508)
+any now                  168h n=  8066 | list hit 54.9% z   6.2 mean  +0.18 t   0.8 | peers hit 52.9% z   4.4 mean  +0.13 t   0.7 med  +0.61 | twins hit 53.8% z   5.8 mean  +0.43 t   2.6 | coin -0.17 up 42% | 23: 51% -0.8 (1081)  24: 53% +0.2 (2667)  25: 53% +0.3 (2827)  26: 54% +0.3 (1491)
+                         before 2025-07-01 55.2%, since 58.0% of 2777, against similar coins since then 56.0% (z 5.8) | 20% higher after 3 days 6.2%
+
+>> rule 2, page: does not become a condition (alone 56.1% of 385, 55% asked; similar coins 55.1%, 53% asked, z 2.0; since 2025-07-01 55.5% of 110)
+>> rule 4a, page: next to 급등, 개인 몰림 or 숏 쏠림 it does not count towards two (54.4% of 351, z 1.7, since 2025-07-01 59.3% of 140; two as it is today 59.3% of 1738)
+>> rule 4b, page: next to 업비트·빗썸 급증 alone it COUNTS towards two (57.7% of 809, z 4.0, since 2025-07-01 61.7% of 324; two as it is today 59.3% of 1738)
+two with it               24h n=  1799 | list hit 59.1% z   7.4 mean  +0.30 t   1.1 | peers hit 57.4% z   5.9 mean  +0.27 t   1.0 med  +1.13 | twins hit 57.1% z   5.9 mean  +0.38 t   1.5 | coin -0.10 up 41% | 23: 59% +0.5 (333)  24: 57% -0.1 (522)  25: 57% +0.3 (533)  26: 57% +0.5 (411)
+two with it               72h n=  1797 | list hit 59.5% z   7.1 mean  +0.49 t   1.4 | peers hit 57.9% z   6.2 mean  +0.45 t   1.3 med  +1.61 | twins hit 57.7% z   6.2 mean  +0.72 t   2.2 | coin +0.24 up 42% | 23: 58% +0.2 (333)  24: 60% +0.2 (522)  25: 55% +0.4 (533)  26: 59% +0.9 (409)
+two with it              168h n=  1793 | list hit 58.4% z   6.2 mean  +0.26 t   0.4 | peers hit 55.3% z   4.3 mean  +0.15 t   0.2 med  +1.57 | twins hit 56.6% z   5.0 mean  +0.95 t   2.0 | coin +0.66 up 41% | 23: 55% -0.5 (333)  24: 53% -1.1 (522)  25: 56% +0.7 (533)  26: 58% +1.5 (405)
+any with it               24h n=  8113 | list hit 55.7% z   8.8 mean  +0.17 t   1.7 | peers hit 54.6% z   7.9 mean  +0.18 t   2.0 med  +0.41 | twins hit 54.5% z   8.0 mean  +0.21 t   2.4 | coin -0.08 up 43% | 23: 53% -0.0 (1106)  24: 55% +0.3 (2678)  25: 54% +0.2 (2809)  26: 56% +0.0 (1520)
+any with it               72h n=  8109 | list hit 56.2% z   8.8 mean  +0.29 t   1.8 | peers hit 54.7% z   7.4 mean  +0.27 t   2.1 med  +0.64 | twins hit 54.6% z   7.6 mean  +0.39 t   3.5 | coin -0.15 up 43% | 23: 55% -0.1 (1106)  24: 54% +0.3 (2678)  25: 55% +0.3 (2809)  26: 55% +0.4 (1516)
+any with it              168h n=  8091 | list hit 55.1% z   6.4 mean  +0.23 t   1.0 | peers hit 52.9% z   4.6 mean  +0.17 t   0.9 med  +0.61 | twins hit 53.7% z   5.9 mean  +0.46 t   2.9 | coin -0.20 up 42% | 23: 53% -0.4 (1106)  24: 53% +0.2 (2678)  25: 53% +0.4 (2809)  26: 54% +0.3 (1498)
+its first hour with up on: 811 of 1474, right after 3 days 58.6%
+its first hour with cx on: 13 of 1474, right after 3 days 61.5%
+its first hour with sp on: 2 of 1474, right after 3 days 0.0%
+its first hour with ub on: 673 of 1474, right after 3 days 61.3%
+its first hour with nl on: 18 of 1474, right after 3 days 66.7%
+its first hour with bs on: 423 of 1474, right after 3 days 60.7%
+by year, alone: 2023 54.5% of 121 (similar 56.2%), 2024 56.9% of 123 (similar 54.5%), 2025 50.0% of 60 (similar 50.0%), 2026 61.7% of 81 (similar 58.0%)
+coins a day at 00:00 UTC with a condition on today | with this one | with this one alone: 2023 3.8 | 1.0 | 0.4, 2024 5.7 | 1.5 | 0.5, 2025 8.1 | 1.1 | 0.3, 2026 5.6 | 1.3 | 0.4
+
+what a short kept, the line `up` is this condition, `ub` this condition alone, `two` two with it:
+
+== what the funding does to it: a short held for so long, in % of the position ==
+up          24h n= 1474 | funding average -0.23, middle +0.02, worst tenth -0.48, pays more than 0.3% in 12% | lead over the others +0.04 (t 0.1), after funding -0.20 (t -0.6), with the others' funding too -0.23 (t -0.7) | short alone after funding -0.63 (t -1.5)
+up          72h n= 1472 | funding average -0.33, middle +0.06, worst tenth -0.91, pays more than 0.3% in 15% | lead over the others +0.14 (t 0.3), after funding -0.19 (t -0.4), with the others' funding too -0.27 (t -0.5) | short alone after funding -1.19 (t -1.8)
+up         168h n= 1469 | funding average -0.34, middle +0.13, worst tenth -1.46, pays more than 0.3% in 18% | lead over the others -0.04 (t -0.1), after funding -0.38 (t -0.5), with the others' funding too -0.58 (t -0.7) | short alone after funding -1.69 (t -1.3)
+ub          24h n=  385 | funding average -0.11, middle +0.00, worst tenth -0.18, pays more than 0.3% in 8% | lead over the others -0.23 (t -0.5), after funding -0.35 (t -0.8), with the others' funding too -0.36 (t -0.8) | short alone after funding -0.90 (t -1.7)
+ub          72h n=  385 | funding average -0.12, middle +0.02, worst tenth -0.40, pays more than 0.3% in 11% | lead over the others -0.37 (t -0.5), after funding -0.48 (t -0.7), with the others' funding too -0.54 (t -0.8) | short alone after funding -1.63 (t -1.8)
+ub         168h n=  384 | funding average -0.06, middle +0.05, worst tenth -0.69, pays more than 0.3% in 14% | lead over the others -0.48 (t -0.4), after funding -0.53 (t -0.5), with the others' funding too -0.66 (t -0.6) | short alone after funding -2.02 (t -1.3)
+two         24h n= 1799 | funding average -0.22, middle +0.02, worst tenth -0.47, pays more than 0.3% in 12% | lead over the others +0.30 (t 1.1), after funding +0.09 (t 0.3), with the others' funding too +0.05 (t 0.2) | short alone after funding -0.12 (t -0.3)
+two         72h n= 1797 | funding average -0.33, middle +0.06, worst tenth -0.97, pays more than 0.3% in 17% | lead over the others +0.49 (t 1.4), after funding +0.16 (t 0.5), with the others' funding too +0.07 (t 0.2) | short alone after funding -0.57 (t -1.0)
+two        168h n= 1793 | funding average -0.40, middle +0.12, worst tenth -1.58, pays more than 0.3% in 21% | lead over the others +0.26 (t 0.4), after funding -0.14 (t -0.2), with the others' funding too -0.34 (t -0.6) | short alone after funding -1.06 (t -0.9)
+
+PAGE page [{"k":"fu","n":1474,"hit":[57.5,58.6,59.6],"hi":[55.7,55.8,56.1],"lo":[58.6,60.6,61.5],"nhi":822,"nlo":962,"real":[56.4,56.9,56.9],"since":[62.4,551],"jump":10},{"k":"two","n":1799,"hit":[59.1,59.5,58.4],"hi":[57.4,57.5,54.6],"lo":[60.7,60.8,61.9],"nhi":1001,"nlo":1075,"real":[59.3,58.4,59.2],"since":[61.1,699],"jump":9.7},{"k":"any","n":8120,"hit":[55.7,56.2,55.1],"hi":[55.7,55.7,53.4],"lo":[55.6,56.2,56.2],"nhi":3031,"nlo":6073,"real":[57,57.4,57.8],"since":[58.1,2780],"jump":6.2}]
+
+
+== coins that are not on Hyperliquid, their price can be read elsewhere ==
+fu                        24h n=  1543 | list hit 63.5% z   9.9 mean  +0.80 t   2.0 | peers hit 61.1% z   8.5 mean  +0.75 t   1.8 med  +1.87 | twins hit 59.4% z   7.4 mean  +0.64 t   1.6 | coin -0.68 up 38% | 23: 62% +0.7 (603)  24: 58% +0.6 (433)  25: 68% +2.9 (230)  26: 60% -0.6 (277)
+fu                        72h n=  1542 | list hit 63.8% z   9.0 mean  +1.62 t   2.9 | peers hit 61.5% z   8.0 mean  +1.55 t   2.8 med  +2.66 | twins hit 58.9% z   6.3 mean  +1.40 t   2.7 | coin -1.38 up 37% | 23: 63% +1.2 (603)  24: 59% +0.9 (433)  25: 62% +3.5 (230)  26: 62% +1.7 (276)
+fu                       168h n=  1540 | list hit 63.0% z   7.4 mean  +1.07 t   0.7 | peers hit 59.9% z   6.2 mean  +1.04 t   0.7 med  +3.14 | twins hit 58.0% z   5.6 mean  +1.38 t   0.9 | coin -0.05 up 38% | 23: 63% +2.3 (603)  24: 54% +1.4 (433)  25: 60% -3.1 (230)  26: 62% +1.1 (274)
+                         before 2025-07-01 63.0%, since 66.2% of 379, against similar coins since then 63.3% (z 5.0) | 20% higher after 3 days 8.1%
+fu alone                  24h n=   518 | list hit 61.4% z   4.9 mean  -0.13 t  -0.3 | peers hit 57.5% z   3.4 mean  -0.16 t  -0.3 med  +0.85 | twins hit 56.4% z   2.9 mean  -0.23 t  -0.5 | coin +0.18 up 42% | 23: 59% -0.2 (285)  24: 56% +0.1 (132)  25: 56% +1.2 (48)  26: 57% -1.6 (53)
+fu alone                  72h n=   517 | list hit 57.1% z   3.0 mean  -0.09 t  -0.1 | peers hit 55.1% z   2.3 mean  -0.06 t  -0.1 med  +0.91 | twins hit 53.4% z   1.5 mean  -0.47 t  -0.7 | coin +0.61 up 48% | 23: 54% -0.8 (285)  24: 52% -0.1 (132)  25: 58% +4.0 (48)  26: 63% +0.4 (52)
+fu alone                 168h n=   516 | list hit 57.9% z   3.1 mean  +1.24 t   1.4 | peers hit 55.4% z   2.4 mean  +1.42 t   1.4 med  +1.51 | twins hit 51.7% z   0.8 mean  +1.02 t   1.1 | coin +0.52 up 47% | 23: 57% +0.5 (285)  24: 50% -0.5 (132)  25: 54% +5.9 (48)  26: 63% +7.0 (51)
+                         before 2025-07-01 55.6%, since 67.2% of 64, against similar coins since then 64.1% (z 2.3) | 20% higher after 3 days 6.8%
+fu with                   24h n=  1025 | list hit 64.6% z   8.9 mean  +1.27 t   2.4 | peers hit 62.9% z   8.1 mean  +1.21 t   2.3 med  +2.60 | twins hit 61.0% z   7.0 mean  +1.07 t   2.1 | coin -1.11 up 36% | 23: 64% +1.5 (318)  24: 58% +0.8 (301)  25: 71% +3.4 (182)  26: 61% -0.4 (224)
+fu with                   72h n=  1025 | list hit 67.2% z   9.2 mean  +2.48 t   3.2 | peers hit 64.7% z   8.3 mean  +2.36 t   3.0 med  +3.87 | twins hit 61.7% z   6.7 mean  +2.35 t   3.2 | coin -2.38 up 32% | 23: 70% +3.0 (318)  24: 62% +1.4 (301)  25: 63% +3.3 (182)  26: 62% +2.0 (224)
+fu with                  168h n=  1024 | list hit 65.5% z   7.7 mean  +0.98 t   0.4 | peers hit 62.1% z   6.7 mean  +0.85 t   0.4 med  +4.20 | twins hit 61.1% z   6.4 mean  +1.55 t   0.7 | coin -0.33 up 33% | 23: 69% +4.0 (318)  24: 56% +2.3 (301)  25: 61% -5.5 (182)  26: 62% -0.3 (223)
+                         before 2025-07-01 67.7%, since 66.0% of 315, against similar coins since then 63.2% (z 4.4) | 20% higher after 3 days 8.8%
+fu high                   24h n=   738 | list hit 61.9% z   6.1 mean  +0.50 t   0.8 | peers hit 59.9% z   5.3 mean  +0.37 t   0.6 med  +2.00 | twins hit 57.9% z   4.3 mean  +0.40 t   0.6 | coin -0.36 up 38% | 23: 62% +1.6 (306)  24: 61% +0.7 (246)  25: 63% -2.9 (71)  26: 50% -1.6 (115)
+fu high                   72h n=   738 | list hit 63.3% z   5.9 mean  +1.15 t   1.4 | peers hit 61.1% z   5.2 mean  +1.00 t   1.2 med  +2.94 | twins hit 57.6% z   3.8 mean  +1.03 t   1.3 | coin -0.70 up 39% | 23: 65% +2.0 (306)  24: 61% +1.1 (246)  25: 55% -1.1 (71)  26: 54% -0.6 (115)
+fu high                  168h n=   738 | list hit 63.0% z   5.4 mean  +1.94 t   1.4 | peers hit 60.2% z   4.8 mean  +1.59 t   1.1 med  +3.53 | twins hit 58.5% z   4.3 mean  +2.55 t   1.9 | coin -0.55 up 38% | 23: 67% +4.1 (306)  24: 56% +1.9 (246)  25: 56% -6.7 (71)  26: 53% -0.8 (115)
+                         before 2025-07-01 64.8%, since 57.5% of 153, against similar coins since then 56.9% (z 1.7) | 20% higher after 3 days 10.3%
+fu below                  24h n=  1205 | list hit 64.0% z   8.9 mean  +1.01 t   2.1 | peers hit 62.2% z   8.1 mean  +0.99 t   2.1 med  +1.88 | twins hit 60.5% z   7.0 mean  +0.82 t   1.8 | coin -0.74 up 39% | 23: 63% +0.6 (458)  24: 57% +1.1 (298)  25: 68% +3.9 (204)  26: 62% -1.0 (245)
+fu below                  72h n=  1204 | list hit 65.4% z   8.9 mean  +1.63 t   1.9 | peers hit 63.0% z   7.9 mean  +1.61 t   1.9 med  +2.88 | twins hit 61.0% z   6.7 mean  +1.57 t   1.9 | coin -1.18 up 37% | 23: 64% +1.4 (458)  24: 61% +2.7 (298)  25: 63% +2.8 (204)  26: 64% -0.2 (244)
+fu below                 168h n=  1202 | list hit 64.3% z   7.4 mean  +0.42 t   0.2 | peers hit 61.5% z   6.4 mean  +0.56 t   0.3 med  +3.30 | twins hit 59.1% z   5.8 mean  +0.84 t   0.4 | coin +0.77 up 37% | 23: 64% +2.5 (458)  24: 55% +3.0 (298)  25: 60% -5.8 (204)  26: 65% -0.7 (242)
+                         before 2025-07-01 64.1%, since 68.8% of 333, against similar coins since then 64.6% (z 4.6) | 20% higher after 3 days 8.0%
+a                         24h n=   396 | list hit 59.1% z   3.6 mean  -0.94 t  -1.0 | peers hit 54.5% z   1.8 mean  -0.99 t  -1.0 med  +0.73 | twins hit 51.5% z   0.6 mean  -1.24 t  -1.3 | coin +0.84 up 41% | 23: 52% -1.2 (105)  24: 52% +0.6 (110)  25: 61% +2.9 (72)  26: 55% -4.9 (109)
+a                         72h n=   396 | list hit 58.8% z   3.4 mean  -0.69 t  -0.4 | peers hit 55.3% z   2.1 mean  -0.64 t  -0.4 med  +1.93 | twins hit 54.3% z   1.7 mean  -0.64 t  -0.4 | coin +0.36 up 40% | 23: 54% -2.1 (105)  24: 56% +1.0 (110)  25: 54% +1.5 (72)  26: 56% -2.3 (109)
+a                        168h n=   396 | list hit 59.3% z   3.6 mean  -5.97 t  -1.0 | peers hit 55.6% z   2.2 mean  -6.14 t  -1.0 med  +2.12 | twins hit 55.8% z   2.3 mean  -5.27 t  -0.9 | coin +5.48 up 39% | 23: 57% +1.5 (105)  24: 56% +2.5 (110)  25: 57% -24.1 (72)  26: 52% -10.4 (109)
+                         before 2025-07-01 58.3%, since 59.9% of 137, against similar coins since then 56.9% (z 1.6) | 20% higher after 3 days 11.4%
+b                         24h n=   627 | list hit 60.9% z   5.4 mean  +1.11 t   2.4 | peers hit 60.1% z   5.1 mean  +1.15 t   2.5 med  +1.78 | twins hit 59.8% z   4.8 mean  +1.07 t   2.3 | coin -0.97 up 38% | 23: 59% +0.7 (176)  24: 55% -0.7 (181)  25: 66% +2.0 (122)  26: 62% +3.3 (148)
+b                         72h n=   626 | list hit 66.3% z   7.4 mean  +2.54 t   3.9 | peers hit 62.6% z   5.9 mean  +2.68 t   3.9 med  +2.91 | twins hit 58.8% z   4.3 mean  +2.45 t   3.6 | coin -2.21 up 35% | 23: 71% +3.2 (176)  24: 59% +1.4 (181)  25: 56% +2.9 (122)  26: 63% +3.4 (147)
+b                        168h n=   626 | list hit 63.6% z   5.7 mean  +3.51 t   4.1 | peers hit 60.2% z   4.5 mean  +4.03 t   3.9 med  +2.58 | twins hit 57.7% z   3.6 mean  +3.56 t   3.9 | coin -2.69 up 38% | 23: 68% +3.9 (176)  24: 54% +0.5 (181)  25: 57% +4.8 (122)  26: 61% +7.8 (147)
+                         before 2025-07-01 66.6%, since 65.7% of 216, against similar coins since then 61.6% (z 3.2) | 20% higher after 3 days 6.9%
+two now                   24h n=  1582 | list hit 64.3% z  10.6 mean  +1.45 t   4.3 | peers hit 62.3% z   9.3 mean  +1.50 t   4.4 med  +2.06 | twins hit 61.6% z   8.9 mean  +1.32 t   4.0 | coin -1.40 up 35% | 23: 65% +0.9 (465)  24: 62% +1.5 (400)  25: 60% +2.3 (370)  26: 62% +1.5 (347)
+two now                   72h n=  1582 | list hit 66.6% z  10.3 mean  +2.51 t   3.6 | peers hit 65.0% z   9.6 mean  +2.58 t   3.6 med  +3.56 | twins hit 62.8% z   8.8 mean  +2.49 t   3.7 | coin -2.34 up 34% | 23: 69% +2.6 (465)  24: 66% +1.8 (400)  25: 63% +2.2 (370)  26: 61% +4.0 (347)
+two now                  168h n=  1580 | list hit 67.4% z   9.4 mean  +2.99 t   1.6 | peers hit 63.9% z   8.0 mean  +3.16 t   1.7 med  +4.82 | twins hit 62.9% z   8.0 mean  +3.32 t   1.8 | coin -2.31 up 31% | 23: 67% +4.4 (465)  24: 59% +3.1 (400)  25: 63% -0.9 (370)  26: 66% +5.9 (345)
+                         before 2025-07-01 67.7%, since 64.5% of 555, against similar coins since then 61.4% (z 5.0) | 20% higher after 3 days 7.5%
+any now                   24h n=  5684 | list hit 58.8% z  12.0 mean  +0.62 t   4.7 | peers hit 56.9% z   9.7 mean  +0.63 t   4.7 med  +0.66 | twins hit 56.6% z   9.2 mean  +0.59 t   4.6 | coin -0.52 up 41% | 23: 58% +0.4 (1395)  24: 55% +0.6 (1673)  25: 57% +1.1 (1391)  26: 59% +0.4 (1225)
+any now                   72h n=  5676 | list hit 60.4% z  11.7 mean  +1.18 t   5.3 | peers hit 58.3% z  10.3 mean  +1.17 t   5.1 med  +1.28 | twins hit 57.4% z   9.5 mean  +1.10 t   4.9 | coin -0.95 up 40% | 23: 60% +1.0 (1395)  24: 58% +1.0 (1673)  25: 58% +1.1 (1391)  26: 58% +1.6 (1217)
+any now                  168h n=  5670 | list hit 59.9% z   8.8 mean  +1.64 t   3.6 | peers hit 57.5% z   7.3 mean  +1.71 t   3.8 med  +1.78 | twins hit 57.3% z   7.8 mean  +1.74 t   3.6 | coin -0.87 up 39% | 23: 59% +1.8 (1395)  24: 55% +1.9 (1673)  25: 58% +0.7 (1391)  26: 59% +2.3 (1211)
+                         before 2025-07-01 60.3%, since 60.4% of 1853, against similar coins since then 58.1% (z 5.8) | 20% higher after 3 days 5.8%
+
+>> rule 3, seen: BECOMES A CONDITION (alone 57.1% of 517, 55% asked; similar coins 55.1%, 53% asked, z 2.3; since 2025-07-01 64.1% of 64)
+>> rule 4a, seen: next to 급등, 개인 몰림 or 숏 쏠림 it does not count towards two (58.8% of 396, z 3.4, since 2025-07-01 59.9% of 137; two as it is today 66.6% of 1582)
+>> rule 4b, seen: next to 업비트·빗썸 급증 alone it COUNTS towards two (66.3% of 626, z 7.4, since 2025-07-01 65.7% of 216; two as it is today 66.6% of 1582)
+two with it               24h n=  1665 | list hit 64.0% z  10.6 mean  +1.45 t   4.5 | peers hit 62.2% z   9.4 mean  +1.47 t   4.4 med  +2.03 | twins hit 61.4% z   8.9 mean  +1.34 t   4.1 | coin -1.43 up 35% | 23: 65% +0.9 (503)  24: 61% +1.3 (417)  25: 60% +2.2 (378)  26: 63% +1.7 (367)
+two with it               72h n=  1665 | list hit 66.8% z  10.7 mean  +2.57 t   3.9 | peers hit 65.1% z   9.9 mean  +2.62 t   3.9 med  +3.53 | twins hit 62.8% z   9.1 mean  +2.53 t   4.0 | coin -2.34 up 34% | 23: 69% +2.6 (503)  24: 66% +1.8 (417)  25: 62% +2.1 (378)  26: 61% +4.0 (367)
+two with it              168h n=  1663 | list hit 67.1% z   9.5 mean  +2.93 t   1.6 | peers hit 63.7% z   8.1 mean  +3.06 t   1.7 med  +4.67 | twins hit 62.3% z   7.8 mean  +3.19 t   1.9 | coin -2.16 up 32% | 23: 68% +4.2 (503)  24: 59% +3.0 (417)  25: 62% -1.0 (378)  26: 65% +5.7 (365)
+any with it               24h n=  5742 | list hit 59.0% z  12.3 mean  +0.59 t   4.4 | peers hit 57.1% z   9.9 mean  +0.57 t   4.2 med  +0.69 | twins hit 56.6% z   9.2 mean  +0.54 t   4.2 | coin -0.48 up 41% | 23: 58% +0.3 (1471)  24: 55% +0.5 (1686)  25: 57% +1.1 (1377)  26: 60% +0.5 (1208)
+any with it               72h n=  5735 | list hit 60.3% z  11.6 mean  +1.19 t   6.1 | peers hit 58.3% z  10.3 mean  +1.14 t   5.9 med  +1.24 | twins hit 57.3% z   9.5 mean  +1.10 t   5.7 | coin -0.96 up 40% | 23: 59% +0.8 (1471)  24: 58% +0.9 (1686)  25: 58% +1.4 (1377)  26: 58% +1.6 (1201)
+any with it              168h n=  5728 | list hit 59.7% z   8.7 mean  +1.62 t   3.7 | peers hit 57.3% z   7.3 mean  +1.65 t   3.9 med  +1.70 | twins hit 57.0% z   7.8 mean  +1.72 t   3.7 | coin -0.81 up 40% | 23: 58% +1.5 (1471)  24: 55% +1.6 (1686)  25: 58% +1.1 (1377)  26: 59% +2.5 (1194)
+its first hour with up on: 765 of 1543, right after 3 days 66.8%
+its first hour with cx on: 16 of 1543, right after 3 days 93.8%
+its first hour with sp on: 8 of 1543, right after 3 days 100.0%
+its first hour with ub on: 503 of 1543, right after 3 days 67.8%
+its first hour with nl on: 15 of 1543, right after 3 days 73.3%
+its first hour with bs on: 428 of 1543, right after 3 days 72.7%
+by year, alone: 2023 55.8% of 285 (similar 54.4%), 2024 54.5% of 132 (similar 52.3%), 2025 64.6% of 48 (similar 58.3%), 2026 63.5% of 52 (similar 63.5%)
+coins a day at 00:00 UTC with a condition on today | with this one | with this one alone: 2023 3.7 | 2.0 | 1.1, 2024 3.4 | 1.5 | 0.6, 2025 4.8 | 0.8 | 0.2, 2026 4.6 | 1.1 | 0.3
+
+what a short kept, the line `up` is this condition, `ub` this condition alone, `two` two with it:
+
+== what the funding does to it: a short held for so long, in % of the position ==
+up          24h n= 1543 | funding average -0.51, middle +0.00, worst tenth -1.50, pays more than 0.3% in 25% | lead over the others +0.80 (t 2.0), after funding +0.29 (t 0.7), with the others' funding too +0.28 (t 0.7) | short alone after funding +0.17 (t 0.4)
+up          72h n= 1542 | funding average -0.93, middle +0.03, worst tenth -2.47, pays more than 0.3% in 30% | lead over the others +1.62 (t 2.9), after funding +0.69 (t 1.2), with the others' funding too +0.66 (t 1.1) | short alone after funding +0.45 (t 0.7)
+up         168h n= 1540 | funding average -1.38, middle +0.10, worst tenth -3.27, pays more than 0.3% in 30% | lead over the others +1.07 (t 0.7), after funding -0.31 (t -0.2), with the others' funding too -0.38 (t -0.2) | short alone after funding -1.33 (t -0.7)
+ub          24h n=  518 | funding average -0.30, middle +0.01, worst tenth -0.67, pays more than 0.3% in 16% | lead over the others -0.13 (t -0.3), after funding -0.43 (t -0.8), with the others' funding too -0.43 (t -0.8) | short alone after funding -0.48 (t -0.8)
+ub          72h n=  517 | funding average -0.54, middle +0.05, worst tenth -1.26, pays more than 0.3% in 21% | lead over the others -0.09 (t -0.1), after funding -0.63 (t -0.9), with the others' funding too -0.65 (t -1.0) | short alone after funding -1.15 (t -1.4)
+ub         168h n=  516 | funding average -0.78, middle +0.13, worst tenth -1.89, pays more than 0.3% in 21% | lead over the others +1.24 (t 1.4), after funding +0.46 (t 0.5), with the others' funding too +0.40 (t 0.5) | short alone after funding -1.30 (t -1.0)
+two         24h n= 1665 | funding average -0.59, middle -0.02, worst tenth -1.80, pays more than 0.3% in 31% | lead over the others +1.45 (t 4.5), after funding +0.86 (t 2.6), with the others' funding too +0.86 (t 2.6) | short alone after funding +0.84 (t 2.5)
+two         72h n= 1665 | funding average -1.11, middle -0.02, worst tenth -3.29, pays more than 0.3% in 37% | lead over the others +2.57 (t 3.9), after funding +1.46 (t 2.2), with the others' funding too +1.45 (t 2.2) | short alone after funding +1.22 (t 1.7)
+two        168h n= 1663 | funding average -1.81, middle +0.02, worst tenth -5.17, pays more than 0.3% in 39% | lead over the others +2.93 (t 1.6), after funding +1.11 (t 0.6), with the others' funding too +1.08 (t 0.6) | short alone after funding +0.35 (t 0.2)
+
+PAGE seen [{"k":"fu","n":1543,"hit":[63.5,63.8,63],"hi":[61.9,63.3,63],"lo":[64,65.4,64.3],"nhi":738,"nlo":1205,"real":[62,62.6,62.3],"since":[66.2,379],"jump":8.1},{"k":"two","n":1666,"hit":[64,66.8,67.1],"hi":[61.3,65.1,65.5],"lo":[65.5,68.1,68.6],"nhi":771,"nlo":1206,"real":[64.8,66.1,67.9],"since":[64.8,577],"jump":7.3},{"k":"any","n":5742,"hit":[59,60.3,59.7],"hi":[58.3,61.4,62.1],"lo":[59.8,60.6,59.8],"nhi":1982,"nlo":4628,"real":[59.3,60.1,60.1],"since":[60.7,1831],"jump":5.7}]
+
+== coins that are not on Hyperliquid, price not to be read ==
+fu                        72h n=   469 | list hit 58.4% z   3.4 mean  -2.23 t  -0.7 | peers hit 57.6% z   3.1 mean  -2.64 t  -0.8 med  +4.97 | twins hit 57.1% z   3.1 mean  -2.14 t  -0.7 | coin +1.95 up 38% | 23: 100% +21.4 (3)  24: 64% +4.6 (33)  25: 57% -6.8 (132)  26: 57% -1.8 (301)
+                         before 2025-07-01 64.4%, since 57.6% of 410, against similar coins since then 56.6% (z 2.5) | 20% higher after 3 days 15.6%
+fu alone                  72h n=   128 | list hit 47.7% z  -0.5 mean  -8.60 t  -1.5 | peers hit 47.7% z  -0.5 mean  -8.26 t  -1.4 med  -1.32 | twins hit 46.1% z  -0.8 mean  -8.76 t  -1.5 | coin +8.28 up 50% | 23: 100% +21.4 (3)  24: 53% +4.0 (15)  25: 30% -17.8 (30)  26: 51% -8.1 (80)
+                         before 2025-07-01 59.1%, since 45.3% of 106, against similar coins since then 45.3% (z -0.9) | 20% higher after 3 days 17.2%
+fu with                   72h n=   341 | list hit 62.5% z   4.3 mean  +0.16 t   0.0 | peers hit 61.3% z   4.1 mean  -0.53 t  -0.2 med  +7.91 | twins hit 61.3% z   4.2 mean  +0.35 t   0.1 | coin -0.43 up 34% | 24: 72% +5.2 (18)  25: 65% -3.6 (102)  26: 59% +0.4 (221)
+                         before 2025-07-01 67.6%, since 61.8% of 304, against similar coins since then 60.5% (z 3.6) | 20% higher after 3 days 15.0%
+fu high                   72h n=   190 | list hit 57.9% z   2.2 mean  -5.06 t  -1.0 | peers hit 57.4% z   2.0 mean  -6.10 t  -1.2 med  +5.68 | twins hit 56.8% z   1.9 mean  -4.29 t  -0.9 | coin +4.43 up 38% | 24: 71% +6.7 (14)  25: 60% -16.9 (48)  26: 55% -3.5 (128)
+                         before 2025-07-01 78.9%, since 55.6% of 171, against similar coins since then 55.0% (z 1.3) | 20% higher after 3 days 21.6%
+fu below                  72h n=   430 | list hit 55.8% z   2.3 mean  -2.81 t  -0.8 | peers hit 54.7% z   1.9 mean  -2.86 t  -0.8 med  +4.18 | twins hit 54.9% z   2.0 mean  -2.82 t  -0.8 | coin +2.82 up 41% | 23: 100% +21.4 (3)  24: 57% +2.1 (28)  25: 53% -1.6 (124)  26: 55% -4.2 (275)
+                         before 2025-07-01 60.4%, since 55.2% of 377, against similar coins since then 53.8% (z 1.4) | 20% higher after 3 days 18.1%
+a                         72h n=   423 | list hit 60.5% z   4.2 mean  -0.85 t  -0.3 | peers hit 59.8% z   3.9 mean  -1.21 t  -0.4 med  +7.06 | twins hit 60.0% z   4.1 mean  -0.62 t  -0.2 | coin +0.73 up 35% | 24: 62% +2.0 (26)  25: 60% -5.7 (124)  26: 60% +0.5 (273)
+                         before 2025-07-01 60.9%, since 60.5% of 377, against similar coins since then 59.4% (z 3.6) | 20% higher after 3 days 15.4%
+b                        72h none
+                         before 2025-07-01 -, since - of 0, against similar coins since then - (z undefined) | 20% higher after 3 days -
+two now                   72h n=   232 | list hit 60.3% z   2.8 mean  -0.56 t  -0.2 | peers hit 58.6% z   2.5 mean  -0.27 t  -0.1 med  +4.60 | twins hit 60.8% z   3.0 mean  +0.27 t   0.1 | coin +0.07 up 37% | 24: 53% -5.7 (15)  25: 60% -5.2 (90)  26: 58% +3.9 (127)
+                         before 2025-07-01 48.6%, since 62.4% of 197, against similar coins since then 59.4% (z 2.5) | 20% higher after 3 days 18.1%
+any now                   72h n=  2205 | list hit 58.6% z   6.6 mean  -2.45 t  -2.0 | peers hit 56.2% z   5.4 mean  -2.62 t  -2.3 med  +2.06 | twins hit 55.6% z   4.9 mean  -2.29 t  -2.0 | coin +2.28 up 40% | 23: 50% +1.7 (6)  24: 59% +0.5 (133)  25: 58% -4.6 (759)  26: 55% -1.8 (1307)
+                         before 2025-07-01 59.1%, since 58.5% of 1824, against similar coins since then 56.0% (z 4.6) | 20% higher after 3 days 13.9%
+
+# counted again (surge_recount.py, then taker_recount.py)
+
+SURGE page fu       n=1474 | 57.5 of 1474 / 58.6 of 1472 / 59.6 of 1469 | since 62.4 of 551 | high 55.7 / 55.8 / 56.1 | below 58.6 / 60.6 / 61.5 | no higher itself 56.4 / 56.9 / 56.9
+SURGE page fu alone n=385 | 55.3 of 385 / 56.1 of 385 / 57.3 of 384 | since 58.2 of 110 | no higher itself 50.6 / 53.2 / 50.5
+SURGE page fu with  n=1089 | 58.3 of 1089 / 59.4 of 1087 / 60.5 of 1085 | since 63.5 of 441 | no higher itself 58.4 / 58.1 / 59.2
+SURGE page a        n=351 | 59.3 of 351 / 54.4 of 351 / 56.7 of 351 | since 59.3 of 140 | high 55.1 / 44.9 / 48.5 | below 61.5 / 61.0 / 62.0 | no higher itself 60.4 / 57.5 / 59.3
+SURGE page b        n=810 | 57.3 of 810 / 57.7 of 809 / 57.0 of 807 | since 61.7 of 324 | high 54.3 / 55.0 / 53.0 | below 58.3 / 59.5 / 60.3 | no higher itself 56.5 / 56.0 / 56.5
+SURGE page two      n=1739 | 59.8 of 1739 / 59.3 of 1738 / 58.6 of 1734 | since 60.8 of 683 | high 58.0 / 57.7 / 54.5 | below 63.0 / 61.1 / 63.5 | no higher itself 59.6 / 58.6 / 59.6
+SURGE page two a    n=1899 | 59.5 of 1899 / 58.9 of 1898 / 58.0 of 1894 | since 61.3 of 751 | high 57.1 / 56.6 / 53.2 | below 62.9 / 61.1 / 63.1 | no higher itself 59.6 / 58.7 / 59.7
+SURGE page two b    n=1799 | 59.1 of 1799 / 59.5 of 1797 / 58.4 of 1793 | since 61.1 of 699 | high 57.4 / 57.5 / 54.6 | below 60.7 / 60.8 / 61.9 | no higher itself 59.3 / 58.4 / 59.2
+SURGE page two ab   n=1956 | 58.8 of 1956 / 59.2 of 1954 / 57.9 of 1950 | since 61.7 of 766 | high 56.6 / 56.6 / 53.4 | below 60.8 / 60.9 / 61.7 | no higher itself 59.3 / 58.5 / 59.3
+SURGE page any      n=8094 | 55.8 of 8087 / 56.2 of 8083 / 54.9 of 8066 | since 58.0 of 2777 | high 55.7 / 55.7 / 53.3 | below 55.8 / 56.2 / 56.1 | no higher itself 57.3 / 57.5 / 57.9
+SURGE page any fu   n=8120 | 55.7 of 8113 / 56.2 of 8109 / 55.1 of 8091 | since 58.1 of 2780 | high 55.7 / 55.7 / 53.4 | below 55.6 / 56.2 / 56.2 | no higher itself 57.0 / 57.4 / 57.8
+fu: 1474 and 1474 cases, 0 only in the first, 0 only in the second
+fu high: 822 and 822 cases, 0 only in the first, 0 only in the second
+fu below: 962 and 962 cases, 0 only in the first, 0 only in the second
+fu alone: 385 and 385 cases, 0 only in the first, 0 only in the second
+a: 351 and 351 cases, 0 only in the first, 0 only in the second
+b: 810 and 810 cases, 0 only in the first, 0 only in the second
+two now: 1739 and 1739 cases, 0 only in the first, 0 only in the second
+any now: 8094 and 8094 cases, 0 only in the first, 0 only in the second
+@single page fu             24h n= 1474 | list 57.5% z 5.5 | twins 55.2% z 3.9 | peers 55.8% z 4.3
+@single page fu             72h n= 1472 | list 58.6% z 5.9 | twins 56.2% z 4.7 | peers 56.7% z 4.8
+@single page fu            168h n= 1469 | list 59.6% z 6.0 | twins 55.4% z 3.8 | peers 55.6% z 3.8
+@single page fu alone       24h n=  385 | list 55.3% z 2.1 | twins 52.5% z 1.0 | peers 53.0% z 1.2
+@single page fu alone       72h n=  385 | list 56.1% z 2.4 | twins 55.1% z 2.0 | peers 55.1% z 2.0
+@single page fu alone      168h n=  384 | list 57.3% z 2.8 | twins 52.9% z 1.1 | peers 52.3% z 0.9
+@single page a              24h n=  351 | list 59.3% z 3.4 | twins 58.1% z 3.0 | peers 56.7% z 2.5
+@single page a              72h n=  351 | list 54.4% z 1.7 | twins 52.1% z 0.8 | peers 52.7% z 1.0
+@single page a             168h n=  351 | list 56.7% z 2.5 | twins 55.3% z 2.0 | peers 52.4% z 0.9
+@single page b              24h n=  810 | list 57.3% z 4.0 | twins 56.4% z 3.5 | peers 55.9% z 3.1
+@single page b              72h n=  809 | list 57.7% z 4.0 | twins 55.0% z 2.8 | peers 54.5% z 2.6
+@single page b             168h n=  807 | list 57.0% z 3.6 | twins 53.2% z 1.7 | peers 53.5% z 1.9
+@single page two            24h n= 1739 | list 59.8% z 7.6 | twins 57.4% z 6.1 | peers 57.8% z 6.1
+@single page two            72h n= 1738 | list 59.3% z 7.1 | twins 57.7% z 6.3 | peers 58.0% z 6.3
+@single page two           168h n= 1734 | list 58.6% z 6.1 | twins 56.6% z 4.9 | peers 55.4% z 4.2
+@single page fu             24h n=  553 | list 57.9% z 3.3 | twins 57.1% z 3.2 | peers 57.0% z 3.0
+@single page fu             72h n=  551 | list 62.4% z 4.9 | twins 59.0% z 3.9 | peers 59.2% z 3.7
+@single page fu            168h n=  548 | list 62.2% z 4.4 | twins 58.9% z 3.7 | peers 59.9% z 3.6
+@single page fu alone       24h n=  110 | list 53.6% z 0.7 | twins 51.8% z 0.4 | peers 50.0% z 0.0
+@single page fu alone       72h n=  110 | list 58.2% z 1.6 | twins 56.4% z 1.3 | peers 55.5% z 1.1
+@single page fu alone      168h n=  109 | list 56.0% z 1.2 | twins 53.2% z 0.6 | peers 54.1% z 0.9
+@single page a              24h n=  140 | list 61.4% z 2.7 | twins 61.4% z 2.7 | peers 60.7% z 2.5
+@single page a              72h n=  140 | list 59.3% z 2.1 | twins 57.9% z 1.9 | peers 58.6% z 1.9
+@single page a             168h n=  140 | list 61.4% z 2.7 | twins 62.9% z 3.0 | peers 60.0% z 2.4
+@single page b              24h n=  325 | list 56.3% z 2.2 | twins 56.9% z 2.5 | peers 57.2% z 2.5
+@single page b              72h n=  324 | list 61.7% z 3.7 | twins 58.0% z 2.8 | peers 56.2% z 2.2
+@single page b             168h n=  322 | list 60.9% z 3.3 | twins 55.9% z 2.1 | peers 56.8% z 2.3
+@single page two            24h n=  684 | list 60.5% z 5.1 | twins 58.0% z 4.0 | peers 58.9% z 4.3
+@single page two            72h n=  683 | list 60.8% z 4.9 | twins 57.7% z 4.0 | peers 59.3% z 4.3
+@single page two           168h n=  679 | list 61.3% z 4.5 | twins 58.3% z 3.5 | peers 57.6% z 3.3
+
+SURGE seen fu       n=1543 | 63.5 of 1543 / 63.8 of 1542 / 63.0 of 1540 | since 66.2 of 379 | high 61.9 / 63.3 / 63.0 | below 64.0 / 65.4 / 64.3 | no higher itself 62.0 / 62.6 / 62.3
+SURGE seen fu alone n=518 | 61.4 of 518 / 57.1 of 517 / 57.9 of 516 | since 67.2 of 64 | no higher itself 57.7 / 52.4 / 53.3
+SURGE seen fu with  n=1025 | 64.6 of 1025 / 67.2 of 1025 / 65.5 of 1024 | since 66.0 of 315 | no higher itself 64.2 / 67.8 / 66.8
+SURGE seen a        n=396 | 59.1 of 396 / 58.8 of 396 / 59.3 of 396 | since 59.9 of 137 | high 55.6 / 54.9 / 56.2 | below 60.2 / 61.0 / 61.0 | no higher itself 59.1 / 59.8 / 60.9
+SURGE seen b        n=627 | 60.9 of 627 / 66.3 of 626 / 63.6 of 626 | since 65.7 of 216 | high 58.3 / 64.7 / 59.7 | below 63.2 / 68.4 / 65.8 | no higher itself 61.9 / 65.2 / 62.0
+SURGE seen two      n=1583 | 64.3 of 1582 / 66.6 of 1582 / 67.4 of 1580 | since 64.5 of 555 | high 61.9 / 64.9 / 66.3 | below 65.9 / 67.8 / 69.1 | no higher itself 65.2 / 66.4 / 68.8
+SURGE seen two a    n=1693 | 63.8 of 1692 / 64.7 of 1692 / 65.4 of 1690 | since 63.5 of 592 | high 61.5 / 62.6 / 64.4 | below 65.1 / 66.6 / 67.1 | no higher itself 64.7 / 65.3 / 67.2
+SURGE seen two b    n=1666 | 64.0 of 1665 / 66.8 of 1665 / 67.1 of 1663 | since 64.8 of 577 | high 61.3 / 65.1 / 65.5 | below 65.5 / 68.1 / 68.6 | no higher itself 64.8 / 66.1 / 67.9
+SURGE seen two ab   n=1766 | 63.7 of 1765 / 65.2 of 1765 / 65.3 of 1763 | since 63.8 of 610 | high 61.2 / 63.2 / 63.9 | below 64.7 / 66.9 / 66.9 | no higher itself 64.6 / 65.0 / 66.5
+SURGE seen any      n=5684 | 58.8 of 5684 / 60.4 of 5676 / 59.9 of 5670 | since 60.4 of 1853 | high 58.0 / 61.3 / 62.0 | below 59.7 / 60.8 / 60.0 | no higher itself 59.4 / 60.2 / 60.7
+SURGE seen any fu   n=5742 | 59.0 of 5742 / 60.3 of 5735 / 59.7 of 5728 | since 60.7 of 1831 | high 58.3 / 61.4 / 62.1 | below 59.8 / 60.6 / 59.8 | no higher itself 59.3 / 60.1 / 60.1
+fu: 3492 and 3492 cases, 0 only in the first, 0 only in the second
+fu high: 1756 and 1756 cases, 0 only in the first, 0 only in the second
+fu below: 2601 and 2601 cases, 0 only in the first, 0 only in the second
+fu alone: 1031 and 1031 cases, 0 only in the first, 0 only in the second
+a: 1188 and 1188 cases, 0 only in the first, 0 only in the second
+b: 1438 and 1438 cases, 0 only in the first, 0 only in the second
+two now: 3632 and 3632 cases, 0 only in the first, 0 only in the second
+any now: 16661 and 16661 cases, 0 only in the first, 0 only in the second
+@single seen fu             24h n= 1543 | list 63.5% z 9.9 | twins 59.4% z 7.4 | peers 61.1% z 8.5
+@single seen fu             72h n= 1542 | list 63.8% z 9.0 | twins 58.9% z 6.3 | peers 61.5% z 8.0
+@single seen fu            168h n= 1540 | list 63.0% z 7.4 | twins 58.0% z 5.6 | peers 59.9% z 6.2
+@single seen fu alone       24h n=  518 | list 61.4% z 4.9 | twins 56.4% z 2.9 | peers 57.5% z 3.4
+@single seen fu alone       72h n=  517 | list 57.1% z 3.0 | twins 53.4% z 1.5 | peers 55.1% z 2.3
+@single seen fu alone      168h n=  516 | list 57.9% z 3.1 | twins 51.7% z 0.8 | peers 55.4% z 2.4
+@single seen a              24h n=  396 | list 59.1% z 3.6 | twins 51.5% z 0.6 | peers 54.5% z 1.8
+@single seen a              72h n=  396 | list 58.8% z 3.4 | twins 54.3% z 1.7 | peers 55.3% z 2.1
+@single seen a             168h n=  396 | list 59.3% z 3.6 | twins 55.8% z 2.3 | peers 55.6% z 2.2
+@single seen b              24h n=  627 | list 60.9% z 5.4 | twins 59.8% z 4.8 | peers 60.1% z 5.1
+@single seen b              72h n=  626 | list 66.3% z 7.4 | twins 58.8% z 4.3 | peers 62.6% z 5.9
+@single seen b             168h n=  626 | list 63.6% z 5.7 | twins 57.7% z 3.6 | peers 60.2% z 4.5
+@single seen two            24h n= 1582 | list 64.3% z 10.6 | twins 61.6% z 8.9 | peers 62.3% z 9.3
+@single seen two            72h n= 1582 | list 66.6% z 10.3 | twins 62.8% z 8.8 | peers 65.0% z 9.6
+@single seen two           168h n= 1580 | list 67.4% z 9.4 | twins 62.9% z 8.0 | peers 63.9% z 8.0
+@single seen fu             24h n=  380 | list 63.2% z 5.1 | twins 61.1% z 4.3 | peers 63.4% z 5.2
+@single seen fu             72h n=  379 | list 66.2% z 5.7 | twins 63.1% z 4.6 | peers 63.3% z 5.0
+@single seen fu            168h n=  377 | list 66.3% z 5.0 | twins 59.2% z 3.4 | peers 62.9% z 4.2
+@single seen fu alone       24h n=   65 | list 58.5% z 1.3 | twins 52.3% z 0.4 | peers 56.9% z 1.1
+@single seen fu alone       72h n=   64 | list 67.2% z 2.8 | twins 67.2% z 2.8 | peers 64.1% z 2.2
+@single seen fu alone      168h n=   63 | list 69.8% z 3.0 | twins 55.6% z 0.8 | peers 61.9% z 1.9
+@single seen a              24h n=  137 | list 58.4% z 2.0 | twins 54.0% z 0.9 | peers 56.9% z 1.6
+@single seen a              72h n=  137 | list 59.9% z 2.2 | twins 56.9% z 1.5 | peers 56.9% z 1.6
+@single seen a             168h n=  137 | list 57.7% z 1.7 | twins 53.3% z 0.8 | peers 54.0% z 0.9
+@single seen b              24h n=  217 | list 63.6% z 3.9 | twins 63.6% z 3.8 | peers 65.4% z 4.5
+@single seen b              72h n=  216 | list 65.7% z 4.1 | twins 61.1% z 3.1 | peers 61.6% z 3.2
+@single seen b             168h n=  216 | list 64.8% z 3.5 | twins 58.3% z 2.2 | peers 61.6% z 2.8
+@single seen two            24h n=  555 | list 63.4% z 5.8 | twins 61.4% z 5.1 | peers 60.7% z 4.9
+@single seen two            72h n=  555 | list 64.5% z 5.8 | twins 62.2% z 5.2 | peers 61.4% z 5.0
+@single seen two           168h n=  553 | list 68.9% z 6.4 | twins 64.7% z 5.2 | peers 65.6% z 5.5

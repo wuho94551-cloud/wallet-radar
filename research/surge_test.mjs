@@ -24,6 +24,12 @@
 // 6. December 2026, the first month after all of this, by the same count: too few cases to decide anything. If it was wrong more often than right, the user hears of it before they decide.
 // 7. For the record, and nothing follows from it: each year, the place in the 90-day range, what was on with it, how many rows it adds to the list, how often the price was 20% higher after 3 days, what a short kept after funding.
 // Counted again with other code (surge_recount.py).
+//
+// RESULT (run 53247452564, results/48; the second count finds the same cases, one by one): it stays out.
+// 2: on the coins of the page 56.1% of 385, against similar coins 55.1% with z just below 2, since July 2025 55.5% of 110: does not become a condition. 3: on the other ones 57.1% of 517, similar coins 55.1% (z 2.3), since July 2025 64.1% of 64: passes.
+// 4a: 54.4% of 351 and 58.8% of 396 where two at once have 59.3 and 66.6: does not count. 4b: 57.7% of 809 and 66.3% of 626: passes by the rule.
+// What speaks against using what has passed: it comes up by itself on 0.3 to 0.4 coins a day in 2026, in four years it would have added 26 signals to 8,094 on the coins of the page and 58 to 5,684 on the others, and next to a rush in Korea it is no more often right
+//    than that one is anyway (59.5% and 65.6%). Calling that 강함 would promise something that is not there. For this the collector would have to read some 280 more files a day and depend on one more source.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { read as readBithumb } from './bithumb_test.mjs';
