@@ -264,3 +264,25 @@ any now: 16661 and 16661 cases, 0 only in the first, 0 only in the second
 @single seen two            24h n=  555 | list 63.4% z 5.8 | twins 61.4% z 5.1 | peers 60.7% z 4.9
 @single seen two            72h n=  555 | list 64.5% z 5.8 | twins 62.2% z 5.2 | peers 61.4% z 5.0
 @single seen two           168h n=  553 | list 68.9% z 6.4 | twins 64.7% z 5.2 | peers 65.6% z 5.5
+
+# December 2026, the first month after all of this, run 53264552992. All coins together: the table that tells which coins are on Hyperliquid ends in November, so "seen" is every coin here and "page" was empty
+2026-12 seen  fu       came up  63 | behind the middle 40 of 60 / 40 of 55 / 35 of 48 | similar coins 72.7% of 55 | the price itself no higher 74.5%
+2026-12 seen  fu alone came up  11 | behind the middle 7 of 10 / 7 of 10 / 5 of 9 | similar coins 70.0% of 10 | the price itself no higher 60.0%
+2026-12 seen  fu with  came up  52 | behind the middle 33 of 50 / 33 of 45 / 30 of 39 | similar coins 73.3% of 45 | the price itself no higher 77.8%
+2026-12 seen  a        came up  27 | behind the middle 14 of 26 / 15 of 24 / 13 of 21 | similar coins 70.8% of 24 | the price itself no higher 70.8%
+2026-12 seen  b        came up  39 | behind the middle 26 of 37 / 26 of 33 / 22 of 27 | similar coins 72.7% of 33 | the price itself no higher 72.7%
+2026-12 seen  two now  came up  71 | behind the middle 48 of 70 / 46 of 67 / 39 of 60 | similar coins 70.1% of 67 | the price itself no higher 73.1%
+2026-12 seen  any now  came up 313 | behind the middle 178 of 306 / 170 of 287 / 154 of 266 | similar coins 59.9% of 287 | the price itself no higher 58.5%
+alone: APE* 12-02T19 -22.6, ACT* 12-05T00 33.9, BTW* 12-12T05 37.1, INIT* 12-13T22 17.8, CLANKER** 12-14T08 2.3, EDGE** 12-16T17 2.0, CAP* 12-16T23 -30.0, GALA* 12-18T20 -10.0, HANA** 12-19T19 -6.6, EIGEN* 12-20T16 -13.0, TAC** 12-21T02 -23.0, INIT* 12-22T09 -21.1, FOGO* 12-22T12 -1.1, TAC** 12-24T10 5.0, AIO** 12-26T00 2.0, FOGO* 12-26T10 -8.4, IDOL** 12-26T21 4.4, BEAT** 12-27T13 5.6, ON* 12-31T01 -   (* not on Hyperliquid, ** nor to be read; against the middle after 3 days)
+-- counted again with other code
+SURGE seen fu       n=63 | 66.7 of 60 / 72.7 of 55 / 72.9 of 48 | since nan of 0 | high 66.7 / 63.6 / 100.0 | below 63.3 / 74.5 / 72.3 | no higher itself 73.3 / 74.5 / 75.0
+SURGE seen fu alone n=11 | 70.0 of 10 / 70.0 of 10 / 55.6 of 9 | since nan of 0 | no higher itself 80.0 / 60.0 / 55.6
+SURGE seen fu with  n=52 | 66.0 of 50 / 73.3 of 45 / 76.9 of 39 | since nan of 0 | no higher itself 72.0 / 77.8 / 79.5
+SURGE seen a        n=27 | 53.8 of 26 / 62.5 of 24 / 61.9 of 21 | since nan of 0 | high 50.0 / 75.0 / 100.0 | below 54.5 / 60.0 / 52.9 | no higher itself 57.7 / 70.8 / 61.9
+SURGE seen b        n=39 | 70.3 of 37 / 78.8 of 33 / 81.5 of 27 | since nan of 0 | high 75.0 / 75.0 / 100.0 | below 72.2 / 81.2 / 80.8 | no higher itself 73.0 / 72.7 / 88.9
+SURGE seen two      n=71 | 68.6 of 70 / 68.7 of 67 / 65.0 of 60 | since nan of 0 | high 55.6 / 62.5 / 85.7 | below 69.7 / 68.3 / 63.6 | no higher itself 71.4 / 73.1 / 75.0
+SURGE seen two a    n=78 | 64.9 of 77 / 66.2 of 74 / 64.2 of 67 | since nan of 0 | high 58.3 / 63.6 / 90.0 | below 64.8 / 64.7 / 60.0 | no higher itself 68.8 / 73.0 / 73.1
+SURGE seen two b    n=78 | 68.4 of 76 / 69.4 of 72 / 65.1 of 63 | since nan of 0 | high 54.5 / 70.0 / 88.9 | below 70.3 / 70.0 / 65.0 | no higher itself 71.1 / 72.2 / 73.0
+SURGE seen two ab   n=82 | 65.0 of 80 / 65.8 of 76 / 63.2 of 68 | since nan of 0 | high 61.5 / 66.7 / 90.9 | below 64.9 / 65.8 / 60.9 | no higher itself 68.8 / 71.1 / 70.6
+SURGE seen any      n=313 | 58.2 of 306 / 59.2 of 287 / 57.9 of 266 | since nan of 0 | high 56.2 / 60.0 / 69.0 | below 58.0 / 58.5 / 56.9 | no higher itself 58.5 / 58.5 / 61.7
+SURGE seen any fu   n=310 | 58.7 of 303 / 60.2 of 284 / 58.7 of 264 | since nan of 0 | high 56.2 / 60.0 / 69.0 | below 58.2 / 59.8 / 58.0 | no higher itself 59.1 / 59.5 / 62.5

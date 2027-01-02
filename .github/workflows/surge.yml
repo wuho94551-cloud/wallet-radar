@@ -84,6 +84,7 @@ jobs:
             *) node --max-old-space-size=13000 research/backtest.mjs $FILE none;;
           esac
   december:
+    if: false   # done on 2 January: run 53264552992
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env: { FROM: 2026-08, TO: 2026-12, DAILY: 2026-12, MONTH: 2026-12, UPBIT: up.bin, BITHUMB: bt.bin, LISTINGS: listings.json, WHERE: both }
