@@ -41,7 +41,8 @@ jobs:
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X GET "repos/${GITHUB_REPOSITORY}/issues" -f state=all -f per_page=100 --jq '"in the list: \(length), pull requests: \(map(select(.pull_request)) | length)"'
+        run: |
+          gh api -X GET "repos/${GITHUB_REPOSITORY}/issues" -f state=all -f per_page=100 --jq '"in the list: \(length), pull requests: \(map(select(.pull_request)) | length)"'
   mail:   # the mail about new signals: a real collection, then the text of the issue and of the comment. Nothing is published and nothing sent
     if: false   # done on 2 January (run 53265771838): the text of the issue came out right in Korean time, nothing was new in that collection
     runs-on: ubuntu-latest
