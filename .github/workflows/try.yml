@@ -6,7 +6,8 @@ on:
 permissions:
   contents: read
 jobs:
-  feed:   # does the page of a notice say when the trading ends, and may a program read it? (try/feed.mjs)
+  feed:   # does the page of a notice say when the trading ends, and may a program read it? (try/feed.mjs) No: 403 from Cloudflare, for robots.txt too. 2027-01-02, asked once
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
