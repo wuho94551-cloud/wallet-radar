@@ -6,6 +6,24 @@ on:
 permissions:
   contents: read
 jobs:
+  mail:   # the mail about new signals: a real collection, then the text of the issue and of the comment. Nothing is published and nothing sent
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Get collector and previous data
+        run: |
+          git clone -q --depth 1 --branch signal-mail "https://github.com/${GITHUB_REPOSITORY}.git" src
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          cp data/index.json before.json; git -C src log -1 --format='collector of %H'; git -C data log -1 --format='data before: %H %s'
+      - name: Collect
+        run: node src/collector/collect.mjs data
+      - name: What would be sent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node src/collector/tell.mjs before.json data mail; for f in mail/*; do echo "=== $f"; cat "$f"; done
+          node -e "const r=f=>JSON.parse(require('fs').readFileSync(f)),i=r('data/index.json'),s=r('data/score.json');console.log('same run:',i.t===s.t,'| new in the log:',s.ev.filter(e=>e.t===i.t).map(e=>e.c+' '+e.k).join(', ')||'none')"
+          gh api -X GET "repos/${GITHUB_REPOSITORY}/issues" -f state=all -f sort=updated -f per_page=100 --jq 'if length == 0 then error("empty list") else "issues and pull requests seen: \(length), opened by the workflow: \(map(select(.user.login == "github-actions[bot]" and (.pull_request | not))) | length)" end'
   vol:   # the last 24 hours of Binance's futures from two public lists: do they answer here, how fresh, for how many coins
     if: false   # done on 2 January (run 53246937634): CoinGecko has all 174 coins, 1.4 minutes old, 37 compared within 0.3% of Binance's own number; CoinPaprika 148 of them, 1 to 7% lower
     runs-on: ubuntu-latest
