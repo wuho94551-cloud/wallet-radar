@@ -13,6 +13,7 @@ jobs:
     permissions:
       contents: write
       issues: write   # for the mail about new signals
+      pull-requests: read   # without it GitHub leaves the pull requests out of the list of issues, and the empty list that is left says nothing
     concurrency:
       group: collect
       cancel-in-progress: false
