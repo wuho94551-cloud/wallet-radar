@@ -6,7 +6,8 @@ on:
 permissions:
   contents: read
 jobs:
-  open:   # the issue for the mail about new signals, opened once by hand. The step in collect.yml on main takes an empty list for no answer, and its token sees no pull requests, so without any issue it never gets to open one
+  open:   # the issue for the mail about new signals, opened once by hand. The step in collect.yml on main takes an empty list for no answer, and its token sees no pull requests, so without any issue it never gets to open one. Done: issue 18, 2027-01-02 17:06 KST
+    if: false
     permissions:
       contents: read
       issues: write
@@ -31,7 +32,8 @@ jobs:
           gh api "$issues" -f title='새 신호 알림' -F body=@mail/open.md --jq '"opened issue \(.number) by \(.user.login)"'
           sleep 5
           echo "the look-up of collect.yml now says: $(gh api -X GET "$issues" -f state=all -f sort=updated -f per_page=100 --jq 'if length == 0 then error("empty list") else map(select(.user.login == "github-actions[bot]" and (.pull_request | not)))[0] // {} | "\(.number // "") \(.state // "")" end')"
-  look:   # does the list hold the pull requests when the token may read them as well?
+  look:   # does the list hold the pull requests when the token may read them as well? Yes: 17 of them, none without that right
+    if: false
     permissions:
       contents: read
       issues: read
