@@ -689,7 +689,8 @@ const ANY_UP=39.4,ANY_DOWN=53.7;
 // first tried, but not with what the site can know (taker_site.mjs), and next to another condition it changed nothing in 2020 to 2022 (taker_old.mjs)
 // Then coins in their first month on Binance's futures (research/young_test.mjs). Behind the middle of the list, but since July 2025 no more so than other coins that swing as much
 // Then first trades on OKX and Kraken (research/okx_test.mjs), 2023-01 to 2025-06 only, too few and too close to a coin flip to go on with
-// At the very end: what waits in the order book of Binance's futures (research/depth_test.mjs). The wall of buy orders until 2025-06 only, the other two did not hold up since 2025-07 next to coins that had moved alike
+// The last row: a day on Binance's futures at five times the usual (research/surge_test.mjs, the numbers from results/16). Right on all coins together, but not clearly so on the coins of this page, and by itself on less than one coin a day
+// After OKX and Kraken: what waits in the order book of Binance's futures (research/depth_test.mjs). The wall of buy orders until 2025-06 only, the other two did not hold up since 2025-07 next to coins that had moved alike
 const EX_OUT=[43.6,45.3,45.1],EX_IN=[51.8,49.6,51.8],UNLOCK=[51.9,52.4,53.1];
 const PAST_OUT=[['스마트 그룹이 24시간 동안 삼',1,245,[49.8,52.2,51.8]],['스마트 그룹이 24시간 동안 팖',-1,432,[51.2,48.8,45.5]],['스마트 그룹이 7일 동안 팖',-1,454,[48.9,47.7,50.4]],
   ['펀딩이 숏 쪽으로 쏠림',1,5000,[45.5,46.1,45.9]],['가격과 미결제약정이 같이 하락',1,21463,[49.5,49.3,48.5]],['고점권에서 가격과 미결제약정이 같이 상승',-1,5293,[51.7,51.1,49.6]],
@@ -702,7 +703,8 @@ const PAST_OUT=[['스마트 그룹이 24시간 동안 삼',1,245,[49.8,52.2,51.8
   ['이용자들이 숏에 몰림 (HLP가 30일 중 가장 많이 롱)',1,1928,[47.1,48.1,46.9]],['이용자들이 롱에 몰림 (HLP가 많이 숏)',-1,1649,[49.7,52.1,51.5]],
   ['OKX나 크라켄에 새로 상장함',-1,56,[60.7,58.9,57.1],'기준 미달'],['선물 호가창의 매수벽이 평소보다 두꺼움',1,2242,[52.6,51,51.1]],['고점권에서 매수벽이 빠짐',-1,2042,[52.7,53,51.8],'기준 미달'],
   ['하루 거래량에 비해 호가가 얇음',-1,3025,[54.2,54.9,55.9],'기준 미달'],['일주일 동안 코인베이스에서 더 비쌈 (코인베이스 프리미엄)',1,1910,[49.5,49.5,48.4]],['코인베이스의 거래 비중이 늘었는데 값은 제자리',1,2005,[50.6,50,50.6]],
-  ['업비트·빗썸 말고 코인베이스에서만 거래가 급증',-1,841,[56.6,54.5,53],'기준 미달'],['하루 동안 코인베이스에서 더 쌈',-1,11006,[50.7,52.2,52.1],'차이가 작음']];
+  ['업비트·빗썸 말고 코인베이스에서만 거래가 급증',-1,841,[56.6,54.5,53],'기준 미달'],['하루 동안 코인베이스에서 더 쌈',-1,11006,[50.7,52.2,52.1],'차이가 작음'],
+  ['다른 조건 없이 바이낸스 선물 거래만 급증',-1,1504,[59,58.7,58.7],'기준 미달']];
 // What people read on a chart (research/chart_test.mjs, results/38), daily candles unless it says 4 hours, the usual strength of each. 22 kinds in three strengths were tried. Two held up: the RSI on 4-hour candles, which is on
 // about ten times a day and adds nothing to the conditions, and the long upper wick, which on the coins of this page was right as often as a coin flip next to coins that swing as much (results/40)
 const CHART=[['일봉 RSI 30 이하',1,3556,[51.2,51.7,51.4]],['4시간봉 RSI 30 이하',1,15608,[52.1,52,51.7]],['바닥 다이버전스',1,2834,[50.6,50.5,51]],['볼린저 밴드 아래로 벗어남',1,7417,[50.7,51.2,51.7]],
