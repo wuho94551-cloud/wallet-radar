@@ -6,6 +6,12 @@ on:
 permissions:
   contents: read
 jobs:
+  notices:   # are the ends of trading announced the way the starts are? (try/notices.mjs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: git clone -q --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/${GITHUB_REPOSITORY}.git" .
+      - run: node try/notices.mjs
   open:   # the issue for the mail about new signals, opened once by hand. The step in collect.yml on main takes an empty list for no answer, and its token sees no pull requests, so without any issue it never gets to open one. Done: issue 18, 2027-01-02 17:06 KST
     if: false
     permissions:
