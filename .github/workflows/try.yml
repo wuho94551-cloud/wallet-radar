@@ -6,6 +6,42 @@ on:
 permissions:
   contents: read
 jobs:
+  open:   # the issue for the mail about new signals, opened once by hand. The step in collect.yml on main takes an empty list for no answer, and its token sees no pull requests, so without any issue it never gets to open one
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the page's words and the data
+        run: |
+          git clone -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" src
+          git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          git -C src log -1 --format='main %H'; git -C data log -1 --format='data %s'
+      - name: Open it if there is none
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node src/collector/tell.mjs data/index.json data mail
+          issues="repos/${GITHUB_REPOSITORY}/issues"
+          mine() { gh api -X GET "$issues" -f state=all -f sort=updated -f per_page=100 --jq 'map(select(.user.login == "github-actions[bot]" and (.pull_request | not)))[0] // {} | "\(.number // "") \(.state // "")"'; }
+          echo "in the list before: $(gh api -X GET "$issues" -f state=all -f per_page=100 --jq length)"
+          read -r n state <<< "$(mine)"
+          if [ -n "$n" ]; then echo "there is one already: $n $state"; exit 0; fi
+          gh api "$issues" -f title='새 신호 알림' -F body=@mail/open.md --jq '"opened issue \(.number) by \(.user.login)"'
+          sleep 5
+          echo "the look-up of collect.yml now says: $(gh api -X GET "$issues" -f state=all -f sort=updated -f per_page=100 --jq 'if length == 0 then error("empty list") else map(select(.user.login == "github-actions[bot]" and (.pull_request | not)))[0] // {} | "\(.number // "") \(.state // "")" end')"
+  look:   # does the list hold the pull requests when the token may read them as well?
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X GET "repos/${GITHUB_REPOSITORY}/issues" -f state=all -f per_page=100 --jq '"in the list: \(length), pull requests: \(map(select(.pull_request)) | length)"'
   mail:   # the mail about new signals: a real collection, then the text of the issue and of the comment. Nothing is published and nothing sent
     if: false   # done on 2 January (run 53265771838): the text of the issue came out right in Korean time, nothing was new in that collection
     runs-on: ubuntu-latest
