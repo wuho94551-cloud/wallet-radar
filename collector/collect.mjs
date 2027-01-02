@@ -555,7 +555,7 @@ console.log('listed within a day: ' + (Object.entries(newOn).map(([c, o]) => c +
 // Both tell which coins are under review there and may be taken down (투자유의), and where something is out of the ordinary: far more coins paid in than usual, a few accounts doing most of
 // the trading, and so on. Neither gives the past, so nobody can say yet how a coin does after such a mark. It is shown as a fact, is no signal, and is written down here with its hours,
 // so that it can be graded once there is enough of it.
-// kr.json: { t: { u, b: when each of them last answered }, on: { coin: { mark: since when, 0 when it was there before anyone looked } }, log: [[coin, mark, from, to]], so: see 7h }
+// kr.json: { t: { u, b: when each of them last answered }, on: { coin: { mark: since when, 0 when it was there before anyone looked } }, log: [[coin, mark, from, to]], so and en: see 7h }
 // mark: u (Upbit) or b (Bithumb), then W under review, D coins paid in, V trading, P price, G price against other countries, S few accounts, X few exchanges
 const MARK = { PRICE_FLUCTUATIONS: 'P', TRADING_VOLUME_SOARING: 'V', DEPOSIT_AMOUNT_SOARING: 'D', GLOBAL_PRICE_DIFFERENCES: 'G', CONCENTRATION_OF_SMALL_ACCOUNTS: 'S', PRICE_SUDDEN_FLUCTUATION: 'P',
   TRADING_VOLUME_SUDDEN_FLUCTUATION: 'V', DEPOSIT_AMOUNT_SUDDEN_FLUCTUATION: 'D', PRICE_DIFFERENCE_HIGH: 'G', SPECIFIC_ACCOUNT_HIGH_TRANSACTION: 'S', EXCHANGE_TRADING_CONCENTRATION: 'X' };
@@ -580,11 +580,15 @@ async function readMarks(x) {
 for (const x in MARKS) try { await readMarks(x); } catch (e) { console.log(`::warning::marks of ${MARKS[x].name}: ${e.message}`); }
 kr.log = kr.log.filter(r => r[3] >= NOW - 400 * DAY);
 
-/* ---------- 7h. what Bithumb is going to list ---------- */
+/* ---------- 7h. what Bithumb is going to list, and what it is going to take off ---------- */
 // Bithumb gives its last 20 notices to programs as well, and the title of one about a new market tells when the trading begins: 디아(DIA) 원화 마켓 추가 (거래 오픈 오후 7시 예정). It comes two to five hours
 // ahead, so the coin can be named before 새 상장 is on. Upbit has no such list. Before the first trade there is no price that could tell another coin of the same name, so the page links to the notice.
 // kr.so: { coin: [when the notice came out, when the trading is to begin (0 when the title does not tell), the number of the notice] }, kept for 400 days: nobody else keeps when something was announced
 kr.so ??= {};
+// kr.en: { name there: [when the notice came out, its number, 1 once its price was seen to be that of our coin, when it was gone from there] }: Bithumb is going to end the trading of it. The title does not say
+// when, the notice does. Kept as long, for every coin, so that what came of it can be looked at later. INIT had been announced before anybody here looked
+kr.en ??= { INIT: [Date.UTC(2026, 11, 24, 7), 1656396, 0, 0] };
+const bare = c => c.replace(/^k(?=[A-Z])/, '');
 // The hour in what follows 마켓 추가: that of the coin where coins are named there, else the one for all of them. An hour without a day is the next one after the notice came out
 function opens(rest, n, names, t) {
   const has = (p, q) => new RegExp(`(^|[^A-Z0-9])${q}([^A-Z0-9]|$)`).test(p), P = rest.split(/[,·]/).filter(p => /오[전후]\s*\d/.test(p)), p = P.find(p => has(p, n)) || P.find(p => !names.some(q => has(p, q)));
@@ -592,18 +596,35 @@ function opens(rest, n, names, t) {
   const k = new Date(t + 9 * 36e5), at = y => Date.UTC(y, m[1] ? m[1] - 1 : k.getUTCMonth(), m[2] || k.getUTCDate(), m[4] % 12 + (m[3] === '오후' ? 12 : 0) - 9, +(m[5] || m[6] || 0)), y = k.getUTCFullYear(), d = at(y);
   return !m[1] ? d < t ? d + DAY : d : d < t - 180 * DAY ? at(y + 1) : d;
 }
-async function readSoon() {
-  const mine = Object.fromEntries(tested(R.TESTED.nl).map(c => [c.replace(/^k(?=[A-Z])/, ''), c])), all = await bitGet('notices?count=20'); if (!all.length) throw new Error('no notices in the answer');
+// The coins whose end a title tells: 사이버(CYBER) 거래유의종목 지정 해제 및 이니시아(INIT) 거래지원 종료. What is said of a coin is the first thing after its name that is more than another name. [name, called off]
+function endings(title) {
+  const P = title.split(/\(([A-Z0-9]+)\)/), out = [];   // text, name, text, name, text
+  for (let i = 1; i < P.length; i += 2) { let j = i + 1; while (j < P.length - 1 && !/지정|해제|연장|종료|재개|중[단지]/.test(P[j])) j += 2; if (/거래\s*지원\s*종료/.test(P[j]) && !/^\s*마켓/.test(P[i + 1])) out.push([P[i], /취소|철회|효력\s*정지|가처분/.test(P[j])]); }
+  return out;
+}
+async function readNotices() {
+  const mine = Object.fromEntries(tested(R.TESTED.nl).map(c => [bare(c), c])), all = await bitGet('notices?count=20'); if (!all.length) throw new Error('no notices in the answer');
   for (const n of all.reverse()) {   // the newest last, so that it stays
-    const [, names, rest] = n.categories?.includes('마켓 추가') && /^(.+?)원화\s*마켓\s*추가(.*)$/.exec(n.title) || [], id = +/\/notice\/(\d+)$/.exec(n.pc_url)?.[1], t = Date.parse(String(n.published_at).replace(' ', 'T') + '+09:00'); if (!names || !id || !(t > 0)) continue;
-    const S = [...names.matchAll(/\(([A-Z0-9]+)\)/g)].map(m => m[1]); for (const s of S) if (mine[s]) { if (/취소|철회/.test(rest)) delete kr.so[mine[s]]; else kr.so[mine[s]] = [t, opens(rest, s, S, t), id]; }
+    const id = +/\/notice\/(\d+)$/.exec(n.pc_url)?.[1], t = Date.parse(String(n.published_at).replace(' ', 'T') + '+09:00'); if (!id || !(t > 0)) continue;
+    if (n.categories?.includes('거래지원종료')) for (const [s, off] of endings(n.title)) { if (off) delete kr.en[s]; else if (kr.en[s]?.[1] !== id) kr.en[s] = [t, id, kr.en[s]?.[2] || 0, 0]; }
+    const [, names, rest] = n.categories?.includes('마켓 추가') && /^(.+?)원화\s*마켓\s*추가(.*)$/.exec(n.title) || []; if (!names) continue;
+    const S = [...names.matchAll(/\(([A-Z0-9]+)\)/g)].map(m => m[1]); for (const s of S) { delete kr.en[s]; if (!mine[s]) continue; if (/취소|철회/.test(rest)) delete kr.so[mine[s]]; else kr.so[mine[s]] = [t, opens(rest, s, S, t), id]; }
   }
 }
-if (R) try { await readSoon(); } catch (e) { console.log('::warning::notices of Bithumb: ' + e.message); }
-kr.so = Object.fromEntries(Object.entries(kr.so).filter(([, s]) => s[0] >= NOW - 400 * DAY)); wr('kr.json', kr);
+if (R) try { await readNotices(); } catch (e) { console.log('::warning::notices of Bithumb: ' + e.message); }
+// Is the coin still there, and is it ours? Its price tells. Once it fitted that is settled: with the end in sight it can run far away from the price elsewhere
+if (bt.t === NOW) {
+  const T = Object.fromEntries((await bitAll()).map(t => [t.market.slice(4), t.trade_price])), won = T.BTC / mkt.BTC.px;   // 7d has asked for them already
+  for (const n in kr.en) kr.en[n][3] = n in T ? 0 : kr.en[n][3] || NOW;
+  for (const c of [...tracked, ...outs]) { const n = bare(c), r = T[n] * (n === c ? 1 : 1000) / won / mkt[c]?.px; if (kr.en[n] && r > 2 / 3 && r < 3 / 2) kr.en[n][2] = 1; }
+}
+for (const k of ['so', 'en']) kr[k] = Object.fromEntries(Object.entries(kr[k]).filter(([, s]) => s[0] >= NOW - 400 * DAY)); wr('kr.json', kr);
 // what a row says: [when it begins, the notice], until the first hour of trading is over and 새 상장 takes its place. A start that was put off is in the title soon; three hours after it nothing is told any more
 const soonOf = c => { const s = kr.so[c], f = nl.bit?.[c]; return s && (f === undefined || f > 0 && NOW - f < 36e5) && NOW < (s[1] || s[0] + 36 * 36e5) + 3 * 36e5 ? [s[1], s[2]] : null; };
 console.log('about to be listed on Bithumb: ' + ([...tracked, ...outs].filter(c => soonOf(c)).map(c => c + ' ' + (soonOf(c)[0] ? new Date(soonOf(c)[0]).toISOString() : 'no hour')).join(', ') || 'none'));
+// what a row says: [when the notice came out, its number], until the coin is gone from there. That takes about a month; what is still there long after was not taken off or came back
+const endOf = c => { const e = kr.en[bare(c)]; return e?.[2] && !e[3] && NOW - e[0] < 100 * DAY ? [e[0], e[1]] : null; };
+console.log('about to end on Bithumb: ' + ([...tracked, ...outs].filter(c => endOf(c)).join(', ') || 'none') + '; of all coins there: ' + (Object.keys(kr.en).filter(n => !kr.en[n][3]).join(', ') || 'none'));
 // what a row says: only marks of an exchange that answered within the last hours
 const marksOf = c => { const m = Object.entries(kr.on[c] || {}).filter(([k]) => NOW - kr.t[k[0]] <= 6 * 36e5); return m.length ? Object.fromEntries(m) : null; };
 
@@ -629,7 +650,7 @@ function movers(c, old) {
 }
 
 // what a row says besides the market and the wallets: everything the conditions need
-const extra = c => ({ cx: bnOf(c), ub: onUpbit[c] || null, bt: onBithumb[c] || null, bs: onSpot[c] || null, nl: newOn[c] || null, kr: marksOf(c), so: soonOf(c), bv: traded(c) || null });
+const extra = c => ({ cx: bnOf(c), ub: onUpbit[c] || null, bt: onBithumb[c] || null, bs: onSpot[c] || null, nl: newOn[c] || null, kr: marksOf(c), so: soonOf(c), en: endOf(c), bv: traded(c) || null });
 const index = [], hist = {};
 for (const c of tracked) {
   const m = mkt[c]; if (!(m?.px > 0)) continue;   // a price of zero would stay in the history and in the scorecard for good

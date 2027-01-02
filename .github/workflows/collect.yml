@@ -57,6 +57,8 @@ jobs:
           if [ -z "$n" ]; then gh api "$issues" -f title='새 신호 알림' -F body=@mail/open.md --jq '"opened issue \(.number)"' || no "the issue could not be opened"
           elif [ "$state" != open ]; then echo "issue $n is closed, so nothing is sent"
           elif [ -s mail/new.md ]; then gh api "$issues/$n/comments" -F body=@mail/new.md --jq '"sent: \(.html_url)"' || no "the comment was refused"
+            # The text at the top says what is on and what is told here, so it is written anew with every mail. GitHub does not mail an edit
+            gh api -X PATCH "$issues/$n" -F body=@mail/open.md --silent || echo "::warning::the text at the top of the issue stayed as it was"
           fi
   # Held back for 70 minutes by the wait timer of the environment `pause` (Settings > Environments); no machine runs meanwhile.
   next:
