@@ -102,6 +102,7 @@ label.f input,label.f select{min-width:0;width:100%}
 .tag.g1{background:#13263d;color:#7db8f5}.tag.g2{background:#3a2112;color:#f29a63}
 .lg{font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin:0 5px 0 10px}
 tr.click{cursor:pointer}
+.star{min-height:0;border:0;background:none;padding:8px 8px 8px 2px;margin:-8px 0;font-size:16px;line-height:1;color:#5a6169;vertical-align:-1px}.star:hover{color:var(--ink)}.star.on,[data-my].sm.on{color:#f2c94c}
 .ht text{fill:var(--ink)}
 textarea{font:15px/1.5 "Space Grotesk","Noto Sans KR",monospace;color:var(--ink);background:#0f1113;border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;resize:vertical}
 textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -113,7 +114,7 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 /* phones: one-line tabs, and a three-line row per coin instead of one line per column */
 @media(max-width:600px){.bar{padding:8px 12px;gap:2px}nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}nav a{white-space:nowrap;padding:10px 8px;font-size:14px}nav a span,.wide{display:none}.narrow{display:inline}.sgfind{flex:1 1 96px}.sgfind input{width:100%}.sgfind button{display:none}.sgbar{gap:8px}.sgbar #sgMeta{margin:0}
-.sgt tr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:12px}.sgt td{padding:0}.sgt td::before{content:none}
+.sgt tr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:12px}.sgt td{padding:0}.sgt .star{font-size:18px;padding:12px 10px 3px 4px;margin:-12px 0 -3px -4px}.sgt td::before{content:none}
 .sgt td:nth-child(1){order:1;font-size:16px}.sgt td:nth-child(2){order:2;text-align:end}.sgt td:nth-child(8){order:3}.sgt td:nth-child(3){order:4;text-align:end}.sgt td:nth-child(5){order:5;grid-column:1/-1;white-space:normal}
 .sgt td:nth-child(4),.sgt td:nth-child(6),.sgt td:nth-child(7),.sgt .nosig,.sgt .nil{display:none}.sgt.nosg td:nth-child(4){display:block;order:3;white-space:normal}.sgt .why:not(.cost){display:inline}
 #sgDetail .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}#sgDetail .kpi{padding:10px 12px}#sgDetail .kpi .v{font-size:20px}.meter.none{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:8px 14px}.meter.none .mv{font-size:16px}.meter.none p{flex-basis:100%}}
@@ -128,9 +129,10 @@ ul.why{margin:6px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:5px 0}
 @media(min-width:701px) and (max-width:860px){.sct .pr{display:none}.sct td{padding-inline:4px}}
 /* tablets and half-width windows: wrap the two long columns, then drop the secondary ones, so the signal at the end is never cut off */
 @media(min-width:601px) and (max-width:1140px){.sgt td:nth-child(4),.sgt td:nth-child(5){white-space:normal}.sgt td:nth-child(4) span,.sgt td:nth-child(5) span{white-space:nowrap}}
-@media(min-width:601px) and (max-width:920px){.sgt th:nth-child(6),.sgt td:nth-child(6),.sgt th:nth-child(7),.sgt td:nth-child(7){display:none}}
-@media(min-width:601px) and (max-width:760px){.sgt th:nth-child(4),.sgt td:nth-child(4){display:none}}
-@media(min-width:601px) and (max-width:690px){.sgt .lbar{display:none}.sgt th{white-space:normal;word-break:keep-all}.sgt td,.sgt th{padding-inline:4px}}
+@media(min-width:601px) and (max-width:970px){.sgt th:nth-child(6),.sgt td:nth-child(6),.sgt th:nth-child(7),.sgt td:nth-child(7){display:none}}
+@media(min-width:601px) and (max-width:810px){.sgt th:nth-child(4),.sgt td:nth-child(4){display:none}}
+@media(min-width:601px) and (max-width:730px){.sgt .lbar{display:none}.sgt th{white-space:normal;word-break:keep-all}.sgt td,.sgt th{padding-inline:4px}}
+@media(min-width:601px) and (max-width:650px){.sgt td:nth-child(2){white-space:normal}.sgt td:nth-child(2) span{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -760,6 +762,17 @@ const chips=s=>(s.acc?accChip:'')+(s.down.length?downChip(s.high,s.strong):'')||
 const kindOf=s=>[s.acc&&'매집',s.down.length&&downName(s.high)+(s.strong?' 강함':'')].filter(Boolean).join(', ');
 /* </signal-words> The mail about new signals (collector/tell.mjs) is written with everything from <signal-rules> to here, so nothing up there may need the page while it is read */
 
+/* 내 코인: a coin with a star comes first in the list, with or without a signal. Kept in this browser only */
+const myCoins=()=>new Set(store.get('my',[]));
+const star=(c,on,txt='')=>`<button type="button" class="${txt?'sm':'star'}${on?' on':''}" data-my="${esc(c)}" aria-pressed="${on}" title="${on?'내 코인에서 빼기':'내 코인으로 목록 맨 위에 두기'}"${txt?'':` aria-label="${esc(c)} 내 코인"`}>${on?'★':'☆'}${txt}</button>`;
+function myFlip(b){
+  const c=b.dataset.my,m=myCoins(),on=!m.delete(c);if(on)m.add(c);store.set('my',[...m]);
+  if(myCoins().has(c)!==on)return toast('이 브라우저에 저장하지 못했어요');
+  toast(on?`${c}: 내 코인에 넣었어요. 목록 맨 위에 나와요`:`${c}: 내 코인에서 뺐어요`);
+  if(b.closest('#sgDetail'))b.outerHTML=star(c,on,' 내 코인');renderSgList();
+  document.querySelector(`${$('#sgDetail').hidden?'#sgList':'#sgDetail'} [data-my="${CSS.escape(c)}"]`)?.focus({preventScroll:true});
+}
+
 /* overview */
 let sgIdx=null,sgLoaded=false,sgKind='c',sgAt=0,sgLiveAt=0,krAll=false;
 const rk=p=>p>=.995?'가장 높은 수준':p<=.005?'가장 낮은 수준':p>=.6?`상위 ${Math.max(1,Math.round(100-p*100))}%`:p<=.4?`하위 ${Math.max(1,Math.round(p*100))}%`:'중간쯤';
@@ -832,6 +845,7 @@ function bellLook(quiet){
   const at=new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})+' 수집에서 새로 떴어요.';
   const why=(s,R)=>{const ks=s.down.map(r=>r[1]),q=ks.includes('nl')?'nl':s.strong?'two':ks[0];
     return [s.acc&&`매집은 지난 기록에서 7일 뒤 100번 중 ${p0(PAST.A.hit[2])}번 다른 코인들보다 나았어요.`,q&&`${ks.map(k=>BESIDE[k]||SC[k]?.[0]).filter(Boolean).join(', ')}: 지난 기록에서 3일 뒤 100번 중 ${p0(R[q].hit[1])}번 다른 코인들보다 뒤처졌어요.`,at].filter(Boolean).join(' ')};
+  const my=myCoins();fresh.sort((a,b)=>my.has(b[0])-my.has(a[0]));
   if(fresh.length>3)bellSay(`새 신호 ${fresh.length}개`,fresh.map(([c,s])=>`${c} ${kindOf(s)}`).join(' · ')+`. ${at}`,'wr-new','#signals');
   else fresh.forEach(([c,s,R])=>bellSay(`${c} · ${kindOf(s)}`,why(s,R),'wr-'+c,'#coin/'+encodeURIComponent(c)));
 }
@@ -853,9 +867,10 @@ function renderSgList(){
   if(!sgIdx){$('#sgMeta').textContent='';$('#sgList').innerHTML='<div class="empty">자동 수집 자료를 불러오지 못했어요. 1분마다 다시 해 볼게요. 그동안에도 위에서 코인을 찾으면 지금 시점 신호는 볼 수 있어요.</div>';return}
   const t=new Date(sgIdx.t),old=Date.now()-sgIdx.t>20*36e5,x=sgKind==='x';
   $('#sgMeta').textContent=`지갑은 ${t.toLocaleString('ko-KR',{...(old?{month:'numeric',day:'numeric'}:{}),hour:'numeric',minute:'2-digit'})} 기준${sgLiveAt?', 가격은 지금 값':''}`;
-  const rows=sgIdx.coins.filter(c=>isTrad(c.c)===x).filter(listed).map(c=>{const s=sigs(c,optsOf(c)),n=s.strong?Math.max(2,s.down.length):s.down.length;
-    return {c,s,g:c.S[2]+c.S[3],k:(s.acc?1e3:0)+(n?(s.high?100:0)+n:0)}});   // 매집, 고점, 하락 주의, then the rest by size
-  rows.sort((x,y)=>y.k-x.k||y.g-x.g);
+  const my=myCoins(),rows=sgIdx.coins.filter(c=>isTrad(c.c)===x&&(my.has(c.c)||listed(c))).map(c=>{const s=sigs(c,optsOf(c)),n=s.strong?Math.max(2,s.down.length):s.down.length;
+    return {c,s,my:my.has(c.c),g:c.S[2]+c.S[3],k:(s.acc?1e3:0)+(n?(s.high?100:0)+n:0)}});   // 내 코인, then 매집, 고점, 하락 주의, then the rest by size
+  rows.sort((x,y)=>y.my-x.my||y.k-x.k||y.g-x.g);
+  const nIn=rows.filter(r=>listed(r.c)).length,lost=[...my].filter(c=>isTrad(c)===x&&!sgIdx.coins.some(y=>y.c===c));
   const sN=c=>(c.S[4]+(c.hq?.[0]||0))*c.px;
   const names=f=>rows.filter(r=>f(r.s)).map(r=>r.c.c),onUp=sgIdx.coins.filter(c=>c.bv>=TESTED.ub&&(c.ub||c.bt)).length,nOut=coinOut.size;
   const lst=(t,a,n)=>`<span><b>${t}</b> ${!a.length?'<span class="mute">없음</span>':(n?`<span class="narrow">${a.length}개</span>`:'')+`<span${n?' class="wide"':''}>${a.slice(0,8).map(coinLink).join(', ')}${a.length>8?` 외 ${a.length-8}개`:''}</span>`}</span>`;
@@ -867,13 +882,14 @@ function renderSgList(){
   $('#sgList').innerHTML=keep(`${stale(sgLiveAt,x,'0 0 6px')}${x?'<p class="small mute" style="margin:0 0 6px">주식·지수·원자재·외환은 2026년 기록에서 맞는 신호가 없었어요. 그래서 신호 없이 지갑들이 뭘 들고 있는지만 보여드려요.</p>'
 :`<p class="sgsum">${lst('매집',names(s=>s.acc))}${lst('고점',names(s=>s.down.length&&s.high))}${lst('하락 주의',names(s=>s.down.length&&!s.high),1)}${soon.length?`<span><b>곧 상장</b> ${soon.map(c=>`<span class="nw">${coinLink(c.c)} <span class="mute">빗썸${c.so[0]?' '+clock(c.so[0]):''}</span></span>`).join(', ')}</span>`:''}</p>
 ${marked?`<p class="sgsum krs"><span class="mute">업비트·빗썸 표시</span>${marked}</p>
-`:''}<p class="small mute" style="margin:0 0 6px">${pastLine()} <a href="#score" style="white-space:nowrap">성적표 보기</a></p>`}
-${rows.some(r=>r.s.flow!=null)?'':'<p class="small mute" style="margin:0 0 6px">7일 전 기록이 아직 없어서 순매수와 매집은 비어 있어요.</p>'}
+`:''}<p class="small mute" style="margin:0 0 6px">${pastLine(1)} <a href="#score" style="white-space:nowrap">성적표 보기</a></p>`}
+${lost.length?`<p class="small mute" style="margin:0 0 6px">내 코인 중 ${lost.map(coinLink).join(', ')}: 지금 자동 수집 자료에 없어서 목록에 나오지 않아요.</p>
+`:''}${rows.some(r=>r.s.flow!=null)?'':'<p class="small mute" style="margin:0 0 6px">7일 전 기록이 아직 없어서 순매수와 매집은 비어 있어요.</p>'}
 <div class="scroll"><table class="stack sgt${x?' nosg':''}"><thead><tr><th>${x?'마켓':'코인'}</th><th>가격 (24h)</th><th>90일 고점 대비</th><th>스마트 그룹</th><th>7일 순매수</th><th>손실 그룹</th><th>펀딩 (하루)</th>${x?'':'<th>신호</th>'}</tr></thead><tbody>
-${rows.slice(0,80).map(({c,s})=>{const lN=c.L[4]*c.px,h=(c.hq?.[0]||0)*c.px,cost=s.down.length?shortCost(c.f):'',f=s.flow;return `<tr class="click" data-coin="${esc(c.c)}"><td><b>${coinLink(c.c)}</b></td><td>${px(c.px)} <span class="small ${cls(c.px-c.p24)}">${c.p24?pct(c.px/c.p24-1):''}</span>${c.out&&sgLiveAt&&!c.live?' <span class="small mute">수집 때</span>':''}</td><td>${locCell(s.loc)}</td>${c.out?'<td class="small mute" title="하이퍼리퀴드에 없는 코인이에요">지갑 자료 없음</td><td class="nil mute">–</td><td class="mute">–</td><td class="mute">–</td>':`<td>${c.S[0]+c.S[1]?`<span class="small mute">롱 ${c.S[0]}·숏 ${c.S[1]}</span> <span class="${cls(sN(c))}"${h>=1e5?` title="현물로 헤지한 숏 ${usd(h)}는 뺐어요"`:''}>${usd(sN(c),1)}</span>`:'<span class="mute">–</span>'}</td><td class="fl${Math.abs(f)>=1e4?'':' nil'}">${f==null?'<span class="mute">–</span>':Math.abs(f)<1e4?'<span class="mute" title="$10K 미만">거의 없음</span>':`<span class="narrow small mute">7일 순매수 </span><span class="${cls(f)}">${usd(f,1)}</span>${s.br.up||s.br.dn?` <span class="small mute">늘림 ${s.br.up}·줄임 ${s.br.dn}${s.br.cover?' · 숏 청산 위주':s.br.short?' · 새 숏 위주':''}</span>`:''}`}</td><td class="${Math.abs(lN)<1e4?'mute':cls(lN)}">${c.L[0]+c.L[1]?usd(lN,1):'<span class="mute">–</span>'}</td><td title="연 ${pct(c.f*8760)}" class="${Math.abs(c.f)<.001/24?'mute':cls(c.f)}">${atBase(c.f)?'기본':perDay(c.f)}</td>`}${x?'':`<td>${chips(s)}${s.down.length?`<span class="small mute why">${whys(s.down.map(r=>r[1]),c.c)}</span>`:''}${cost?`<span class="small why cost" title="숏이 지금 내는 펀딩이에요">숏 비용 ${cost}</span>`:''}</td>`}</tr>`}).join('')}
+${rows.slice(0,80).map(({c,s,my})=>{const lN=c.L[4]*c.px,h=(c.hq?.[0]||0)*c.px,cost=s.down.length?shortCost(c.f):'',f=s.flow;return `<tr class="click" data-coin="${esc(c.c)}"><td>${star(c.c,my)}<b>${coinLink(c.c)}</b></td><td>${px(c.px)} <span class="small ${cls(c.px-c.p24)}">${c.p24?pct(c.px/c.p24-1):''}</span>${c.out&&sgLiveAt&&!c.live?' <span class="small mute">수집 때</span>':''}</td><td>${locCell(s.loc)}</td>${c.out?'<td class="small mute" title="하이퍼리퀴드에 없는 코인이에요">지갑 자료 없음</td><td class="nil mute">–</td><td class="mute">–</td><td class="mute">–</td>':`<td>${c.S[0]+c.S[1]?`<span class="small mute">롱 ${c.S[0]}·숏 ${c.S[1]}</span> <span class="${cls(sN(c))}"${h>=1e5?` title="현물로 헤지한 숏 ${usd(h)}는 뺐어요"`:''}>${usd(sN(c),1)}</span>`:'<span class="mute">–</span>'}</td><td class="fl${Math.abs(f)>=1e4?'':' nil'}">${f==null?'<span class="mute">–</span>':Math.abs(f)<1e4?'<span class="mute" title="$10K 미만">거의 없음</span>':`<span class="narrow small mute">7일 순매수 </span><span class="${cls(f)}">${usd(f,1)}</span>${s.br.up||s.br.dn?` <span class="small mute">늘림 ${s.br.up}·줄임 ${s.br.dn}${s.br.cover?' · 숏 청산 위주':s.br.short?' · 새 숏 위주':''}</span>`:''}`}</td><td class="${Math.abs(lN)<1e4?'mute':cls(lN)}">${c.L[0]+c.L[1]?usd(lN,1):'<span class="mute">–</span>'}</td><td title="연 ${pct(c.f*8760)}" class="${Math.abs(c.f)<.001/24?'mute':cls(c.f)}">${atBase(c.f)?'기본':perDay(c.f)}</td>`}${x?'':`<td>${my&&!s.acc&&!s.down.length?'<span class="small mute">신호 없음</span>':chips(s)}${s.down.length?`<span class="small mute why">${whys(s.down.map(r=>r[1]),c.c)}</span>`:''}${cost?`<span class="small why cost" title="숏이 지금 내는 펀딩이에요">숏 비용 ${cost}</span>`:''}</td>`}</tr>`}).join('')}
 </tbody></table></div>
 <details class="out"><summary>${x?'이 표를 읽는 방법':'신호를 정하는 방법'}</summary><ul class="why">
-${x?`<li><b>스마트 그룹</b>은 누적 수익 상위 ${sgIdx.nS}개, <b>손실 그룹</b>은 누적 손실 상위 ${sgIdx.nL}개 지갑이에요. 둘 중 하나가 $1M 이상 들고 있는 마켓이 나와요. 지금은 ${rows.length}개예요.</li>`
+${x?`<li><b>스마트 그룹</b>은 누적 수익 상위 ${sgIdx.nS}개, <b>손실 그룹</b>은 누적 손실 상위 ${sgIdx.nL}개 지갑이에요. 둘 중 하나가 $1M 이상 들고 있는 마켓이 나와요. 지금은 ${nIn}개예요.</li>`
 :`<li><b>매집</b>은 누적 수익 상위 지갑들(스마트 그룹)이 일주일 동안 들고 있는 양의 5% 넘게 사들였는데 값은 2% 넘게 오르지 않은 코인이에요. 산 지갑이 여럿이고, 숏을 닫은 게 아니라 새 롱이어야 해요. 일주일에 여섯 번쯤 새로 뜨고, 하나도 없는 날이 절반쯤이에요.</li>
 <li><b>하락 주의</b>는 지난 4년 기록에서 맞았던 다섯 조건 중 하나에 걸린 코인이에요. 급등은 하루 15% 이상 오른 것, 개인 몰림은 바이낸스에서 개인이 롱으로 몰리는 사이 상위 트레이더는 롱을 줄인 것, 숏 쏠림은 숏이 사흘째 하루 0.055%(연 20%) 넘게 내는데 가격은 제자리인 것, 업비트·빗썸 급증은 업비트나 빗썸의 하루 거래대금이 지난 한 달 평균의 5배가 넘은 것(업비트 $5M, 빗썸 $2M 이상), 새 상장은 업비트·빗썸·코인베이스·바이낸스 현물에서 거래가 시작된 지 1~12시간 된 것이에요. 둘 이상 겹치거나 새 상장이면 강함이고, 가격이 90일 범위의 위쪽 3분의 1에 있으면 <b>고점</b>이라고 적는데, 지금이 꼭대기라는 뜻은 아니에요.</li>
 <li>신호 옆의 시간은 처음 뜬 때부터예요. 뜬 지 하루가 지나도 비슷하게 맞았는데, 하이퍼리퀴드에 있는 코인의 숏 쏠림은 이틀이 지나면 힘이 빠져서 거의 반반이 됐어요.</li>
@@ -882,7 +898,8 @@ ${x?`<li><b>스마트 그룹</b>은 누적 수익 상위 ${sgIdx.nS}개, <b>손�
 <li>급등, 개인 몰림, 숏 쏠림은 바이낸스 현물의 하루 거래대금도 평소의 5배가 넘으면($5M 이상) 하나만 떠도 강함으로 쳐요.</li>
 ${sgIdx.coins.some(c=>c.kr)?`<li><b>업비트·빗썸 표시</b>는 두 거래소가 공개하는 그대로예요. 유의 종목은 거래 지원이 끝날 수도 있어서 거래소가 살피는 코인, 입금량 급등은 평소보다 많은 코인이 거래소로 들어온 것, 소수 계정 집중은 몇몇 계정이 거래를 거의 다 하는 것이에요. 지난 기록을 주지 않아서 아직 채점하지 못했고, 신호로 치지 않아요.</li>
 `:''}<li>스마트 그룹이 파는 것과 하루 사이의 순매수는 2026년 기록에서 맞지 않아서 신호로 쓰지 않아요.</li>
-<li>목록에는 스마트 그룹 ${sgIdx.nS}개나 손실 그룹 ${sgIdx.nL}개 지갑이 $1M 이상 들고 있거나 다섯 조건 중 하나가 뜬 코인이 나와요. 지금은 ${rows.length}개예요.</li>`}
+<li>목록에는 스마트 그룹 ${sgIdx.nS}개나 손실 그룹 ${sgIdx.nL}개 지갑이 $1M 이상 들고 있거나 다섯 조건 중 하나가 뜬 코인이 나와요. 지금은 ${nIn}개예요.</li>`}
+<li>☆를 누른 코인은 <b>내 코인</b>으로 맨 위에 나와요. 신호가 없어도 나오고, 이 브라우저에만 저장돼요.</li>
 <li>순매수는 두 시점에 모두 있던 지갑끼리만 비교하고, 현물로 헤지한 숏은 빼요. 펀딩의 '기본'은 Hyperliquid가 늘 붙이는 하루 0.03%예요.</li>
 <li>매매 추천이 아니라 판단 재료예요.</li></ul></details>`);
 }
@@ -909,10 +926,10 @@ function scJudge(st){
   const z=(st.hit-st.n/2)/Math.sqrt(Math.max(st.n/4,st.blk.reduce((a,b)=>a+b*b,0)));
   return z>=2?['맞는 편','up','맞는 편이에요']:z<=-2?['틀리는 편','dn','틀리는 편이에요']:['우연 범위','mute','우연과 구분이 안 돼요'];
 }
-// what the signals are worth, in two sentences
-function pastLine(){
+// what the signals are worth, in two sentences. short: above the list, where a phone leaves the second one to the scorecard
+function pastLine(short){
   const of=R=>Object.keys(TESTED).filter(k=>k!=='nl'&&R[k]).map(k=>p0(R[k].hit[1])),v=of(PAST),w=of(AWAY);
-  return `지난 기록에서 매집은 7일 뒤 100번 중 ${p0(PAST.A.hit[2])}번 다른 코인들보다 나았고, 고점과 하락 주의는 3일 뒤 ${Math.min(...v)}~${Math.max(...v)}번(강함은 ${p0(PAST.two.hit[1])}번, 새 상장은 ${p0(PAST.nl.hit[1])}번) 뒤처졌어요. 하이퍼리퀴드에 없는 코인은 ${Math.min(...w)}~${Math.max(...w)}번(강함은 ${p0(AWAY.two.hit[1])}번)이었어요. 오르거나 내린다는 뜻도, 꼭대기라는 뜻도 아니고 다른 코인들과 견준 거예요.`;
+  return `지난 기록에서 매집은 7일 뒤 100번 중 ${p0(PAST.A.hit[2])}번 다른 코인들보다 나았고, 고점과 하락 주의는 3일 뒤 ${Math.min(...v)}~${Math.max(...v)}번(강함은 ${p0(PAST.two.hit[1])}번, 새 상장은 ${p0(PAST.nl.hit[1])}번) 뒤처졌어요. ${short?'<span class="wide">':''}하이퍼리퀴드에 없는 코인은 ${Math.min(...w)}~${Math.max(...w)}번(강함은 ${p0(AWAY.two.hit[1])}번)이었어요. ${short?'</span>':''}오르거나 내린다는 뜻도, 꼭대기라는 뜻도 아니고 다른 코인들과 견준 거예요.`;
 }
 // one dot per signal; right of the middle line = it went the way the signal said
 function scStrip(st,k,M){
@@ -1006,8 +1023,8 @@ ${table(rowsO)}
 }
 function sgSetMode(m){const sc=m==='score';document.querySelectorAll('#sgMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#sgList').hidden=$('#sgBar').hidden=sc;$('#sgScore').hidden=!sc}
 $('#sgMode').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;history.replaceState(null,'',m==='score'?'#score':'#signals');sgSetMode(m)});
-const sgPick=e=>{const r=e.target.closest('[data-coin]');if(r&&!e.target.closest('a'))location.hash='#coin/'+encodeURIComponent(r.dataset.coin)};
-$('#sgList').addEventListener('click',e=>{if(e.target.closest('.more')){krAll=true;renderSgList()}else sgPick(e)});$('#sgScore').addEventListener('click',e=>{if(e.target.id==='scMore'){scAll=true;renderScore()}else sgPick(e)});
+const sgPick=e=>{const r=e.target.closest('[data-coin]');if(r&&!e.target.closest('a,button'))location.hash='#coin/'+encodeURIComponent(r.dataset.coin)};
+$('#sgList').addEventListener('click',e=>{const b=e.target.closest('[data-my]');if(b)myFlip(b);else if(e.target.closest('.more')){krAll=true;renderSgList()}else sgPick(e)});$('#sgScore').addEventListener('click',e=>{if(e.target.id==='scMore'){scAll=true;renderScore()}else sgPick(e)});
 
 /* live fallback when the collector has no data for a coin yet. Same wallets as the collector's; the leaderboard is a big file and not in Hyperliquid's documentation */
 async function liveCohorts(c,prog){
@@ -1194,7 +1211,7 @@ ${n?meter(s.high?'top':'sell',downName(s.high),s.strong?'강함':'떴어요',s.d
   const pc=v=>v==null?'–':Math.round(v*100)+'%',pc1=v=>v==null?'–':`<span class="${cls(v)}">${pp(v)}</span>`;
   $('#sgDetail').innerHTML=sgBack+keep(`
 <div class="card">
-<div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:24px">${esc(c)} <span class="mono" style="font-size:20px">${px(ctx.px)}</span> <span class="small ${cls(ctx.px-ctx.p24)}">${ctx.p24?pct(ctx.px/ctx.p24-1):''}</span></h2>
+<div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:24px">${esc(c)} <span class="mono" style="font-size:20px">${px(ctx.px)}</span> <span class="small ${cls(ctx.px-ctx.p24)}">${ctx.p24?pct(ctx.px/ctx.p24-1):''}</span>${ir||myCoins().has(c)?' '+star(c,myCoins().has(c),' 내 코인'):''}</h2>
 <span class="small mute">${ctx.f==null?'':`<span title="연 ${pct(ctx.f*8760)}">펀딩 하루 ${perDay(ctx.f)}</span>${atBase(ctx.f)?' (기본값)':fpct!=null?` (30일 중 ${rk(fpct)})`:''} · `}${ctx.oi==null?'':`미결제약정 ${usd(ctx.oi*ctx.px)} · `}24시간 거래 ${usd(ctx.vol)}${bs?` · 바이낸스 현물 ${usd(bs.v)}${bs.x?` (${usual(bs.x)})`:''}`:''}${[['업비트',ub],['빗썸',bt]].map(([k,q])=>q?` · ${k} ${usd(q.v)}${q.x?` (${usual(q.x)})`:''}`:'').join('')}</span></div>
 ${D.live||out&&!ir?'':stale(true,isTrad(c),'10px 0 0',out)}
 ${out?`<p class="small mute" style="margin:10px 0 0">하이퍼리퀴드에 없는 코인이라 지갑 자료가 없어요. ${ir?'그래서 매집은 보지 않아요. 숏 쏠림은 바이낸스가 하루 늦게 공개하는 자료로 판정해요.':sgIdx?`자동 수집이 따라가는 코인도 아니라서 신호는 판정하지 않아요. 바이낸스 선물에서 지난달 하루 $${TESTED.up}M 넘게 거래되고, 바이낸스 현물이나 업비트·빗썸에도 있는 코인만 따라가요.`:'자동 수집 자료를 불러오지 못해서 신호는 판정하지 못했어요.'} ${{f:'가격과 펀딩은 바이낸스 선물의 지금 값이에요.',s:'바이낸스 선물이 응답하지 않아서 가격은 바이낸스 현물의 지금 값이에요.',r:'바이낸스가 응답하지 않아서 가격은 마지막 수집 때 값이에요.'}[D.from]}</p>`:''}
@@ -1213,7 +1230,7 @@ ${D.live?'<p class="small mute" style="margin:10px 0 0">지금 바로 조회한 
 </div>
 ${out?'':`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">핵심 지갑</h2><div class="seg" id="sgMv">${[['now',`보유 ${D.rows.length}`],['d1','24시간 변화'],['d7','7일 변화']].map(([k,l])=>`<button type="button" data-mv="${k}" class="${k===sgMvK?'on':''}">${l}</button>`).join('')}</div></div>
 ${sgMvK!=='now'?mvRows.length?`<div class="scroll" style="margin-top:10px"><table class="moves"><thead><tr><th>지갑</th><th>수량 변화</th><th>금액</th></tr></thead><tbody>${mvRows.map(r=>{const hr=D.rows.find(x=>x[0]===r[0]),hd=hr&&hr[4]<0&&hr[8]&&hr[8]>=-hr[4]*.5;return `<tr><td>${walletCell(r[0],r[1],r[2])}${hd?'<span class="tag n" title="숏 대부분을 현물로 들고 있어요">현물 헤지</span>':''}</td><td>${qty(r[3])} → ${qty(r[4])}</td><td class="${cls(r[5])}">${usd(r[5],1)}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${sgMvK==='d1'?'24시간':'7일'} 사이 움직인 지갑이 없거나, 아직 기록이 모자라요.</div>`
-:D.rows.length?`<div class="scroll" style="margin-top:10px"><table class="stack hold"><thead><tr><th>지갑</th><th>포지션</th><th>가치</th><th>진입</th><th>청산가</th><th>지갑 누적 PnL</th><th></th></tr></thead><tbody>${D.rows.slice(0,sgAll?60:10).map(r=>`<tr><td>${walletCell(r[0],r[1],r[2])}</td><td><span class="tag ${r[4]>0?'l':'s'}">${r[4]>0?'롱':'숏'}</span> ${qty(Math.abs(r[4]))}${r[4]<0&&r[8]&&r[8]>=-r[4]*.5?`<span class="tag n" title="현물 ${qty(r[8])}개 보유">현물 헤지</span>`:''}</td><td>${usd(r[6])}</td><td>${px(r[5])}</td><td>${r[7]?px(r[7]):'–'}</td><td class="${cls(r[3])}">${usd(r[3],1)}</td><td>${wset.has(r[0].toLowerCase())?'<span class="small mute">감시 중</span>':`<button class="sm" data-addw="${esc(r[0])}" data-n="${esc(r[2]||'')}">+ 감시</button>`}</td></tr>`).join('')}</tbody></table></div>
+:D.rows.length?`<div class="scroll" style="margin-top:10px"><table class="stack hold"><thead><tr><th>지갑</th><th>포지션</th><th>가치</th><th>진입</th><th>청산가</th><th>지갑 누적 PnL</th><th></th></tr></thead><tbody>${D.rows.slice(0,sgAll?60:10).map(r=>`<tr><td>${walletCell(r[0],r[1],r[2])}</td><td><span class="tag ${r[4]>0?'l':'s'}">${r[4]>0?'롱':'숏'}</span> ${qty(Math.abs(r[4]))}${r[4]<0&&r[8]&&r[8]>=-r[4]*.5?`<span class="tag n" title="현물 ${qty(r[8])}개 보유">현물 헤지</span>`:''}</td><td>${usd(r[6])}</td><td>${px(r[5])}</td><td>${!r[7]?'–':r[7]>ctx.px*10?`<span class="mute" title="${px(r[7])}">10배 이상 위</span>`:px(r[7])}</td><td class="${cls(r[3])}">${usd(r[3],1)}</td><td>${wset.has(r[0].toLowerCase())?'<span class="small mute">감시 중</span>':`<button class="sm" data-addw="${esc(r[0])}" data-n="${esc(r[2]||'')}">+ 감시</button>`}</td></tr>`).join('')}</tbody></table></div>
 <div class="row" style="margin-top:10px">${D.rows.length>10&&!sgAll?`<button type="button" class="sm" data-all>${Math.min(60,D.rows.length)-10}개 더 보기</button>`:''}<button type="button" class="sm" data-top10>${D.rows.length>10?'상위 10개':'모두'} 워치리스트에 담기</button></div>`:'<div class="empty">두 그룹 중 이 코인을 들고 있는 지갑이 없어요.</div>'}
 </div>`}
 <div class="card">
@@ -1239,6 +1256,7 @@ ${out?'':`<div class="card"><h2>청산 맵</h2><p class="small mute" style="marg
 $('#sgDetail').addEventListener('click',e=>{
   const t=e.target;
   if(t.closest('[data-back]')){if(rtBack){e.preventDefault();history.back()}return}
+  if(t.dataset.my){myFlip(t);return}
   if(t.dataset.all!=null){sgAll=true;renderSgDetail();return}
   if(t.dataset.top10!=null){const top=sgCur.rows.slice(0,10);top.forEach(r=>addWatch(r[0],r[2]||'',[sgCur.c]));toast(`${sgCur.c} 핵심 지갑 ${top.length}개를 워치리스트에 담았어요`);renderSgDetail();return}
   if(t.dataset.rg){sgRange=+t.dataset.rg;document.querySelectorAll('#sgRg button').forEach(b=>b.classList.toggle('on',b===t));drawSg();return}
