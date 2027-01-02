@@ -754,6 +754,9 @@ const ageOf=(c,k)=>{if(k in BESIDE)return null;const r=k==='cx'&&sgIdx?.coins.fi
 const whys=(ks,c)=>ks.map(k=>{const t=BESIDE[k]||SC[k]?.[0],h=c?ageOf(c,k):null;return t&&`<span class="nw">${t}${h==null?'':h<1?' 방금':` ${forTxt(h)}째`}</span>`}).filter(Boolean).join(' · ');
 const accChip='<span class="chip acc">매집</span>',downName=hi=>hi?'고점':'하락 주의',downChip=(hi,strong)=>`<span class="chip${hi?' top':''}">${downName(hi)}${strong?' 강함':''}</span>`;
 const chips=s=>(s.acc?accChip:'')+(s.down.length?downChip(s.high,s.strong):'')||'<span class="small mute nosig">–</span>';
+// the same without the looks, for notifications
+const kindOf=s=>[s.acc&&'매집',s.down.length&&downName(s.high)+(s.strong?' 강함':'')].filter(Boolean).join(', ');
+/* </signal-words> The mail about new signals (collector/tell.mjs) is written with everything from <signal-rules> to here, so nothing up there may need the page while it is read */
 
 /* overview */
 let sgIdx=null,sgLoaded=false,sgKind='c',sgAt=0,sgLiveAt=0,krAll=false;
@@ -824,11 +827,11 @@ function bellLook(quiet){
   for(const id in on)if(t-on[id]>864e5)delete on[id];
   store.set('bell',{on:1,t,s:on});if(quiet||t-b.t>864e5||!bellOn())return;   // after a day of not looking nobody knows what is new
   soon.forEach(c=>bellSay(`${c.c} · 곧 상장`,`${soonTxt(c)} ${soonRec(soonOf(c))}`,'wr-so-'+c.c,'#coin/'+encodeURIComponent(c.c)));if(!fresh.length)return;
-  const kind=s=>[s.acc&&'매집',s.down.length&&downName(s.high)+(s.strong?' 강함':'')].filter(Boolean).join(', '),at=new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})+' 수집에서 새로 떴어요.';
+  const at=new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})+' 수집에서 새로 떴어요.';
   const why=(s,R)=>{const ks=s.down.map(r=>r[1]),q=ks.includes('nl')?'nl':s.strong?'two':ks[0];
     return [s.acc&&`매집은 지난 기록에서 7일 뒤 100번 중 ${p0(PAST.A.hit[2])}번 다른 코인들보다 나았어요.`,q&&`${ks.map(k=>BESIDE[k]||SC[k]?.[0]).filter(Boolean).join(', ')}: 지난 기록에서 3일 뒤 100번 중 ${p0(R[q].hit[1])}번 다른 코인들보다 뒤처졌어요.`,at].filter(Boolean).join(' ')};
-  if(fresh.length>3)bellSay(`새 신호 ${fresh.length}개`,fresh.map(([c,s])=>`${c} ${kind(s)}`).join(' · ')+`. ${at}`,'wr-new','#signals');
-  else fresh.forEach(([c,s,R])=>bellSay(`${c} · ${kind(s)}`,why(s,R),'wr-'+c,'#coin/'+encodeURIComponent(c)));
+  if(fresh.length>3)bellSay(`새 신호 ${fresh.length}개`,fresh.map(([c,s])=>`${c} ${kindOf(s)}`).join(' · ')+`. ${at}`,'wr-new','#signals');
+  else fresh.forEach(([c,s,R])=>bellSay(`${c} · ${kindOf(s)}`,why(s,R),'wr-'+c,'#coin/'+encodeURIComponent(c)));
 }
 function bellShow(){const b=$('#sgBell'),on=bellOn();b.hidden=!('Notification' in window);b.textContent='새 신호 알림 '+(on?'켜짐':'켜기');b.title=on?'누르면 꺼져요':'이 사이트를 탭에 열어 둔 동안, 새 신호가 뜨면 알려 드려요';b.classList.toggle('on',on)}
 $('#sgBell').addEventListener('click',async()=>{

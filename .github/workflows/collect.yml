@@ -12,6 +12,7 @@ jobs:
   collect:
     permissions:
       contents: write
+      issues: write   # for the mail about new signals
     concurrency:
       group: collect
       cancel-in-progress: false
@@ -23,6 +24,7 @@ jobs:
           node --version
           git clone -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" src
           git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data
+          cp data/index.json before.json || true
       - name: Collect
         run: node src/collector/collect.mjs data
       - name: Publish
@@ -40,6 +42,21 @@ jobs:
           # Copies in case something wrong gets published after all: the last run of each weekday, kept for a week, and the last one of each month.
           # They are no branches, so they do not show on GitHub. To bring one back: git fetch origin refs/copies/day-3 && git push -f origin FETCH_HEAD:data
           git push -fq "$url" "next:refs/copies/day-$(date -u +%u)" "next:refs/copies/$(date -u +%Y-%m)" || echo "::warning::the copies were not saved"
+      # New signals as a comment under one issue, which GitHub mails to the owner. The first run opens that issue. While it is closed nothing is sent, so closing it ends the mails
+      - name: Mail what is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          no() { echo "::warning::no mail about new signals: $1"; exit 0; }
+          node src/collector/tell.mjs before.json data mail || no "the text could not be written"
+          issues="repos/${GITHUB_REPOSITORY}/issues"
+          # The list holds the pull requests too, so an empty one is no answer. Taken for one, it would open another issue
+          found=$(gh api -X GET "$issues" -f state=all -f sort=updated -f per_page=100 --jq 'if length == 0 then error("empty list") else map(select(.user.login == "github-actions[bot]" and (.pull_request | not)))[0] // {} | "\(.number // "") \(.state // "")" end') || no "GitHub did not say which issue it is"
+          read -r n state <<< "$found"
+          if [ -z "$n" ]; then gh api "$issues" -f title='새 신호 알림' -F body=@mail/open.md --jq '"opened issue \(.number)"' || no "the issue could not be opened"
+          elif [ "$state" != open ]; then echo "issue $n is closed, so nothing is sent"
+          elif [ -s mail/new.md ]; then gh api "$issues/$n/comments" -F body=@mail/new.md --jq '"sent: \(.html_url)"' || no "the comment was refused"
+          fi
   # Held back for 70 minutes by the wait timer of the environment `pause` (Settings > Environments); no machine runs meanwhile.
   next:
     needs: collect
