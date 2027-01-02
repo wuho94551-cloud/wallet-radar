@@ -602,7 +602,7 @@ function pastOf(x,o){
   const out=[],P=x.px,on=k=>o.bv>=TESTED[k];
   const r1=x.p24?P/x.p24-1:null,d3=o.d3,r3=d3&&d3.px?P/d3.px-1:null,pt=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%p',hour=t=>{const k=new Date(t+324e5).toISOString();return `${+k.slice(5,7)}월 ${+k.slice(8,10)}일 ${+k.slice(11,13)}시`};
   if(on('up')&&r1!=null&&r1>=.15)out.push([`하루 만에 ${pct(r1)} 급등`,'up']);
-  if(on('cx')&&o.cx)out.push([`바이낸스에서 하루 사이 개인은 롱으로 몰리고(롱 비율 ${pt(o.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(o.cx[1])}), ${hour(o.cx[2])}`,'cx']);
+  if(on('cx')&&o.cx)out.push([`바이낸스에서 하루 사이 개인은 롱으로 몰리고(롱 비율 ${pt(o.cx[0])}) 상위 트레이더는 롱을 줄임(${pt(o.cx[1])}), ${hour(o.cx[2])}까지`,'cx']);
   if(on('sp')&&x.oi*P>=5e6&&r3!=null&&d3.f<=-.2&&Math.abs(r3)<=.05)out.push([`${d3.t?`바이낸스에서 사흘 동안 숏이 돈을 냈는데(평균 펀딩 하루 ${pct(d3.f/365)}, ${hour(d3.t)}까지)`:`숏이 사흘째 돈을 내는데(평균 펀딩 하루 ${pct(d3.f/365)})`} 가격은 3일 동안 ${pct(r3)}로 제자리`,'sp']);
   // a rush on either of Korea's two large exchanges. On both it still counts once. $2M are enough on Bithumb, where less is traded (bithumb_test.mjs)
   const times=q=>`평소의 ${q.x>=10?Math.round(q.x):+q.x.toFixed(1)}배(${usd(q.v)})`,kr=[['업비트',o.ub,5e6],['빗썸',o.bt,2e6]].filter(([,q,v])=>q?.v>=v&&q.x>=5);
@@ -749,8 +749,8 @@ const BESIDE={bs:'현물 급증'};   // only counts next to a condition
    day it did about as well as in its first hour, like the other conditions. gone: none of them on any more, for 1 to 12 hours. 강함 that had gone off was hardly better than that on these coins (56).
    out: the coins that are not on Hyperliquid (results/47). on: after a day. There 강함 was still worth more when it had gone off (strong), and sp did not wear off within two days */
 const AGE={sp:52.4,gone:54.4,out:{on:59.2,gone:56.7,strong:62.6}},onLog=(c,k)=>sgSc?.on?.[c+'|'+k],offAgo=h=>h<1?'방금':h+'시간 전';
-// hours since it came on; a signal that the collector has not seen within a day came on after its last look. null: not known
-const ageOf=(c,k)=>{if(!sgSc?.on||k in BESIDE)return null;const e=onLog(c,k);return !e?0:e[0]?hAgo(e[0]):null};
+// hours since it came on; a signal that the collector has not seen within a day came on after its last look. null: not known. The collector hears of 개인 몰림 a day late, so where this page asked Binance itself that counts
+const ageOf=(c,k)=>{if(k in BESIDE)return null;const r=k==='cx'&&sgIdx?.coins.find(x=>x.c===c);if(r?.cxNow)return r.cx?hAgo(r.cx[3]):null;if(!sgSc?.on)return null;const e=onLog(c,k);return !e?0:e[0]?hAgo(e[0]):null};
 const whys=(ks,c)=>ks.map(k=>{const t=BESIDE[k]||SC[k]?.[0],h=c?ageOf(c,k):null;return t&&`<span class="nw">${t}${h==null?'':h<1?' 방금':` ${forTxt(h)}째`}</span>`}).filter(Boolean).join(' · ');
 const accChip='<span class="chip acc">매집</span>',downName=hi=>hi?'고점':'하락 주의',downChip=(hi,strong)=>`<span class="chip${hi?' top':''}">${downName(hi)}${strong?' 강함':''}</span>`;
 const chips=s=>(s.acc?accChip:'')+(s.down.length?downChip(s.high,s.strong):'')||'<span class="small mute nosig">–</span>';
@@ -763,8 +763,23 @@ const perDay=f=>Math.abs(f)<.00005/24?'0%':(f>0?'+':'')+(f*2400).toFixed(2)+'%';
 const shortCost=f=>f<=-.001/24?`하루 ${(-f*2400).toFixed(f>-.01/24?2:1)}%`:'';
 const coinLink=c=>`<a href="#coin/${encodeURIComponent(c)}">${esc(c)}</a>`;
 let sgReady=null,sgOutAt=0;
+/* 개인 몰림 as of now. The collector has Binance's long shares from files that come out a day later, so the page asks Binance itself, once an hour: all accounts on every coin where the condition counts, and the top traders
+   only where those had grown by 5 points within a day. What came of it is kept in this browser for the hour, because Binance counts the requests: cxKept { h: the hour, m: { coin: what crowdOf() gave, 0 for nothing } } */
+let cxKept=null,cxAt=0,cxRun=null;
+const cxHour=()=>Math.floor((Date.now()-3e5)/36e5);   // the value of an hour is there a few minutes into it
+function cxPut(L){const h=cxHour(),k=cxKept?.h===h?cxKept:store.get('cx');if(k?.h!==h||!k.m)return;cxKept=k;for(const c of L)if(c.c in k.m)Object.assign(c,cxOf(k.m[c.c],h*36e5))}
+const sgLiveCx=()=>{const h=cxHour();if(sgIdx&&cxAt!==h){cxAt=h;cxRun=cxRead(h)}return cxRun};
+async function cxRead(h){
+  cxPut(sgIdx.coins);if(cxKept?.h===h)return renderSgList();
+  const todo=sgIdx.coins.filter(c=>!isTrad(c.c)&&c.bv>=TESTED.cx).map(c=>c.c),m={};let n=0,none=0,stop=false;
+  const get=async(q,c)=>{const r=await fetchT(`https://fapi.binance.com/futures/data/${q}?period=1h&limit=96&symbol=${encodeURIComponent(bnSym(c))}`,{},12000).catch(()=>null);if(r&&!r.ok&&r.status!==400)stop=true;return r?.ok?lsSer(await r.json().catch(()=>null)):[]};
+  // eight at a time. No more of it in this hour once Binance says no (too many requests, a country it does not serve) or when the first ones all stay without an answer
+  await Promise.all(Array.from({length:8},async()=>{while(todo.length&&!stop&&(n||none<8)){const c=todo.shift(),gl=await get('globalLongShortAccountRatio',c);if(gl.length<25){none++;continue}n++;
+    const G=new Map(gl);if(!gl.slice(-36).some(([t,v])=>v-G.get(t-864e5)>=.05)){m[c]=0;continue}const tp=await get('topLongShortPositionRatio',c);if(tp.length>24)m[c]=crowdOf(gl,tp)||0}}));
+  cxKept={h,m};store.set('cx',cxKept);cxPut(sgIdx.coins);renderSgList();
+}
 // Coins that are not on Hyperliquid come in a list of their own, so that a page that was open before there were any passes over them
-const joinOut=i=>{if(!i)return i;coinOut.clear();for(const x of i.out||[]){i.coins.push({...x,S:Z7,L:Z7});coinOut.add(x.c)}nameList();return i};
+const joinOut=i=>{if(!i)return i;coinOut.clear();for(const x of i.out||[]){i.coins.push({...x,S:Z7,L:Z7});coinOut.add(x.c)}nameList();cxPut(i.coins);return i};
 async function sgLoad(){
   sgLoaded=true;$('#sgList').innerHTML='<div class="empty">불러오는 중…</div>';renderScore();
   const sc=dget('score.json').catch(()=>null);await(sgReady=dget('index.json').catch(()=>null).then(i=>{sgIdx=joinOut(i);sgAt=Date.now();bellLook(true)}));
@@ -791,10 +806,10 @@ async function sgRefresh(){
   sgBusy=true;
   try{
     // a new collection comes about once an hour
-    if(Date.now()-sgIdx.t>50*6e4&&Date.now()-sgAt>5*6e4){sgAt=Date.now();const [i,c]=await Promise.all(['index.json','score.json'].map(f=>dget(f).catch(()=>null)));if(i&&i.t>sgIdx.t){sgIdx=joinOut(i);sgLiveAt=sgOutAt=0;bellLook();if(c)sgSc=c;renderScore();renderSgList()}}
+    if(Date.now()-sgIdx.t>50*6e4&&Date.now()-sgAt>5*6e4){sgAt=Date.now();const [i,c]=await Promise.all(['index.json','score.json'].map(f=>dget(f).catch(()=>null)));if(i&&i.t>sgIdx.t){sgIdx=joinOut(i);sgLiveAt=sgOutAt=0;await sgLiveCx();bellLook();if(c)sgSc=c;renderScore();renderSgList()}}
     if(!seen)return;
     await Promise.all([Date.now()-sgLiveAt>5e4&&sgLive(),sgLiveOut()]);
-    renderSgList();
+    renderSgList();sgLiveCx();
   }finally{sgBusy=false}
 }
 setInterval(()=>{if(sgLoaded&&!sgIdx&&(!document.hidden||bellOn()))sgLoad();else sgRefresh()},6e4);document.addEventListener('visibilitychange',sgRefresh);
@@ -805,7 +820,7 @@ const bellSay=(title,body,tag,to)=>{try{const n=new Notification(title,{body,tag
 function bellLook(quiet){
   const b=store.get('bell');if(!b?.on||!sgIdx||b.t===sgIdx.t)return;
   const t=sgIdx.t,on=b.s||{},fresh=[],soon=[];
-  for(const c of sgIdx.coins){if(soonOn(c)){const id=c.c+'|so';if(!(t-on[id]<=864e5))soon.push(c);on[id]=t}if(isTrad(c.c)||!listed(c))continue;const s=sigs(c,optsOf(c));let n=0;for(const k of keysOf(s)){const id=c.c+'|'+k;if(!(t-on[id]<=864e5))n++;on[id]=t}if(n)fresh.push([c.c,s,recOf(c)])}
+  for(const c of sgIdx.coins){if(soonOn(c)){const id=c.c+'|so';if(!(t-on[id]<=864e5))soon.push(c);on[id]=t}if(isTrad(c.c)||!listed(c))continue;const s=sigs(c,optsOf(c));let n=0;for(const k of keysOf(s)){const id=c.c+'|'+k;if(!(t-on[id]<=864e5)&&!(k==='cx'&&c.cx[3]<b.t-36e5))n++;on[id]=t}if(n)fresh.push([c.c,s,recOf(c)])}
   for(const id in on)if(t-on[id]>864e5)delete on[id];
   store.set('bell',{on:1,t,s:on});if(quiet||t-b.t>864e5||!bellOn())return;   // after a day of not looking nobody knows what is new
   soon.forEach(c=>bellSay(`${c.c} · 곧 상장`,`${soonTxt(c)} ${soonRec(soonOf(c))}`,'wr-so-'+c.c,'#coin/'+encodeURIComponent(c.c)));if(!fresh.length)return;
@@ -858,7 +873,7 @@ ${x?`<li><b>스마트 그룹</b>은 누적 수익 상위 ${sgIdx.nS}개, <b>손�
 <li><b>하락 주의</b>는 지난 4년 기록에서 맞았던 다섯 조건 중 하나에 걸린 코인이에요. 급등은 하루 15% 이상 오른 것, 개인 몰림은 바이낸스에서 개인이 롱으로 몰리는 사이 상위 트레이더는 롱을 줄인 것, 숏 쏠림은 숏이 사흘째 하루 0.055%(연 20%) 넘게 내는데 가격은 제자리인 것, 업비트·빗썸 급증은 업비트나 빗썸의 하루 거래대금이 지난 한 달 평균의 5배가 넘은 것(업비트 $5M, 빗썸 $2M 이상), 새 상장은 업비트·빗썸·코인베이스·바이낸스 현물에서 거래가 시작된 지 1~12시간 된 것이에요. 둘 이상 겹치거나 새 상장이면 강함이고, 가격이 90일 범위의 위쪽 3분의 1에 있으면 <b>고점</b>이라고 적는데, 지금이 꼭대기라는 뜻은 아니에요.</li>
 <li>신호 옆의 시간은 처음 뜬 때부터예요. 뜬 지 하루가 지나도 비슷하게 맞았는데, 하이퍼리퀴드에 있는 코인의 숏 쏠림은 이틀이 지나면 힘이 빠져서 거의 반반이 됐어요.</li>
 <li><b>곧 상장</b>은 빗썸이 공지로 예고했고 아직 거래가 시작되지 않은 코인이에요. 공지는 보통 시작 2~5시간 전에 나오고, 거래가 시작된 지 1시간이 지나면 새 상장으로 바뀌어요. 공지가 나온 때부터 채점해 본 것은 아니라서 신호로 치지는 않아요. 업비트는 공지를 프로그램에 공개하지 않아서 미리 알려 드리지 못해요.</li>
-<li>다섯 조건 모두 바이낸스 선물에서 지난달 하루 $${TESTED.up}M 넘게(개인 몰림은 $${TESTED.cx}M 넘게) 거래된 코인 ${sgIdx.coins.filter(c=>c.bv>=TESTED.up).length}개에서 찾아요.${nOut?` 그중 ${nOut}개는 하이퍼리퀴드에 없는 코인이라 지갑 자료가 없고, 다섯 조건 중 하나가 뜰 때만 목록에 나와요. 숏 쏠림은 바이낸스가 하루 늦게 공개하는 자료로 봐서 반나절에서 하루 반 늦게 떠요. 지난 기록에서는 새 상장만 빼고 이런 코인에서 조건이 더 자주 맞았어요.`:''}${onUp?` 업비트·빗썸 급증은 그중 업비트나 빗썸에도 있는 ${onUp}개에서 봐요.`:''}</li>
+<li>다섯 조건 모두 바이낸스 선물에서 지난달 하루 $${TESTED.up}M 넘게(개인 몰림은 $${TESTED.cx}M 넘게) 거래된 코인 ${sgIdx.coins.filter(c=>c.bv>=TESTED.up).length}개에서 찾아요.${nOut?` 그중 ${nOut}개는 하이퍼리퀴드에 없는 코인이라 지갑 자료가 없고, 다섯 조건 중 하나가 뜰 때만 목록에 나와요. 숏 쏠림은 바이낸스가 하루 늦게 공개하는 자료로 봐서 반나절에서 하루 반 늦게 떠요. 지난 기록에서는 새 상장만 빼고 이런 코인에서 조건이 더 자주 맞았어요.`:''}${onUp?` 업비트·빗썸 급증은 그중 업비트나 빗썸에도 있는 ${onUp}개에서 봐요.`:''} 개인 몰림은 이 페이지가 바이낸스에서 한 시간마다 바로 읽고, 읽지 못하면 수집기가 하루 늦게 받은 자료로 봐요.</li>
 <li>급등, 개인 몰림, 숏 쏠림은 바이낸스 현물의 하루 거래대금도 평소의 5배가 넘으면($5M 이상) 하나만 떠도 강함으로 쳐요.</li>
 ${sgIdx.coins.some(c=>c.kr)?`<li><b>업비트·빗썸 표시</b>는 두 거래소가 공개하는 그대로예요. 유의 종목은 거래 지원이 끝날 수도 있어서 거래소가 살피는 코인, 입금량 급등은 평소보다 많은 코인이 거래소로 들어온 것, 소수 계정 집중은 몇몇 계정이 거래를 거의 다 하는 것이에요. 지난 기록을 주지 않아서 아직 채점하지 못했고, 신호로 치지 않아요.</li>
 `:''}<li>스마트 그룹이 파는 것과 하루 사이의 순매수는 2026년 기록에서 맞지 않아서 신호로 쓰지 않아요.</li>
@@ -982,7 +997,7 @@ ${table(rows)}
 ${rowsO.length?`<h3 style="margin:20px 0 2px">하이퍼리퀴드에 없는 코인은</h3><p class="small mute" style="margin:0 0 4px">위와 똑같이 세는데, 많이 거래되는 모든 코인의 중간과 견줘요.${sure(rowsO)}</p>
 ${table(rowsO)}
 `:''}<h3 style="margin:20px 0 4px">최근에 뜬 신호</h3>${list.length?`<div class="scroll"><table class="sct ev3"><thead><tr><th>코인</th><th>뜬 때</th><th class="pr">그때 가격</th>${[24,72,168].map(x=>`<th>${SC_H[x]}</th>`).join('')}</tr></thead><tbody>${list.slice(0,scAll?200:15).map(e=>{const p=[24,72,168].find(x=>e['r'+x]===undefined);return `<tr class="click" data-coin="${esc(e.c)}"><td class="nm"><b>${esc(e.c)}</b> ${e.k==='A'?accChip:`${downChip(e.hi,isStrong(e.y))}<span class="small mute nt">${whys(e.y)}</span>`}</td><td class="vd">${esc(when(e.t))}</td><td class="pr">${px(e.px)}</td>${[24,72,168].map(x=>`<td data-h="${SC_H[x]}">${cell(e,x,x===p)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>${!scAll&&list.length>15?`<button type="button" class="sm" id="scMore" style="margin-top:10px">${list.length-15}개 더 보기</button>`:''}`:'<div class="empty">아직 새로 뜬 신호가 없어요. 기록을 시작할 때 이미 켜져 있던 신호는 세지 않아요.</div>'}
-<p class="small mute" style="margin:10px 0 0">같은 신호가 이어지는 동안은 한 번으로 세요. 비슷한 때 뜬 신호는 같이 맞고 같이 틀리기 쉬워서, 판단할 때는 묶어서 봐요. 수수료와 슬리피지는 빼지 않았어요.</p>`);
+<p class="small mute" style="margin:10px 0 0">같은 신호가 이어지는 동안은 한 번으로 세요. 비슷한 때 뜬 신호는 같이 맞고 같이 틀리기 쉬워서, 판단할 때는 묶어서 봐요. 수수료와 슬리피지는 빼지 않았어요. 개인 몰림은 수집기가 다음 날에야 알 수 있어서, 목록에 처음 보인 때보다 늦게 적혀요.</p>`);
 }
 function sgSetMode(m){const sc=m==='score';document.querySelectorAll('#sgMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#sgList').hidden=$('#sgBar').hidden=sc;$('#sgScore').hidden=!sc}
 $('#sgMode').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;history.replaceState(null,'',m==='score'?'#score':'#signals');sgSetMode(m)});
@@ -1028,16 +1043,26 @@ async function bnFetch(c){
   const [oi,gl,tp]=await Promise.all([get('openInterestHist?period=1h&limit=500'),get('globalLongShortAccountRatio?period=1h&limit=500'),get('topLongShortPositionRatio?period=1h&limit=500')]);
   if(!Array.isArray(oi)||oi.length<24)return null;
   const ser=(a,f)=>Array.isArray(a)?a.map(r=>[+r.timestamp,f(r)]).sort((x,y)=>x[0]-y[0]):[];
-  return {sym,oi:ser(oi,r=>+r.sumOpenInterest),oiv:ser(oi,r=>+r.sumOpenInterestValue),gl:ser(gl,r=>+r.longAccount),tp:ser(tp,r=>+r.longAccount)};
+  return {sym,oi:ser(oi,r=>+r.sumOpenInterest),oiv:ser(oi,r=>+r.sumOpenInterestValue),gl:lsSer(gl),tp:lsSer(tp)};
 }
+const lsSer=a=>Array.isArray(a)?a.map(r=>[+r.timestamp,+r.longAccount]).sort((x,y)=>x[0]-y[0]):[];
+/* 개인 몰림 from Binance's long shares hour by hour, of all accounts (gl) and of the top traders (tp): [change of the one, of the other, the last hour at which it was so, since when it is on]. It stays on for a day after such an
+   hour, so the start is found by going back as long as there was another one within a day before. null when there was none in the last 36 hours */
+function crowdOf(gl,tp){
+  const G=new Map(gl),T=new Map(tp),at=t=>G.has(t)&&T.has(t)?{g:G.get(t),p:T.get(t)}:null,hrs=gl.map(p=>p[0]),x=crowdShift(at,hrs.slice(-36));if(!x)return null;
+  let on=x[2];for(const t of hrs.reverse())if(t<on&&on-t<=864e5&&crowdShift(at,[t]))on=t;
+  return [...x,on];
+}
+// the same for a row of the list, with end as the last hour read: cx while it is on, and when it went off. cxNow: Binance was asked, so for this condition the collector's log does not count
+const cxOf=(x,end)=>{const on=x&&x[2]>end-864e5;return {cx:on?x:null,cxOff:x&&!on?x[2]+864e5:0,cxNow:1}};
 function bnCtx(B){
   if(!B)return null;
   const last=a=>a.length?a[a.length-1]:null,before=(a,t)=>{let b=null;for(const p of a)if(p[0]<=t)b=p;else break;return b};
   const o=last(B.oi),chg=h=>{const p=before(B.oi,o[0]-h*36e5);return p&&p[1]?o[1]/p[1]-1:null};
   const rank=a=>{const l=last(a);return a.length>=48&&l?a.filter(p=>p[1]<=l[1]).length/a.length:null};
   const gl=last(B.gl),tp=last(B.tp);
-  const dif=a=>{const l=last(a),p=l&&before(a,l[0]-864e5);return p?l[1]-p[1]:null},G=new Map(B.gl),T=new Map(B.tp);
-  return {cx:crowdShift(t=>G.has(t)&&T.has(t)?{g:G.get(t),p:T.get(t)}:null,B.gl.slice(-24).map(p=>p[0])),dgl:dif(B.gl),dtp:dif(B.tp),oi24:chg(24),oi7:chg(168),oiv:last(B.oiv)?.[1],gl:gl?.[1],glP:rank(B.gl),tp:tp?.[1],tpP:rank(B.tp),days:Math.max(1,Math.round((B.gl.length||B.oi.length)/24))};
+  const dif=a=>{const l=last(a),p=l&&before(a,l[0]-864e5);return p?l[1]-p[1]:null};
+  return {...(B.gl.length>24&&B.tp.length>24&&cxOf(crowdOf(B.gl,B.tp),gl[0])),dgl:dif(B.gl),dtp:dif(B.tp),oi24:chg(24),oi7:chg(168),oiv:last(B.oiv)?.[1],gl:gl?.[1],glP:rank(B.gl),tp:tp?.[1],tpP:rank(B.tp),days:Math.max(1,Math.round((B.gl.length||B.oi.length)/24))};
 }
 /* How many coins are in circulation, day by day: Coin Metrics Community Data (CC BY-NC 4.0, no key), read only when somebody looks at a coin. It is the market cap given there divided by the price.
    Nothing here is a signal: an unlock did not tell when a coin falls behind (research/supply_test.mjs). Two coins of one name carry a second name there and are told apart by the price */
@@ -1140,7 +1165,7 @@ function renderSgDetail(){
   const now=Date.now(),fw=D.live?null:ir?ir.fw:D.mv?.fw,cand=t=>(D.cand||[]).filter(k=>k.t<=t).pop();
   const rates=D.fund.map(r=>+r.fundingRate),fpct=rates.length>=48?(rates.filter(v=>v<ctx.f).length+rates.filter(v=>v===ctx.f).length/2)/rates.length:null;   // ties count half: funding sits at the base rate for days
   const bn=bnCtx(D.bn),t3=now-72*36e5,c3=cand(t3),f3=D.fund.filter(r=>r.time>t3).map(r=>+r.fundingRate);
-  if(ir&&bn?.cx)ir.cx=bn.cx;   // the collector knows Binance only up to yesterday; what is found here goes to the list as well
+  if(ir?.bv>=TESTED.cx&&bn?.cxNow)Object.assign(ir,{cx:bn.cx,cxOff:bn.cxOff,cxNow:1});   // the collector knows Binance only up to yesterday; what is found here goes to the list as well
   // judged on what the list uses, so both say the same; a coin the collector does not follow is judged on its candles
   const opt=ir?optsOf(ir):out?{r90:D.r90}:{fw:fw?.d7,px7:+cand(now-7*864e5)?.c||null,av:D.av,r90:D.r90,d3:c3&&f3.length>=24?{px:+c3.c,f:f3.reduce((a,v)=>a+v,0)/f3.length*8760}:null,cx:bn?.cx},s=sigs({c,out,px:ctx.px,p24:ctx.p24,oi:out&&ir?ir.oi:ctx.oi,f:ctx.f,S,L,hq},opt);
   // why condition k is not looked for on this coin: it is not one that k was tested on
@@ -1152,7 +1177,7 @@ function renderSgDetail(){
   // how good the evidence was on past data; for the conditions, in the part of the 90-day range where the coin is now
   const aged=k=>ir?ageOf(c,k):null,came=k=>{const h=aged(k);return h==null?'':`${h<1?'방금':forTxt(h)+' 전에'} 떴어요. `},rec=k=>`<span class="small mute nt">${came(k)}${k==='sp'&&!out&&aged(k)>=48?`지난 기록: 뜬 지 이틀이 지나면 3일 뒤 100번 중 ${p0(AGE.sp)}번만 뒤처져서 거의 반반`:k==='sp'&&!out&&opt.d3.f<=-.5?`지난 기록: 숏이 연 50% 넘게 낼 때는 3일 뒤 100번 중 ${p0(PAST.sp.much[1])}번은 다른 코인들보다 뒤처짐`:`지난 기록${s.loc?` (${s.high?'고점권':'고점권 아래'})`:''}: ${k==='bs'?'이렇게 겹치면 ':''}3일 뒤 100번 중 ${p0((s.loc?s.high?R[k].hi:R[k].lo:R[k].hit)[1])}번은 다른 코인들보다 뒤처짐`}</span>`;
   // what went off within 12 hours, the latest first
-  const gone=ir&&sgSc?.on?Object.keys(TESTED).map(k=>[k,onLog(c,k)?.[1]]).filter(x=>x[1]&&hAgo(x[1])<12&&!s.down.some(r=>r[1]===x[0])).sort((a,b)=>b[1]-a[1]):[];
+  const gone=ir&&sgSc?.on?Object.keys(TESTED).map(k=>[k,k==='cx'&&ir.cxNow?ir.cxOff:onLog(c,k)?.[1]]).filter(x=>x[1]&&hAgo(x[1])<12&&!s.down.some(r=>r[1]===x[0])).sort((a,b)=>b[1]-a[1]):[];
   const meter=(cl,label,v,li,note)=>`<div class="meter ${cl}"><div class="ml">${label}</div><div class="mv">${v}</div>${li.length?`<ul>${li.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${note.length?`<p class="small mute">${note.join(' ')}</p>`:''}</div>`;
   const strongGone=gone.length&&out&&['two','nl'].some(k=>{const x=onLog(c,k)?.[1];return x&&hAgo(x)<12});
   const meters=isTrad(c)||out&&!ir?'':`<div class="meters">${s.acc?meter('acc','매집','떴어요',[`${esc(s.acc)}<span class="small mute nt">${came('A')}지난 기록: 7일 뒤 100번 중 ${p0(PAST.A.hit[2])}번은 다른 코인들보다 나았음. 값이 실제로 오른 건 ${p0(PAST.A.real[2])}번</span>`],[]):meter('none','매집',out?'볼 수 없음':'없음',[],[esc(whyNot(s,D))])}
