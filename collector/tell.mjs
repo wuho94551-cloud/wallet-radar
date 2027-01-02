@@ -39,15 +39,16 @@ const on = rows.filter(W.listed).map(x => [x, W.sigs(x, W.optsOf(x))]), big = on
 // what is about to happen goes first
 const soon = was ? rows.filter(x => x.so && !told.has(x.c + x.so[1])) : [], now = big.filter(([x]) => fresh.has(x.c)).sort((a, b) => order(a) - order(b));
 const parts = [...soon.map(coming), ...now.map(([x, s]) => signal(x, s))];
-const END = `오르거나 내린다는 뜻이 아니라 다른 코인들과 견준 기록이에요. 매매 추천이 아니라 판단 재료로 봐 주세요.`;
+const END = '오르거나 내린다는 뜻이 아니라 다른 코인들과 견준 기록이에요. 매매 추천이 아니라 판단 재료로 봐 주세요.';
+const REPLY = '이 메일에 답장하면 누구나 볼 수 있는 댓글이 되니 답장은 하지 마세요.';   // GitHub's own footer invites to reply, and this repository is public
 
 fs.mkdirSync(out, { recursive: true });
-if (parts.length) fs.writeFileSync(path.join(out, 'new.md'), `${parts.join('\n\n---\n\n')}\n\n---\n\n${at} 수집에서 새로 떴어요. ${END} [목록 보기](${site}#signals)\n\n@${owner} 그만 받으려면 이 글을 닫으면(Close issue) 돼요.\n`);
+if (parts.length) fs.writeFileSync(path.join(out, 'new.md'), `${parts.join('\n\n---\n\n')}\n\n---\n\n${at} 수집에서 새로 떴어요. ${END} [목록 보기](${site}#signals)\n\n@${owner} 그만 받으려면 이 글을 닫으면(Close issue) 돼요. ${REPLY}\n`);
 fs.writeFileSync(path.join(out, 'open.md'), `@${owner} 새 신호가 뜨면 여기에 댓글이 달리고, GitHub이 그 댓글을 메일로 보내 드려요.
 
 - **알려 드리는 것**: 매집, 강함(조건이 둘 이상 겹치거나 새로 상장한 코인), 빗썸이 예고한 곧 상장. 하나만 걸린 고점과 하락 주의는 하루에도 여러 번 떠서 [목록](${site}#signals)에서만 보여요.
 - **언제**: 수집이 끝날 때예요. 한 시간에 한 번쯤이에요.
-- **그만 받으려면**: 이 글을 닫으면(Close issue) 되고, 다시 열면(Reopen issue) 다시 와요.
+- **그만 받으려면**: 이 글을 닫으면(Close issue) 되고, 다시 열면(Reopen issue) 다시 와요. ${REPLY}
 
 지금(${at}) 켜져 있는 것: ${big.map(([x, s]) => `**${x.c}** ${W.kindOf(s)}`).join(', ') || '없음'}.
 
