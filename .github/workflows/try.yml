@@ -6,6 +6,12 @@ on:
 permissions:
   contents: read
 jobs:
+  vol:   # the last 24 hours of Binance's futures from two public lists: do they answer here, how fresh, for how many coins
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 --branch data "https://github.com/${GITHUB_REPOSITORY}.git" data && node try/vol.mjs data
   late:   # 숏 쏠림 on the coins that are not on Hyperliquid, by Binance's funding a day late: twice in a row, and its numbers worked out once more
     if: false   # done on 1 January (run 53145902971): funding known for 70 of 70 coins, the same answer as the funding really paid; nothing more the second time. Live since 2 January
     runs-on: ubuntu-latest
